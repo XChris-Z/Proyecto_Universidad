@@ -3,10 +3,18 @@ import type { APIRoute } from 'astro';
 import { supabase, supabaseAdmin } from '@lib/supabase';
 import { logSystemActivity } from '@lib/audit';
 import { resolveSessionActor } from '@lib/request-actor';
+import { requireApiPermission } from '@lib/rbac-server';
 
 export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
   try {
     const body = await request.json();
+    const guard = await requireApiPermission(
+      cookies,
+      { module: 'miembros_consejo', action: body?.id ? 'editar' : 'crear' },
+      'No cuenta con permisos para guardar registros en Miembros de Consejo.'
+    );
+    if (!guard.ok) return guard.response;
+
     const {
       id,
       cuerpo_colegiado,

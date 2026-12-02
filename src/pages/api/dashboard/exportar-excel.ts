@@ -3,6 +3,7 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import { getDashboardSnapshotData, formatBogotaDateTime } from '@lib/dashboard-data';
+import { requireApiPermission } from '@lib/rbac-server';
 import {
   buildXlsxWorkbookBuffer,
   type XlsxCell,
@@ -10,8 +11,19 @@ import {
   type XlsxStyleId,
 } from '@lib/xlsx-builder';
 
-export const GET: APIRoute = async () => {
+export const GET: APIRoute = async ({ cookies }) => {
   try {
+    const guard = await requireApiPermission(
+      cookies,
+      [
+        { module: 'dashboard', action: 'ver' },
+        { module: 'peticiones', action: 'ver' },
+        { module: 'auditoria', action: 'ver' },
+      ],
+      'No cuenta con permisos para exportar el Reporte General del Dashboard.'
+    );
+    if (!guard.ok) return guard.response;
+
     const snap = await getDashboardSnapshotData();
 
     // Hoja 1: Resumen Ejecutivo

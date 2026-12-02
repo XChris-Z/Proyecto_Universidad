@@ -1,7 +1,7 @@
 // src/lib/rbac-server.ts
 // Resolución y persistencia server-side del modelo RBAC (12 módulos, roles personalizados y permisos por usuario)
 
-import { supabase } from './supabase';
+import { supabase, supabaseAdmin } from './supabase';
 import {
   ALL_PERMISSION_IDS,
   DEFAULT_FUNCIONARIO_PERMISSIONS,
@@ -12,8 +12,12 @@ import {
   getRoleDisplayName,
   isAdminRoleCode,
   normalizePermissionsList,
+  tienePermiso,
 } from './permissions';
+import { SESSION_COOKIE_KEY } from './constants';
 import type { RbacConfigState, SystemRole } from './types';
+
+const db: any = supabaseAdmin || supabase;
 
 export interface ResolvedUserRbac {
   authenticated: boolean;
@@ -47,7 +51,7 @@ export async function ensureCatalogPermissionsInDb(): Promise<void> {
       label: p.label,
       description: p.desc,
     }));
-    await supabase.from('permissions').upsert(rows, { onConflict: 'id' });
+    await db.from('permissions').upsert(rows, { onConflict: 'id' });
   } catch {
     // Continuar con respaldo snapshot si RLS bloquea escritura directa en permissions
   }
@@ -62,11 +66,11 @@ export async function loadRbacState(): Promise<RbacConfigState> {
 
   try {
     const [rolesRes, rolePermsRes, usersRes, userPermsRes, snapshotRes] = await Promise.all([
-      supabase.from('roles').select('*'),
-      supabase.from('role_permissions').select('*'),
-      supabase.from('users').select('id, email, role_id, role_title'),
-      supabase.from('user_permissions').select('*'),
-      supabase
+      db.from('roles').select('*'),
+      db.from('role_permissions').select('*'),
+      db.from('users').select('id, email, role_id, role_title, is_active'),
+      db.from('user_permissions').select('*'),
+      db
         .from('audit_logs')
         .select('after_state, raw_timestamp')
         .eq('entity', 'rbac_state_snapshot')
@@ -240,9 +244,9 @@ export async function persistRbacSnapshot(
   });
 
   try {
-    let res = await supabase.from('audit_logs').insert([buildRow(actor.id || 'usr-root')]);
+    let res = await db.from('audit_logs').insert([buildRow(actor.id || 'usr-root')]);
     if (res.error) {
-      res = await supabase.from('audit_logs').insert([buildRow(null)]);
+      res = await db.from('audit_logs').insert([buildRow(null)]);
     }
     if (res.error) {
       return { ok: false, error: res.error.message };
@@ -274,32 +278,78 @@ export async function resolveUserRbacServer(sessionUserId?: string | null): Prom
   }
 
   const isRoot = cleanSessionId === 'usr-root';
-  const [rbacState, profileRes] = await Promise.all([
+  const [rbacState, profileRes, userRowRes] = await Promise.all([
     loadRbacState(),
     isRoot
-      ? supabase
+      ? db
           .from('profiles')
           .select('id, full_name, email, role, cargo, avatar_url')
           .or('id.eq.usr-root,email.eq.christianlemus.es@unitropico.edu.co')
           .maybeSingle()
-      : supabase
+      : db
           .from('profiles')
           .select('id, full_name, email, role, cargo, avatar_url')
+          .or(`id.eq.${cleanSessionId},email.eq.${cleanSessionId}`)
+          .maybeSingle(),
+    isRoot
+      ? Promise.resolve({ data: null })
+      : db
+          .from('users')
+          .select('id, name, email, role_id, role_title, is_active')
           .or(`id.eq.${cleanSessionId},email.eq.${cleanSessionId}`)
           .maybeSingle(),
   ]);
 
   const profile = profileRes.data as any;
-  const userId = profile?.id || cleanSessionId;
-  const email = String(profile?.email || (isRoot ? 'christianlemus.es@unitropico.edu.co' : '')).toLowerCase();
-  const fullName = profile?.full_name || (isRoot ? 'ING. Christian Lemus' : 'Funcionario Institucional');
-  const cargo = profile?.cargo || (isRoot ? 'Administrador' : 'Dependencia Institucional');
+  const userRow = (userRowRes as any)?.data as any;
+
+  if (!isRoot && !profile && !userRow) {
+    const base = buildDefaultState();
+    return {
+      authenticated: false,
+      userId: '',
+      email: '',
+      fullName: '',
+      cargo: '',
+      avatarUrl: null,
+      roleId: 'funcionario',
+      roleName: 'Funcionario',
+      isAdmin: false,
+      effectivePermissions: [],
+      hasExplicitUserPermissions: false,
+      roles: base.roles,
+    };
+  }
+
+  if (!isRoot && userRow && userRow.is_active === false) {
+    const base = buildDefaultState();
+    return {
+      authenticated: false,
+      userId: '',
+      email: '',
+      fullName: '',
+      cargo: '',
+      avatarUrl: null,
+      roleId: 'funcionario',
+      roleName: 'Funcionario',
+      isAdmin: false,
+      effectivePermissions: [],
+      hasExplicitUserPermissions: false,
+      roles: base.roles,
+    };
+  }
+
+  const userId = profile?.id || userRow?.id || cleanSessionId;
+  const email = String(profile?.email || userRow?.email || (isRoot ? 'christianlemus.es@unitropico.edu.co' : '')).toLowerCase();
+  const fullName = profile?.full_name || userRow?.name || (isRoot ? 'Christian Lemus' : 'Funcionario Institucional');
+  const cargo = profile?.cargo || userRow?.role_title || (isRoot ? 'Administrador' : 'Dependencia Institucional');
   const avatarUrl = profile?.avatar_url || null;
 
   const customRoleId =
     rbacState.userCustomRoles[userId] ||
     (email ? rbacState.userCustomRoles[email] : undefined) ||
-    rbacState.userCustomRoles[cleanSessionId];
+    rbacState.userCustomRoles[cleanSessionId] ||
+    userRow?.role_id;
 
   const isAdmin =
     isRoot ||
@@ -354,5 +404,60 @@ export async function resolveUserRbacServer(sessionUserId?: string | null): Prom
     hasExplicitUserPermissions,
     roles: rbacState.roles,
   };
+}
+
+export interface ApiPermissionRequirement {
+  module: string;
+  action?: string;
+}
+
+/**
+ * Guard unificado Capa 4 para endpoints `/api/*`.
+ * Verifica cookie de sesión, cuenta activa y al menos un permiso requerido (o rol Administrador).
+ */
+export async function requireApiPermission(
+  cookies: any,
+  requirements: ApiPermissionRequirement | ApiPermissionRequirement[] = [],
+  forbiddenMessage = 'No cuenta con permisos suficientes para realizar esta operación.'
+): Promise<{ ok: true; rbac: ResolvedUserRbac } | { ok: false; response: Response }> {
+  const sessionUserId = cookies?.get?.(SESSION_COOKIE_KEY)?.value;
+  if (!sessionUserId) {
+    return {
+      ok: false,
+      response: new Response(JSON.stringify({ success: false, ok: false, error: 'Sesión no autenticada.' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    };
+  }
+
+  const rbac = await resolveUserRbacServer(sessionUserId);
+  if (!rbac.authenticated) {
+    return {
+      ok: false,
+      response: new Response(JSON.stringify({ success: false, ok: false, error: 'Sesión inválida o cuenta inactiva.' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    };
+  }
+
+  const list = Array.isArray(requirements) ? requirements : [requirements];
+  if (rbac.isAdmin || list.length === 0) {
+    return { ok: true, rbac };
+  }
+
+  const hasAny = list.some((req) => tienePermiso(rbac, req.module, req.action || 'ver'));
+  if (!hasAny) {
+    return {
+      ok: false,
+      response: new Response(JSON.stringify({ success: false, ok: false, error: forbiddenMessage }), {
+        status: 403,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    };
+  }
+
+  return { ok: true, rbac };
 }
 

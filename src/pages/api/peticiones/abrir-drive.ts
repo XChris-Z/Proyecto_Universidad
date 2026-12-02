@@ -8,11 +8,22 @@ import {
   getGoogleDriveClient,
   sanitizeDriveName,
 } from '@lib/google-drive';
+import { requireApiPermission } from '@lib/rbac-server';
 
 const db: any = supabaseAdmin || supabase;
 
-export const GET: APIRoute = async ({ url }) => {
+export const GET: APIRoute = async ({ url, cookies }) => {
   try {
+    const guard = await requireApiPermission(
+      cookies,
+      [
+        { module: 'archivos', action: 'ver' },
+        { module: 'peticiones', action: 'ver' },
+      ],
+      'No cuenta con permisos para consultar carpetas en Google Drive.'
+    );
+    if (!guard.ok) return guard.response;
+
     const rawId =
       url.searchParams.get('id') ||
       url.searchParams.get('peticion_id') ||

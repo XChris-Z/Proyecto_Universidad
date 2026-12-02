@@ -3,7 +3,7 @@
 export const prerender = false;
 
 import AppLayout from '@layouts/AppLayout.astro';
-import { supabase } from '@lib/supabase';
+import { supabase, supabaseAdmin } from '@lib/supabase';
 import {
   ALL_PERMISSION_IDS,
   DEFAULT_FUNCIONARIO_PERMISSIONS,
@@ -19,6 +19,8 @@ import {
 } from '@lib/permisos';
 import { SESSION_COOKIE_KEY } from '@lib/constants';
 import { loadRbacState, resolveUserRbacServer } from '@lib/rbac-server';
+
+const db: any = supabaseAdmin || supabase;
 
 // Validación de sesión y autorización RBAC
 const sessionUserId = Astro.cookies.get(SESSION_COOKIE_KEY)?.value;
@@ -43,11 +45,17 @@ const canEditUser = currentRbac.isAdmin || tienePermiso(currentRbac, 'usuarios',
 const canDeleteUser = currentRbac.isAdmin || tienePermiso(currentRbac, 'usuarios', 'eliminar');
 const canManagePerms = currentRbac.isAdmin || canManageRolesAndPermissions(currentRbac);
 
-// Consultar usuarios y estado RBAC desde Supabase
-const [{ data: dbProfiles }, rbacState] = await Promise.all([
-  supabase.from('profiles').select('*').order('created_at', { ascending: true }),
+// Consultar usuarios y estado RBAC desde Supabase usando cliente administrativo
+const [{ data: dbProfiles }, { data: dbUsersRows }, rbacState] = await Promise.all([
+  db.from('profiles').select('*').order('created_at', { ascending: true }),
+  db.from('users').select('id, is_active'),
   loadRbacState(),
 ]);
+
+const usersActiveMap = new Map<string, boolean>();
+for (const row of (dbUsersRows as any[]) || []) {
+  if (row?.id) usersActiveMap.set(String(row.id), row.is_active !== false);
+}
 
 const usersList = dbProfiles && dbProfiles.length > 0 ? dbProfiles : [];
 const rolesCatalog = rbacState.roles && rbacState.roles.length > 0 ? rbacState.roles : SYSTEM_ROLES;
@@ -55,6 +63,7 @@ const rolesCatalog = rbacState.roles && rbacState.roles.length > 0 ? rbacState.r
 const enrichedUsers = usersList.map((u: any) => {
   const email = String(u.email || '').toLowerCase();
   const isProtectedRoot = u.id === 'usr-root';
+  const isActive = isProtectedRoot ? true : (usersActiveMap.get(String(u.id)) ?? true);
   const assignedRoleId =
     isProtectedRoot || isAdminRoleCode(u.role)
       ? 'admin'
@@ -69,6 +78,7 @@ const enrichedUsers = usersList.map((u: any) => {
 
   return {
     ...u,
+    is_active: isActive,
     assignedRoleId: roleObj.id,
     roleObj,
     roleLabel,
@@ -377,7 +387,7 @@ const initialRbacBootstrap = JSON.stringify({
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="11" r="3"/></svg>
             </div>
             <div>
-              <div style="font-size: 0.68rem; font-weight: 750; color: #B5A160; text-transform: uppercase; letter-spacing: 0.05em;">SGD UNITRÓPICO &bull; MATRIZ RBAC (14 MÓDULOS)</div>
+              <div style="font-size: 0.68rem; font-weight: 750; color: #B5A160; text-transform: uppercase; letter-spacing: 0.05em;">SGD UNITRÓPICO &bull; MATRIZ RBAC ({MODULOS_SISTEMA.length} MÓDULOS)</div>
               <h3 style="font-size: 1.15rem; font-weight: 800; color: #111827; margin: 2px 0 0 0;" id="perm-modal-user-name">Configurar Permisos</h3>
               <div style="font-size: 0.76rem; color: #52606D; margin-top: 2px;" id="perm-modal-user-desc">Define la visibilidad y capacidad de interacción granular por módulo del sistema</div>
             </div>
@@ -388,16 +398,18 @@ const initialRbacBootstrap = JSON.stringify({
         <div class="pro-scroll-container" style="padding: 18px 24px; overflow-y: auto; flex: 1;">
           
           <div id="perms-admin-banner" style="display: none; background: #F2F7F6; border: 1px solid #B2CFCB; color: #00594E; padding: 14px 18px; border-radius: 10px; font-size: 0.82rem; margin-bottom: 16px;">
-            <strong>Control Total Habilitado:</strong> El rol <strong>Administrador</strong> dispone de acceso completo a los 14 módulos del sistema y a la administración integral de seguridad.
+            <strong>Control Total Habilitado:</strong> El rol <strong>Administrador</strong> dispone de acceso completo a los {MODULOS_SISTEMA.length} módulos del sistema y a la administración integral de seguridad.
           </div>
 
           <div id="perms-quick-actions" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 14px;">
-            <span style="font-size: 0.76rem; font-weight: 800; color: #00594E;" id="perms-summary-count">0 / 14 módulos habilitados</span>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <button type="button" class="btn-perm-preset" data-preset="operativos" style="font-size: 0.73rem; font-weight: 750; padding: 5px 11px; border-radius: 7px; border: 1.5px solid #B2CFCB; background: #F2F7F6; color: #00594E; cursor: pointer;">Seleccionar operativos</button>
-              <button type="button" class="btn-perm-preset" data-preset="view_all" style="font-size: 0.73rem; font-weight: 750; padding: 5px 10px; border-radius: 7px; border: 1px solid #DBD2B0; background: #F7F5EE; color: #786832; cursor: pointer;">Solo Ver Todo</button>
-              <button type="button" class="btn-perm-preset" data-preset="full_modules" style="font-size: 0.73rem; font-weight: 750; padding: 5px 10px; border-radius: 7px; border: 1px solid #B2CFCB; background: #F2F7F6; color: #00594E; cursor: pointer;">Ver y Gestionar Todo</button>
-              <button type="button" class="btn-perm-preset" data-preset="clear_all" style="font-size: 0.73rem; font-weight: 750; padding: 5px 10px; border-radius: 7px; border: 1px solid #FECACA; background: #FEF2F2; color: #DC2626; cursor: pointer;">Limpiar todo</button>
+            <span style="font-size: 0.76rem; font-weight: 800; color: #00594E;" id="perms-summary-count">0 / {MODULOS_SISTEMA.length} módulos habilitados</span>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <button type="button" class="btn-perm-preset" data-preset="operativos" style="font-size: 0.72rem; font-weight: 750; padding: 5px 10px; border-radius: 7px; border: 1.5px solid #B2CFCB; background: #F2F7F6; color: #00594E; cursor: pointer;">Operativo</button>
+              <button type="button" class="btn-perm-preset" data-preset="juridica" style="font-size: 0.72rem; font-weight: 750; padding: 5px 10px; border-radius: 7px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #1E293B; cursor: pointer;">Jurídica</button>
+              <button type="button" class="btn-perm-preset" data-preset="academica" style="font-size: 0.72rem; font-weight: 750; padding: 5px 10px; border-radius: 7px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #1E293B; cursor: pointer;">Académica</button>
+              <button type="button" class="btn-perm-preset" data-preset="view_all" style="font-size: 0.72rem; font-weight: 750; padding: 5px 10px; border-radius: 7px; border: 1px solid #DBD2B0; background: #F7F5EE; color: #786832; cursor: pointer;">Consulta (Ver)</button>
+              <button type="button" class="btn-perm-preset" data-preset="full_modules" style="font-size: 0.72rem; font-weight: 750; padding: 5px 10px; border-radius: 7px; border: 1px solid #B2CFCB; background: #F2F7F6; color: #00594E; cursor: pointer;">Todos</button>
+              <button type="button" class="btn-perm-preset" data-preset="clear_all" style="font-size: 0.72rem; font-weight: 750; padding: 5px 10px; border-radius: 7px; border: 1px solid #FECACA; background: #FEF2F2; color: #DC2626; cursor: pointer;">Limpiar</button>
             </div>
           </div>
 
@@ -807,9 +819,11 @@ const initialRbacBootstrap = JSON.stringify({
                 <span>Sincronizar permisos en funcionarios asignados a este rol</span>
               </label>
 
-              <div style="display: flex; gap: 6px;">
-                <button type="button" class="btn-role-preset" data-preset="operativos" style="font-size: 0.70rem; font-weight: 750; padding: 4px 9px; border-radius: 6px; border: 1.5px solid #B2CFCB; background: #F2F7F6; color: #00594E; cursor: pointer;">Operativos</button>
-                <button type="button" class="btn-role-preset" data-preset="view_all" style="font-size: 0.70rem; font-weight: 750; padding: 4px 9px; border-radius: 6px; border: 1px solid #DBD2B0; background: #F7F5EE; color: #786832; cursor: pointer;">Solo Ver</button>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <button type="button" class="btn-role-preset" data-preset="operativos" style="font-size: 0.70rem; font-weight: 750; padding: 4px 9px; border-radius: 6px; border: 1.5px solid #B2CFCB; background: #F2F7F6; color: #00594E; cursor: pointer;">Operativo</button>
+                <button type="button" class="btn-role-preset" data-preset="juridica" style="font-size: 0.70rem; font-weight: 750; padding: 4px 9px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #1E293B; cursor: pointer;">Jurídica</button>
+                <button type="button" class="btn-role-preset" data-preset="academica" style="font-size: 0.70rem; font-weight: 750; padding: 4px 9px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #1E293B; cursor: pointer;">Académica</button>
+                <button type="button" class="btn-role-preset" data-preset="view_all" style="font-size: 0.70rem; font-weight: 750; padding: 4px 9px; border-radius: 6px; border: 1px solid #DBD2B0; background: #F7F5EE; color: #786832; cursor: pointer;">Consulta</button>
                 <button type="button" class="btn-role-preset" data-preset="full_modules" style="font-size: 0.70rem; font-weight: 750; padding: 4px 9px; border-radius: 6px; border: 1px solid #B2CFCB; background: #F2F7F6; color: #00594E; cursor: pointer;">Todos</button>
                 <button type="button" class="btn-role-preset" data-preset="clear_all" style="font-size: 0.70rem; font-weight: 750; padding: 4px 9px; border-radius: 6px; border: 1px solid #FECACA; background: #FEF2F2; color: #DC2626; cursor: pointer;">Limpiar</button>
               </div>
@@ -888,7 +902,7 @@ const initialRbacBootstrap = JSON.stringify({
         <div class="roles-modal-footer">
           <div style="display: flex; align-items: center; gap: 8px;">
             <span id="role-footer-perm-summary" style="font-size: 0.76rem; font-weight: 800; color: #00594E; background: #F2F7F6; border: 1px solid #B2CFCB; padding: 5px 11px; border-radius: 999px;">
-              0 / 14 módulos habilitados
+              0 / {MODULOS_SISTEMA.length} módulos habilitados
             </span>
           </div>
           <div style="display: flex; align-items: center; gap: 10px;">
@@ -1321,7 +1335,8 @@ const initialRbacBootstrap = JSON.stringify({
         }
       });
       if (permsSummaryCount) {
-        permsSummaryCount.textContent = `${activeCount} / 14 módulos habilitados`;
+        const totalModulesCount = systemModules.length || allModules.length;
+        permsSummaryCount.textContent = `${activeCount} / ${totalModulesCount} módulos habilitados`;
       }
     }
 
@@ -1379,23 +1394,48 @@ const initialRbacBootstrap = JSON.stringify({
 
     setupUserMatrixInteractions();
 
-    function applyUserPermPreset(preset: string) {
-      document.querySelectorAll<HTMLElement>('.rbac-module-card').forEach((card) => {
+    function applyMatrixPreset(
+      cardSelector: string,
+      masterSelector: string,
+      chipSelector: string,
+      preset: string,
+      updateSummaryFn: () => void
+    ) {
+      const targetGroupByPreset: Record<string, string> = {
+        operativos: 'operativo',
+        juridica: 'gobernanza',
+        academica: 'academica',
+      };
+      const targetGroup = targetGroupByPreset[preset];
+
+      document.querySelectorAll<HTMLElement>(cardSelector).forEach((card) => {
+        const modId = card.dataset.moduleId || '';
         const grpKey = card.dataset.groupKey || '';
-        const master = card.querySelector<HTMLInputElement>('.perm-module-master');
-        const chips = card.querySelectorAll<HTMLInputElement>('.perm-checkbox');
+        const master = card.querySelector<HTMLInputElement>(masterSelector);
+        const chips = card.querySelectorAll<HTMLInputElement>(chipSelector);
 
         if (preset === 'clear_all') {
           if (master && !master.disabled) master.checked = false;
           chips.forEach((cb) => {
             if (!cb.disabled) cb.checked = false;
           });
-        } else if (preset === 'operativos') {
-          const isOperativo = grpKey === 'operativo';
-          if (isOperativo) {
+        } else if (targetGroup) {
+          const isGroupMember = grpKey === targetGroup;
+          const isDashboardReadOnly = modId === 'dashboard';
+          if (isGroupMember) {
             if (master && !master.disabled) master.checked = true;
             chips.forEach((cb) => {
               if (!cb.disabled) cb.checked = true;
+            });
+          } else if (isDashboardReadOnly) {
+            if (master && !master.disabled) master.checked = true;
+            chips.forEach((cb) => {
+              if (!cb.disabled) cb.checked = cb.dataset.actionId === 'ver';
+            });
+          } else {
+            if (master && !master.disabled) master.checked = false;
+            chips.forEach((cb) => {
+              if (!cb.disabled) cb.checked = false;
             });
           }
         } else if (preset === 'view_all') {
@@ -1412,7 +1452,17 @@ const initialRbacBootstrap = JSON.stringify({
           });
         }
       });
-      updateUserMatrixSummary();
+      updateSummaryFn();
+    }
+
+    function applyUserPermPreset(preset: string) {
+      applyMatrixPreset(
+        '.rbac-module-card',
+        '.perm-module-master',
+        '.perm-checkbox',
+        preset,
+        updateUserMatrixSummary
+      );
     }
 
     document.querySelectorAll<HTMLButtonElement>('.btn-perm-preset').forEach((btn) => {
@@ -1901,7 +1951,8 @@ const initialRbacBootstrap = JSON.stringify({
         totalCheckedActions += checkedChips.length;
       });
       if (roleFooterPermSummary) {
-        roleFooterPermSummary.textContent = `${activeCount} / 14 módulos (${totalCheckedActions} acciones activas)`;
+        const totalModulesCount = systemModules.length || allModules.length;
+        roleFooterPermSummary.textContent = `${activeCount} / ${totalModulesCount} módulos (${totalCheckedActions} acciones activas)`;
       }
     }
 
@@ -1956,39 +2007,13 @@ const initialRbacBootstrap = JSON.stringify({
     setupRoleMatrixInteractions();
 
     function applyRolePermPreset(preset: string) {
-      document.querySelectorAll<HTMLElement>('.role-module-card').forEach((card) => {
-        const grpKey = card.dataset.groupKey || '';
-        const master = card.querySelector<HTMLInputElement>('.role-module-master');
-        const chips = card.querySelectorAll<HTMLInputElement>('.role-perm-checkbox');
-
-        if (preset === 'clear_all') {
-          if (master && !master.disabled) master.checked = false;
-          chips.forEach((cb) => {
-            if (!cb.disabled) cb.checked = false;
-          });
-        } else if (preset === 'operativos') {
-          const isOperativo = grpKey === 'operativo';
-          if (isOperativo) {
-            if (master && !master.disabled) master.checked = true;
-            chips.forEach((cb) => {
-              if (!cb.disabled) cb.checked = true;
-            });
-          }
-        } else if (preset === 'view_all') {
-          if (master && !master.disabled) master.checked = true;
-          chips.forEach((cb) => {
-            if (!cb.disabled) {
-              cb.checked = cb.dataset.actionId === 'ver';
-            }
-          });
-        } else if (preset === 'full_modules') {
-          if (master && !master.disabled) master.checked = true;
-          chips.forEach((cb) => {
-            if (!cb.disabled) cb.checked = true;
-          });
-        }
-      });
-      updateRoleMatrixSummary();
+      applyMatrixPreset(
+        '.role-module-card',
+        '.role-module-master',
+        '.role-perm-checkbox',
+        preset,
+        updateRoleMatrixSummary
+      );
     }
 
     document.querySelectorAll<HTMLButtonElement>('.btn-role-preset').forEach((btn) => {

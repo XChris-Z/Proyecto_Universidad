@@ -6,9 +6,22 @@ import nodemailer from 'nodemailer';
 import { supabase } from '@lib/supabase';
 import { logSystemActivity } from '@lib/audit';
 import { resolveSessionActor } from '@lib/request-actor';
+import { requireApiPermission } from '@lib/rbac-server';
 
-export const GET: APIRoute = async () => {
+export const GET: APIRoute = async ({ cookies }) => {
   try {
+    const guard = await requireApiPermission(
+      cookies,
+      [
+        { module: 'usuarios', action: 'ver' },
+        { module: 'dashboard', action: 'ver' },
+        { module: 'subir_peticion', action: 'ver' },
+        { module: 'peticiones', action: 'ver' },
+      ],
+      'No cuenta con permisos para consultar la configuración SMTP.'
+    );
+    if (!guard.ok) return guard.response;
+
     const metaEnv = typeof import.meta !== 'undefined' ? (import.meta as any).env || {} : {};
     const envUser = process.env.GOOGLE_SMTP_USER || process.env.SMTP_USER || metaEnv.GOOGLE_SMTP_USER || metaEnv.SMTP_USER;
 
@@ -55,6 +68,13 @@ export const GET: APIRoute = async () => {
 
 export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
   try {
+    const guard = await requireApiPermission(
+      cookies,
+      { module: 'usuarios', action: 'gestionar_permisos' },
+      'Solo el Administrador o usuario autorizado puede modificar la configuración SMTP.'
+    );
+    if (!guard.ok) return guard.response;
+
     const body = await request.json().catch(() => ({}));
     const rawUser = String(body.user || '').trim();
     const rawPass = String(body.pass || '').trim();

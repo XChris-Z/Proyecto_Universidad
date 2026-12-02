@@ -6,6 +6,7 @@ import { supabase, supabaseAdmin } from '@lib/supabase';
 import { logSystemActivity } from '@lib/audit';
 import { separarRespuestaMeta } from '@lib/subcarpetas';
 import { resolveSessionActor } from '@lib/request-actor';
+import { requireApiPermission } from '@lib/rbac-server';
 
 const db: any = supabaseAdmin || supabase;
 
@@ -29,6 +30,16 @@ function normalizeYmd(raw?: string | null): string | null {
 
 export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
   try {
+    const guard = await requireApiPermission(
+      cookies,
+      [
+        { module: 'archivos', action: 'editar' },
+        { module: 'peticiones', action: 'editar' },
+      ],
+      'No cuenta con permisos para otorgar prórrogas en expedientes.'
+    );
+    if (!guard.ok) return guard.response;
+
     const body = await request.json().catch(() => ({}));
     const peticionId = String(body.peticion_id || body.id || '').trim();
     const nuevaEntregaYmd = normalizeYmd(body.nueva_fecha_entrega || body.nueva_fecha);

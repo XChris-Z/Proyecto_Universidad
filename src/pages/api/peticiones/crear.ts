@@ -12,6 +12,7 @@ import { separarRespuestaMeta } from '@lib/subcarpetas';
 import { logSystemActivity } from '@lib/audit';
 import { generatePin6 } from '@lib/security';
 import { resolveSessionActor } from '@lib/request-actor';
+import { requireApiPermission } from '@lib/rbac-server';
 import {
   isGoogleDriveConfigured,
   inicializarEstructuraExpedienteDrive,
@@ -208,6 +209,16 @@ async function resolveSelectedOfficesFromDependencias(
 
 export const POST: APIRoute = async ({ request, url, clientAddress, cookies }) => {
   try {
+    const guard = await requireApiPermission(
+      cookies,
+      [
+        { module: 'subir_peticion', action: 'crear' },
+        { module: 'peticiones', action: 'editar' },
+      ],
+      'No cuenta con permisos para radicar nuevas peticiones.'
+    );
+    if (!guard.ok) return guard.response;
+
     const contentType = request.headers.get('content-type') || '';
     
     let asunto = '';

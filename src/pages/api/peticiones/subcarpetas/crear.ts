@@ -11,6 +11,7 @@ import {
 import { separarRespuestaMeta } from '@lib/subcarpetas';
 import { logSystemActivity } from '@lib/audit';
 import { extractClientIp, resolveSessionActor } from '@lib/request-actor';
+import { requireApiPermission } from '@lib/rbac-server';
 import { generatePin6, getDeterministicPin } from '@lib/security';
 import {
   isGoogleDriveConfigured,
@@ -19,6 +20,17 @@ import {
 
 export const POST: APIRoute = async ({ request, url, cookies, clientAddress }) => {
   try {
+    const guard = await requireApiPermission(
+      cookies,
+      [
+        { module: 'subir_peticion', action: 'crear' },
+        { module: 'archivos', action: 'editar' },
+        { module: 'peticiones', action: 'editar' },
+      ],
+      'No cuenta con permisos para crear subcarpetas en expedientes.'
+    );
+    if (!guard.ok) return guard.response;
+
     const body = await request.json().catch(() => ({}));
     const { peticion_id, nombre, descripcion, oficina_ids } = body;
 

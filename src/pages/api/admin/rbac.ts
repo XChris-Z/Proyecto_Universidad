@@ -2,7 +2,7 @@
 export const prerender = false;
 
 import type { APIRoute } from 'astro';
-import { supabase } from '@lib/supabase';
+import { supabase, supabaseAdmin } from '@lib/supabase';
 import {
   ALL_PERMISSION_IDS,
   DEFAULT_FUNCIONARIO_PERMISSIONS,
@@ -28,6 +28,8 @@ import {
 import { logSystemActivity } from '@lib/audit';
 import { extractClientIp, resolveSessionActor } from '@lib/request-actor';
 import type { SystemRole } from '@lib/types';
+
+const db: any = supabaseAdmin || supabase;
 
 function jsonResponse(payload: unknown, status = 200): Response {
   return new Response(JSON.stringify(payload), {
@@ -125,7 +127,7 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
     const rId = state.userCustomRoles[targetId] || (targetEmail ? state.userCustomRoles[targetEmail] : '');
     if (isAdminRoleCode(rId)) return true;
     try {
-      const { data } = await supabase.from('profiles').select('role').eq('id', targetId).maybeSingle();
+      const { data } = await db.from('profiles').select('role').eq('id', targetId).maybeSingle();
       if (data && isAdminRoleCode(data.role)) return true;
     } catch {}
     return false;
@@ -168,7 +170,7 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
 
       // Sincronizar tabla relacional user_permissions en Supabase (si RLS lo permite)
       try {
-        await (supabase.from('user_permissions') as any).delete().eq('user_id', targetUserId);
+        await db.from('user_permissions').delete().eq('user_id', targetUserId);
         if (normalizedPerms.length > 0) {
           const rows = normalizedPerms.map((permId) => ({
             user_id: targetUserId,
@@ -177,7 +179,7 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
             granted_by: actor.id || 'usr-root',
             created_at: new Date().toISOString(),
           }));
-          await supabase.from('user_permissions').insert(rows);
+          await db.from('user_permissions').insert(rows);
         }
       } catch {
         // El snapshot en Supabase garantiza persistencia exacta incluso si permissions FK o RLS falla
@@ -256,7 +258,7 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
       const baseDbRole = willBeAdmin ? 'admin' : 'funcionario';
       const nowIso = new Date().toISOString();
 
-      const { error: profErr } = await supabase
+      const { error: profErr } = await db
         .from('profiles')
         .update({
           full_name: name,
@@ -271,7 +273,8 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
       }
 
       try {
-        await (supabase.from('users') as any)
+        await db
+          .from('users')
           .update({
             name,
             role_id: roleObj.id,
@@ -297,9 +300,9 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
 
         await ensureCatalogPermissionsInDb();
         try {
-          await (supabase.from('user_permissions') as any).delete().eq('user_id', targetUserId);
+          await db.from('user_permissions').delete().eq('user_id', targetUserId);
           if (templatePerms.length > 0) {
-            await supabase.from('user_permissions').insert(
+            await db.from('user_permissions').insert(
               templatePerms.map((pId) => ({
                 user_id: targetUserId,
                 permission_id: pId,
@@ -373,7 +376,7 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
 
       const baseDbRole = isNewAdmin ? 'admin' : 'funcionario';
 
-      const { data: createData, error: rpcErr } = await (supabase.rpc as any)('admin_create_user', {
+      const { data: createData, error: rpcErr } = await db.rpc('admin_create_user', {
         p_name: name,
         p_email: email,
         p_password: password,
@@ -386,7 +389,7 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
       }
 
       // Buscar ID real recién creado en profiles para enlazar permisos y rol personalizado
-      const { data: createdProf } = await supabase
+      const { data: createdProf } = await db
         .from('profiles')
         .select('id')
         .eq('email', email)
@@ -409,11 +412,12 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
 
       await ensureCatalogPermissionsInDb();
       try {
-        await (supabase.from('users') as any)
+        await db
+          .from('users')
           .update({ role_id: assignedRoleId, role_title: roleObj.name })
           .eq('id', newId);
         if (!isNewAdmin && initialPerms.length > 0) {
-          await supabase.from('user_permissions').insert(
+          await db.from('user_permissions').insert(
             initialPerms.map((pId) => ({
               user_id: newId,
               permission_id: pId,
@@ -474,7 +478,7 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
         );
       }
 
-      const { error: delErr } = await (supabase.rpc as any)('admin_delete_user', {
+      const { error: delErr } = await db.rpc('admin_delete_user', {
         p_user_id: targetUserId,
       });
 
@@ -555,7 +559,7 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
       await ensureCatalogPermissionsInDb();
 
       try {
-        await supabase.from('roles').upsert(
+        await db.from('roles').upsert(
           {
             id: newRole.id,
             code: newRole.code,
@@ -568,9 +572,9 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
           },
           { onConflict: 'id' }
         );
-        await (supabase.from('role_permissions') as any).delete().eq('role_id', newRole.id);
+        await db.from('role_permissions').delete().eq('role_id', newRole.id);
         if (normalizedPerms.length > 0) {
-          await supabase.from('role_permissions').insert(
+          await db.from('role_permissions').insert(
             normalizedPerms.map((pId) => ({
               role_id: newRole.id,
               permission_id: pId,
@@ -663,8 +667,8 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
       }
 
       try {
-        await (supabase.from('role_permissions') as any).delete().eq('role_id', roleId);
-        await (supabase.from('roles') as any).delete().eq('id', roleId);
+        await db.from('role_permissions').delete().eq('role_id', roleId);
+        await db.from('roles').delete().eq('id', roleId);
       } catch {}
 
       await persistRbacSnapshot(state, actor, clientIp);

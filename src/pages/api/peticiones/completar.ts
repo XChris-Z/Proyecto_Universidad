@@ -11,6 +11,7 @@ import {
   separarRespuestaMeta,
 } from '@lib/subcarpetas';
 import { resolveSessionActor } from '@lib/request-actor';
+import { requireApiPermission } from '@lib/rbac-server';
 import {
   isGoogleDriveConfigured,
   respaldarExpedienteLimpioEnDrive,
@@ -39,6 +40,17 @@ function isMissingColumnError(err: any): boolean {
 
 export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
   try {
+    const guard = await requireApiPermission(
+      cookies,
+      [
+        { module: 'archivos', action: 'editar' },
+        { module: 'archivos', action: 'aprobar_rechazar' },
+        { module: 'peticiones', action: 'editar' },
+      ],
+      'No cuenta con permisos para completar o cerrar expedientes.'
+    );
+    if (!guard.ok) return guard.response;
+
     const body = await request.json().catch(() => ({}));
     const peticionId = String(body.peticion_id || body.id || '').trim();
     const motivo = String(body.motivo || 'Cierre interno oficial de expediente completo desde Secretaría General.').trim();

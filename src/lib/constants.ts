@@ -23,9 +23,12 @@ export const PUBLIC_ROUTES = [
   '/favicon.png',
   '/favicon.ico',
   '/portal-responsable',
+  '/portal-carga',
+  '/peticiones/portal-carga',
   '/api/portal',
   '/api/auth',
   '/api/storage/signed-upload',
+  '/api/storage/signed-url',
 ];
 
 /** Rutas exclusivas de administrador/root */

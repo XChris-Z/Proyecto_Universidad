@@ -3,8 +3,7 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import { supabase, supabaseAdmin } from '@lib/supabase';
-import { SESSION_COOKIE_KEY } from '@lib/constants';
-import { resolveUserRbacServer } from '@lib/rbac-server';
+import { requireApiPermission } from '@lib/rbac-server';
 
 function jsonResponse(body: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -15,15 +14,17 @@ function jsonResponse(body: Record<string, unknown>, status = 200) {
 
 export const GET: APIRoute = async ({ cookies }) => {
   try {
-    const sessionUserId = cookies.get(SESSION_COOKIE_KEY)?.value;
-    if (!sessionUserId) {
-      return jsonResponse({ error: 'Sesión no autenticada.' }, 401);
-    }
-
-    const rbac = await resolveUserRbacServer(sessionUserId);
-    if (!rbac.authenticated) {
-      return jsonResponse({ error: 'Sesión inválida o expirada.' }, 401);
-    }
+    const guard = await requireApiPermission(
+      cookies,
+      [
+        { module: 'dependencias', action: 'ver' },
+        { module: 'subir_peticion', action: 'ver' },
+        { module: 'peticiones', action: 'ver' },
+        { module: 'archivos', action: 'ver' },
+      ],
+      'No cuenta con permisos para consultar el catálogo de dependencias.'
+    );
+    if (!guard.ok) return guard.response;
 
     const db = (supabaseAdmin || supabase) as any;
     const { data, error } = await db

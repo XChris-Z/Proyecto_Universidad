@@ -7,6 +7,7 @@ import { logSystemActivity } from '@lib/audit';
 import { enviarCorreoRechazoAporteDependencia, resolvePublicBaseUrl } from '@lib/email';
 import { getDeterministicPin } from '@lib/security';
 import { resolveSessionActor } from '@lib/request-actor';
+import { requireApiPermission } from '@lib/rbac-server';
 import {
   addApprovedAnexoMarker,
   removeApprovedAnexoMarker,
@@ -26,6 +27,16 @@ function extractPinFromObs(obs?: string | null): string | null {
 
 export const POST: APIRoute = async ({ request, url, clientAddress, cookies }) => {
   try {
+    const guard = await requireApiPermission(
+      cookies,
+      [
+        { module: 'archivos', action: 'aprobar_rechazar' },
+        { module: 'archivos', action: 'editar' },
+      ],
+      'No cuenta con permisos para aprobar o devolver aportes documentales.'
+    );
+    if (!guard.ok) return guard.response;
+
     const db = (supabaseAdmin || supabase) as any;
     const body = await request.json().catch(() => ({}));
     const accion = String(body.accion || '').trim().toLowerCase();

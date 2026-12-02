@@ -5,12 +5,23 @@ import type { APIRoute } from 'astro';
 import { supabase, supabaseAdmin } from '@lib/supabase';
 import { logSystemActivity } from '@lib/audit';
 import { resolveSessionActor } from '@lib/request-actor';
+import { requireApiPermission } from '@lib/rbac-server';
 import { eliminarCarpetaRadicadoDeDrive } from '@lib/google-drive';
 
 const db: any = supabaseAdmin || supabase;
 
 async function procesarEliminacion(request: Request, clientAddress: string | undefined, cookies: any) {
   try {
+    const guard = await requireApiPermission(
+      cookies,
+      [
+        { module: 'peticiones', action: 'eliminar' },
+        { module: 'archivos', action: 'eliminar' },
+      ],
+      'No cuenta con permisos para eliminar radicados del sistema.'
+    );
+    if (!guard.ok) return guard.response;
+
     let body: any = {};
     try {
       body = await request.json();

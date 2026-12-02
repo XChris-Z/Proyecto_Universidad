@@ -13,9 +13,21 @@ import { getDeterministicPin, generatePin6 } from '@lib/security';
 import { sanitizeRevisionTokens } from '@lib/revision-meta';
 import { logSystemActivity } from '@lib/audit';
 import { resolveSessionActor } from '@lib/request-actor';
+import { requireApiPermission } from '@lib/rbac-server';
 
 export const POST: APIRoute = async ({ request, url, clientAddress, cookies }) => {
   try {
+    const guard = await requireApiPermission(
+      cookies,
+      [
+        { module: 'peticiones', action: 'editar' },
+        { module: 'archivos', action: 'editar' },
+        { module: 'subir_peticion', action: 'crear' },
+      ],
+      'No cuenta con permisos para enviar notificaciones de expedientes.'
+    );
+    if (!guard.ok) return guard.response;
+
     const body = await request.json().catch(() => ({}));
     const peticionIdRaw = String(body.peticion_id || body.peticionId || '').trim();
     const radicadoRaw = String(body.radicado || body.numero_radicado || '').trim();

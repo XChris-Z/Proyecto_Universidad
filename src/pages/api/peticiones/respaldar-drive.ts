@@ -5,6 +5,7 @@ import type { APIRoute } from 'astro';
 import { supabase, supabaseAdmin } from '@lib/supabase';
 import { logSystemActivity } from '@lib/audit';
 import { resolveSessionActor } from '@lib/request-actor';
+import { requireApiPermission } from '@lib/rbac-server';
 import {
   isGoogleDriveConfigured,
   respaldarExpedienteLimpioEnDrive,
@@ -12,6 +13,18 @@ import {
 
 export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
   try {
+    const guard = await requireApiPermission(
+      cookies,
+      [
+        { module: 'archivos', action: 'respaldar_drive' },
+        { module: 'archivos', action: 'editar' },
+        { module: 'peticiones', action: 'editar' },
+        { module: 'subir_peticion', action: 'crear' },
+      ],
+      'No cuenta con permisos para respaldar expedientes en Google Drive.'
+    );
+    if (!guard.ok) return guard.response;
+
     const body = await request.json().catch(() => ({}));
     const url = new URL(request.url);
     const rawId =

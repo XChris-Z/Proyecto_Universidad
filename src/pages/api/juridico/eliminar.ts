@@ -5,9 +5,17 @@ import type { APIRoute } from 'astro';
 import { supabase, supabaseAdmin } from '@lib/supabase';
 import { logSystemActivity } from '@lib/audit';
 import { resolveSessionActor } from '@lib/request-actor';
+import { requireApiPermission } from '@lib/rbac-server';
 
 export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
   try {
+    const guard = await requireApiPermission(
+      cookies,
+      { module: 'asuntos_juridicos', action: 'eliminar' },
+      'No cuenta con permisos para eliminar registros en Asuntos Jurídicos.'
+    );
+    if (!guard.ok) return guard.response;
+
     const body = await request.json();
     const tipo = body.tipo; // 'carpeta' | 'documento'
     const id = body.id;

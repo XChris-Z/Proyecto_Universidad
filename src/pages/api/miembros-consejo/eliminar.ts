@@ -3,9 +3,17 @@ import type { APIRoute } from 'astro';
 import { supabase, supabaseAdmin } from '@lib/supabase';
 import { logSystemActivity } from '@lib/audit';
 import { resolveSessionActor } from '@lib/request-actor';
+import { requireApiPermission } from '@lib/rbac-server';
 
 export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
   try {
+    const guard = await requireApiPermission(
+      cookies,
+      { module: 'miembros_consejo', action: 'eliminar' },
+      'No cuenta con permisos para eliminar registros de Miembros de Consejo.'
+    );
+    if (!guard.ok) return guard.response;
+
     const body = await request.json();
     const { id } = body;
 

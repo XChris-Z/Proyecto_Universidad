@@ -5,12 +5,23 @@ import type { APIRoute } from 'astro';
 import { supabase, supabaseAdmin } from '@lib/supabase';
 import { logSystemActivity } from '@lib/audit';
 import { resolveSessionActor } from '@lib/request-actor';
+import { requireApiPermission } from '@lib/rbac-server';
 import { extractText } from 'unpdf';
 // @ts-ignore
 import mammoth from 'mammoth';
 
 export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
   try {
+    const guard = await requireApiPermission(
+      cookies,
+      [
+        { module: 'asuntos_juridicos', action: 'subir_documentos' },
+        { module: 'asuntos_juridicos', action: 'crear_carpetas' },
+      ],
+      'No cuenta con permisos para subir documentos en Asuntos Jurídicos.'
+    );
+    if (!guard.ok) return guard.response;
+
     const formData = await request.formData();
     const file = formData.get('file') as File | null;
     const categoriaRaiz = String(formData.get('categoria_raiz') || '').trim();

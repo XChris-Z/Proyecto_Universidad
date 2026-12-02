@@ -5,9 +5,20 @@ import type { APIRoute } from 'astro';
 import { supabase, supabaseAdmin } from '@lib/supabase';
 import { logSystemActivity } from '@lib/audit';
 import { resolveSessionActor } from '@lib/request-actor';
+import { requireApiPermission } from '@lib/rbac-server';
 
 export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
   try {
+    const guard = await requireApiPermission(
+      cookies,
+      [
+        { module: 'asuntos_juridicos', action: 'crear_carpetas' },
+        { module: 'asuntos_juridicos', action: 'editar' },
+      ],
+      'No cuenta con permisos para crear carpetas en Asuntos Jurídicos.'
+    );
+    if (!guard.ok) return guard.response;
+
     const body = await request.json();
     const categoriaRaiz = String(body.categoria_raiz || '').trim();
     const parentId = body.parent_id ? String(body.parent_id) : null;

@@ -6,6 +6,7 @@ import { supabase, supabaseAdmin } from '@lib/supabase';
 import { logSystemActivity } from '@lib/audit';
 import { separarRespuestaMeta } from '@lib/subcarpetas';
 import { resolveSessionActor } from '@lib/request-actor';
+import { requireApiPermission } from '@lib/rbac-server';
 import {
   isGoogleDriveConfigured,
   sincronizarRespuestaFinalEnDrive,
@@ -15,6 +16,16 @@ const db: any = supabaseAdmin || supabase;
 
 export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
   try {
+    const guard = await requireApiPermission(
+      cookies,
+      [
+        { module: 'archivos', action: 'editar' },
+        { module: 'peticiones', action: 'editar' },
+      ],
+      'No cuenta con permisos para subir la respuesta oficial de expedientes.'
+    );
+    if (!guard.ok) return guard.response;
+
     const contentType = request.headers.get('content-type') || '';
     let peticionId = '';
     let fileName = '';

@@ -89,6 +89,18 @@ export const onRequest = defineMiddleware(async ({ url, cookies, redirect }, nex
 
   // Resolver RBAC SSR para control de acceso estricto en vistas y endpoints admin
   const rbac = await resolveUserRbacServer(session.value);
+  if (!rbac.authenticated) {
+    if (pathname.startsWith('/api/')) {
+      return applySecurityHeaders(
+        new Response(JSON.stringify({ success: false, error: 'Sesión inválida o cuenta suspendida' }), {
+          status: 401,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+        true
+      );
+    }
+    return applySecurityHeaders(redirect('/login'), false);
+  }
 
   if (pathname.startsWith('/api/')) {
     if (pathname.startsWith('/api/admin/')) {

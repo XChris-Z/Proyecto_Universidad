@@ -10,6 +10,7 @@ import {
 } from '@lib/email';
 import { logSystemActivity } from '@lib/audit';
 import { getDeterministicPin } from '@lib/security';
+import { requireApiPermission } from '@lib/rbac-server';
 import {
   separarRespuestaMeta,
   filtrarSubcarpetasValidas,
@@ -449,8 +450,18 @@ async function runReminderSweep(
   };
 }
 
-export const POST: APIRoute = async ({ request, url, clientAddress }) => {
+export const POST: APIRoute = async ({ request, url, clientAddress, cookies }) => {
   try {
+    const guard = await requireApiPermission(
+      cookies,
+      [
+        { module: 'peticiones', action: 'ver' },
+        { module: 'archivos', action: 'ver' },
+      ],
+      'No cuenta con permisos para ejecutar recordatorios de dependencias.'
+    );
+    if (!guard.ok) return guard.response;
+
     const publicBaseUrl = resolvePublicBaseUrl(request, url);
     if (!activeRunPromise) {
       activeRunPromise = runReminderSweep(publicBaseUrl, { request, clientAddress }).finally(() => {

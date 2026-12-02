@@ -3,6 +3,7 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import { supabase, supabaseAdmin } from '@lib/supabase';
+import { requireApiPermission } from '@lib/rbac-server';
 
 const CATEGORIA_LABELS: Record<string, string> = {
   conceptos_internos: 'Conceptos Internos',
@@ -65,8 +66,15 @@ function generateSnippet(text: string, query: string, maxLen = 160): { snippet: 
   return { snippet, hasMatch: Boolean(match) };
 }
 
-export const GET: APIRoute = async ({ url }) => {
+export const GET: APIRoute = async ({ url, cookies }) => {
   try {
+    const guard = await requireApiPermission(
+      cookies,
+      { module: 'asuntos_juridicos', action: 'ver' },
+      'No cuenta con permisos para consultar Asuntos Jurídicos.'
+    );
+    if (!guard.ok) return guard.response;
+
     const q = (url.searchParams.get('q') || '').trim();
     const categoria = (url.searchParams.get('categoria') || 'todas').trim();
     const anio = (url.searchParams.get('anio') || 'todos').trim();

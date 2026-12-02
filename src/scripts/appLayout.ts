@@ -457,7 +457,13 @@ export function initAppLayout() {
       return;
     }
 
-    const canManage = hasModulePermission(rbacUser.effectivePermissions, mod.id, 'gestionar', false);
+    const hasGranularWrite = Array.isArray(mod.acciones)
+      ? mod.acciones.some(
+          (act) => act.id !== 'ver' && hasModulePermission(rbacUser.effectivePermissions, mod.id, act.id, false)
+        )
+      : false;
+    const canManage =
+      hasGranularWrite || hasModulePermission(rbacUser.effectivePermissions, mod.id, 'gestionar', false);
     if (canManage) {
       document.body.removeAttribute('data-sgd-readonly');
       return;

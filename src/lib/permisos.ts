@@ -21,6 +21,7 @@ export interface ModuloSistemaDef {
   icon: string;
   acciones: ModuloAccionDef[];
   isSensitive?: boolean;
+  showInSidebar?: boolean;
 }
 
 export const GRUPOS_MODULOS = [
@@ -111,6 +112,21 @@ export const MODULOS_SISTEMA: ModuloSistemaDef[] = [
       { id: 'editar', label: 'Gestionar Eventos y Plazos', desc: 'Crear, reprogramar o modificar citas y vencimientos.' },
     ],
   },
+  {
+    id: 'dependencias',
+    label: 'Catálogo de Dependencias',
+    href: '/dependencias',
+    sidebarId: 'nav-dependencias',
+    groupKey: 'operativo',
+    groupLabel: 'Gestión Operativa y Expedientes',
+    description: 'Catálogo jerárquico de oficinas y asignación única de correos institucionales pendientes en Subir Petición.',
+    icon: 'M3 21h18M3 7v14M21 7v14M6 7V3h12v4M10 11v2M14 11v2M10 16v2M14 16v2',
+    showInSidebar: false,
+    acciones: [
+      { id: 'ver', label: 'Consultar Dependencias', desc: 'Leer el catálogo oficial de dependencias y macrounidades en radicación.' },
+      { id: 'completar_correo', label: 'Completar Correos Pendientes', desc: 'Registrar correo oficial único para dependencias con correo pendiente.' },
+    ],
+  },
 
   // ─────────────────────────────────────────────────────────────
   // 2. Gobernanza, Consejos y Jurídico
@@ -146,6 +162,7 @@ export const MODULOS_SISTEMA: ModuloSistemaDef[] = [
       { id: 'crear', label: 'Registrar Miembros', desc: 'Añadir nuevos consejeros con periodo de vigencia y estamento.' },
       { id: 'editar', label: 'Editar Miembros', desc: 'Modificar datos de contacto, representaciones y fechas de posesión.' },
       { id: 'registrar_cambio', label: 'Registrar Actas de Cambio', desc: 'Gestionar reemplazos, renuncias o relevos con acta de posesión.' },
+      { id: 'exportar', label: 'Exportar a Excel', desc: 'Descargar reportes e históricos oficiales de Miembros de Consejo en formato Excel.' },
       { id: 'eliminar', label: 'Eliminar Integrantes', desc: 'Eliminar registros erróneos de consejeros.' },
     ],
   },
@@ -156,7 +173,7 @@ export const MODULOS_SISTEMA: ModuloSistemaDef[] = [
     sidebarId: 'nav-juridicos',
     groupKey: 'gobernanza',
     groupLabel: 'Gobernanza, Consejos y Jurídico',
-    description: 'Explorador recursivo de Conceptos Internos, Litigios y Auditoría de Entes de Control + búsqueda profunda.',
+    description: 'Explorador recursivo de Conceptos Internos, Conceptos Externos, Litigios y Auditoría de Entes de Control + búsqueda profunda.',
     icon: 'M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3',
     acciones: [
       { id: 'ver', label: 'Ver Explorador Jurídico', desc: 'Navegar y consultar conceptos, litigios y actuaciones de control.' },
@@ -193,7 +210,7 @@ export const MODULOS_SISTEMA: ModuloSistemaDef[] = [
     sidebarId: 'nav-programas',
     groupKey: 'academica',
     groupLabel: 'Gestión Académica e Institucional',
-    description: 'Historial, registros calificados, radicados SACES / MEN y acreditación CNA.',
+    description: 'Historial, registros calificados, radicados SACES / MEN, acreditación CNA y múltiples soportes documentales.',
     icon: 'M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222',
     acciones: [
       { id: 'ver', label: 'Ver Programas Académicos', desc: 'Consultar el estado de registros y documentación curricular.' },
@@ -295,6 +312,8 @@ export const MODULE_ALIASES: Record<string, string> = {
   planeacion_csu: 'planeacion_csu',
   relacionamiento: 'relacionamiento_institucional',
   relacionamiento_institucional: 'relacionamiento_institucional',
+  convenios: 'relacionamiento_institucional',
+  dependencias: 'dependencias',
   usuarios: 'usuarios',
   auditoria: 'auditoria',
   dashboard: 'dashboard',
@@ -304,14 +323,15 @@ export const MODULE_ALIASES: Record<string, string> = {
 
 export const REVERSE_MODULE_ALIASES: Record<string, string[]> = {
   subir_peticion: ['subir', 'subir-peticion'],
-  agenda_vencimientos: ['calendario'],
+  agenda_vencimientos: ['calendario', 'agenda'],
+  dependencias: ['dependencias'],
   cuerpos_colegiados: ['normas', 'cuerpos-colegiados'],
   miembros_consejo: ['miembros-consejo'],
   asuntos_juridicos: ['juridicos', 'asuntos-juridicos'],
   fase_juzgamiento: ['juzgamiento'],
   programas_academicos: ['programas'],
   planeacion_csu: ['planeacion'],
-  relacionamiento_institucional: ['relacionamiento'],
+  relacionamiento_institucional: ['relacionamiento', 'convenios'],
   usuarios: ['admin/usuarios', 'usuarios'],
   auditoria: ['auditoria'],
   dashboard: ['dashboard'],
@@ -359,6 +379,8 @@ export const DEFAULT_FUNCIONARIO_PERMISSIONS: string[] = [
   'subir.ver',
   'agenda_vencimientos.ver',
   'calendario.ver',
+  'dependencias.ver',
+  'dependencias.completar_correo',
 ];
 
 export const SYSTEM_ROLES: SystemRole[] = [
@@ -656,6 +678,11 @@ export function filterNonEscalatedPermissions(actor: any, requestedPerms: string
 /** Resolver qué módulo del catálogo corresponde a una ruta URL */
 export function getModuleByPath(pathname: string): ModuloSistemaDef | null {
   const cleanPath = (pathname || '/').replace(/\/+$/, '') || '/';
+
+  if (cleanPath === '/peticiones/portal-carga' || cleanPath.startsWith('/peticiones/portal-carga/')) {
+    return null;
+  }
+
   const sorted = [...MODULOS_SISTEMA].sort((a, b) => b.href.length - a.href.length);
   for (const mod of sorted) {
     if (cleanPath === mod.href || cleanPath.startsWith(`${mod.href}/`)) {
@@ -664,10 +691,13 @@ export function getModuleByPath(pathname: string): ModuloSistemaDef | null {
   }
 
   // Comprobar alias históricos
+  if (cleanPath === '/subir-peticion' || cleanPath.startsWith('/subir-peticion/')) {
+    return MODULOS_SISTEMA.find((m) => m.id === 'subir_peticion') || null;
+  }
   if (cleanPath === '/calendario' || cleanPath.startsWith('/calendario/')) {
     return MODULOS_SISTEMA.find((m) => m.id === 'agenda_vencimientos') || null;
   }
-  if (cleanPath === '/normas' || cleanPath.startsWith('/normas/')) {
+  if (cleanPath === '/normas' || cleanPath.startsWith('/normas/') || cleanPath === '/cuerpos-colegiados') {
     return MODULOS_SISTEMA.find((m) => m.id === 'cuerpos_colegiados') || null;
   }
   if (cleanPath === '/juridicos' || cleanPath.startsWith('/juridicos/')) {

@@ -12,6 +12,7 @@ import {
   sanitizeAuditDisplayIp,
 } from '@lib/audit';
 import { resolveSessionActor } from '@lib/request-actor';
+import { requireApiPermission } from '@lib/rbac-server';
 
 function resolveExportActorName(rawName?: string | null): string {
   const cleaned = normalizeAuditActor({ name: rawName }).name.trim();
@@ -28,6 +29,16 @@ function resolveExportActorName(rawName?: string | null): string {
 
 export const GET: APIRoute = async ({ url, cookies }) => {
   try {
+    const guard = await requireApiPermission(
+      cookies,
+      [
+        { module: 'auditoria', action: 'exportar' },
+        { module: 'auditoria', action: 'ver' },
+      ],
+      'No cuenta con permisos en Auditoría y Trazabilidad para exportar registros.'
+    );
+    if (!guard.ok) return guard.response;
+
     const actor = await resolveSessionActor(cookies);
     const filterAction = (url.searchParams.get('action') || 'ALL').trim().toUpperCase();
     const filterSeverity = (url.searchParams.get('severity') || 'ALL').trim().toUpperCase();

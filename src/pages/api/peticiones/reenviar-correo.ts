@@ -13,9 +13,21 @@ import { logSystemActivity } from '@lib/audit';
 import { getDeterministicPin } from '@lib/security';
 import { resolveSessionActor } from '@lib/request-actor';
 import { sanitizeRevisionTokens } from '@lib/revision-meta';
+import { requireApiPermission } from '@lib/rbac-server';
 
 export const POST: APIRoute = async ({ request, url, clientAddress, cookies }) => {
   try {
+    const guard = await requireApiPermission(
+      cookies,
+      [
+        { module: 'peticiones', action: 'editar' },
+        { module: 'archivos', action: 'editar' },
+        { module: 'subir_peticion', action: 'crear' },
+      ],
+      'No cuenta con permisos para reenviar notificaciones a dependencias.'
+    );
+    if (!guard.ok) return guard.response;
+
     const body = await request.json().catch(() => ({}));
     const id = body.id || body.peticion_id;
 

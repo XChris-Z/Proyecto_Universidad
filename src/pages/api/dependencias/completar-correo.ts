@@ -3,8 +3,7 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import { supabase, supabaseAdmin } from '@lib/supabase';
-import { SESSION_COOKIE_KEY } from '@lib/constants';
-import { resolveUserRbacServer } from '@lib/rbac-server';
+import { requireApiPermission } from '@lib/rbac-server';
 import { logSystemActivity } from '@lib/audit';
 import { extractClientIp, resolveSessionActor } from '@lib/request-actor';
 
@@ -19,15 +18,17 @@ function jsonResponse(body: Record<string, unknown>, status = 200) {
 
 export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
   try {
-    const sessionUserId = cookies.get(SESSION_COOKIE_KEY)?.value;
-    if (!sessionUserId) {
-      return jsonResponse({ error: 'Sesión no autenticada.' }, 401);
-    }
-
-    const rbac = await resolveUserRbacServer(sessionUserId);
-    if (!rbac.authenticated) {
-      return jsonResponse({ error: 'Sesión inválida o expirada.' }, 401);
-    }
+    const guard = await requireApiPermission(
+      cookies,
+      [
+        { module: 'dependencias', action: 'completar_correo' },
+        { module: 'dependencias', action: 'editar' },
+        { module: 'subir_peticion', action: 'crear' },
+        { module: 'subir_peticion', action: 'ver' },
+      ],
+      'No cuenta con permisos para asignar correos en el catálogo de dependencias.'
+    );
+    if (!guard.ok) return guard.response;
 
     const body = await request.json().catch(() => ({}));
     const depId = Number(body?.id);

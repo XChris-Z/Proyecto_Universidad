@@ -3,9 +3,13 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import { logSystemActivity } from '@lib/audit';
+import { requireApiPermission } from '@lib/rbac-server';
 
 export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
   try {
+    const guard = await requireApiPermission(cookies, []);
+    if (!guard.ok) return guard.response;
+
     const body = await request.json().catch(() => ({}));
     if (!body?.action || !body?.entity) {
       return new Response(
@@ -15,7 +19,11 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
     }
 
     const entry = await logSystemActivity({
-      actor: body.actor || { id: '', name: '', role: '' },
+      actor: {
+        id: guard.rbac.userId,
+        name: guard.rbac.fullName,
+        role: guard.rbac.roleName,
+      },
       action: String(body.action),
       actionType: body.actionType || 'GESTION',
       entity: String(body.entity),

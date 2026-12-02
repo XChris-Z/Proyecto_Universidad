@@ -4,69 +4,39 @@ export const prerender = false;
 import type { APIRoute } from 'astro';
 import { supabaseAdmin, supabase } from '@lib/supabase';
 import { logSystemActivity, computeHumanDiff } from '@lib/audit';
-import { resolveSessionActor } from '@lib/request-actor';
+import { extractClientIp, resolveSessionActor } from '@lib/request-actor';
 import {
-  tienePermiso,
-  isAdminRoleCode,
-  getRoleDisplayName,
-  normalizePermissionsList,
   DEFAULT_FUNCIONARIO_PERMISSIONS,
+  filterNonEscalatedPermissions,
+  getRoleDisplayName,
+  isAdminRoleCode,
+  normalizePermissionsList,
 } from '@lib/permisos';
+import {
+  ensureCatalogPermissionsInDb,
+  loadRbacState,
+  persistRbacSnapshot,
+  requireApiPermission,
+} from '@lib/rbac-server';
 
 const db: any = supabaseAdmin || supabase;
 
-const RBAC_SETTINGS_KEY = 'system_rbac_state';
-
-async function loadRbacState(): Promise<any> {
-  try {
-    const { data } = await db
-      .from('system_settings')
-      .select('value')
-      .eq('key', RBAC_SETTINGS_KEY)
-      .maybeSingle();
-
-    if (data?.value && typeof data.value === 'object') {
-      return data.value;
-    }
-  } catch (err) {
-    console.warn('[RBAC State Load Warning]:', err);
-  }
-  return {
-    roles: [],
-    userPermissionsOverride: {},
-    userCustomRoles: {},
-  };
-}
-
-async function saveRbacState(state: any, actor: any) {
-  try {
-    state.updatedAt = new Date().toISOString();
-    state.updatedBy = actor.id || actor.name || 'system';
-
-    await db.from('system_settings').upsert({
-      key: RBAC_SETTINGS_KEY,
-      value: state,
-      description: 'Estado sincronizado del catálogo de roles y permisos RBAC',
-      updated_at: new Date().toISOString(),
-    });
-  } catch (err) {
-    console.error('[RBAC State Save Error]:', err);
-  }
-}
-
 export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
   try {
-    // 1. Validar actor de sesión y permisos
-    const actor = await resolveSessionActor(cookies);
-    const callerIsAdmin = actor.role === 'admin' || actor.id === 'usr-root' || isAdminRoleCode(actor.role);
-    const canEditUsers = callerIsAdmin || tienePermiso(actor, 'usuarios', 'editar');
-
-    if (!canEditUsers) {
-      return new Response(
-        JSON.stringify({ success: false, error: 'No tienes permisos para modificar funcionarios.' }),
-        { status: 403, headers: { 'Content-Type': 'application/json' } }
-      );
+    // 1. Validar sesión, estado activo y permisos reales RBAC
+    const guard = await requireApiPermission(
+      cookies,
+      { module: 'usuarios', action: 'editar' },
+      'No tienes permisos para modificar funcionarios.'
+    );
+    if (!guard.ok) {
+      return guard.response;
     }
+
+    const currentRbac = guard.rbac;
+    const callerIsAdmin = currentRbac.isAdmin;
+    const actor = await resolveSessionActor(cookies);
+    const clientIp = extractClientIp(request, clientAddress);
 
     const body = await request.json();
     const targetUserId = String(body.userId || '').trim();
@@ -86,15 +56,22 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
       );
     }
 
-    // 2. Consultar perfil actual antes de actualizar
-    const { data: previousProfile } = await db
-      .from('profiles')
-      .select('*')
-      .eq('id', targetUserId)
-      .maybeSingle();
+    // 2. Consultar perfil y estado actual antes de actualizar
+    const [{ data: previousProfile }, { data: previousUserRow }] = await Promise.all([
+      db.from('profiles').select('*').eq('id', targetUserId).maybeSingle(),
+      db.from('users').select('*').eq('id', targetUserId).maybeSingle(),
+    ]);
 
-    const previousRoleCode = previousProfile?.role || 'funcionario';
-    const targetIsAdmin = targetUserId === 'usr-root' || isAdminRoleCode(previousRoleCode);
+    const state = await loadRbacState();
+    const prevCustomRole =
+      state.userCustomRoles?.[targetUserId] ||
+      previousUserRow?.role_id ||
+      previousProfile?.role ||
+      'funcionario';
+    const targetIsAdmin =
+      targetUserId === 'usr-root' ||
+      isAdminRoleCode(previousProfile?.role) ||
+      isAdminRoleCode(prevCustomRole);
 
     // Candado anti-escalamiento: un no-admin no puede modificar a un Administrador
     if (targetIsAdmin && !callerIsAdmin) {
@@ -113,23 +90,19 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
       );
     }
 
-    const state = await loadRbacState();
-    const roleObj = state.roles?.find((r: any) => r.id === selectedRoleId || r.code === selectedRoleId);
-    const finalRoleName = roleObj?.name || (isAssigningAdmin ? 'Administrador' : 'Funcionario');
-
+    // El usuario root principal siempre conserva rol Administrador y estado activo
     const willBeAdmin = targetUserId === 'usr-root' || isAssigningAdmin;
+    const roleObj = state.roles?.find((r: any) => r.id === selectedRoleId || r.code === selectedRoleId);
+    const finalRoleName = willBeAdmin ? 'Administrador' : (roleObj?.name || getRoleDisplayName(selectedRoleId, state.roles));
     const baseDbRole = willBeAdmin ? 'admin' : 'funcionario';
     const nowIso = new Date().toISOString();
 
     const updateProfilePayload: Record<string, any> = {
       full_name: newName,
       role: baseDbRole,
-      cargo: newCargo,
+      cargo: newSubtitulo ? `${newCargo} · ${newSubtitulo}` : newCargo,
       updated_at: nowIso,
     };
-
-    if (newSubtitulo) updateProfilePayload.subtitulo = newSubtitulo;
-    if (newEstado) updateProfilePayload.is_active = newEstado === 'activo';
 
     // 3. Si el correo cambió y el operador es Administrador, sincronizar Auth + DB
     let emailChanged = false;
@@ -187,34 +160,41 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
       );
     }
 
-    // Intentar sincronizar tabla users si existe
+    const nextIsActive = targetUserId === 'usr-root' ? true : newEstado !== 'inactivo';
+    const finalRoleId = willBeAdmin ? 'admin' : (roleObj?.id || selectedRoleId || 'funcionario');
+
+    // Sincronizar tabla users (is_active y rol institucional)
     try {
       await db
         .from('users')
         .update({
           name: newName,
-          role_id: selectedRoleId,
+          role_id: finalRoleId,
           role_title: finalRoleName,
+          is_active: nextIsActive,
           ...(emailChanged ? { email: newEmail } : {}),
           updated_at: nowIso,
         })
         .eq('id', targetUserId);
     } catch {}
 
-    // 6. Actualizar asignación de rol en RBAC snapshot
+    // 6. Actualizar asignación de rol en snapshot autoritativo RBAC
     if (!state.userCustomRoles) state.userCustomRoles = {};
-    const finalRoleId = willBeAdmin ? 'admin' : selectedRoleId;
     state.userCustomRoles[targetUserId] = finalRoleId;
+    if (oldEmail) state.userCustomRoles[oldEmail] = finalRoleId;
     if (newEmail) state.userCustomRoles[newEmail] = finalRoleId;
 
     // Si cambió de rol y se marcó aplicar plantilla de permisos del nuevo rol
     if (applyRolePermissions && !willBeAdmin && roleObj) {
       if (!state.userPermissionsOverride) state.userPermissionsOverride = {};
       const rawRolePerms = roleObj.permissions || DEFAULT_FUNCIONARIO_PERMISSIONS;
-      const templatePerms = normalizePermissionsList(rawRolePerms);
+      const filteredPerms = filterNonEscalatedPermissions(currentRbac, rawRolePerms);
+      const templatePerms = normalizePermissionsList(filteredPerms);
       state.userPermissionsOverride[targetUserId] = templatePerms;
+      if (oldEmail) state.userPermissionsOverride[oldEmail] = templatePerms;
       if (newEmail) state.userPermissionsOverride[newEmail] = templatePerms;
 
+      await ensureCatalogPermissionsInDb();
       try {
         await db.from('user_permissions').delete().eq('user_id', targetUserId);
         if (templatePerms.length > 0) {
@@ -231,23 +211,29 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
       } catch {}
     }
 
-    await saveRbacState(state, actor);
+    const snapRes = await persistRbacSnapshot(state, actor, clientIp);
+    if (!snapRes.ok) {
+      return new Response(
+        JSON.stringify({ success: false, error: snapRes.error || 'No se pudo persistir estado RBAC.' }),
+        { status: 500, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
 
     // 7. Auditoría con Human Diff
     const beforeComparable: Record<string, any> = {
       nombre: previousProfile?.full_name || '',
       correo: oldEmail,
-      rol: getRoleDisplayName(previousRoleCode, state.roles),
+      rol: getRoleDisplayName(prevCustomRole, state.roles),
       dependencia: previousProfile?.cargo || '',
-      estado: previousProfile?.is_active === false ? 'Inactivo / Suspendido' : 'Activo',
+      estado: previousUserRow?.is_active === false ? 'Inactivo / Suspendido' : 'Activo',
     };
 
     const afterComparable: Record<string, any> = {
       nombre: newName,
       correo: emailChanged ? newEmail : oldEmail,
       rol: finalRoleName,
-      dependencia: newCargo,
-      estado: newEstado === 'inactivo' ? 'Inactivo / Suspendido' : 'Activo',
+      dependencia: updateProfilePayload.cargo,
+      estado: nextIsActive ? 'Activo' : 'Inactivo / Suspendido',
     };
 
     const fieldLabels: Record<string, string> = {
