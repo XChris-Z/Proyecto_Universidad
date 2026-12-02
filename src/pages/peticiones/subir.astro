@@ -347,82 +347,6 @@ import AppLayout from '@layouts/AppLayout.astro';
           </div>
         </div>
 
-        <!-- Panel Mini-Constructor por Numerales -->
-        <div id="panel-numeral-builder" class="numeral-builder-panel" style="display: none;">
-          <div class="numeral-builder-header">
-            <div style="display: flex; align-items: center; gap: 10px;">
-              <div class="numeral-builder-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-              </div>
-              <div>
-                <h4 style="margin: 0; font-size: 0.95rem; font-weight: 800; color: #00594E;">Generar Subcarpetas</h4>
-                <p style="margin: 2px 0 0; font-size: 0.74rem; color: #475569;">Cree múltiples subcarpetas en serie (ej. 1A, 1B, 1C o 2B, 3C) con rangos o literales.</p>
-              </div>
-            </div>
-            <button type="button" id="btn-close-numeral-builder" class="numeral-builder-close-btn" title="Cerrar constructor">&times;</button>
-          </div>
-
-          <!-- Selector de Separador -->
-          <div class="numeral-builder-format-row">
-            <label class="numeral-field-label">Formato de unión numeral-letra:</label>
-            <div class="numeral-format-options">
-              <label class="numeral-radio-label">
-                <input type="radio" name="numeral-sep" value="" checked class="numeral-sep-radio" />
-                <span>Sin espacio (ej. <strong>1A</strong>)</span>
-              </label>
-              <label class="numeral-radio-label">
-                <input type="radio" name="numeral-sep" value="-" class="numeral-sep-radio" />
-                <span>Guion (ej. <strong>1-A</strong>)</span>
-              </label>
-              <label class="numeral-radio-label">
-                <input type="radio" name="numeral-sep" value="." class="numeral-sep-radio" />
-                <span>Punto (ej. <strong>1.A</strong>)</span>
-              </label>
-            </div>
-          </div>
-
-          <!-- Filas dinámicas de Numerales -->
-          <div id="numeral-rows-container" style="display: flex; flex-direction: column; gap: 10px;">
-            <!-- Se generan vía JS -->
-          </div>
-
-          <!-- Botón agregar otra serie / numeral -->
-          <div style="display: flex; justify-content: flex-start; margin-top: 4px;">
-            <button type="button" id="btn-add-numeral-row" class="btn-add-numeral-row">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
-              <span>Agregar Otra Serie / Numeral</span>
-            </button>
-          </div>
-
-          <!-- Caja de Previsualización en Tiempo Real -->
-          <div class="numeral-preview-box">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-              <span style="font-size: 0.73rem; font-weight: 800; text-transform: uppercase; color: #00594E;">Vista Previa en Tiempo Real:</span>
-              <span id="numeral-preview-count" style="font-size: 0.72rem; font-weight: 750; color: #786832; background: #F7F5EE; border: 1px solid #DBD2B0; padding: 2px 8px; border-radius: 999px;">0 subcarpetas a generar</span>
-            </div>
-            <div id="numeral-preview-chips" class="numeral-preview-chips">
-              <!-- Chips generados en vivo -->
-            </div>
-            <div id="numeral-builder-warning" style="display: none; margin-top: 8px; padding: 6px 12px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA;"></div>
-          </div>
-
-          <!-- Barra de Acciones del Constructor -->
-          <div class="numeral-builder-actions">
-            <label style="display: inline-flex; align-items: center; gap: 7px; font-size: 0.78rem; font-weight: 600; color: #374151; cursor: pointer; user-select: none;">
-              <input type="checkbox" id="numeral-replace-empty" checked style="accent-color: #00594E; width: 16px; height: 16px;" />
-              <span>Reemplazar subcarpetas vacías existentes</span>
-            </label>
-
-            <div style="display: flex; align-items: center; gap: 10px;">
-              <button type="button" id="btn-cancel-numeral-builder" class="btn-numeral-cancel">Cancelar</button>
-              <button type="button" id="btn-generate-subcarpetas" class="btn-numeral-generate" disabled>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 13l4 4L19 7"/></svg>
-                <span id="btn-generate-subcarpetas-text">Generar Subcarpetas</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
         <!-- Contenedor dinámico de subcarpetas -->
         <div id="subcarpetas-container" style="display: flex; flex-direction: column; gap: 16px;">
           <!-- Se inyecta dinámicamente con JavaScript -->
@@ -502,6 +426,88 @@ import AppLayout from '@layouts/AppLayout.astro';
         </div>
       </div>
     </div>
+
+  <!-- Modal: Constructor por Numerales (Generar Subcarpetas) -->
+  <div class="modal-backdrop numeral-modal-backdrop" id="panel-numeral-builder" style="display: none;">
+    <div class="numeral-builder-panel" role="dialog" aria-modal="true" aria-labelledby="numeral-modal-title">
+      <!-- Cabecera fija -->
+      <div class="numeral-builder-header">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div class="numeral-builder-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          </div>
+          <div>
+            <h4 id="numeral-modal-title" style="margin: 0; font-size: 1rem; font-weight: 800; color: #00594E;">Generar Subcarpetas</h4>
+            <p style="margin: 2px 0 0; font-size: 0.76rem; color: #475569;">Cree múltiples subcarpetas en serie (ej. 1A, 1B, 1C o 2B, 3C) con rangos o literales.</p>
+          </div>
+        </div>
+        <button type="button" id="btn-close-numeral-builder" class="numeral-builder-close-btn" title="Cerrar constructor" aria-label="Cerrar">&times;</button>
+      </div>
+
+      <!-- Cuerpo scrollable -->
+      <div class="numeral-builder-body pro-scroll-container">
+        <!-- Selector de Separador -->
+        <div class="numeral-builder-format-row">
+          <label class="numeral-field-label">Formato de unión numeral-letra:</label>
+          <div class="numeral-format-options">
+            <label class="numeral-radio-label">
+              <input type="radio" name="numeral-sep" value="" checked class="numeral-sep-radio" />
+              <span>Sin espacio (ej. <strong>1A</strong>)</span>
+            </label>
+            <label class="numeral-radio-label">
+              <input type="radio" name="numeral-sep" value="-" class="numeral-sep-radio" />
+              <span>Guion (ej. <strong>1-A</strong>)</span>
+            </label>
+            <label class="numeral-radio-label">
+              <input type="radio" name="numeral-sep" value="." class="numeral-sep-radio" />
+              <span>Punto (ej. <strong>1.A</strong>)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Filas dinámicas de Numerales -->
+        <div id="numeral-rows-container" style="display: flex; flex-direction: column; gap: 10px;">
+          <!-- Se generan vía JS -->
+        </div>
+
+        <!-- Botón agregar otra serie / numeral -->
+        <div style="display: flex; justify-content: flex-start;">
+          <button type="button" id="btn-add-numeral-row" class="btn-add-numeral-row">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Agregar Otra Serie / Numeral</span>
+          </button>
+        </div>
+
+        <!-- Caja de Previsualización en Tiempo Real -->
+        <div class="numeral-preview-box">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <span style="font-size: 0.73rem; font-weight: 800; text-transform: uppercase; color: #00594E;">Vista Previa en Tiempo Real:</span>
+            <span id="numeral-preview-count" style="font-size: 0.72rem; font-weight: 750; color: #786832; background: #F7F5EE; border: 1px solid #DBD2B0; padding: 2px 8px; border-radius: 999px;">0 subcarpetas a generar</span>
+          </div>
+          <div id="numeral-preview-chips" class="numeral-preview-chips">
+            <!-- Chips generados en vivo -->
+          </div>
+          <div id="numeral-builder-warning" style="display: none; margin-top: 8px; padding: 6px 12px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA;"></div>
+        </div>
+      </div>
+
+      <!-- Pie fijo -->
+      <div class="numeral-builder-actions">
+        <label style="display: inline-flex; align-items: center; gap: 7px; font-size: 0.78rem; font-weight: 600; color: #374151; cursor: pointer; user-select: none;">
+          <input type="checkbox" id="numeral-replace-empty" checked style="accent-color: #00594E; width: 16px; height: 16px;" />
+          <span>Reemplazar subcarpetas vacías existentes</span>
+        </label>
+
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <button type="button" id="btn-cancel-numeral-builder" class="btn-numeral-cancel">Cancelar</button>
+          <button type="button" id="btn-generate-subcarpetas" class="btn-numeral-generate" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 13l4 4L19 7"/></svg>
+            <span id="btn-generate-subcarpetas-text">Generar Subcarpetas</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal: Selector Jerárquico de Dependencias -->
   <div class="modal-backdrop dep-modal-backdrop" id="modal-select-dependencias" style="display: none;">
@@ -1688,24 +1694,57 @@ import AppLayout from '@layouts/AppLayout.astro';
       box-shadow: 0 3px 10px rgba(181, 161, 96, 0.22);
       transform: translateY(-1px);
     }
+    @keyframes numeralModalIn {
+      from {
+        opacity: 0;
+        transform: scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    .numeral-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9990;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(3px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
     .numeral-builder-panel {
+      width: min(860px, 95vw);
+      max-width: 860px;
+      max-height: 88vh;
       background: #FFFFFF;
-      border: 1.5px solid #DCE4E3;
-      border-left: 4px solid #00594E;
-      border-radius: 14px;
+      border-radius: 18px;
+      border: 1px solid #E2E8F0;
+      border-top: 4px solid #00594E;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.28);
+      animation: numeralModalIn 0.18s ease-out;
+    }
+    .numeral-builder-header {
+      flex-shrink: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #EEF2F5;
+      padding: 18px 22px;
+      background: #F8FAFC;
+    }
+    .numeral-builder-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
       padding: 18px 22px;
       display: flex;
       flex-direction: column;
       gap: 14px;
-      box-shadow: 0 10px 28px rgba(0, 89, 78, 0.07);
-      animation: subirCrossfade 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .numeral-builder-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #E6EBEB;
-      padding-bottom: 12px;
     }
     .numeral-builder-icon {
       width: 36px;
@@ -1735,6 +1774,7 @@ import AppLayout from '@layouts/AppLayout.astro';
       background: #FEE2E2;
     }
     .numeral-builder-format-row {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       gap: 14px;
@@ -1770,6 +1810,7 @@ import AppLayout from '@layouts/AppLayout.astro';
       accent-color: #00594E;
     }
     :global(.numeral-row-card) {
+      flex-shrink: 0;
       background: #F8FAFC;
       border: 1px solid #E2E8F0;
       border-radius: 10px;
@@ -1780,9 +1821,14 @@ import AppLayout from '@layouts/AppLayout.astro';
       align-items: center;
       transition: border-color 0.15s;
     }
-    @media (max-width: 900px) {
+    @media (max-width: 768px) {
       :global(.numeral-row-card) {
         grid-template-columns: 1fr 1fr;
+      }
+    }
+    @media (max-width: 520px) {
+      :global(.numeral-row-card) {
+        grid-template-columns: 1fr;
       }
     }
     :global(.numeral-row-card:hover) {
@@ -1834,6 +1880,7 @@ import AppLayout from '@layouts/AppLayout.astro';
       color: #94A3B8;
     }
     .numeral-preview-box {
+      flex-shrink: 0;
       background: #F7F5EE;
       border: 1.5px solid #DBD2B0;
       border-radius: 10px;
@@ -1914,11 +1961,13 @@ import AppLayout from '@layouts/AppLayout.astro';
       border-color: #FECACA;
     }
     .numeral-builder-actions {
+      flex-shrink: 0;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-top: 1px solid #E6EBEB;
-      padding-top: 14px;
+      border-top: 1px solid #EEF2F5;
+      padding: 14px 22px;
+      background: #F8FAFC;
       flex-wrap: wrap;
       gap: 12px;
     }
@@ -4163,20 +4212,38 @@ import AppLayout from '@layouts/AppLayout.astro';
       renderNumeralRows();
     });
 
-    // Alternar visibilidad del panel
+    // Alternar visibilidad del modal
     function toggleNumeralBuilderPanel(show?: boolean) {
       if (!panelNumeralBuilder) return;
       const willShow = typeof show === 'boolean' ? show : panelNumeralBuilder.style.display === 'none';
       panelNumeralBuilder.style.display = willShow ? 'flex' : 'none';
       if (willShow) {
         renderNumeralRows();
-        panelNumeralBuilder.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     }
 
-    btnToggleNumeralBuilder?.addEventListener('click', () => toggleNumeralBuilderPanel());
+    btnToggleNumeralBuilder?.addEventListener('click', () => toggleNumeralBuilderPanel(true));
     btnCloseNumeralBuilder?.addEventListener('click', () => toggleNumeralBuilderPanel(false));
     btnCancelNumeralBuilder?.addEventListener('click', () => toggleNumeralBuilderPanel(false));
+
+    panelNumeralBuilder?.addEventListener('click', (e) => {
+      if (e.target === panelNumeralBuilder) {
+        toggleNumeralBuilderPanel(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && panelNumeralBuilder && panelNumeralBuilder.style.display === 'flex') {
+        toggleNumeralBuilderPanel(false);
+      }
+    });
+
+    const isSubcarpetaVacia = (s: SubcarpetaItem): boolean => {
+      const noName = !(s.nombre || '').trim();
+      const noDesc = !(s.descripcion || '').trim();
+      const noDeps = !Array.isArray(s.selectedOffices) || s.selectedOffices.length === 0;
+      return noName && noDesc && noDeps;
+    };
 
     // Generar subcarpetas en subcarpetasState
     btnGenerateSubcarpetas?.addEventListener('click', () => {
@@ -4185,24 +4252,19 @@ import AppLayout from '@layouts/AppLayout.astro';
 
       syncCurrentInputsToState();
 
-      // Si reemplazar vacías está activo, descartar subcarpetas que no tengan nombre ni oficina
-      if (numeralReplaceEmpty && numeralReplaceEmpty.checked) {
-        subcarpetasState = subcarpetasState.filter((s) => {
-          const hasName = Boolean((s.nombre || '').trim());
-          const hasDesc = Boolean((s.descripcion || '').trim());
-          const hasOffices = s.selectedOffices.length > 0;
-          return hasName || hasDesc || hasOffices;
-        });
+      // Si "Reemplazar subcarpetas vacías existentes" está marcado, eliminar todas las subcarpetas vacías (incluyendo Subcarpeta #1 inicial)
+      if (numeralReplaceEmpty?.checked) {
+        subcarpetasState = subcarpetasState.filter((s) => !isSubcarpetaVacia(s));
       }
 
       const baseNow = Date.now();
       items.forEach((it, idx) => {
         subcarpetasState.push({
-          uid: baseNow + idx + Math.floor(Math.random() * 100),
+          uid: baseNow + idx * 10 + Math.floor(Math.random() * 10),
           nombre: it.fullName,
           descripcion: '',
           selectedOffices: [],
-          collapsed: items.length > 4, // si se generan más de 4, colapsar por comodidad visual
+          collapsed: items.length > 4,
         });
       });
 
@@ -4210,10 +4272,10 @@ import AppLayout from '@layouts/AppLayout.astro';
       toggleNumeralBuilderPanel(false);
 
       if (typeof (window as any).showToast === 'function') {
-        (window as any).showToast(`Se generaron ${items.length} subcarpetas por numerales con éxito.`, 'success');
+        (window as any).showToast(`Se generaron ${items.length} subcarpeta${items.length === 1 ? '' : 's'} en serie.`, 'success');
       }
 
-      // Scroll hacia la primera subcarpeta creada
+      // Scroll suave hacia la primera subcarpeta generada
       subcarpetasContainer?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
