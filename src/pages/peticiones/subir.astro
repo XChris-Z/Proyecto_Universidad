@@ -435,10 +435,6 @@ import AppLayout from '@layouts/AppLayout.astro';
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
               <span>Agregar Otra Subcarpeta al Expediente</span>
             </button>
-            <button type="button" id="btn-footer-numeral-builder" class="btn-numeral-builder-secondary" title="Cree múltiples subcarpetas en serie (ej. 1A, 1B, 1C o 2B, 3C)">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M4 12h16M4 18h7"/></svg>
-              <span>Generar Subcarpetas (ej. 1A, 1B, 1C)</span>
-            </button>
           </div>
 
           <button type="submit" id="btn-submit-peticion" class="btn-submit-subir-pro">
@@ -1998,12 +1994,29 @@ import AppLayout from '@layouts/AppLayout.astro';
       color: #475569;
     }
 
-    /* Vista compacta de dependencias asignadas en subcarpeta */
+    /* Tarjeta limpia y caja de dependencias asignadas en subcarpeta */
+    :global(.subcarpeta-card) {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-top: 3px solid #00594E;
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+      animation: subirCrossfade 0.2s ease;
+    }
     :global(.sub-deps-box) {
       display: flex;
       flex-direction: column;
       gap: 10px;
       margin-top: 4px;
+      background: #F8FAFC;
+      border: 1px dashed #CBD5E1;
+      border-radius: 11px;
+      padding: 12px 14px;
     }
     :global(.sub-deps-header) {
       display: flex;
@@ -2016,7 +2029,7 @@ import AppLayout from '@layouts/AppLayout.astro';
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 7px 13px;
+      padding: 7px 14px;
       border-radius: 9px;
       border: 1.5px solid #00594E;
       background: #FFFFFF;
@@ -2024,6 +2037,7 @@ import AppLayout from '@layouts/AppLayout.astro';
       font-size: 0.78rem;
       font-weight: 750;
       cursor: pointer;
+      white-space: nowrap;
       transition: all 0.16s ease;
     }
     :global(.btn-open-dep-selector:hover) {
@@ -2041,11 +2055,11 @@ import AppLayout from '@layouts/AppLayout.astro';
       gap: 7px;
       padding: 6px 10px;
       border-radius: 9px;
-      border: 1px solid #B2CFCB;
-      background: #F0F7F5;
-      color: #00443B;
+      border: 1px solid rgba(0, 89, 78, 0.22);
+      background: #ECFDF5;
+      color: #00594E;
       font-size: 0.78rem;
-      font-weight: 700;
+      font-weight: 600;
       white-space: normal;
       line-height: 1.25;
       max-width: 100%;
@@ -2053,7 +2067,7 @@ import AppLayout from '@layouts/AppLayout.astro';
     :global(.btn-remove-assigned-dep) {
       background: transparent;
       border: none;
-      color: #64748B;
+      color: #00594E;
       font-size: 1.05rem;
       font-weight: 800;
       line-height: 1;
@@ -2061,16 +2075,15 @@ import AppLayout from '@layouts/AppLayout.astro';
       padding: 0 3px;
       border-radius: 4px;
       flex-shrink: 0;
+      opacity: 0.75;
     }
     :global(.btn-remove-assigned-dep:hover) {
       background: #FEE2E2;
       color: #DC2626;
+      opacity: 1;
     }
     :global(.sub-assigned-empty) {
-      padding: 10px 12px;
-      border-radius: 9px;
-      border: 1px dashed #CBD5E1;
-      background: #FFFFFF;
+      padding: 6px 2px;
       color: #64748B;
       font-size: 0.77rem;
     }
@@ -2090,8 +2103,8 @@ import AppLayout from '@layouts/AppLayout.astro';
       background: #FFFFFF;
       width: 94vw;
       max-width: 680px;
-      max-height: 88vh;
-      border-radius: 16px;
+      max-height: 86vh;
+      border-radius: 18px;
       border: 1px solid #DCE4E3;
       border-top: 4px solid #00594E;
       box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
@@ -2100,6 +2113,7 @@ import AppLayout from '@layouts/AppLayout.astro';
       overflow: hidden;
     }
     .dep-modal-header {
+      flex-shrink: 0;
       padding: 16px 20px;
       background: #F2F7F6;
       border-bottom: 1px solid #DCE4E3;
@@ -2135,7 +2149,8 @@ import AppLayout from '@layouts/AppLayout.astro';
       color: #0F172A;
     }
     .dep-modal-search-bar {
-      padding: 12px 18px;
+      flex-shrink: 0;
+      padding: 12px 20px;
       background: #FFFFFF;
       border-bottom: 1px solid #E2E8F0;
     }
@@ -2188,9 +2203,10 @@ import AppLayout from '@layouts/AppLayout.astro';
       color: #0F172A;
     }
     .dep-tree-body {
-      flex: 1;
+      flex: 1 1 auto;
+      min-height: 0;
       overflow-y: auto;
-      padding: 14px 18px;
+      padding: 14px 20px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -2198,8 +2214,9 @@ import AppLayout from '@layouts/AppLayout.astro';
     }
 
     :global(.dep-macro-group) {
+      flex-shrink: 0;
       background: #FFFFFF;
-      border: 1px solid #DCE4E3;
+      border: 1px solid #E2E8F0;
       border-radius: 12px;
       overflow: hidden;
     }
@@ -2207,7 +2224,7 @@ import AppLayout from '@layouts/AppLayout.astro';
       width: 100%;
       border: none;
       background: #FFFFFF;
-      padding: 11px 14px;
+      padding: 12px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -2217,28 +2234,59 @@ import AppLayout from '@layouts/AppLayout.astro';
       transition: background 0.14s ease;
     }
     :global(.dep-macro-header:hover) {
-      background: #F2F7F6;
+      background: #F8FAFC;
     }
     :global(.dep-macro-left) {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       min-width: 0;
       flex: 1;
+      flex-wrap: wrap;
     }
     :global(.dep-chevron) {
-      font-size: 0.78rem;
+      width: 16px;
+      height: 16px;
       color: #00594E;
-      width: 14px;
       display: inline-flex;
+      align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      transition: transform 0.18s ease;
+    }
+    :global(.dep-chevron.is-open) {
+      transform: rotate(90deg);
     }
     :global(.dep-macro-title) {
       font-size: 0.88rem;
       font-weight: 800;
       color: #0F172A;
       line-height: 1.25;
+    }
+    :global(.dep-macro-right) {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    :global(.dep-count-chip) {
+      font-size: 0.69rem;
+      font-weight: 650;
+      color: #64748B;
+      background: #F1F5F9;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    :global(.dep-temporal-badge) {
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: #B45309;
+      background: #FEF3C7;
+      border: 1px solid #FDE68A;
+      padding: 1px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
     :global(.dep-sel-badge) {
       font-size: 0.69rem;
@@ -2251,7 +2299,7 @@ import AppLayout from '@layouts/AppLayout.astro';
       flex-shrink: 0;
     }
     :global(.dep-macro-content) {
-      padding: 4px 12px 12px 12px;
+      padding: 6px 12px 12px 12px;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -2260,7 +2308,7 @@ import AppLayout from '@layouts/AppLayout.astro';
     :global(.dep-subgroup-wrap) {
       margin-left: 10px;
       padding-left: 12px;
-      border-left: 1.5px solid #CBD5E1;
+      border-left: 2px solid #CBD5E1;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -2268,19 +2316,20 @@ import AppLayout from '@layouts/AppLayout.astro';
     }
     :global(.dep-subgroup-header) {
       width: 100%;
-      border: none;
+      border: 1px solid #E2E8F0;
       background: #F8FAFC;
-      border-radius: 8px;
-      padding: 7px 10px;
+      border-radius: 9px;
+      padding: 8px 11px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       cursor: pointer;
       text-align: left;
+      transition: background 0.14s ease;
     }
     :global(.dep-subgroup-header:hover) {
-      background: #EAF4F2;
+      background: #ECFDF5;
     }
     :global(.dep-subgroup-title) {
       font-size: 0.80rem;
@@ -2299,8 +2348,8 @@ import AppLayout from '@layouts/AppLayout.astro';
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 9px 12px;
-      border-radius: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
       border: 1px solid #E2E8F0;
       background: #FFFFFF;
       cursor: pointer;
@@ -2308,11 +2357,11 @@ import AppLayout from '@layouts/AppLayout.astro';
     }
     :global(.dep-tree-item:hover:not(.is-disabled)) {
       border-color: #00594E;
-      background: #F7FBFA;
+      background: #F8FCFA;
     }
     :global(.dep-tree-item.is-selected) {
-      border-color: #00594E;
-      background: #F0F7F5;
+      border-color: rgba(0, 89, 78, 0.35);
+      background: #ECFDF5;
     }
     :global(.dep-tree-item.is-disabled) {
       background: #FFFDF7;
@@ -2351,7 +2400,7 @@ import AppLayout from '@layouts/AppLayout.astro';
     }
     :global(.dep-item-name) {
       font-size: 0.83rem;
-      font-weight: 650;
+      font-weight: 600;
       color: #0F172A;
       white-space: normal;
       overflow-wrap: break-word;
@@ -2360,8 +2409,8 @@ import AppLayout from '@layouts/AppLayout.astro';
       flex: 1;
     }
     :global(.dep-tree-item.is-selected .dep-item-name) {
-      color: #00443B;
-      font-weight: 750;
+      color: #00594E;
+      font-weight: 700;
     }
     :global(.dep-search-highlight) {
       background: #FEF08A;
@@ -2473,6 +2522,7 @@ import AppLayout from '@layouts/AppLayout.astro';
     }
 
     .dep-modal-footer {
+      flex-shrink: 0;
       padding: 13px 20px;
       background: #FFFFFF;
       border-top: 1px solid #E2E8F0;
@@ -3060,18 +3110,18 @@ import AppLayout from '@layouts/AppLayout.astro';
           `;
 
         return `
-          <div class="subcarpeta-card" data-sub-uid="${sub.uid}" style="background: #FBF9F5; border: 1px solid #DCE4E3; border-left: 4px solid #00594E; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 14px; position: relative; animation: subirCrossfade 0.2s ease;">
+          <div class="subcarpeta-card" data-sub-uid="${sub.uid}">
             
             <!-- Cabecera de la subcarpeta -->
-            <div class="subcarpeta-card-header" data-sub-uid="${sub.uid}" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: ${isCollapsed ? 'none' : '1px solid #E6EBEB'}; padding-bottom: ${isCollapsed ? '0' : '10px'}; cursor: pointer; user-select: none;">
+            <div class="subcarpeta-card-header" data-sub-uid="${sub.uid}" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: ${isCollapsed ? 'none' : '1px solid #E2E8F0'}; padding-bottom: ${isCollapsed ? '0' : '10px'}; cursor: pointer; user-select: none;">
               <div style="display: flex; align-items: center; gap: 9px; flex-wrap: wrap; min-width: 0;">
-                <span style="width: 28px; height: 28px; border-radius: 8px; background: #F2F7F6; border: 1px solid #B2CFCB; color: #00594E; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <span style="width: 28px; height: 28px; border-radius: 8px; background: #ECFDF5; border: 1px solid rgba(0, 89, 78, 0.22); color: #00594E; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2z"/></svg>
                 </span>
-                <strong style="font-size: 0.92rem; color: #111827;">Subcarpeta #${idx + 1}</strong>
-                ${sub.nombre ? `<span style="font-size: 0.82rem; font-weight: 800; color: #00594E; background: #E6F2EF; padding: 2px 8px; border-radius: 6px; font-family: 'JetBrains Mono', ui-monospace, monospace;">${escapeHtmlText(sub.nombre)}</span>` : ''}
-                <span style="font-size: 0.70rem; font-weight: 700; color: ${selectedCount > 0 ? '#00594E' : '#64748B'}; background: ${selectedCount > 0 ? '#F2F7F6' : '#F8FAFC'}; border: 1px solid ${selectedCount > 0 ? '#B2CFCB' : '#DCE4E3'}; padding: 2px 9px; border-radius: 999px;">
-                  ${selectedCount} dependencia${selectedCount === 1 ? '' : 's'} asignada${selectedCount === 1 ? '' : 's'}
+                <strong style="font-size: 0.94rem; color: #0F172A;">Subcarpeta #${idx + 1}</strong>
+                ${sub.nombre ? `<span style="font-size: 0.80rem; font-weight: 800; color: #00594E; background: #ECFDF5; border: 1px solid rgba(0, 89, 78, 0.22); padding: 2px 8px; border-radius: 6px; font-family: 'JetBrains Mono', ui-monospace, monospace;">${escapeHtmlText(sub.nombre)}</span>` : ''}
+                <span style="font-size: 0.72rem; font-weight: 700; color: ${selectedCount > 0 ? '#00594E' : '#64748B'}; background: ${selectedCount > 0 ? '#ECFDF5' : '#F1F5F9'}; border: 1px solid ${selectedCount > 0 ? 'rgba(0, 89, 78, 0.22)' : '#E2E8F0'}; padding: 2px 9px; border-radius: 999px;">
+                  ${selectedCount} dependencia${selectedCount === 1 ? '' : 's'}
                 </span>
               </div>
 
@@ -3149,7 +3199,7 @@ import AppLayout from '@layouts/AppLayout.astro';
                     Dependencias Asignadas a esta Subcarpeta *
                   </label>
                   <button type="button" class="btn-open-dep-selector" data-sub-uid="${sub.uid}">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                     <span>Seleccionar Dependencias</span>
                   </button>
                 </div>
@@ -3325,7 +3375,7 @@ import AppLayout from '@layouts/AppLayout.astro';
     let activeDepSubUid: number | null = null;
     let modalTempSelectedIds = new Set<string>();
     let depSearchTerm = '';
-    const openMacroGroups = new Set<string>(['Rectoría']);
+    const openMacroGroups = new Set<string>();
     const openSubGroups = new Set<string>();
     let openInlineEmailDepId: number | null = null;
 
@@ -3442,10 +3492,15 @@ import AppLayout from '@layouts/AppLayout.astro';
                 <div class="dep-subgroup-wrap">
                   <button type="button" class="dep-subgroup-header" data-sg-key="${escapeHtmlAttr(sgKey)}">
                     <span class="dep-macro-left">
-                      <span class="dep-chevron">${isSgOpen ? '&#x25BE;' : '&#x25B8;'}</span>
+                      <span class="dep-chevron ${isSgOpen ? 'is-open' : ''}">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
+                      </span>
                       <span class="dep-subgroup-title">${highlightNormalized(sg, depSearchTerm)}</span>
                     </span>
-                    ${selectedInSg > 0 ? `<span class="dep-sel-badge">${selectedInSg} sel.</span>` : ''}
+                    <span class="dep-macro-right">
+                      <span class="dep-count-chip">${allSgItems.length}</span>
+                      ${selectedInSg > 0 ? `<span class="dep-sel-badge">${selectedInSg} sel.</span>` : ''}
+                    </span>
                   </button>
                   ${isSgOpen ? `
                     <div class="dep-subgroup-items">
@@ -3460,14 +3515,23 @@ import AppLayout from '@layouts/AppLayout.astro';
           }
         }
 
+        const isTemporalGroup = macro === 'Pruebas del Sistema';
+        const totalLabel = `${allItems.length} oficina${allItems.length === 1 ? '' : 's'}`;
+
         htmlBlocks.push(`
           <div class="dep-macro-group">
             <button type="button" class="dep-macro-header" data-macro="${escapeHtmlAttr(macro)}">
               <span class="dep-macro-left">
-                <span class="dep-chevron">${isMacroOpen ? '&#x25BE;' : '&#x25B8;'}</span>
+                <span class="dep-chevron ${isMacroOpen ? 'is-open' : ''}">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
+                </span>
                 <span class="dep-macro-title">${highlightNormalized(macro, depSearchTerm)}</span>
+                ${isTemporalGroup ? `<span class="dep-temporal-badge">Temporal</span>` : ''}
               </span>
-              ${selectedInMacro > 0 ? `<span class="dep-sel-badge">${selectedInMacro} sel.</span>` : ''}
+              <span class="dep-macro-right">
+                <span class="dep-count-chip">${totalLabel}</span>
+                ${selectedInMacro > 0 ? `<span class="dep-sel-badge">${selectedInMacro} sel.</span>` : ''}
+              </span>
             </button>
             ${isMacroOpen ? `<div class="dep-macro-content">${contentHtml}</div>` : ''}
           </div>
@@ -3659,21 +3723,14 @@ import AppLayout from '@layouts/AppLayout.astro';
       modalTempSelectedIds = new Set(sub.selectedOffices);
       depSearchTerm = '';
       openInlineEmailDepId = null;
+      openMacroGroups.clear();
+      openSubGroups.clear();
       if (depSearchInput) depSearchInput.value = '';
       if (depClearSearchBtn) depClearSearchBtn.style.display = 'none';
       if (depModalSubLabel) {
         depModalSubLabel.textContent = sub.nombre?.trim()
           ? `Subcarpeta #${subIdx + 1} · ${sub.nombre.trim()}`
           : `Subcarpeta #${subIdx + 1}`;
-      }
-
-      // Expandir macro-unidades que ya tengan dependencias seleccionadas
-      for (const depIdStr of modalTempSelectedIds) {
-        const dep = getDepByIdStr(depIdStr);
-        if (dep) {
-          openMacroGroups.add(dep.macro_unidad);
-          if (dep.subgrupo) openSubGroups.add(`${dep.macro_unidad}::${dep.subgrupo}`);
-        }
       }
 
       depModal.style.display = 'flex';
@@ -3748,7 +3805,6 @@ import AppLayout from '@layouts/AppLayout.astro';
     // =========================================================================
     const panelNumeralBuilder = document.getElementById('panel-numeral-builder');
     const btnToggleNumeralBuilder = document.getElementById('btn-toggle-numeral-builder');
-    const btnFooterNumeralBuilder = document.getElementById('btn-footer-numeral-builder');
     const btnCloseNumeralBuilder = document.getElementById('btn-close-numeral-builder');
     const btnCancelNumeralBuilder = document.getElementById('btn-cancel-numeral-builder');
     const btnAddNumeralRow = document.getElementById('btn-add-numeral-row');
@@ -4119,7 +4175,6 @@ import AppLayout from '@layouts/AppLayout.astro';
     }
 
     btnToggleNumeralBuilder?.addEventListener('click', () => toggleNumeralBuilderPanel());
-    btnFooterNumeralBuilder?.addEventListener('click', () => toggleNumeralBuilderPanel());
     btnCloseNumeralBuilder?.addEventListener('click', () => toggleNumeralBuilderPanel(false));
     btnCancelNumeralBuilder?.addEventListener('click', () => toggleNumeralBuilderPanel(false));
 
