@@ -22,6 +22,9 @@ const documentos = Array.isArray(dbDocumentos) ? dbDocumentos : [];
 const countConceptosDocs = documentos.filter((d) => d.categoria_raiz === 'conceptos_internos').length;
 const countConceptosCarpetas = carpetas.filter((c) => c.categoria_raiz === 'conceptos_internos').length;
 
+const countConceptosExternosDocs = documentos.filter((d) => d.categoria_raiz === 'conceptos_externos').length;
+const countConceptosExternosCarpetas = carpetas.filter((c) => c.categoria_raiz === 'conceptos_externos').length;
+
 const countLitigiosDocs = documentos.filter((d) => d.categoria_raiz === 'litigios_judiciales').length;
 const countLitigiosCarpetas = carpetas.filter((c) => c.categoria_raiz === 'litigios_judiciales').length;
 
@@ -58,7 +61,7 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
           </span>
         </div>
         <p style="font-size: 0.84rem; color: #52606D; margin: 5px 0 0 0;">
-          Explorador documental jerárquico de conceptos internos, litigios judiciales y auditorías de entes de control.
+          Explorador documental jerárquico de conceptos internos, conceptos externos, litigios judiciales y auditorías de entes de control.
         </p>
       </div>
     </header>
@@ -724,6 +727,10 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       justify-content: center;
       color: #00594E;
       flex-shrink: 0;
+    }
+
+    :global(.tree-node-icon.externos) {
+      color: #0F766E;
     }
 
     :global(.tree-node-icon.dorado) {
@@ -1485,18 +1492,21 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
     let isSearchActive: boolean = false;
     const expandedTreeNodes = new Set<string>([
       'cat:conceptos_internos',
+      'cat:conceptos_externos',
       'cat:litigios_judiciales',
       'cat:auditoria_entes_control',
     ]);
 
     const rootCategories = [
       { key: 'conceptos_internos', label: 'Conceptos Internos', iconClass: '', unit: 'documentos' },
+      { key: 'conceptos_externos', label: 'Conceptos Externos', iconClass: 'externos', unit: 'documentos' },
       { key: 'litigios_judiciales', label: 'Litigios y Asuntos Judiciales', iconClass: 'dorado', unit: 'expedientes' },
       { key: 'auditoria_entes_control', label: 'Auditoría de Entes de Control', iconClass: 'slate', unit: 'actuaciones' },
     ];
 
     const catLabels: Record<string, string> = {
       conceptos_internos: 'Conceptos Internos',
+      conceptos_externos: 'Conceptos Externos',
       litigios_judiciales: 'Litigios y Asuntos Judiciales',
       auditoria_entes_control: 'Auditoría de Entes de Control',
     };
@@ -1524,6 +1534,9 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
     const CHEVRON_RIGHT_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>`;
 
     function getRootIconSvg(catKey: string): string {
+      if (catKey === 'conceptos_externos') {
+        return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9.5 16.5l5-5"/><polyline points="11 11.5 14.5 11.5 14.5 15"/></svg>`;
+      }
       if (catKey === 'litigios_judiciales') {
         return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>`;
       }

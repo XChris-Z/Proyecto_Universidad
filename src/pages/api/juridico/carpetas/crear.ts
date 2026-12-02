@@ -23,7 +23,7 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
       });
     }
 
-    const validCategorias = ['conceptos_internos', 'litigios_judiciales', 'auditoria_entes_control'];
+    const validCategorias = ['conceptos_internos', 'conceptos_externos', 'litigios_judiciales', 'auditoria_entes_control'];
     if (!validCategorias.includes(categoriaRaiz)) {
       return new Response(JSON.stringify({ error: 'Categoría raíz no válida.' }), {
         status: 400,

@@ -76,6 +76,7 @@ const gaugeOffset = Math.round(gaugeCircumference * (1 - responseRate / 100));
 
 const categoryLabelsMap: Record<string, string> = {
   conceptos_internos: 'Conceptos Internos',
+  conceptos_externos: 'Conceptos Externos',
   litigios_judiciales: 'Litigios Judiciales',
   auditoria_entes_control: 'Auditoría Entes de Control',
 };
@@ -342,8 +343,8 @@ const categoryLabelsMap: Record<string, string> = {
                 </div>
 
                 <div class="kpi-zone-bottom">
-                  <span class="kpi-foot-left">Concep. {dashSnap.juridicosPorCategoria.conceptos_internos} &bull; Lit. {dashSnap.juridicosPorCategoria.litigios_judiciales}</span>
-                  <span class="kpi-foot-right tone-green">Aud. {dashSnap.juridicosPorCategoria.auditoria_entes_control}</span>
+                  <span class="kpi-foot-left" title="Conceptos Internos y Conceptos Externos">Int. {dashSnap.juridicosPorCategoria.conceptos_internos} &bull; Ext. {dashSnap.juridicosPorCategoria.conceptos_externos}</span>
+                  <span class="kpi-foot-right tone-green" title="Litigios Judiciales y Auditoría Entes de Control">Lit. {dashSnap.juridicosPorCategoria.litigios_judiciales} &bull; Aud. {dashSnap.juridicosPorCategoria.auditoria_entes_control}</span>
                 </div>
               </a>
             )
@@ -1099,6 +1100,10 @@ const categoryLabelsMap: Record<string, string> = {
                   <a href="/asuntos-juridicos" class="band3-cat-row">
                     <span>Conceptos Internos</span>
                     <strong class="tabular-nums">{dashSnap.juridicosPorCategoria.conceptos_internos} docs</strong>
+                  </a>
+                  <a href="/asuntos-juridicos" class="band3-cat-row">
+                    <span>Conceptos Externos</span>
+                    <strong class="tabular-nums">{dashSnap.juridicosPorCategoria.conceptos_externos} docs</strong>
                   </a>
                   <a href="/asuntos-juridicos" class="band3-cat-row">
                     <span>Litigios y Asuntos Judiciales</span>

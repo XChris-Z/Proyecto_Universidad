@@ -150,13 +150,28 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
         </p>
       </div>
 
-      <!-- Botón Contextual (Sin doble '+') -->
-      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <!-- Botones Contextuales (Sin doble '+') -->
+      <div class="miembros-header-actions" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <button
+          type="button"
+          id="btn-export-miembros-excel"
+          class="btn-export-miembros-excel"
+          title="Descargar libro Excel multi-hoja (.xlsx) con todos los miembros"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <path d="M12 18v-6"/>
+            <polyline points="9 15 12 18 15 15"/>
+          </svg>
+          <span id="btn-export-miembros-text">Exportar Excel (.xlsx)</span>
+        </button>
+
         <button
           class="btn btn-primary"
           id="btn-open-member-modal"
           type="button"
-          style="background: #00594E; border: 1.5px solid #00594E; color: #ffffff; font-weight: 800; font-size: 0.84rem; border-radius: 10px; padding: 10px 18px; box-shadow: 0 2px 8px rgba(0, 89, 78, 0.25); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.18s ease;"
+          style="background: #00594E; border: 1.5px solid #00594E; color: #ffffff; font-weight: 800; font-size: 0.84rem; border-radius: 10px; padding: 10px 18px; min-height: 41px; box-shadow: 0 2px 8px rgba(0, 89, 78, 0.25); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.18s ease;"
         >
           <svg id="btn-open-member-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
             <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -707,6 +722,38 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
       0% { transform: scale(0.9); opacity: 0.7; }
       50% { transform: scale(1.3); opacity: 1; }
       100% { transform: scale(0.9); opacity: 0.7; }
+    }
+
+    .btn-export-miembros-excel {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 41px;
+      padding: 10px 16px;
+      background: #FFFFFF;
+      border: 1px solid rgba(0, 89, 78, 0.28);
+      border-radius: 10px;
+      color: #00594E;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      box-sizing: border-box;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-export-miembros-excel:hover:not(:disabled) {
+      background: #E2F1ED;
+      border-color: rgba(0, 89, 78, 0.48);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 89, 78, 0.12);
+    }
+
+    .btn-export-miembros-excel:disabled {
+      opacity: 0.75;
+      cursor: not-allowed;
     }
   </style>
 
@@ -1381,6 +1428,56 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
           (window as any).showToast?.('Error al eliminar: ' + (err.message || 'Error de servidor'), 'error');
         }
       });
+    });
+
+    // Exportación Multi-hoja a Excel (.xlsx)
+    const exportExcelBtn = document.getElementById('btn-export-miembros-excel') as HTMLButtonElement | null;
+    const exportExcelText = document.getElementById('btn-export-miembros-text');
+
+    exportExcelBtn?.addEventListener('click', async () => {
+      if (exportExcelBtn.disabled) return;
+      exportExcelBtn.disabled = true;
+      if (exportExcelText) exportExcelText.textContent = 'Generando Excel...';
+
+      try {
+        const res = await fetch('/api/miembros-consejo/exportar', {
+          method: 'GET',
+          credentials: 'same-origin',
+        });
+
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => ({}));
+          throw new Error(errJson.error || 'No se pudo generar el libro Excel.');
+        }
+
+        const blob = await res.blob();
+        const disposition = res.headers.get('Content-Disposition') || '';
+        const nameMatch = disposition.match(/filename="([^"]+)"/i);
+        const todayFallback = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'America/Bogota',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+        }).format(new Date());
+        const filename = nameMatch?.[1] || `Miembros_Consejo_Unitropico_${todayFallback}.xlsx`;
+
+        const downloadUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = downloadUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+
+        (window as any).showToast?.(`Archivo "${filename}" descargado con 3 hojas.`, 'success');
+      } catch (err: any) {
+        console.error('Error exportando miembros a Excel:', err);
+        (window as any).showToast?.(err?.message || 'Error al generar el Excel de Miembros.', 'error');
+      } finally {
+        exportExcelBtn.disabled = false;
+        if (exportExcelText) exportExcelText.textContent = 'Exportar Excel (.xlsx)';
+      }
     });
 
     // Inicializar Vista al cargar

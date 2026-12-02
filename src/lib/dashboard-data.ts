@@ -168,6 +168,7 @@ export interface DashboardSnapshot {
   totalJuridicoCarpetas: number;
   juridicosPorCategoria: {
     conceptos_internos: number;
+    conceptos_externos: number;
     litigios_judiciales: number;
     auditoria_entes_control: number;
   };
@@ -840,12 +841,14 @@ export async function getDashboardSnapshotData(): Promise<DashboardSnapshot> {
   // =========================================================================
   const juridicosPorCategoria = {
     conceptos_internos: 0,
+    conceptos_externos: 0,
     litigios_judiciales: 0,
     auditoria_entes_control: 0,
   };
   for (const doc of rawJuridicoDocs || []) {
     const cat = String(doc?.categoria_raiz || '').toLowerCase().trim();
     if (cat === 'conceptos_internos') juridicosPorCategoria.conceptos_internos++;
+    else if (cat === 'conceptos_externos') juridicosPorCategoria.conceptos_externos++;
     else if (cat === 'litigios_judiciales') juridicosPorCategoria.litigios_judiciales++;
     else if (cat === 'auditoria_entes_control') juridicosPorCategoria.auditoria_entes_control++;
   }

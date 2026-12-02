@@ -6,6 +6,7 @@ import { supabase, supabaseAdmin } from '@lib/supabase';
 
 const CATEGORIA_LABELS: Record<string, string> = {
   conceptos_internos: 'Conceptos Internos',
+  conceptos_externos: 'Conceptos Externos',
   litigios_judiciales: 'Litigios y Asuntos Judiciales',
   auditoria_entes_control: 'Auditoría de Entes de Control',
 };
