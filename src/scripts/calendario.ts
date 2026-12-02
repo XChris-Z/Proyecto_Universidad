@@ -35,6 +35,50 @@ const MONTH_NAMES = [
 const WEEKDAY_NAMES = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const WEEKDAY_FULL = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
+function escapeHtml(text: string): string {
+  return String(text || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function buildEventActionLinkHtml(
+  link: string | undefined,
+  variant: 'timeline' | 'day' | 'agenda' | 'modal'
+): string {
+  if (!link) return '';
+  const isExternal = link.startsWith('http');
+  const safeHref = escapeHtml(link);
+  const externalAttrs = isExternal ? 'target="_blank" rel="noopener noreferrer"' : '';
+
+  if (variant === 'timeline') {
+    return `
+      <div class="timeline-card-actions">
+        <a href="${safeHref}" ${externalAttrs} class="timeline-action-link">
+          <span>${isExternal ? 'Abrir en Google Calendar' : 'Abrir Carpeta de Expediente'}</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    `;
+  }
+  if (variant === 'day') {
+    return `
+      <a href="${safeHref}" ${externalAttrs} class="btn btn-secondary btn-sm" style="text-decoration: none; white-space: nowrap; font-size: 0.78rem;">
+        ${isExternal ? 'Abrir en Google Calendar' : 'Abrir Carpeta de Expediente'} &rarr;
+      </a>
+    `;
+  }
+  if (variant === 'agenda') {
+    return `
+      <a href="${safeHref}" ${externalAttrs} class="btn btn-ghost btn-sm" style="text-decoration: none; font-size: 0.72rem; padding: 4px 8px;">
+        ${isExternal ? 'Ver en Google' : 'Abrir Carpeta'}
+      </a>
+    `;
+  }
+  return `<a href="${safeHref}" ${externalAttrs} style="color: var(--primary); font-weight: 700; text-decoration: none;">${isExternal ? 'Abrir en Google Calendar' : 'Abrir Carpeta de Expediente'} &rarr;</a>`;
+}
+
 /**
  * Transición de DOM suave con soporte para View Transitions API y fallback CSS/WAAPI
  */
@@ -639,9 +683,9 @@ function renderMonthView() {
           ? `${ev.titulo} (Completado)`
           : `${ev.titulo} (${ev.diasRestantes <= 0 ? 'Vencido' : `${ev.diasRestantes}d`})`;
       eventsHtml += `
-        <div class="gcal-sem-chip sem-${ev.urgencia}" data-radicado-id="${ev.id}" style="view-transition-name: radicado-card-${ev.id.replace(/[^a-zA-Z0-9_-]/g, '')};" title="${chipTitle}">
+        <div class="gcal-sem-chip sem-${ev.urgencia}" data-radicado-id="${escapeHtml(ev.id)}" style="view-transition-name: radicado-card-${ev.id.replace(/[^a-zA-Z0-9_-]/g, '')};" title="${escapeHtml(chipTitle)}">
           <span class="chip-sla-bar ${ev.urgencia}"></span>
-          <span class="chip-rad-code">${radCode}</span>
+          <span class="chip-rad-code">${escapeHtml(radCode)}</span>
           <span class="chip-days-badge ${ev.urgencia}">${chipBadge}</span>
         </div>
       `;
@@ -801,28 +845,28 @@ function renderTimelineMonitor(focusEventId?: string) {
       <div class="timeline-card-inner">
         <div class="timeline-card-header">
           <div class="timeline-rad-badge-wrap">
-            <span class="timeline-rad-mono">${radCode}</span>
+            <span class="timeline-rad-mono">${escapeHtml(radCode)}</span>
             <span class="timeline-sla-badge badge-${ev.urgencia}">${urgencyLabel}</span>
           </div>
-          <span class="timeline-type-pill">${ev.tipo.toUpperCase()}</span>
+          <span class="timeline-type-pill">${escapeHtml(ev.tipo.toUpperCase())}</span>
         </div>
         
-        <h5 class="timeline-card-title">${ev.titulo}</h5>
+        <h5 class="timeline-card-title">${escapeHtml(ev.titulo)}</h5>
         
-        ${ev.descripcion ? `<p class="timeline-card-desc">${ev.descripcion}</p>` : ''}
+        ${ev.descripcion ? `<p class="timeline-card-desc">${escapeHtml(ev.descripcion)}</p>` : ''}
         
         <div class="timeline-card-meta">
           <div class="meta-item" title="Dependencia / Destino">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M3 7v14M21 7v14M6 7V3h12v4M10 11v2M14 11v2M10 16v2M14 16v2"/></svg>
-            <span>${ev.destino}</span>
+            <span>${escapeHtml(ev.destino)}</span>
           </div>
           <div class="meta-item" title="Funcionario Responsable">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            <span>${ev.responsable}</span>
+            <span>${escapeHtml(ev.responsable || 'SGD Unitrópico')}</span>
           </div>
           <div class="meta-item" title="Fecha y Hora">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            <span>${ev.fecha} ${ev.hora ? `(${ev.hora})` : ''}</span>
+            <span>${escapeHtml(ev.fecha)} ${ev.hora ? `(${escapeHtml(ev.hora)})` : ''}</span>
           </div>
         </div>
         
@@ -837,17 +881,7 @@ function renderTimelineMonitor(focusEventId?: string) {
           </div>
         </div>
         
-        ${ev.link ? (() => {
-          const isExternal = ev.link.startsWith('http');
-          return `
-            <div class="timeline-card-actions">
-              <a href="${ev.link}" ${isExternal ? 'target="_blank" rel="noopener noreferrer"' : ''} class="timeline-action-link">
-                <span>${isExternal ? 'Abrir en Google Calendar' : 'Abrir Carpeta de Expediente'}</span>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-              </a>
-            </div>
-          `;
-        })() : ''}
+        ${buildEventActionLinkHtml(ev.link, 'timeline')}
       </div>
     `;
 
@@ -998,18 +1032,14 @@ function renderDayView() {
               <span style="font-size: 0.75rem; color: var(--text-muted);">&bull;</span>
               <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--primary);">${ev.tipo}</span>
             </div>
-            <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin: 0 0 6px 0;">${ev.titulo}</h4>
-            <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0 0 10px 0; line-height: 1.4;">${ev.descripcion || 'Sin descripción adicional registrada.'}</p>
+            <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin: 0 0 6px 0;">${escapeHtml(ev.titulo)}</h4>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0 0 10px 0; line-height: 1.4;">${escapeHtml(ev.descripcion || 'Sin descripción adicional registrada.')}</p>
             <div style="font-size: 0.78rem; color: var(--text-muted); display: flex; gap: 16px;">
-              <span><strong>Destino:</strong> ${ev.destino}</span>
-              <span><strong>Responsable:</strong> ${ev.responsable}</span>
+              <span><strong>Destino:</strong> ${escapeHtml(ev.destino)}</span>
+              <span><strong>Responsable:</strong> ${escapeHtml(ev.responsable || 'SGD Unitrópico')}</span>
             </div>
           </div>
-          ${ev.link ? `
-            <a href="${ev.link}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="text-decoration: none; white-space: nowrap; font-size: 0.78rem;">
-              Ver en Google &rarr;
-            </a>
-          ` : ''}
+          ${buildEventActionLinkHtml(ev.link, 'day')}
         </div>
       `;
     });
@@ -1081,11 +1111,11 @@ function renderAgendaView() {
             <div style="width: 10px; height: 10px; border-radius: 50%; background: ${ev.urgencia === 'completed' ? '#00594E' : ev.urgencia === 'danger' ? '#dc2626' : ev.urgencia === 'warning' ? '#f59e0b' : '#10b981'}; flex-shrink: 0; box-shadow: 0 0 6px ${ev.urgencia === 'completed' ? 'rgba(0,89,78,0.45)' : ev.urgencia === 'danger' ? 'rgba(220,38,38,0.5)' : ev.urgencia === 'warning' ? 'rgba(245,158,11,0.5)' : 'rgba(16,185,129,0.5)'};"></div>
             <div>
               <div style="font-weight: 800; color: var(--text-main); font-size: 0.90rem;">
-                <span style="font-family: ui-monospace, monospace; font-size: 0.8rem; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; margin-right: 6px; border: 1px solid #cbd5e1;">${radCode}</span>
-                ${ev.titulo}
+                <span style="font-family: ui-monospace, monospace; font-size: 0.8rem; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; margin-right: 6px; border: 1px solid #cbd5e1;">${escapeHtml(radCode)}</span>
+                ${escapeHtml(ev.titulo)}
               </div>
               <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 3px;">
-                ${ev.hora || 'Todo el día'} &bull; Destino: ${ev.destino} &bull; Resp: ${ev.responsable}
+                ${escapeHtml(ev.hora || 'Todo el día')} &bull; Destino: ${escapeHtml(ev.destino)} &bull; Resp: ${escapeHtml(ev.responsable || 'SGD Unitrópico')}
               </div>
             </div>
           </div>
@@ -1093,11 +1123,7 @@ function renderAgendaView() {
             <span class="badge ${ev.urgencia === 'danger' ? 'status-critico' : ev.urgencia === 'warning' ? 'status-alerta' : 'status-exito'}" style="font-size: 0.72rem;">
               ${ev.urgencia === 'completed' || ev.completada ? 'Completado' : ev.diasRestantes <= 0 ? 'Vencido' : `${ev.diasRestantes} días`}
             </span>
-            ${ev.link ? `
-              <a href="${ev.link}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" style="text-decoration: none; font-size: 0.72rem; padding: 4px 8px;">
-                Ver
-              </a>
-            ` : ''}
+            ${buildEventActionLinkHtml(ev.link, 'agenda')}
           </div>
         </div>
       `;
@@ -1212,15 +1238,15 @@ function openDayModal(dateStr: string, dayEvents: CalendarioEvent[]) {
         listHtml += `
           <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: 10px; padding: 14px; border-left: 4px solid ${ev.urgencia === 'completed' ? '#00594E' : ev.urgencia === 'danger' ? '#dc2626' : ev.urgencia === 'warning' ? '#f59e0b' : '#10b981'};">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
-              <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-main); margin: 0 0 4px 0;">${ev.titulo}</h4>
+              <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-main); margin: 0 0 4px 0;">${escapeHtml(ev.titulo)}</h4>
               <span class="badge ${ev.urgencia === 'danger' ? 'status-critico' : ev.urgencia === 'warning' ? 'status-alerta' : 'status-exito'}" style="font-size: 0.7rem;">
                 ${ev.urgencia === 'completed' || ev.completada ? 'Completado' : ev.diasRestantes <= 0 ? 'Vencido' : `${ev.diasRestantes}d`}
               </span>
             </div>
-            <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0 0 8px 0;">${ev.descripcion || 'Sin descripción adicional.'}</p>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0 0 8px 0;">${escapeHtml(ev.descripcion || 'Sin descripción adicional.')}</p>
             <div style="font-size: 0.74rem; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center;">
-              <span><strong>Destino:</strong> ${ev.destino}</span>
-              ${ev.link ? `<a href="${ev.link}" target="_blank" rel="noopener noreferrer" style="color: var(--primary); font-weight: 700; text-decoration: none;">Abrir en Google Calendar &rarr;</a>` : ''}
+              <span><strong>Destino:</strong> ${escapeHtml(ev.destino)}</span>
+              ${buildEventActionLinkHtml(ev.link, 'modal')}
             </div>
           </div>
         `;

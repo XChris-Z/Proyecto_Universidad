@@ -504,7 +504,11 @@ const categoryLabelsMap: Record<string, string> = {
 
                 <div class="kpi-zone-bottom">
                   <span class="kpi-foot-left">SACES / MEN</span>
-                  <span class="kpi-foot-right tone-green">Oferta Oficial</span>
+                  <span class="kpi-foot-right tone-green" title="Documentos y resoluciones adjuntos">
+                    {dashSnap.totalProgramasDocumentos === 1
+                      ? '1 soporte'
+                      : `${dashSnap.totalProgramasDocumentos} soportes`}
+                  </span>
                 </div>
               </a>
             )
@@ -1099,19 +1103,27 @@ const categoryLabelsMap: Record<string, string> = {
                 <div class="band3-cat-list">
                   <a href="/asuntos-juridicos" class="band3-cat-row">
                     <span>Conceptos Internos</span>
-                    <strong class="tabular-nums">{dashSnap.juridicosPorCategoria.conceptos_internos} docs</strong>
+                    <strong class="tabular-nums">
+                      {dashSnap.juridicosPorCategoria.conceptos_internos} docs &middot; {dashSnap.juridicoCarpetasPorCategoria.conceptos_internos} carp.
+                    </strong>
                   </a>
                   <a href="/asuntos-juridicos" class="band3-cat-row">
                     <span>Conceptos Externos</span>
-                    <strong class="tabular-nums">{dashSnap.juridicosPorCategoria.conceptos_externos} docs</strong>
+                    <strong class="tabular-nums">
+                      {dashSnap.juridicosPorCategoria.conceptos_externos} docs &middot; {dashSnap.juridicoCarpetasPorCategoria.conceptos_externos} carp.
+                    </strong>
                   </a>
                   <a href="/asuntos-juridicos" class="band3-cat-row">
                     <span>Litigios y Asuntos Judiciales</span>
-                    <strong class="tabular-nums">{dashSnap.juridicosPorCategoria.litigios_judiciales} docs</strong>
+                    <strong class="tabular-nums">
+                      {dashSnap.juridicosPorCategoria.litigios_judiciales} docs &middot; {dashSnap.juridicoCarpetasPorCategoria.litigios_judiciales} carp.
+                    </strong>
                   </a>
                   <a href="/asuntos-juridicos" class="band3-cat-row">
                     <span>Auditoría de Entes de Control</span>
-                    <strong class="tabular-nums">{dashSnap.juridicosPorCategoria.auditoria_entes_control} docs</strong>
+                    <strong class="tabular-nums">
+                      {dashSnap.juridicosPorCategoria.auditoria_entes_control} docs &middot; {dashSnap.juridicoCarpetasPorCategoria.auditoria_entes_control} carp.
+                    </strong>
                   </a>
                 </div>
 

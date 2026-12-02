@@ -172,6 +172,12 @@ export interface DashboardSnapshot {
     litigios_judiciales: number;
     auditoria_entes_control: number;
   };
+  juridicoCarpetasPorCategoria: {
+    conceptos_internos: number;
+    conceptos_externos: number;
+    litigios_judiciales: number;
+    auditoria_entes_control: number;
+  };
   recentJuridicoDocs: Array<{
     id: string;
     titulo: string;
@@ -185,6 +191,7 @@ export interface DashboardSnapshot {
   juzgamientoAlertas: JuzgamientoAlert[];
   totalProgramas: number;
   programasActivosCount: number;
+  totalProgramasDocumentos: number;
   totalPlaneacion: number;
   ultimoInformePlaneacion: PlaneacionResumen | null;
   rendimientoDependencias: DependencyPerformanceRow[];
@@ -434,6 +441,7 @@ export async function getDashboardSnapshotData(): Promise<DashboardSnapshot> {
     rawJuridicoDocs,
     rawJuzgamiento,
     rawProgramas,
+    rawProgramasDocs,
     rawPlaneacion,
     rawAuditLogs,
   ] = await Promise.all([
@@ -449,6 +457,7 @@ export async function getDashboardSnapshotData(): Promise<DashboardSnapshot> {
     safeSelectAll('juridico_documentos', 'created_at', false),
     safeSelectAll('juzgamiento_procesos', 'created_at', false),
     safeSelectAll('programas_academicos', 'created_at', false),
+    safeSelectAll('programas_documentos', 'created_at', false),
     safeSelectAll('planeacion_informes', 'created_at', false),
     safeSelectAll('audit_logs', 'raw_timestamp', false),
   ]);
@@ -751,7 +760,17 @@ export async function getDashboardSnapshotData(): Promise<DashboardSnapshot> {
     const organo = String(n?.cuerpo_colegiado || n?.organo || '').trim();
     const organoCodeRaw = String(n?.organo_code || '').toLowerCase().trim();
     const organoText = `${organoCodeRaw} ${organo}`.toLowerCase();
-    const vigencia = String(n?.vigencia || 'Vigente').trim();
+    const rawVigencia = String(n?.vigencia || 'Vigente').trim();
+    const fechaFinVigencia = normalizeYmd(n?.fecha_fin_vigencia);
+    const isDerogadoOMod = /derogad|modificad/i.test(rawVigencia);
+    const isNoVigenteByText = /no[\s_-]*vigente|vencid|inactiv/i.test(rawVigencia);
+    const isNoVigenteByDate = Boolean(fechaFinVigencia) && fechaFinVigencia < todayYmd;
+    const isVigente = !isDerogadoOMod && !isNoVigenteByText && !isNoVigenteByDate;
+    const vigencia = isDerogadoOMod
+      ? rawVigencia
+      : isNoVigenteByText || isNoVigenteByDate
+        ? 'No Vigente'
+        : 'Vigente';
     const titulo = String(n?.asunto || n?.titulo || 'Sin título').trim();
 
     const tipoLower = tipo.toLowerCase();
@@ -760,7 +779,7 @@ export async function getDashboardSnapshotData(): Promise<DashboardSnapshot> {
     else if (tipoLower.includes('acta')) actasCount++;
     else otrosNormasCount++;
 
-    if (/vigente/i.test(vigencia) && !/derogad/i.test(vigencia)) {
+    if (isVigente) {
       normasVigentesCount++;
     }
 
@@ -768,7 +787,11 @@ export async function getDashboardSnapshotData(): Promise<DashboardSnapshot> {
       normasPorOrgano.csu++;
     } else if (organoCodeRaw === 'ca' || organoText.includes('académico') || organoText.includes('academico')) {
       normasPorOrgano.ca++;
-    } else if (organoCodeRaw === 'rectoria' || organoText.includes('rector')) {
+    } else if (
+      organoCodeRaw === 'rectoria' ||
+      organoCodeRaw === 'cra' ||
+      organoText.includes('rector')
+    ) {
       normasPorOrgano.rectoria++;
     } else {
       normasPorOrgano.otros++;
@@ -839,23 +862,73 @@ export async function getDashboardSnapshotData(): Promise<DashboardSnapshot> {
   // =========================================================================
   // ASUNTOS JURÍDICOS (juridico_carpetas + juridico_documentos)
   // =========================================================================
+  type JuridicoRootKey =
+    | 'conceptos_internos'
+    | 'conceptos_externos'
+    | 'litigios_judiciales'
+    | 'auditoria_entes_control';
+
+  const normalizeJuridicoCat = (raw: unknown): JuridicoRootKey | null => {
+    const s = String(raw || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim()
+      .replace(/\s+/g, '_');
+    if (s === 'conceptos_internos' || s.includes('interno')) return 'conceptos_internos';
+    if (s === 'conceptos_externos' || s.includes('externo')) return 'conceptos_externos';
+    if (s === 'litigios_judiciales' || s.includes('litigio') || s.includes('judicial')) {
+      return 'litigios_judiciales';
+    }
+    if (s === 'auditoria_entes_control' || s.includes('auditoria') || s.includes('entes')) {
+      return 'auditoria_entes_control';
+    }
+    return null;
+  };
+
   const juridicosPorCategoria = {
     conceptos_internos: 0,
     conceptos_externos: 0,
     litigios_judiciales: 0,
     auditoria_entes_control: 0,
   };
-  for (const doc of rawJuridicoDocs || []) {
-    const cat = String(doc?.categoria_raiz || '').toLowerCase().trim();
-    if (cat === 'conceptos_internos') juridicosPorCategoria.conceptos_internos++;
-    else if (cat === 'conceptos_externos') juridicosPorCategoria.conceptos_externos++;
-    else if (cat === 'litigios_judiciales') juridicosPorCategoria.litigios_judiciales++;
-    else if (cat === 'auditoria_entes_control') juridicosPorCategoria.auditoria_entes_control++;
+  const juridicoCarpetasPorCategoria = {
+    conceptos_internos: 0,
+    conceptos_externos: 0,
+    litigios_judiciales: 0,
+    auditoria_entes_control: 0,
+  };
+
+  const carpetaCatMap = new Map<string, JuridicoRootKey>();
+  for (const carp of rawJuridicoCarpetas || []) {
+    const catKey = normalizeJuridicoCat(carp?.categoria_raiz);
+    if (carp?.id && catKey) {
+      carpetaCatMap.set(String(carp.id), catKey);
+    }
+    if (catKey) {
+      juridicoCarpetasPorCategoria[catKey]++;
+    }
   }
-  const recentJuridicoDocs = (rawJuridicoDocs || []).slice(0, 3).map((d: any) => ({
+
+  const sortedJuridicoDocs = [...(rawJuridicoDocs || [])].sort((a: any, b: any) =>
+    String(b?.created_at || '').localeCompare(String(a?.created_at || ''))
+  );
+
+  for (const doc of sortedJuridicoDocs) {
+    const cat =
+      normalizeJuridicoCat(doc?.categoria_raiz) ||
+      (doc?.carpeta_id ? carpetaCatMap.get(String(doc.carpeta_id)) || null : null);
+    if (cat) {
+      juridicosPorCategoria[cat]++;
+    }
+  }
+  const recentJuridicoDocs = sortedJuridicoDocs.slice(0, 3).map((d: any) => ({
     id: String(d.id || ''),
     titulo: String(d.titulo || d.archivo_nombre || 'Documento Jurídico'),
-    categoria_raiz: String(d.categoria_raiz || 'conceptos_internos'),
+    categoria_raiz:
+      normalizeJuridicoCat(d.categoria_raiz) ||
+      (d?.carpeta_id ? carpetaCatMap.get(String(d.carpeta_id)) : undefined) ||
+      'conceptos_internos',
     anio: typeof d.anio === 'number' ? d.anio : null,
   }));
 
@@ -898,15 +971,23 @@ export async function getDashboardSnapshotData(): Promise<DashboardSnapshot> {
   // =========================================================================
   // PLANEACIÓN Y GESTIÓN CSU (planeacion_informes)
   // =========================================================================
-  const latestPlan = (rawPlaneacion || [])[0];
+  const sortedPlaneacion = [...(rawPlaneacion || [])].sort((a: any, b: any) =>
+    String(b?.created_at || '').localeCompare(String(a?.created_at || ''))
+  );
+  const latestPlan = sortedPlaneacion[0];
+  const parsedEjecucionRaw =
+    typeof latestPlan?.ejecucion_pct === 'number'
+      ? latestPlan.ejecucion_pct
+      : Number(String(latestPlan?.ejecucion_pct ?? 0).replace(/[^\d.,-]/g, '').replace(',', '.'));
+  const ejecucionNum = Number.isFinite(parsedEjecucionRaw) ? parsedEjecucionRaw : 0;
   const ultimoInformePlaneacion: PlaneacionResumen | null = latestPlan
     ? {
         id: String(latestPlan.id || ''),
         tipo: String(latestPlan.tipo || 'Informe'),
         periodo: String(latestPlan.periodo || 'Periodo vigente'),
         radicado_csu: String(latestPlan.radicado_csu || '--'),
-        ejecucion_pct: Number(latestPlan.ejecucion_pct ?? 0) || 0,
-        ejecucionFormatted: `${Number(latestPlan.ejecucion_pct ?? 0) || 0}%`,
+        ejecucion_pct: ejecucionNum,
+        ejecucionFormatted: `${ejecucionNum}%`,
         estado: String(latestPlan.estado || 'Radicado'),
       }
     : null;
@@ -949,17 +1030,32 @@ export async function getDashboardSnapshotData(): Promise<DashboardSnapshot> {
   const conveniosCuantiaFormateada = formatCopCurrency(conveniosCuantiaTotal);
 
   // =========================================================================
-  // PROGRAMAS ACADÉMICOS (programas_academicos)
+  // PROGRAMAS ACADÉMICOS (programas_academicos + programas_documentos)
   // =========================================================================
   const programasActivosCount = (rawProgramas || []).filter((p: any) => {
     const est = String(p?.estado || 'Activo').toLowerCase();
     return !/inactiv|cerrad|suspend/i.test(est);
   }).length;
 
+  const programasIdsWithDocsTable = new Set(
+    (rawProgramasDocs || []).map((d: any) => String(d?.programa_id || '')).filter(Boolean)
+  );
+  const inlineOnlyProgramasDocsCount = (rawProgramas || []).filter((p: any) => {
+    const pid = String(p?.id || '');
+    if (!pid || programasIdsWithDocsTable.has(pid)) return false;
+    return Boolean(p?.archivo_url) || String(p?.radicado_saces || '').startsWith('DOC:');
+  }).length;
+  const totalProgramasDocumentos = (rawProgramasDocs || []).length + inlineOnlyProgramasDocsCount;
+
   // =========================================================================
   // ACTIVIDAD RECIENTE DE AUDITORÍA (audit_logs reales sin fallback ficticio)
   // =========================================================================
-  const auditActividadReciente: DashboardAuditItem[] = (rawAuditLogs || [])
+  const auditActividadReciente: DashboardAuditItem[] = [...(rawAuditLogs || [])]
+    .sort((a: any, b: any) =>
+      String(b?.raw_timestamp || b?.created_at || '').localeCompare(
+        String(a?.raw_timestamp || a?.created_at || '')
+      )
+    )
     .filter((log: any) => isRelevantAuditLog(log))
     .slice(0, 8)
     .map((log: any) => {
@@ -968,6 +1064,9 @@ export async function getDashboardSnapshotData(): Promise<DashboardSnapshot> {
         name: log.actor_name,
         role: log.actor_role,
       });
+      const cleanActorDisplayName = normalizedActor.name
+        .replace(/^(?:(?:ing|dr|dra|lic|mg|esp|prof|abg|sr|sra|arq|tec|doc|msc|phd)\.?\s+)+/i, '')
+        .trim() || normalizedActor.name;
       const actionTitle = cleanAuditActionTitle(log.action);
       const entity = String(log.entity || 'Sistema Institucional')
         .replace(/Catálogo de Roles RBAC/gi, 'Configuración de Roles')
@@ -988,7 +1087,10 @@ export async function getDashboardSnapshotData(): Promise<DashboardSnapshot> {
         timestamp: formatBogotaTimestamp(log.raw_timestamp || log.created_at),
         actorName: normalizedActor.name,
         actorRole: normalizedActor.role,
-        initials: obtenerIniciales(normalizedActor.name),
+        initials:
+          normalizedActor.name === 'Usuario no registrado'
+            ? 'NR'
+            : obtenerIniciales(cleanActorDisplayName),
         actionTitle,
         entity,
         entityId: String(log.entity_id || ''),
@@ -1044,6 +1146,7 @@ export async function getDashboardSnapshotData(): Promise<DashboardSnapshot> {
     totalJuridicos: (rawJuridicoDocs || []).length,
     totalJuridicoCarpetas: (rawJuridicoCarpetas || []).length,
     juridicosPorCategoria,
+    juridicoCarpetasPorCategoria,
     recentJuridicoDocs,
     totalJuzgamiento: (rawJuzgamiento || []).length,
     juzgamientoActivosCount,
@@ -1052,6 +1155,7 @@ export async function getDashboardSnapshotData(): Promise<DashboardSnapshot> {
     juzgamientoAlertas,
     totalProgramas: (rawProgramas || []).length,
     programasActivosCount,
+    totalProgramasDocumentos,
     totalPlaneacion: (rawPlaneacion || []).length,
     ultimoInformePlaneacion,
     rendimientoDependencias,

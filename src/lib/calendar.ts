@@ -349,9 +349,10 @@ export async function fetchSupabaseDeadlines(): Promise<CalendarioEvent[]> {
         if (!completada && depFecha && depFecha !== entregaFecha) {
           const { diasRestantes } = calculateEventUrgency(depFecha, hoyYmd);
           const categoria = clasificarEstadoAgenda(
-            { completada: false, estado: pet.estado, diasRestantes, fecha: depFecha },
+            { completada, estado: pet.estado, diasRestantes, fecha: depFecha },
             hoyYmd
           );
+          if (categoria === 'completado') return;
           const urgencia = categoriaToUrgency(categoria);
 
           events.push({
