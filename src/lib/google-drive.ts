@@ -894,10 +894,16 @@ export async function inicializarEstructuraExpedienteDrive(peticionId: string): 
     }
   }
 
-  for (let i = 0; i < data.subcarpetas.length; i++) {
-    const sub = data.subcarpetas[i];
-    const { displayName, prefix } = getSubfolderDisplayAndPrefix(sub.nombre, i);
-    await obtenerOCrearCarpetaDrive(drive, displayName, mainFolder.id, prefix).catch(() => null);
+  const CHUNK_SIZE = 5;
+  for (let start = 0; start < data.subcarpetas.length; start += CHUNK_SIZE) {
+    const slice = data.subcarpetas.slice(start, start + CHUNK_SIZE);
+    await Promise.all(
+      slice.map((sub, offset) => {
+        const idx = start + offset;
+        const { displayName, prefix } = getSubfolderDisplayAndPrefix(sub.nombre, idx);
+        return obtenerOCrearCarpetaDrive(drive, displayName, mainFolder.id, prefix).catch(() => null);
+      })
+    );
   }
 
   await obtenerOCrearCarpetaDrive(drive, DRIVE_RESPUESTA_FINAL_FOLDER, mainFolder.id).catch(() => null);

@@ -1036,42 +1036,60 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
   <!-- Input oculto para carga de Respuesta Final Oficial (conservando nombre intacto, capacidad ilimitada) -->
   <input type="file" id="input-subir-respuesta-final" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.zip" style="display: none;" />
 
-  <!-- Modal: Devolver / Rechazar Aporte Documental de Dependencia -->
-  <div class="modal-backdrop" id="modal-rechazar-aporte" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 2100; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(4px);">
-    <div class="modal-card" style="width: 100%; max-width: 560px; background: #FFFFFF; border-radius: 14px; box-shadow: 0 24px 54px rgba(15, 23, 42, 0.22); overflow: hidden; display: flex; flex-direction: column; border: 1.5px solid #DCE4E3;">
-      <div style="background: #00594E; padding: 15px 22px; display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #B5A160; color: #FFFFFF;">
-        <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
-          <div style="width: 34px; height: 34px; border-radius: 8px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; border: 1px solid rgba(181, 161, 96, 0.4);">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F7F5EE" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+  <!-- Modal: Devolver Aporte para Corrección -->
+  <div class="modal-backdrop rechazar-modal-backdrop" id="modal-rechazar-aporte" style="display: none;">
+    <div class="modal-card rechazar-modal-card" role="dialog" aria-modal="true" aria-labelledby="rechazar-modal-title">
+      <!-- Cabecera blanca limpia -->
+      <div class="rechazar-modal-header">
+        <div class="rechazar-header-left">
+          <div class="rechazar-header-icon" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
           </div>
-          <div style="min-width: 0;">
-            <h3 style="margin: 0; font-size: 0.98rem; font-weight: 800; color: #FFFFFF;">Devolver / Rechazar Aporte Documental</h3>
-            <div style="font-size: 0.72rem; color: rgba(255,255,255,0.85);">Notifica corrección a la dependencia y retorna estado a Pendiente</div>
+          <div class="rechazar-header-titles">
+            <h3 id="rechazar-modal-title" class="rechazar-modal-title">Devolver Aporte para Corrección</h3>
+            <p class="rechazar-modal-subtitle">Notifica corrección a la dependencia y retorna el estado a Pendiente</p>
           </div>
         </div>
-        <button type="button" id="btn-close-rechazar-modal" style="background: transparent; border: none; color: #FFFFFF; font-size: 1.5rem; cursor: pointer; line-height: 1; padding: 2px 6px;">&times;</button>
+        <button type="button" id="btn-close-rechazar-modal" class="rechazar-modal-close" aria-label="Cerrar modal">&times;</button>
       </div>
 
-      <form id="form-rechazar-aporte" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 14px;">
+      <form id="form-rechazar-aporte" class="rechazar-modal-form">
         <input type="hidden" id="rechazar-anexo-id" />
         <input type="hidden" id="rechazar-peticion-id" />
         <input type="hidden" id="rechazar-responsable-id" />
         <input type="hidden" id="rechazar-subcarpeta-nombre" />
 
-        <div style="background: #F7F5EE; border: 1px solid #DBD2B0; border-left: 4px solid #B5A160; border-radius: 8px; padding: 10px 14px; font-size: 0.80rem; color: #334155;">
-          <div><strong style="color: #786832;">Dependencia:</strong> <span id="rechazar-disp-oficina">--</span> (<span id="rechazar-disp-subcarpeta">--</span>)</div>
-          <div style="margin-top: 3px;"><strong style="color: #786832;">Archivo evaluado:</strong> <span id="rechazar-disp-archivo" style="word-break: break-all; font-weight: 700;">--</span></div>
+        <div class="rechazar-modal-body">
+          <!-- Tarjeta de contexto -->
+          <div class="rechazar-context-card">
+            <div class="rechazar-context-row">
+              <span class="rechazar-context-label">Dependencia</span>
+              <div class="rechazar-context-value">
+                <span id="rechazar-disp-oficina">--</span>
+                <span class="rechazar-context-sub"> (<span id="rechazar-disp-subcarpeta">--</span>)</span>
+              </div>
+            </div>
+            <div class="rechazar-context-row">
+              <span class="rechazar-context-label">Archivo evaluado</span>
+              <div class="rechazar-context-file">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" style="flex-shrink: 0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span id="rechazar-disp-archivo" class="rechazar-file-name">--</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Motivo de devolución -->
+          <div class="rechazar-field-group">
+            <label for="rechazar-motivo-input" class="rechazar-field-label">Motivo de Devolución / Corrección *</label>
+            <textarea id="rechazar-motivo-input" rows="4" required class="rechazar-textarea"></textarea>
+          </div>
         </div>
 
-        <div class="form-group">
-          <label for="rechazar-motivo-input" style="font-size: 0.76rem; font-weight: 800; color: #334155; text-transform: uppercase; letter-spacing: 0.3px;">Motivo de Devolución / Corrección *</label>
-          <textarea id="rechazar-motivo-input" rows="4" required class="form-input" style="font-size: 0.84rem; resize: vertical; line-height: 1.5;"></textarea>
-        </div>
-
-        <div style="display: flex; justify-content: flex-end; gap: 10px; padding-top: 8px; border-top: 1px solid #E2E8F0;">
-          <button type="button" id="btn-cancel-rechazar-modal" class="btn btn-secondary">Cancelar</button>
-          <button type="submit" id="btn-submit-rechazar-modal" style="padding: 9px 18px; border-radius: 8px; border: 1px solid #B91C1C; background: #DC2626; color: #FFFFFF; font-size: 0.82rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <!-- Pie del modal -->
+        <div class="rechazar-modal-footer">
+          <button type="button" id="btn-cancel-rechazar-modal" class="rechazar-btn-cancel">Cancelar</button>
+          <button type="submit" id="btn-submit-rechazar-modal" class="rechazar-btn-submit">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
             <span id="btn-submit-rechazar-text">Devolver y Notificar</span>
           </button>
         </div>
@@ -2632,6 +2650,265 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     .btn-responder-submit:disabled {
       opacity: 0.7;
       cursor: not-allowed;
+    }
+
+    /* Modal: Devolver Aporte para Corrección */
+    .rechazar-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2100;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(3px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .rechazar-modal-card {
+      max-width: 540px !important;
+      width: 94vw !important;
+      background: #FFFFFF;
+      border-radius: 18px;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.25);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .rechazar-modal-header {
+      padding: 18px 22px;
+      background: #FFFFFF;
+      border-bottom: 1px solid #EEF2F5;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .rechazar-header-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .rechazar-header-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #FEF8E7;
+      border: 1px solid rgba(181, 161, 96, 0.35);
+      color: #8A6D1B;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .rechazar-header-titles {
+      min-width: 0;
+    }
+
+    .rechazar-modal-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0F172A;
+      line-height: 1.3;
+    }
+
+    .rechazar-modal-subtitle {
+      margin: 3px 0 0;
+      font-size: 0.78rem;
+      color: #64748B;
+      line-height: 1.35;
+    }
+
+    .rechazar-modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      border: none;
+      background: transparent;
+      color: #64748B;
+      font-size: 1.45rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .rechazar-modal-close:hover {
+      background: #F1F5F9;
+      color: #0F172A;
+    }
+
+    .rechazar-modal-form {
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+    }
+
+    .rechazar-modal-body {
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .rechazar-context-card {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rechazar-context-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .rechazar-context-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #64748B;
+      text-transform: uppercase;
+    }
+
+    .rechazar-context-value {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #0F172A;
+      line-height: 1.35;
+    }
+
+    .rechazar-context-sub {
+      color: #475569;
+      font-weight: 500;
+    }
+
+    .rechazar-context-file {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      max-width: 100%;
+    }
+
+    .rechazar-file-name {
+      font-size: 0.80rem;
+      font-weight: 600;
+      color: #0F172A;
+      overflow-wrap: anywhere;
+      line-height: 1.35;
+    }
+
+    .rechazar-field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rechazar-field-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #334155;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .rechazar-textarea {
+      width: 100%;
+      min-height: 112px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: #1E293B;
+      resize: vertical;
+      box-sizing: border-box;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .rechazar-textarea:focus {
+      border-color: #00594E;
+      box-shadow: 0 0 0 3px rgba(0, 89, 78, 0.12);
+    }
+
+    .rechazar-modal-footer {
+      padding: 14px 22px;
+      border-top: 1px solid #EEF2F5;
+      background: #F8FAFC;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .rechazar-btn-cancel {
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      color: #475569;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .rechazar-btn-cancel:hover {
+      background: #F1F5F9;
+      color: #0F172A;
+    }
+
+    .rechazar-btn-submit {
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      color: #1E293B;
+      padding: 9px 18px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .rechazar-btn-submit:hover:not(:disabled),
+    .rechazar-btn-submit:focus-visible:not(:disabled) {
+      background: #DC2626;
+      border-color: #DC2626;
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px -4px rgba(220, 38, 38, 0.35);
+      outline: none;
+    }
+
+    .rechazar-btn-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      background: #F1F5F9;
+      color: #64748B;
+      border-color: #CBD5E1;
+      box-shadow: none;
     }
   </style>
 
@@ -4943,6 +5220,14 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     const closeRechazar = () => { if (rechazarModal) rechazarModal.style.display = 'none'; };
     document.getElementById('btn-close-rechazar-modal')?.addEventListener('click', closeRechazar);
     document.getElementById('btn-cancel-rechazar-modal')?.addEventListener('click', closeRechazar);
+    rechazarModal?.addEventListener('click', (e) => {
+      if (e.target === rechazarModal) closeRechazar();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && rechazarModal && rechazarModal.style.display === 'flex') {
+        closeRechazar();
+      }
+    });
 
     function openRechazarModal(btn: HTMLElement) {
       const anexoId = btn.getAttribute('data-anexo-id') || '';
