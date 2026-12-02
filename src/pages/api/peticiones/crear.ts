@@ -21,6 +21,189 @@ export interface SubcarpetaInput {
   nombre: string;
   descripcion?: string;
   oficina_ids: string[];
+  dependencia_ids?: number[];
+  dependencias?: Array<{ id: number; nombre: string; correo?: string | null }>;
+}
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function isNumericDepId(val: unknown): number | null {
+  if (typeof val === 'number' && Number.isInteger(val) && val > 0) return val;
+  const s = String(val ?? '').trim();
+  if (/^\d+$/.test(s)) {
+    const n = Number(s);
+    return Number.isInteger(n) && n > 0 ? n : null;
+  }
+  return null;
+}
+
+async function resolveSelectedOfficesFromDependencias(
+  rawSubcarpetas: SubcarpetaInput[],
+  rawTopOficinas: string[]
+): Promise<{
+  subcarpetas: SubcarpetaInput[];
+  allUniqueOfficeIds: string[];
+  oficinasData: any[];
+  depResolvedOficinaIds: Set<string>;
+}> {
+  const db = (supabaseAdmin || supabase) as any;
+
+  // Extraer todos los dependencia_id numéricos desde subcarpetas o lista raíz
+  const depIdsSet = new Set<number>();
+  for (const sub of rawSubcarpetas) {
+    if (Array.isArray(sub.dependencia_ids)) {
+      for (const did of sub.dependencia_ids) {
+        const parsed = isNumericDepId(did);
+        if (parsed) depIdsSet.add(parsed);
+      }
+    }
+    if (Array.isArray(sub.dependencias)) {
+      for (const d of sub.dependencias) {
+        const parsed = isNumericDepId(d?.id);
+        if (parsed) depIdsSet.add(parsed);
+      }
+    }
+    for (const oid of sub.oficina_ids || []) {
+      const parsed = isNumericDepId(oid);
+      if (parsed) depIdsSet.add(parsed);
+    }
+  }
+  for (const oid of rawTopOficinas || []) {
+    const parsed = isNumericDepId(oid);
+    if (parsed) depIdsSet.add(parsed);
+  }
+
+  const depIdToOficinaUuid = new Map<number, string>();
+  const depResolvedOficinaIds = new Set<string>();
+  const oficinasById = new Map<string, any>();
+
+  if (depIdsSet.size > 0) {
+    const depIdsArr = Array.from(depIdsSet);
+    const { data: depsData, error: depsErr } = await db
+      .from('dependencias')
+      .select('id, macro_unidad, subgrupo, nombre, correo, correo_bloqueado')
+      .in('id', depIdsArr);
+
+    if (depsErr) {
+      throw new Error(`Error consultando catálogo de dependencias: ${depsErr.message}`);
+    }
+
+    const { data: existingOficinas } = await db
+      .from('oficinas')
+      .select('id, codigo, nombre, email_institucional, titular_cargo, activo');
+
+    const oficinasPool: any[] = Array.isArray(existingOficinas) ? existingOficinas : [];
+
+    for (const dep of Array.isArray(depsData) ? depsData : []) {
+      const targetCodigo = `DEP-${dep.id}`;
+      const cleanNombre = String(dep.nombre || '').trim();
+      const targetCorreo = dep.correo ? String(dep.correo).trim().toLowerCase() : null;
+
+      let matched =
+        oficinasPool.find((o) => String(o.codigo || '').toUpperCase() === targetCodigo) ||
+        oficinasPool.find(
+          (o) => String(o.nombre || '').trim().toLowerCase() === cleanNombre.toLowerCase()
+        );
+
+      if (matched) {
+        if (targetCorreo && matched.email_institucional !== targetCorreo) {
+          await db
+            .from('oficinas')
+            .update({ email_institucional: targetCorreo, activo: true })
+            .eq('id', matched.id)
+            .catch(() => {});
+          matched.email_institucional = targetCorreo;
+        }
+        depIdToOficinaUuid.set(dep.id, matched.id);
+        depResolvedOficinaIds.add(matched.id);
+        oficinasById.set(matched.id, matched);
+      } else {
+        const insertRow = {
+          codigo: targetCodigo,
+          nombre: cleanNombre,
+          email_institucional: targetCorreo || 'pendiente@unitropico.edu.co',
+          titular_cargo: dep.subgrupo || dep.macro_unidad || null,
+          activo: true,
+        };
+        const { data: createdOfi, error: createOfiErr } = await db
+          .from('oficinas')
+          .insert(insertRow)
+          .select('id, codigo, nombre, email_institucional')
+          .single();
+
+        if (createOfiErr || !createdOfi) {
+          throw new Error(
+            `No se pudo sincronizar la dependencia "${cleanNombre}" en oficinas: ${createOfiErr?.message || 'Error desconocido'}`
+          );
+        }
+        oficinasPool.push(createdOfi);
+        depIdToOficinaUuid.set(dep.id, createdOfi.id);
+        depResolvedOficinaIds.add(createdOfi.id);
+        oficinasById.set(createdOfi.id, createdOfi);
+      }
+    }
+  }
+
+  // Normalizar oficina_ids en cada subcarpeta a UUIDs reales de public.oficinas
+  const uuidToCollect = new Set<string>();
+  const normalizedSubcarpetas = rawSubcarpetas.map((sub) => {
+    const resolvedSet = new Set<string>();
+
+    for (const oid of sub.oficina_ids || []) {
+      const s = String(oid || '').trim();
+      const depId = isNumericDepId(s);
+      if (depId && depIdToOficinaUuid.has(depId)) {
+        const u = depIdToOficinaUuid.get(depId)!;
+        resolvedSet.add(u);
+        uuidToCollect.add(u);
+      } else if (UUID_REGEX.test(s)) {
+        resolvedSet.add(s);
+        uuidToCollect.add(s);
+      }
+    }
+
+    for (const did of sub.dependencia_ids || []) {
+      const depId = isNumericDepId(did);
+      if (depId && depIdToOficinaUuid.has(depId)) {
+        const u = depIdToOficinaUuid.get(depId)!;
+        resolvedSet.add(u);
+        uuidToCollect.add(u);
+      }
+    }
+
+    for (const d of sub.dependencias || []) {
+      const depId = isNumericDepId(d?.id);
+      if (depId && depIdToOficinaUuid.has(depId)) {
+        const u = depIdToOficinaUuid.get(depId)!;
+        resolvedSet.add(u);
+        uuidToCollect.add(u);
+      }
+    }
+
+    return {
+      ...sub,
+      oficina_ids: Array.from(resolvedSet),
+    };
+  });
+
+  // Cargar oficinas UUID heredadas si existieran
+  const missingUuids = Array.from(uuidToCollect).filter((id) => !oficinasById.has(id));
+  if (missingUuids.length > 0) {
+    const { data: legacyOfis } = await db
+      .from('oficinas')
+      .select('id, codigo, nombre, email_institucional')
+      .in('id', missingUuids);
+    for (const o of Array.isArray(legacyOfis) ? legacyOfis : []) {
+      oficinasById.set(o.id, o);
+    }
+  }
+
+  return {
+    subcarpetas: normalizedSubcarpetas,
+    allUniqueOfficeIds: Array.from(uuidToCollect),
+    oficinasData: Array.from(oficinasById.values()),
+    depResolvedOficinaIds,
+  };
 }
 
 export const POST: APIRoute = async ({ request, url, clientAddress, cookies }) => {
@@ -139,7 +322,7 @@ export const POST: APIRoute = async ({ request, url, clientAddress, cookies }) =
       );
     }
 
-    // Normalizar Subcarpetas y Oficinas Responsables
+    // Normalizar Subcarpetas y Oficinas Responsables (incluye catálogo public.dependencias)
     if (!subcarpetas || subcarpetas.length === 0) {
       if (Array.isArray(oficina_ids) && oficina_ids.length > 0) {
         subcarpetas = [{
@@ -158,10 +341,14 @@ export const POST: APIRoute = async ({ request, url, clientAddress, cookies }) =
       }
     }
 
-    // Extraer todas las oficinas únicas asignadas
-    const allUniqueOfficeIds = Array.from(
-      new Set(subcarpetas.flatMap((s) => s.oficina_ids || []).filter(Boolean))
-    );
+    const {
+      subcarpetas: resolvedSubcarpetas,
+      allUniqueOfficeIds,
+      oficinasData,
+      depResolvedOficinaIds,
+    } = await resolveSelectedOfficesFromDependencias(subcarpetas, oficina_ids);
+
+    subcarpetas = resolvedSubcarpetas;
 
     if (allUniqueOfficeIds.length === 0) {
       return new Response(
@@ -435,15 +622,10 @@ export const POST: APIRoute = async ({ request, url, clientAddress, cookies }) =
       }
     }
 
-    // 4. Obtener información de las dependencias asignadas
-    const { data: oficinasData, error: oficinasError } = await (supabase
-      .from('oficinas' as any)
-      .select('id, codigo, nombre, email_institucional')
-      .in('id', allUniqueOfficeIds) as any);
-
-    if (oficinasError || !oficinasData || oficinasData.length === 0) {
+    // 4. Verificación de oficinas resueltas desde catálogo oficial / dependencias
+    if (!oficinasData || oficinasData.length === 0) {
       return new Response(
-        JSON.stringify({ success: false, error: 'No se encontraron las oficinas seleccionadas en el catálogo oficial.' }),
+        JSON.stringify({ success: false, error: 'No se encontraron las dependencias seleccionadas en el catálogo oficial.' }),
         { status: 400, headers: { 'Content-Type': 'application/json' } }
       );
     }
@@ -595,7 +777,15 @@ export const POST: APIRoute = async ({ request, url, clientAddress, cookies }) =
 
     for (const oficina of oficinasData) {
       const isTestOffice = oficina.codigo?.toUpperCase().includes('PRUEBA') || oficina.nombre?.toLowerCase().includes('prueba');
-      const targetEmail = isTestOffice ? (oficina.email_institucional || null) : null;
+      const isCatalogDep = depResolvedOficinaIds.has(oficina.id) || String(oficina.codigo || '').startsWith('DEP-');
+      const rawEmail = String(oficina.email_institucional || '').trim();
+      const hasValidRealEmail = Boolean(
+        rawEmail &&
+        rawEmail !== 'pendiente@unitropico.edu.co' &&
+        rawEmail !== 'sin-correo@unitropico.edu.co' &&
+        (isTestOffice || isCatalogDep)
+      );
+      const targetEmail = hasValidRealEmail ? rawEmail : null;
 
       if (targetEmail) {
         // Encontrar asignación representativa para el código de acceso
@@ -721,11 +911,19 @@ export const POST: APIRoute = async ({ request, url, clientAddress, cookies }) =
         responsables: responsablesData.map((r: any) => {
           const ofi = oficinasData.find((o: any) => o.id === r.oficina_id);
           const isTestOffice = ofi?.codigo?.toUpperCase().includes('PRUEBA') || ofi?.nombre?.toLowerCase().includes('prueba');
+          const isCatalogDep = depResolvedOficinaIds.has(r.oficina_id) || String(ofi?.codigo || '').startsWith('DEP-');
+          const rawEmail = String(ofi?.email_institucional || '').trim();
+          const notified = Boolean(
+            rawEmail &&
+            rawEmail !== 'pendiente@unitropico.edu.co' &&
+            rawEmail !== 'sin-correo@unitropico.edu.co' &&
+            (isTestOffice || isCatalogDep)
+          );
           return {
             id: r.id,
             oficina_nombre: ofi?.nombre,
             subcarpeta_id: r.subcarpeta_id,
-            email_institucional: isTestOffice ? (ofi?.email_institucional || null) : null,
+            notified,
             codigo_acceso: r.codigo_acceso,
             storage_subfolder_path: r.storage_subfolder_path,
           };

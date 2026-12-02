@@ -1,38 +1,6 @@
 ---
 // src/pages/peticiones/subir.astro
 import AppLayout from '@layouts/AppLayout.astro';
-import { supabase } from '@lib/supabase';
-
-// Obtener catálogo de oficinas institucionales activas directamente desde Supabase PostgreSQL
-const { data: oficinasData } = await (supabase
-  .from('oficinas' as any)
-  .select('id, codigo, nombre, email_institucional, titular_cargo')
-  .eq('activo', true)
-  .order('nombre') as any);
-
-const fallbackOficinas = [
-  { id: 'a05d4e8e-3545-44b0-a184-1daf1b07556f', codigo: 'PRUEBA-1', nombre: 'Prueba 1', email_institucional: 'taxxgameryt@gmail.com' },
-  { id: 'b8a96d4e-69bc-4eb5-a4de-8d43589af91b', codigo: 'PRUEBA-2', nombre: 'Prueba 2', email_institucional: 'oscargalindo.es@unitropico.edu.co' },
-  { id: '6c717727-996b-46dc-9ea4-cc55ff000e13', codigo: 'REC', nombre: 'Despacho de Rectoría', email_institucional: null },
-  { id: 'e288247f-ac9d-434c-8006-8218780da725', codigo: 'SEC-GEN', nombre: 'Secretaría General', email_institucional: null },
-  { id: '92cbd906-e694-4d3a-be26-598c2681aebf', codigo: 'OFI-JUR', nombre: 'Oficina Asesora Jurídica', email_institucional: null },
-  { id: 'd5e2b1ed-4f18-4208-8d9a-64ebb5ede6ae', codigo: 'VIC-ACAD', nombre: 'Vicerrectoría Académica', email_institucional: null },
-  { id: '18ce2c98-dde5-44f9-a517-2761b539c874', codigo: 'VIC-ADMIN', nombre: 'Vicerrectoría Administrativa y Financiera', email_institucional: null },
-  { id: '1bcd5449-e637-4c9c-bdb2-e63cb7416a7c', codigo: 'PLA-INST', nombre: 'Dirección de Planeación', email_institucional: null },
-  { id: '63ab865f-ad5f-42c0-88e6-6269c267d0db', codigo: 'ADM-REG', nombre: 'Admisiones, Registro y Control', email_institucional: null },
-  { id: '2e2995a4-c553-470b-850e-f688f3bf9eea', codigo: 'CORRESP', nombre: 'Gestión Documental y Correspondencia', email_institucional: null },
-];
-
-const rawList = (oficinasData && oficinasData.length > 0) ? oficinasData : fallbackOficinas;
-
-// Ordenar para posicionar "Prueba 1" y "Prueba 2" en los primeros lugares del selector
-const oficinas = [...rawList].sort((a: any, b: any) => {
-  const isA = a.codigo?.toUpperCase().includes('PRUEBA') || a.nombre?.toLowerCase().includes('prueba');
-  const isB = b.codigo?.toUpperCase().includes('PRUEBA') || b.nombre?.toLowerCase().includes('prueba');
-  if (isA && !isB) return -1;
-  if (!isA && isB) return 1;
-  return (a.nombre || '').localeCompare(b.nombre || '');
-});
 ---
 
 <AppLayout title="Subir Petición Institucional" activeNav="subir-peticion">
@@ -480,8 +448,7 @@ const oficinas = [...rawList].sort((a: any, b: any) => {
         </div>
       </div>
 
-      <!-- JSON del catálogo de oficinas disponibles para el constructor de subcarpetas -->
-      <script id="data-oficinas-catalog" type="application/json" is:inline set:html={JSON.stringify(oficinas)}></script>
+      <!-- Catálogo dinámico cargado en vivo desde GET /api/dependencias -->
 
     </form>
   </section>
@@ -539,6 +506,46 @@ const oficinas = [...rawList].sort((a: any, b: any) => {
         </div>
       </div>
     </div>
+
+  <!-- Modal: Selector Jerárquico de Dependencias -->
+  <div class="modal-backdrop dep-modal-backdrop" id="modal-select-dependencias" style="display: none;">
+    <div class="modal-card dep-modal-card" role="dialog" aria-modal="true" aria-labelledby="dep-modal-title">
+      <div class="dep-modal-header">
+        <div>
+          <h3 id="dep-modal-title" class="dep-modal-title">Seleccionar Dependencias Responsables</h3>
+          <p id="dep-modal-subcarpeta-label" class="dep-modal-subtitle">Subcarpeta #1</p>
+        </div>
+        <button type="button" id="btn-close-dep-modal" class="dep-modal-close" aria-label="Cerrar selector">&times;</button>
+      </div>
+
+      <div class="dep-modal-search-bar">
+        <div class="dep-search-input-wrap">
+          <svg class="dep-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input
+            type="text"
+            id="dep-tree-search"
+            class="dep-search-input"
+            placeholder="Buscar dependencia, facultad o programa (ej. Sistemas, Veterinaria, Tesorería)..."
+            autocomplete="off"
+          />
+          <button type="button" id="btn-clear-dep-search" class="dep-search-clear" title="Limpiar búsqueda" style="display: none;">&#x2715;</button>
+        </div>
+      </div>
+
+      <div id="dep-tree-body" class="dep-tree-body pro-scroll-container">
+        <!-- Árbol jerárquico de 2 niveles generado dinámicamente desde GET /api/dependencias -->
+      </div>
+
+      <div class="dep-modal-footer">
+        <div id="dep-modal-selected-count" class="dep-modal-selected-count">0 dependencias seleccionadas</div>
+        <div class="dep-modal-footer-actions">
+          <button type="button" id="btn-dep-modal-clear" class="dep-btn-secondary">Limpiar</button>
+          <button type="button" id="btn-dep-modal-cancel" class="dep-btn-secondary">Cancelar</button>
+          <button type="button" id="btn-dep-modal-apply" class="dep-btn-primary">Aplicar Selección</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <style>
     .subir-bento-shell {
@@ -1990,6 +1997,529 @@ const oficinas = [...rawList].sort((a: any, b: any) => {
       font-size: 0.78rem;
       color: #475569;
     }
+
+    /* Vista compacta de dependencias asignadas en subcarpeta */
+    :global(.sub-deps-box) {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    :global(.sub-deps-header) {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    :global(.btn-open-dep-selector) {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1.5px solid #00594E;
+      background: #FFFFFF;
+      color: #00594E;
+      font-size: 0.78rem;
+      font-weight: 750;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    :global(.btn-open-dep-selector:hover) {
+      background: #00594E;
+      color: #FFFFFF;
+    }
+    :global(.sub-assigned-deps-wrap) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    :global(.sub-assigned-dep-chip) {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid #B2CFCB;
+      background: #F0F7F5;
+      color: #00443B;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: normal;
+      line-height: 1.25;
+      max-width: 100%;
+    }
+    :global(.btn-remove-assigned-dep) {
+      background: transparent;
+      border: none;
+      color: #64748B;
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 3px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    :global(.btn-remove-assigned-dep:hover) {
+      background: #FEE2E2;
+      color: #DC2626;
+    }
+    :global(.sub-assigned-empty) {
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px dashed #CBD5E1;
+      background: #FFFFFF;
+      color: #64748B;
+      font-size: 0.77rem;
+    }
+
+    /* Modal Selector Jerárquico */
+    .dep-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      z-index: 1080;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      backdrop-filter: blur(3px);
+    }
+    .dep-modal-card {
+      background: #FFFFFF;
+      width: 94vw;
+      max-width: 680px;
+      max-height: 88vh;
+      border-radius: 16px;
+      border: 1px solid #DCE4E3;
+      border-top: 4px solid #00594E;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .dep-modal-header {
+      padding: 16px 20px;
+      background: #F2F7F6;
+      border-bottom: 1px solid #DCE4E3;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .dep-modal-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #00594E;
+    }
+    .dep-modal-subtitle {
+      margin: 3px 0 0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #52606D;
+    }
+    .dep-modal-close {
+      background: transparent;
+      border: none;
+      font-size: 1.55rem;
+      line-height: 1;
+      color: #64748B;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 8px;
+    }
+    .dep-modal-close:hover {
+      background: rgba(15, 23, 42, 0.06);
+      color: #0F172A;
+    }
+    .dep-modal-search-bar {
+      padding: 12px 18px;
+      background: #FFFFFF;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .dep-search-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .dep-search-icon {
+      position: absolute;
+      left: 12px;
+      color: #64748B;
+      pointer-events: none;
+    }
+    .dep-search-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 36px 0 36px;
+      border-radius: 10px;
+      border: 1.5px solid #CBD5E1;
+      font-size: 0.84rem;
+      color: #0F172A;
+      background: #F8FAFC;
+      box-sizing: border-box;
+      outline: none;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .dep-search-input:focus {
+      border-color: #00594E;
+      background: #FFFFFF;
+    }
+    .dep-search-clear {
+      position: absolute;
+      right: 8px;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: #64748B;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dep-search-clear:hover {
+      background: #E2E8F0;
+      color: #0F172A;
+    }
+    .dep-tree-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #F8FAFC;
+    }
+
+    :global(.dep-macro-group) {
+      background: #FFFFFF;
+      border: 1px solid #DCE4E3;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    :global(.dep-macro-header) {
+      width: 100%;
+      border: none;
+      background: #FFFFFF;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.14s ease;
+    }
+    :global(.dep-macro-header:hover) {
+      background: #F2F7F6;
+    }
+    :global(.dep-macro-left) {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    :global(.dep-chevron) {
+      font-size: 0.78rem;
+      color: #00594E;
+      width: 14px;
+      display: inline-flex;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    :global(.dep-macro-title) {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #0F172A;
+      line-height: 1.25;
+    }
+    :global(.dep-sel-badge) {
+      font-size: 0.69rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: #00594E;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    :global(.dep-macro-content) {
+      padding: 4px 12px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-top: 1px solid #F1F5F9;
+    }
+    :global(.dep-subgroup-wrap) {
+      margin-left: 10px;
+      padding-left: 12px;
+      border-left: 1.5px solid #CBD5E1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    :global(.dep-subgroup-header) {
+      width: 100%;
+      border: none;
+      background: #F8FAFC;
+      border-radius: 8px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+    }
+    :global(.dep-subgroup-header:hover) {
+      background: #EAF4F2;
+    }
+    :global(.dep-subgroup-title) {
+      font-size: 0.80rem;
+      font-weight: 750;
+      color: #1E293B;
+      line-height: 1.25;
+    }
+    :global(.dep-subgroup-items) {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    :global(.dep-tree-item) {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid #E2E8F0;
+      background: #FFFFFF;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    :global(.dep-tree-item:hover:not(.is-disabled)) {
+      border-color: #00594E;
+      background: #F7FBFA;
+    }
+    :global(.dep-tree-item.is-selected) {
+      border-color: #00594E;
+      background: #F0F7F5;
+    }
+    :global(.dep-tree-item.is-disabled) {
+      background: #FFFDF7;
+      border-color: #FDE68A;
+      cursor: default;
+    }
+    :global(.dep-item-left) {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    :global(.dep-custom-checkbox) {
+      width: 18px;
+      height: 18px;
+      margin-top: 1px;
+      border-radius: 5px;
+      border: 1.5px solid #94A3B8;
+      background: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.14s ease;
+    }
+    :global(.dep-tree-item.is-selected .dep-custom-checkbox) {
+      background: #00594E;
+      border-color: #00594E;
+      color: #FFFFFF;
+    }
+    :global(.dep-tree-item.is-disabled .dep-custom-checkbox) {
+      background: #F1F5F9;
+      border-color: #CBD5E1;
+      opacity: 0.7;
+    }
+    :global(.dep-item-name) {
+      font-size: 0.83rem;
+      font-weight: 650;
+      color: #0F172A;
+      white-space: normal;
+      overflow-wrap: break-word;
+      line-height: 1.3;
+      min-width: 0;
+      flex: 1;
+    }
+    :global(.dep-tree-item.is-selected .dep-item-name) {
+      color: #00443B;
+      font-weight: 750;
+    }
+    :global(.dep-search-highlight) {
+      background: #FEF08A;
+      color: #0F172A;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+    :global(.dep-item-right) {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    :global(.dep-missing-badge) {
+      font-size: 0.69rem;
+      font-weight: 750;
+      color: #B45309;
+      background: #FEF3C7;
+      border: 1px solid #FDE68A;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    :global(.btn-open-inline-email) {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid #00594E;
+      background: #FFFFFF;
+      color: #00594E;
+      font-size: 0.72rem;
+      font-weight: 750;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    :global(.btn-open-inline-email:hover) {
+      background: #00594E;
+      color: #FFFFFF;
+    }
+    :global(.dep-inline-email-box) {
+      margin-top: 4px;
+      margin-bottom: 4px;
+      padding: 11px 12px;
+      border-radius: 9px;
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    :global(.dep-inline-email-row) {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    :global(.dep-inline-email-input) {
+      flex: 1;
+      min-width: 210px;
+      height: 35px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1.5px solid #CBD5E1;
+      font-size: 0.80rem;
+      background: #FFFFFF;
+      color: #0F172A;
+      outline: none;
+    }
+    :global(.dep-inline-email-input:focus) {
+      border-color: #00594E;
+    }
+    :global(.dep-inline-email-warn) {
+      font-size: 0.71rem;
+      color: #92400E;
+      font-weight: 600;
+    }
+    :global(.btn-inline-email-cancel) {
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #475569;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    :global(.btn-inline-email-save) {
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: none;
+      background: #00594E;
+      color: #FFFFFF;
+      font-size: 0.74rem;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    :global(.btn-inline-email-save:disabled) {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    :global(.dep-tree-empty) {
+      text-align: center;
+      padding: 32px 16px;
+      color: #64748B;
+      font-size: 0.84rem;
+      background: #FFFFFF;
+      border: 1px dashed #CBD5E1;
+      border-radius: 12px;
+    }
+
+    .dep-modal-footer {
+      padding: 13px 20px;
+      background: #FFFFFF;
+      border-top: 1px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .dep-modal-selected-count {
+      font-size: 0.80rem;
+      font-weight: 800;
+      color: #00594E;
+    }
+    .dep-modal-footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .dep-btn-secondary {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #475569;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dep-btn-secondary:hover {
+      background: #F1F5F9;
+    }
+    .dep-btn-primary {
+      padding: 8px 18px;
+      border-radius: 9px;
+      border: none;
+      background: #00594E;
+      color: #FFFFFF;
+      font-size: 0.80rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 89, 78, 0.25);
+    }
+    .dep-btn-primary:hover {
+      background: #00453C;
+    }
   </style>
 
   <script>
@@ -2418,16 +2948,38 @@ const oficinas = [...rawList].sort((a: any, b: any) => {
     inputFechaResponsable?.addEventListener('input', updateDeadlineChart);
     updateDeadlineChart();
 
-    // 2. Constructor Dinámico de Subcarpetas y Asignación de Dependencias
-    let oficinasCatalog: any[] = [];
-    try {
-      const catalogEl = document.getElementById('data-oficinas-catalog');
-      if (catalogEl && catalogEl.textContent) {
-        oficinasCatalog = JSON.parse(catalogEl.textContent);
-      }
-    } catch (e) {
-      console.error('Error cargando catálogo de oficinas:', e);
+    // 2. Constructor Dinámico de Subcarpetas y Selector Jerárquico de Dependencias
+    interface DependenciaItem {
+      id: number;
+      macro_unidad: string;
+      subgrupo: string | null;
+      nombre: string;
+      correo: string | null;
+      correo_bloqueado: boolean;
+      tiene_correo: boolean;
     }
+
+    let oficinasCatalog: DependenciaItem[] = [];
+    let depsCatalogPromise: Promise<void> | null = null;
+
+    async function loadDependenciasCatalog(force = false): Promise<void> {
+      if (depsCatalogPromise && !force) return depsCatalogPromise;
+      depsCatalogPromise = (async () => {
+        try {
+          const res = await fetch('/api/dependencias', { method: 'GET', cache: 'no-store' });
+          const data = await res.json();
+          if (res.ok && data?.success && Array.isArray(data.dependencias)) {
+            oficinasCatalog = data.dependencias;
+            renderSubcarpetas();
+          }
+        } catch (e) {
+          console.error('Error cargando catálogo jerárquico de dependencias:', e);
+        }
+      })();
+      return depsCatalogPromise;
+    }
+
+    loadDependenciasCatalog();
 
     interface SubcarpetaItem {
       uid: number;
@@ -2450,6 +3002,10 @@ const oficinas = [...rawList].sort((a: any, b: any) => {
     const subcarpetasContainer = document.getElementById('subcarpetas-container');
     const subcarpetasCountBadge = document.getElementById('subcarpetas-count-badge');
     const btnAddSubcarpeta = document.getElementById('btn-add-subcarpeta');
+
+    function getDepByIdStr(idStr: string): DependenciaItem | undefined {
+      return oficinasCatalog.find((d) => String(d.id) === String(idStr));
+    }
 
     function syncCurrentInputsToState() {
       subcarpetasContainer?.querySelectorAll('.subcarpeta-card').forEach((card) => {
@@ -2475,40 +3031,33 @@ const oficinas = [...rawList].sort((a: any, b: any) => {
         const selectedCount = sub.selectedOffices.length;
         const isCollapsed = Boolean(sub.collapsed);
 
-        const officesChipsHtml = oficinasCatalog.map((ofi: any) => {
-          const isChecked = sub.selectedOffices.includes(ofi.id);
-          const isTestOffice = (ofi.codigo || '').toUpperCase().includes('PRUEBA') || (ofi.nombre || '').toLowerCase().includes('prueba');
-          const emailDisplay = isTestOffice ? (ofi.email_institucional || '') : '';
-
-          return `
-            <div 
-              class="sub-office-chip ${isChecked ? 'is-selected' : ''}" 
-              data-sub-uid="${sub.uid}" 
-              data-ofi-id="${ofi.id}"
-              style="display: flex; align-items: flex-start; gap: 8px; padding: 9px 11px; border: 1px solid ${isChecked ? '#00594E' : (isTestOffice ? '#DBD2B0' : '#DCE4E3')}; border-radius: 9px; cursor: pointer; background: ${isChecked ? '#F2F7F6' : (isTestOffice ? '#FBF9F5' : '#FFFFFF')}; transition: all 0.16s ease; user-select: none;"
-            >
-              <input 
-                type="checkbox" 
-                class="sub-office-checkbox" 
-                data-sub-uid="${sub.uid}" 
-                data-ofi-id="${ofi.id}" 
-                ${isChecked ? 'checked' : ''} 
-                style="margin-top: 2px; accent-color: #00594E; pointer-events: none; width: 15px; height: 15px;" 
-              />
-              <div style="flex: 1; min-width: 0;">
-                <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
-                  <span style="font-size: 0.78rem; font-weight: 700; color: ${isChecked ? '#00443B' : '#111827'}; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                    ${ofi.nombre}
+        const selectedChipsHtml = selectedCount > 0
+          ? `
+            <div class="sub-assigned-deps-wrap">
+              ${sub.selectedOffices.map((idStr) => {
+                const dep = getDepByIdStr(idStr);
+                const depName = dep?.nombre || `Dependencia #${idStr}`;
+                return `
+                  <span class="sub-assigned-dep-chip">
+                    <span>${escapeHtmlText(depName)}</span>
+                    <button
+                      type="button"
+                      class="btn-remove-assigned-dep"
+                      data-sub-uid="${sub.uid}"
+                      data-dep-id="${escapeHtmlAttr(idStr)}"
+                      title="Quitar dependencia"
+                      aria-label="Quitar ${escapeHtmlAttr(depName)}"
+                    >&times;</button>
                   </span>
-                  ${isTestOffice ? `
-                    <span style="background: #F7F5EE; color: #786832; border: 1px solid #DBD2B0; font-size: 0.58rem; font-weight: 800; padding: 1px 5px; border-radius: 4px; text-transform: uppercase;">Prueba</span>
-                  ` : ''}
-                </div>
-                ${emailDisplay ? `<div style="font-size: 0.68rem; color: #64748B; font-family: 'JetBrains Mono', ui-monospace, monospace;">${emailDisplay}</div>` : ''}
-              </div>
+                `;
+              }).join('')}
+            </div>
+          `
+          : `
+            <div class="sub-assigned-empty">
+              Aún no has asignado dependencias a esta subcarpeta. Haz clic en <strong>Seleccionar Dependencias</strong>.
             </div>
           `;
-        }).join('');
 
         return `
           <div class="subcarpeta-card" data-sub-uid="${sub.uid}" style="background: #FBF9F5; border: 1px solid #DCE4E3; border-left: 4px solid #00594E; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 14px; position: relative; animation: subirCrossfade 0.2s ease;">
@@ -2546,8 +3095,8 @@ const oficinas = [...rawList].sort((a: any, b: any) => {
             ${isCollapsed ? (
               selectedCount > 0 ? `
                 <div style="font-size: 0.74rem; color: #475569; margin-top: 4px; padding-left: 37px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                  <strong style="color: #00594E;">Oficinas asignadas:</strong> ${escapeHtmlText(
-                    sub.selectedOffices.map((id) => oficinasCatalog.find((o) => o.id === id)?.nombre || id).join(', ')
+                  <strong style="color: #00594E;">Dependencias asignadas:</strong> ${escapeHtmlText(
+                    sub.selectedOffices.map((idStr) => getDepByIdStr(idStr)?.nombre || idStr).join(', ')
                   )}
                 </div>
               ` : ''
@@ -2593,19 +3142,18 @@ const oficinas = [...rawList].sort((a: any, b: any) => {
                 </div>
               </div>
 
-              <!-- Selector de Oficinas Responsables Asignadas a esta Subcarpeta -->
-              <div style="margin-top: 4px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <!-- Vista compacta de Dependencias Asignadas + botón abrir Selector Jerárquico -->
+              <div class="sub-deps-box">
+                <div class="sub-deps-header">
                   <label style="font-size: 0.75rem; font-weight: 700; color: var(--dorado-oscuro); text-transform: uppercase;">
                     Dependencias Asignadas a esta Subcarpeta *
                   </label>
-                  <span style="font-size: 0.70rem; color: var(--text-muted);">
-                    Haga clic sobre una o más dependencias para asignarlas
-                  </span>
+                  <button type="button" class="btn-open-dep-selector" data-sub-uid="${sub.uid}">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                    <span>Seleccionar Dependencias</span>
+                  </button>
                 </div>
-                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 8px;">
-                  ${officesChipsHtml}
-                </div>
+                ${selectedChipsHtml}
               </div>
             `}
 
@@ -2728,23 +3276,23 @@ const oficinas = [...rawList].sort((a: any, b: any) => {
         });
       });
 
-      // Chips de selección de oficinas
-      subcarpetasContainer?.querySelectorAll('.sub-office-chip').forEach((chip) => {
-        chip.addEventListener('click', () => {
-          const uid = Number(chip.getAttribute('data-sub-uid'));
-          const ofiId = chip.getAttribute('data-ofi-id');
-          if (!ofiId) return;
+      // Botones para abrir el Selector Jerárquico y quitar chips individuales
+      subcarpetasContainer?.querySelectorAll('.btn-open-dep-selector').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const uid = Number(btn.getAttribute('data-sub-uid'));
+          openDepSelectorModal(uid);
+        });
+      });
 
+      subcarpetasContainer?.querySelectorAll('.btn-remove-assigned-dep').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const uid = Number(btn.getAttribute('data-sub-uid'));
+          const depId = btn.getAttribute('data-dep-id');
+          if (!depId) return;
           const sub = subcarpetasState.find((s) => s.uid === uid);
           if (!sub) return;
-
-          const index = sub.selectedOffices.indexOf(ofiId);
-          if (index > -1) {
-            sub.selectedOffices.splice(index, 1);
-          } else {
-            sub.selectedOffices.push(ofiId);
-          }
-
+          sub.selectedOffices = sub.selectedOffices.filter((x) => x !== depId);
           renderSubcarpetas();
         });
       });
@@ -2759,6 +3307,424 @@ const oficinas = [...rawList].sort((a: any, b: any) => {
         });
       });
     }
+
+    // =========================================================================
+    // Modal de Selección Jerárquica de Dependencias (sin mostrar correos)
+    // =========================================================================
+    const depModal = document.getElementById('modal-select-dependencias');
+    const depModalSubLabel = document.getElementById('dep-modal-subcarpeta-label');
+    const depSearchInput = document.getElementById('dep-tree-search') as HTMLInputElement | null;
+    const depClearSearchBtn = document.getElementById('btn-clear-dep-search');
+    const depTreeBody = document.getElementById('dep-tree-body');
+    const depSelectedCountEl = document.getElementById('dep-modal-selected-count');
+    const btnCloseDepModal = document.getElementById('btn-close-dep-modal');
+    const btnDepModalClear = document.getElementById('btn-dep-modal-clear');
+    const btnDepModalCancel = document.getElementById('btn-dep-modal-cancel');
+    const btnDepModalApply = document.getElementById('btn-dep-modal-apply');
+
+    let activeDepSubUid: number | null = null;
+    let modalTempSelectedIds = new Set<string>();
+    let depSearchTerm = '';
+    const openMacroGroups = new Set<string>(['Rectoría']);
+    const openSubGroups = new Set<string>();
+    let openInlineEmailDepId: number | null = null;
+
+    function normalizeText(str: string): string {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+    }
+
+    function highlightNormalized(originalText: string, rawQuery: string): string {
+      const qNorm = normalizeText(rawQuery).trim();
+      if (!qNorm) return escapeHtmlText(originalText);
+
+      // Mapear cada carácter del string original a su versión normalizada para resaltar tildes exactamente
+      const chars = Array.from(originalText);
+      const normPieces: string[] = [];
+      const idxMap: number[] = [];
+
+      chars.forEach((ch, origIdx) => {
+        const normCh = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        for (let k = 0; k < normCh.length; k++) {
+          normPieces.push(normCh[k]!);
+          idxMap.push(origIdx);
+        }
+      });
+
+      const normJoined = normPieces.join('');
+      const hitIdx = normJoined.indexOf(qNorm);
+      if (hitIdx < 0) return escapeHtmlText(originalText);
+
+      const startOrig = idxMap[hitIdx] ?? 0;
+      const endNormIdx = hitIdx + qNorm.length - 1;
+      const endOrig = (idxMap[endNormIdx] ?? startOrig) + 1;
+
+      const before = chars.slice(0, startOrig).join('');
+      const match = chars.slice(startOrig, endOrig).join('');
+      const after = chars.slice(endOrig).join('');
+
+      return `${escapeHtmlText(before)}<mark class="dep-search-highlight">${escapeHtmlText(match)}</mark>${escapeHtmlText(after)}`;
+    }
+
+    function syncDepModalCount() {
+      const n = modalTempSelectedIds.size;
+      if (depSelectedCountEl) {
+        depSelectedCountEl.textContent = `${n} dependencia${n === 1 ? '' : 's'} seleccionada${n === 1 ? '' : 's'}`;
+      }
+    }
+
+    function renderDepTree() {
+      if (!depTreeBody) return;
+      const prevScroll = depTreeBody.scrollTop;
+      const qNorm = normalizeText(depSearchTerm).trim();
+
+      if (oficinasCatalog.length === 0) {
+        depTreeBody.innerHTML = `<div class="dep-tree-empty">Cargando catálogo oficial de dependencias...</div>`;
+        return;
+      }
+
+      // Agrupar preservando orden del catálogo
+      const macroOrder: string[] = [];
+      const macroMap = new Map<string, DependenciaItem[]>();
+      for (const dep of oficinasCatalog) {
+        if (!macroMap.has(dep.macro_unidad)) {
+          macroMap.set(dep.macro_unidad, []);
+          macroOrder.push(dep.macro_unidad);
+        }
+        macroMap.get(dep.macro_unidad)!.push(dep);
+      }
+
+      let htmlBlocks: string[] = [];
+
+      for (const macro of macroOrder) {
+        const allItems = macroMap.get(macro) || [];
+        const macroMatched = qNorm ? normalizeText(macro).includes(qNorm) : false;
+
+        const matchingItems = qNorm
+          ? allItems.filter((d) => {
+              if (macroMatched) return true;
+              const nameMatch = normalizeText(d.nombre).includes(qNorm);
+              const subMatch = d.subgrupo ? normalizeText(d.subgrupo).includes(qNorm) : false;
+              return nameMatch || subMatch;
+            })
+          : allItems;
+
+        if (matchingItems.length === 0) continue;
+
+        const selectedInMacro = allItems.filter((d) => modalTempSelectedIds.has(String(d.id))).length;
+        const isMacroOpen = Boolean(qNorm) || openMacroGroups.has(macro);
+
+        let contentHtml = '';
+        if (isMacroOpen) {
+          const hasSubgroups = matchingItems.some((d) => Boolean(d.subgrupo));
+          if (hasSubgroups) {
+            const subOrder: string[] = [];
+            const subMap = new Map<string, DependenciaItem[]>();
+            for (const d of matchingItems) {
+              const sg = d.subgrupo || 'General';
+              if (!subMap.has(sg)) {
+                subMap.set(sg, []);
+                subOrder.push(sg);
+              }
+              subMap.get(sg)!.push(d);
+            }
+
+            contentHtml = subOrder.map((sg) => {
+              const sgItems = subMap.get(sg) || [];
+              const sgKey = `${macro}::${sg}`;
+              const allSgItems = allItems.filter((d) => (d.subgrupo || 'General') === sg);
+              const selectedInSg = allSgItems.filter((d) => modalTempSelectedIds.has(String(d.id))).length;
+              const isSgOpen = Boolean(qNorm) || openSubGroups.has(sgKey) || selectedInSg > 0 || sgItems.some((d) => d.id === openInlineEmailDepId);
+
+              return `
+                <div class="dep-subgroup-wrap">
+                  <button type="button" class="dep-subgroup-header" data-sg-key="${escapeHtmlAttr(sgKey)}">
+                    <span class="dep-macro-left">
+                      <span class="dep-chevron">${isSgOpen ? '&#x25BE;' : '&#x25B8;'}</span>
+                      <span class="dep-subgroup-title">${highlightNormalized(sg, depSearchTerm)}</span>
+                    </span>
+                    ${selectedInSg > 0 ? `<span class="dep-sel-badge">${selectedInSg} sel.</span>` : ''}
+                  </button>
+                  ${isSgOpen ? `
+                    <div class="dep-subgroup-items">
+                      ${sgItems.map((d) => renderDepItemHtml(d)).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('');
+          } else {
+            contentHtml = matchingItems.map((d) => renderDepItemHtml(d)).join('');
+          }
+        }
+
+        htmlBlocks.push(`
+          <div class="dep-macro-group">
+            <button type="button" class="dep-macro-header" data-macro="${escapeHtmlAttr(macro)}">
+              <span class="dep-macro-left">
+                <span class="dep-chevron">${isMacroOpen ? '&#x25BE;' : '&#x25B8;'}</span>
+                <span class="dep-macro-title">${highlightNormalized(macro, depSearchTerm)}</span>
+              </span>
+              ${selectedInMacro > 0 ? `<span class="dep-sel-badge">${selectedInMacro} sel.</span>` : ''}
+            </button>
+            ${isMacroOpen ? `<div class="dep-macro-content">${contentHtml}</div>` : ''}
+          </div>
+        `);
+      }
+
+      if (htmlBlocks.length === 0) {
+        depTreeBody.innerHTML = `
+          <div class="dep-tree-empty">
+            No se encontraron dependencias que coincidan con "<strong>${escapeHtmlText(depSearchTerm)}</strong>".
+          </div>
+        `;
+      } else {
+        depTreeBody.innerHTML = htmlBlocks.join('');
+      }
+
+      depTreeBody.scrollTop = prevScroll;
+      syncDepModalCount();
+      attachDepTreeEvents();
+    }
+
+    function renderDepItemHtml(dep: DependenciaItem): string {
+      const idStr = String(dep.id);
+      const isSelected = modalTempSelectedIds.has(idStr);
+      const needsEmail = !dep.tiene_correo && !dep.correo_bloqueado;
+      const showInlineForm = needsEmail && openInlineEmailDepId === dep.id;
+
+      const rowHtml = `
+        <div
+          class="dep-tree-item ${isSelected ? 'is-selected' : ''} ${needsEmail ? 'is-disabled' : ''}"
+          data-dep-id="${dep.id}"
+          role="checkbox"
+          aria-checked="${isSelected ? 'true' : 'false'}"
+          aria-disabled="${needsEmail ? 'true' : 'false'}"
+        >
+          <div class="dep-item-left">
+            <span class="dep-custom-checkbox" aria-hidden="true">
+              ${isSelected ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+            </span>
+            <span class="dep-item-name">${highlightNormalized(dep.nombre, depSearchTerm)}</span>
+          </div>
+          ${needsEmail ? `
+            <div class="dep-item-right">
+              <span class="dep-missing-badge">Falta correo</span>
+              <button type="button" class="btn-open-inline-email" data-dep-id="${dep.id}">
+                Agregar correo
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      const inlineFormHtml = showInlineForm
+        ? `
+          <div class="dep-inline-email-box" data-dep-id="${dep.id}">
+            <div class="dep-inline-email-row">
+              <input
+                type="email"
+                class="dep-inline-email-input"
+                id="inline-email-input-${dep.id}"
+                placeholder="ejemplo@unitropico.edu.co"
+                autocomplete="off"
+              />
+              <button type="button" class="btn-inline-email-cancel" data-dep-id="${dep.id}">Cancelar</button>
+              <button type="button" class="btn-inline-email-save" data-dep-id="${dep.id}">Guardar y fijar</button>
+            </div>
+            <div class="dep-inline-email-warn">
+              Al guardar, el correo quedará fijado y no podrá editarse nuevamente.
+            </div>
+          </div>
+        `
+        : '';
+
+      return `${rowHtml}${inlineFormHtml}`;
+    }
+
+    function attachDepTreeEvents() {
+      if (!depTreeBody) return;
+
+      depTreeBody.querySelectorAll('.dep-macro-header').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const macro = btn.getAttribute('data-macro') || '';
+          if (!macro) return;
+          if (openMacroGroups.has(macro)) openMacroGroups.delete(macro);
+          else openMacroGroups.add(macro);
+          renderDepTree();
+        });
+      });
+
+      depTreeBody.querySelectorAll('.dep-subgroup-header').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sgKey = btn.getAttribute('data-sg-key') || '';
+          if (!sgKey) return;
+          if (openSubGroups.has(sgKey)) openSubGroups.delete(sgKey);
+          else openSubGroups.add(sgKey);
+          renderDepTree();
+        });
+      });
+
+      depTreeBody.querySelectorAll('.dep-tree-item').forEach((row) => {
+        row.addEventListener('click', (e) => {
+          const target = e.target as HTMLElement;
+          if (target.closest('.btn-open-inline-email')) return;
+          const depIdStr = row.getAttribute('data-dep-id') || '';
+          const dep = getDepByIdStr(depIdStr);
+          if (!dep || (!dep.tiene_correo && !dep.correo_bloqueado)) return;
+
+          if (modalTempSelectedIds.has(depIdStr)) {
+            modalTempSelectedIds.delete(depIdStr);
+          } else {
+            modalTempSelectedIds.add(depIdStr);
+          }
+          renderDepTree();
+        });
+      });
+
+      depTreeBody.querySelectorAll('.btn-open-inline-email').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const depId = Number(btn.getAttribute('data-dep-id'));
+          openInlineEmailDepId = openInlineEmailDepId === depId ? null : depId;
+          renderDepTree();
+          if (openInlineEmailDepId) {
+            setTimeout(() => {
+              (document.getElementById(`inline-email-input-${depId}`) as HTMLInputElement | null)?.focus();
+            }, 20);
+          }
+        });
+      });
+
+      depTreeBody.querySelectorAll('.btn-inline-email-cancel').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openInlineEmailDepId = null;
+          renderDepTree();
+        });
+      });
+
+      depTreeBody.querySelectorAll('.btn-inline-email-save').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const depId = Number(btn.getAttribute('data-dep-id'));
+          const inputEl = document.getElementById(`inline-email-input-${depId}`) as HTMLInputElement | null;
+          const correoVal = (inputEl?.value || '').trim().toLowerCase();
+          if (!correoVal || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correoVal)) {
+            (window as any).showToast?.('Ingresa un correo electrónico institucional válido.', 'warning');
+            inputEl?.focus();
+            return;
+          }
+
+          const saveBtn = btn as HTMLButtonElement;
+          saveBtn.disabled = true;
+          saveBtn.textContent = 'Guardando...';
+
+          try {
+            const res = await fetch('/api/dependencias/completar-correo', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ id: depId, correo: correoVal }),
+            });
+            const payload = await res.json();
+            if (!res.ok || !payload?.success) {
+              throw new Error(payload?.error || 'No se pudo fijar el correo.');
+            }
+
+            const idx = oficinasCatalog.findIndex((d) => d.id === depId);
+            if (idx >= 0 && payload.dependencia) {
+              oficinasCatalog[idx] = payload.dependencia;
+            }
+            modalTempSelectedIds.add(String(depId));
+            openInlineEmailDepId = null;
+            renderDepTree();
+            renderSubcarpetas();
+            (window as any).showToast?.('Correo asignado y fijado permanentemente para esta dependencia.', 'success');
+          } catch (err: any) {
+            (window as any).showToast?.(err?.message || 'Error guardando correo.', 'error');
+            saveBtn.disabled = false;
+            saveBtn.textContent = 'Guardar y fijar';
+          }
+        });
+      });
+    }
+
+    async function openDepSelectorModal(uid: number) {
+      syncCurrentInputsToState();
+      activeDepSubUid = uid;
+      const subIdx = subcarpetasState.findIndex((s) => s.uid === uid);
+      const sub = subcarpetasState[subIdx];
+      if (!sub || !depModal) return;
+
+      modalTempSelectedIds = new Set(sub.selectedOffices);
+      depSearchTerm = '';
+      openInlineEmailDepId = null;
+      if (depSearchInput) depSearchInput.value = '';
+      if (depClearSearchBtn) depClearSearchBtn.style.display = 'none';
+      if (depModalSubLabel) {
+        depModalSubLabel.textContent = sub.nombre?.trim()
+          ? `Subcarpeta #${subIdx + 1} · ${sub.nombre.trim()}`
+          : `Subcarpeta #${subIdx + 1}`;
+      }
+
+      // Expandir macro-unidades que ya tengan dependencias seleccionadas
+      for (const depIdStr of modalTempSelectedIds) {
+        const dep = getDepByIdStr(depIdStr);
+        if (dep) {
+          openMacroGroups.add(dep.macro_unidad);
+          if (dep.subgrupo) openSubGroups.add(`${dep.macro_unidad}::${dep.subgrupo}`);
+        }
+      }
+
+      depModal.style.display = 'flex';
+      if (oficinasCatalog.length === 0) {
+        renderDepTree();
+        await loadDependenciasCatalog();
+      }
+      renderDepTree();
+      setTimeout(() => depSearchInput?.focus(), 40);
+    }
+
+    function closeDepSelectorModal() {
+      if (depModal) depModal.style.display = 'none';
+      activeDepSubUid = null;
+      openInlineEmailDepId = null;
+    }
+
+    depSearchInput?.addEventListener('input', () => {
+      depSearchTerm = depSearchInput.value || '';
+      if (depClearSearchBtn) {
+        depClearSearchBtn.style.display = depSearchTerm.trim() ? 'inline-flex' : 'none';
+      }
+      renderDepTree();
+    });
+
+    depClearSearchBtn?.addEventListener('click', () => {
+      depSearchTerm = '';
+      if (depSearchInput) depSearchInput.value = '';
+      depClearSearchBtn.style.display = 'none';
+      renderDepTree();
+      depSearchInput?.focus();
+    });
+
+    btnDepModalClear?.addEventListener('click', () => {
+      modalTempSelectedIds.clear();
+      renderDepTree();
+    });
+
+    btnCloseDepModal?.addEventListener('click', closeDepSelectorModal);
+    btnDepModalCancel?.addEventListener('click', closeDepSelectorModal);
+
+    btnDepModalApply?.addEventListener('click', () => {
+      if (activeDepSubUid !== null) {
+        const sub = subcarpetasState.find((s) => s.uid === activeDepSubUid);
+        if (sub) {
+          sub.selectedOffices = Array.from(modalTempSelectedIds);
+          renderSubcarpetas();
+        }
+      }
+      closeDepSelectorModal();
+    });
 
     btnAddSubcarpeta?.addEventListener('click', () => {
       syncCurrentInputsToState();
@@ -3263,6 +4229,13 @@ const oficinas = [...rawList].sort((a: any, b: any) => {
           nombre: s.nombre.trim(),
           descripcion: s.descripcion.trim(),
           oficina_ids: s.selectedOffices,
+          dependencia_ids: s.selectedOffices
+            .map((idStr) => Number(idStr))
+            .filter((n) => Number.isInteger(n) && n > 0),
+          dependencias: s.selectedOffices
+            .map((idStr) => getDepByIdStr(idStr))
+            .filter((d): d is DependenciaItem => Boolean(d))
+            .map((d) => ({ id: d.id, nombre: d.nombre, correo: d.correo })),
         }));
 
         const instruccionesConsolidadas = subcarpetasState
@@ -3536,22 +4509,17 @@ const oficinas = [...rawList].sort((a: any, b: any) => {
 
           if (listContainer && Array.isArray(data.responsables)) {
             listContainer.innerHTML = data.responsables.map((r: any) => {
-              const isTest = (r.oficina_nombre || '').toLowerCase().includes('prueba');
-              const emailHtml = (isTest && r.email_institucional) 
-                ? `<div style="color: var(--text-muted); font-size: 0.70rem;">${r.email_institucional}</div>`
-                : '';
-              const notifyStatus = (isTest && r.email_institucional)
+              const notifyStatus = r.notified
                 ? `<div style="font-size: 0.65rem; color: #00594E; margin-top: 2px; font-weight: 700;">Notificado vía Correo</div>`
                 : `<div style="font-size: 0.65rem; color: #64748B; margin-top: 2px;">Código Asignado</div>`;
 
               return `
                 <div style="background: #F8FAFC; border: 1px solid #DCE4E3; padding: 8px 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem;">
                   <div>
-                    <strong style="color: #111827;">${r.oficina_nombre}</strong>
-                    ${emailHtml}
+                    <strong style="color: #111827;">${escapeHtmlText(r.oficina_nombre || '')}</strong>
                   </div>
                   <div style="text-align: right;">
-                    <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 800; color: #00594E; background: #F2F7F6; padding: 3px 8px; border-radius: 6px; border: 1px solid #B2CFCB;">${r.codigo_acceso}</span>
+                    <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 800; color: #00594E; background: #F2F7F6; padding: 3px 8px; border-radius: 6px; border: 1px solid #B2CFCB;">${escapeHtmlText(r.codigo_acceso || '')}</span>
                     ${notifyStatus}
                   </div>
                 </div>
