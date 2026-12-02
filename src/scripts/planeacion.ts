@@ -1,12 +1,49 @@
 // src/scripts/planeacion.ts
-// Lógica de cliente para Planeación y Gestión CSU en Supabase
-
-import { supabase } from '@lib/supabase';
-import { logSystemActivity, getClientAuditActor } from '@lib/audit';
+// Lógica de cliente para Planeación y Gestión CSU (con soporte adjunto vía /api/planeacion)
 
 let currentPlanTab = 'financieros';
 let informesList: any[] = [];
 let planSearchQuery = '';
+let selectedFile: File | null = null;
+let existingArchivoNombre: string | null = null;
+let existingArchivoTamano: number | null = null;
+let removeExistingArchivo = false;
+let editingPeriodoFallback = '';
+
+const MAX_FILE_BYTES = 25 * 1024 * 1024;
+const ALLOWED_EXTS = new Set(['pdf', 'xlsx', 'xls', 'docx', 'doc', 'pptx']);
+
+function escapeHtml(raw: unknown): string {
+  return String(raw ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function showNotify(message: string, type: 'success' | 'error' | 'info' | 'warning' = 'success') {
+  const fn = (window as any).showToast;
+  if (typeof fn === 'function') {
+    fn(message, type);
+  } else {
+    alert(message);
+  }
+}
+
+function formatBytes(bytes?: number | null): string {
+  if (!bytes || bytes <= 0) return 'Adjunto';
+  if (bytes < 1024) return `${bytes} B`;
+  const kb = bytes / 1024;
+  if (kb < 1024) return `${kb.toFixed(1)} KB`;
+  return `${(kb / 1024).toFixed(2)} MB`;
+}
+
+function getFileExt(name: string): string {
+  const clean = String(name || '').split('?')[0] || '';
+  const idx = clean.lastIndexOf('.');
+  return idx >= 0 ? clean.slice(idx + 1).toLowerCase() : '';
+}
 
 function parseMoneyDigits(raw?: string | number | null): number {
   const clean = String(raw ?? '').replace(/[^\d]/g, '');
@@ -43,6 +80,16 @@ function formatDateDmy(isoDate: string): string {
   return `${parts[2]}/${parts[1]}/${parts[0]}`;
 }
 
+function parsePeriodoRangeToIso(periodo?: string | null): { startIso: string; endIso: string } {
+  const matches = Array.from(String(periodo || '').matchAll(/(\d{2})\/(\d{2})\/(\d{4})/g));
+  if (matches.length >= 2) {
+    const [, sd, sm, sy] = matches[0]!;
+    const [, ed, em, ey] = matches[1]!;
+    return { startIso: `${sy}-${sm}-${sd}`, endIso: `${ey}-${em}-${ed}` };
+  }
+  return { startIso: '', endIso: '' };
+}
+
 function buildPeriodoLabel(fechaInicio: string, fechaFin: string): string {
   if (!fechaInicio || !fechaFin) return '';
   const startMatch = fechaInicio.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -71,24 +118,24 @@ export async function initPlaneacion() {
 
   async function loadInformes() {
     try {
-      const { data, error } = await supabase
-        .from('planeacion_informes' as any)
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (!error && data) {
-        informesList = data;
+      const res = await fetch('/api/planeacion', { method: 'GET', cache: 'no-store' });
+      const payload = await res.json();
+      if (res.ok && payload?.success && Array.isArray(payload.informes)) {
+        informesList = payload.informes;
+      } else {
+        throw new Error(payload?.error || 'Error cargando informes.');
       }
-    } catch (err) {
+    } catch (err: any) {
       console.warn('Error cargando informes de planeación:', err);
+      showNotify(err?.message || 'Error consultando informes ante el CSU.', 'error');
     }
     updateCounts();
     renderContent();
   }
 
   function updateCounts() {
-    const fin = informesList.filter(i => i.tipo === 'financiero').length;
-    const rec = informesList.filter(i => i.tipo === 'rectoral').length;
+    const fin = informesList.filter((i) => i.tipo === 'financiero').length;
+    const rec = informesList.filter((i) => i.tipo === 'rectoral').length;
 
     const elFin = document.getElementById('plan-count-fin');
     const elRec = document.getElementById('plan-count-rec');
@@ -103,41 +150,55 @@ export async function initPlaneacion() {
 
   async function deleteInforme(id: string, nombre: string) {
     const confirmDelete = window.confirm(
-      `¿Está seguro de eliminar formalmente el informe "${nombre}"?\n\nEsta acción registrará la baja en la bitácora de auditoría inmutable.`
+      `¿Está seguro de eliminar formalmente el informe "${nombre}"?\n\nEsta acción eliminará el registro, su documento adjunto y registrará la baja en auditoría.`
     );
     if (!confirmDelete) return;
 
     try {
-      const { error } = await (supabase
-        .from('planeacion_informes' as any)
-        .delete()
-        .eq('id', id) as any);
-
-      if (error) throw error;
-
-      await logSystemActivity({
-        actor: getClientAuditActor(),
-        action: `Eliminación de Informe CSU — ${nombre}`,
-        actionType: 'ELIMINACION',
-        entity: 'Planeación Estratégica',
-        entityId: id,
-        details: `Se eliminó el informe de planeación "${nombre}".`,
-        severity: 'CRITICAL',
+      const res = await fetch('/api/planeacion', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id }),
       });
-
-      if (typeof (window as any).showToast === 'function') {
-        (window as any).showToast(`Informe "${nombre}" eliminado correctamente.`);
+      const payload = await res.json();
+      if (!res.ok || !payload?.success) {
+        throw new Error(payload?.error || 'No se pudo eliminar el informe.');
       }
 
+      showNotify(`Informe "${nombre}" eliminado correctamente.`, 'success');
       await loadInformes();
     } catch (err: any) {
       console.error('Error eliminando informe:', err);
-      if (typeof (window as any).showToast === 'function') {
-        (window as any).showToast('Error al eliminar informe: ' + (err.message || 'Error de servidor'), 'error');
-      } else {
-        alert('Error: ' + err.message);
-      }
+      showNotify(err?.message || 'Error al eliminar el informe.', 'error');
     }
+  }
+
+  function renderAttachmentButtons(inf: any): string {
+    if (!inf.archivo_url) return '';
+    const fileName = inf.archivo_nombre || `Soporte_${inf.radicado_csu || inf.id}`;
+    return `
+      <a
+        href="${escapeHtml(inf.archivo_url)}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="plan-action-btn plan-action-view"
+        title="Ver documento soporte (${escapeHtml(fileName)})"
+      >
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>Ver Soporte</span>
+      </a>
+      <a
+        href="${escapeHtml(inf.archivo_url)}"
+        download="${escapeHtml(fileName)}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="plan-action-btn plan-action-dl"
+        title="Descargar ${escapeHtml(fileName)}"
+      >
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Descargar</span>
+      </a>
+    `;
   }
 
   function renderContent() {
@@ -146,12 +207,14 @@ export async function initPlaneacion() {
     updateCounts();
 
     if (currentPlanTab === 'financieros') {
-      let finItems = informesList.filter(i => i.tipo === 'financiero');
+      let finItems = informesList.filter((i) => i.tipo === 'financiero');
       if (planSearchQuery) {
-        finItems = finItems.filter(i => 
-          String(i.periodo || '').toLowerCase().includes(planSearchQuery) ||
-          String(i.radicado_csu || '').toLowerCase().includes(planSearchQuery) ||
-          String(i.observaciones || '').toLowerCase().includes(planSearchQuery)
+        finItems = finItems.filter(
+          (i) =>
+            String(i.periodo || '').toLowerCase().includes(planSearchQuery) ||
+            String(i.radicado_csu || '').toLowerCase().includes(planSearchQuery) ||
+            String(i.observaciones || '').toLowerCase().includes(planSearchQuery) ||
+            String(i.archivo_nombre || '').toLowerCase().includes(planSearchQuery)
         );
       }
 
@@ -177,51 +240,63 @@ export async function initPlaneacion() {
                 <th style="padding: 14px 16px; position: sticky; top: 0; z-index: 10; background: #F2F7F6; box-shadow: 0 1px 0 #DCE4E3;">Gastos Ejecutados</th>
                 <th style="padding: 14px 16px; position: sticky; top: 0; z-index: 10; background: #F2F7F6; box-shadow: 0 1px 0 #DCE4E3;">% Ejecución</th>
                 <th style="padding: 14px 16px; position: sticky; top: 0; z-index: 10; background: #F2F7F6; box-shadow: 0 1px 0 #DCE4E3;">Estado Aprobación</th>
-                <th style="padding: 14px 16px; position: sticky; top: 0; z-index: 10; background: #F2F7F6; box-shadow: 0 1px 0 #DCE4E3; text-align: right;">Acciones</th>
+                <th style="padding: 14px 16px; position: sticky; top: 0; z-index: 10; background: #F2F7F6; box-shadow: 0 1px 0 #DCE4E3; text-align: right;">Acciones / Soporte</th>
               </tr>
             </thead>
             <tbody>
-              ${finItems.map(inf => `
+              ${finItems
+                .map(
+                  (inf) => `
                 <tr style="border-bottom: 1px solid #E2E8F0; font-size: 0.84rem;">
-                  <td style="padding: 12px 16px; font-weight: 700; color: #111827;">${inf.periodo}</td>
-                  <td style="padding: 12px 16px;"><span style="font-family: monospace; font-size: 0.82rem; font-weight: 800; color: #00594E; background: #F2F7F6; padding: 2px 8px; border-radius: 6px; border: 1px solid #B2CFCB;">${inf.radicado_csu || 'N/A'}</span></td>
-                  <td style="padding: 12px 16px; white-space: nowrap;"><strong style="color: #00594E;">${formatCopDisplay(inf.ingresos)}</strong></td>
-                  <td style="padding: 12px 16px; color: #52606D; white-space: nowrap;">${formatCopDisplay(inf.gastos)}</td>
+                  <td style="padding: 12px 16px; font-weight: 700; color: #111827;">
+                    <div>${escapeHtml(inf.periodo)}</div>
+                    ${
+                      inf.archivo_nombre
+                        ? `<div style="margin-top: 4px;"><span class="plan-doc-chip" title="${escapeHtml(inf.archivo_nombre)}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>${escapeHtml(inf.archivo_nombre)}</span></span></div>`
+                        : ''
+                    }
+                  </td>
+                  <td style="padding: 12px 16px;"><span style="font-family: monospace; font-size: 0.82rem; font-weight: 800; color: #00594E; background: #F2F7F6; padding: 2px 8px; border-radius: 6px; border: 1px solid #B2CFCB;">${escapeHtml(inf.radicado_csu || 'N/A')}</span></td>
+                  <td style="padding: 12px 16px; white-space: nowrap;"><strong style="color: #00594E;">${escapeHtml(formatCopDisplay(inf.ingresos))}</strong></td>
+                  <td style="padding: 12px 16px; color: #52606D; white-space: nowrap;">${escapeHtml(formatCopDisplay(inf.gastos))}</td>
                   <td style="padding: 12px 16px;">
                     <div style="display: flex; align-items: center; gap: 8px;">
                       <div class="dist-progress-bg" style="width: 80px; height: 6px; background: #E2E8F0; border-radius: 4px; overflow: hidden;">
-                        <div class="dist-progress-fill" style="width: ${inf.ejecucion_pct || 0}%; background: #00594E; height: 100%;"></div>
+                        <div class="dist-progress-fill" style="width: ${Number(inf.ejecucion_pct) || 0}%; background: #00594E; height: 100%;"></div>
                       </div>
-                      <span style="font-size: 0.76rem; font-weight: 800; color: #00594E;">${inf.ejecucion_pct || 0}%</span>
+                      <span style="font-size: 0.76rem; font-weight: 800; color: #00594E;">${Number(inf.ejecucion_pct) || 0}%</span>
                     </div>
                   </td>
-                  <td style="padding: 12px 16px;"><span class="badge" style="font-size: 0.72rem; font-weight: 800; background: #DCFCE7; color: #00594E; border: 1px solid #B2CFCB; padding: 3px 8px; border-radius: 6px;">${inf.estado || 'Aprobado CSU'}</span></td>
+                  <td style="padding: 12px 16px;"><span class="badge" style="font-size: 0.72rem; font-weight: 800; background: #DCFCE7; color: #00594E; border: 1px solid #B2CFCB; padding: 3px 8px; border-radius: 6px;">${escapeHtml(inf.estado || 'Aprobado CSU')}</span></td>
                   <td style="padding: 12px 16px; text-align: right; white-space: nowrap;">
-                    <button type="button" class="btn btn-ghost btn-sm btn-del-informe" data-id="${inf.id}" data-nombre="${inf.radicado_csu || inf.periodo}" title="Eliminar informe" style="color: #DC2626; padding: 4px 8px; border-radius: 6px; background: transparent; border: 1px solid transparent; cursor: pointer;">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                    </button>
+                    <div class="plan-doc-actions">
+                      ${renderAttachmentButtons(inf)}
+                      <button type="button" class="plan-action-btn plan-action-edit btn-edit-informe" data-id="${escapeHtml(inf.id)}" title="Editar informe / adjuntar archivo">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        <span>Editar</span>
+                      </button>
+                      <button type="button" class="plan-action-btn plan-action-del btn-del-informe" data-id="${escapeHtml(inf.id)}" data-nombre="${escapeHtml(inf.radicado_csu || inf.periodo)}" title="Eliminar informe">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                      </button>
+                    </div>
                   </td>
                 </tr>
-              `).join('')}
+              `
+                )
+                .join('')}
             </tbody>
           </table>
         </div>
       `;
-
-      container.querySelectorAll('.btn-del-informe').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = btn.getAttribute('data-id') || '';
-          const nombre = btn.getAttribute('data-nombre') || 'Informe Financiero';
-          deleteInforme(id, nombre);
-        });
-      });
     } else if (currentPlanTab === 'rectorales') {
-      let recItems = informesList.filter(i => i.tipo === 'rectoral');
+      let recItems = informesList.filter((i) => i.tipo === 'rectoral');
       if (planSearchQuery) {
-        recItems = recItems.filter(i => 
-          String(i.periodo || '').toLowerCase().includes(planSearchQuery) ||
-          String(i.radicado_csu || '').toLowerCase().includes(planSearchQuery) ||
-          String(i.observaciones || '').toLowerCase().includes(planSearchQuery)
+        recItems = recItems.filter(
+          (i) =>
+            String(i.periodo || '').toLowerCase().includes(planSearchQuery) ||
+            String(i.radicado_csu || '').toLowerCase().includes(planSearchQuery) ||
+            String(i.observaciones || '').toLowerCase().includes(planSearchQuery) ||
+            String(i.archivo_nombre || '').toLowerCase().includes(planSearchQuery)
         );
       }
 
@@ -237,50 +312,81 @@ export async function initPlaneacion() {
       }
 
       container.innerHTML = `
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px;">
-          ${recItems.map(inf => `
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px;">
+          ${recItems
+            .map(
+              (inf) => `
             <div style="border: 1.5px solid #DCE4E3; border-radius: 12px; padding: 20px; background: #ffffff; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.03); min-width: 0; overflow-wrap: anywhere;">
               <div>
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; gap: 8px;">
-                  <span class="badge" style="background: #F7F5EE; color: #786832; border: 1px solid #DBD2B0; font-size: 0.74rem; font-weight: 800; padding: 2px 8px; border-radius: 6px;">${inf.radicado_csu || 'GESTIÓN RECTORAL'}</span>
-                  <span class="badge" style="font-size: 0.72rem; font-weight: 800; background: #DCFCE7; color: #00594E; border: 1px solid #B2CFCB; padding: 2px 8px; border-radius: 6px;">${inf.estado || 'Aprobado'}</span>
+                  <span class="badge" style="background: #F7F5EE; color: #786832; border: 1px solid #DBD2B0; font-size: 0.74rem; font-weight: 800; padding: 2px 8px; border-radius: 6px;">${escapeHtml(inf.radicado_csu || 'GESTIÓN RECTORAL')}</span>
+                  <span class="badge" style="font-size: 0.72rem; font-weight: 800; background: #DCFCE7; color: #00594E; border: 1px solid #B2CFCB; padding: 2px 8px; border-radius: 6px;">${escapeHtml(inf.estado || 'Aprobado')}</span>
                 </div>
-                <h4 style="font-size: 1.05rem; font-weight: 800; color: #111827; margin: 4px 0 6px 0;">${inf.periodo}</h4>
+                <h4 style="font-size: 1.05rem; font-weight: 800; color: #111827; margin: 4px 0 6px 0;">${escapeHtml(inf.periodo)}</h4>
                 <p style="font-size: 0.82rem; color: #52606D; line-height: 1.5; margin-bottom: 12px;">
-                  ${inf.observaciones || 'Informe oficial de cumplimiento del Plan de Desarrollo Institucional (PDI Unitrópico).'}
+                  ${escapeHtml(inf.observaciones || 'Informe oficial de cumplimiento del Plan de Desarrollo Institucional (PDI Unitrópico).')}
                 </p>
+                ${
+                  inf.archivo_url
+                    ? `
+                  <div style="margin-bottom: 12px;">
+                    <span class="plan-doc-chip" title="${escapeHtml(inf.archivo_nombre || 'Soporte oficial')}">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                      <span>${escapeHtml(inf.archivo_nombre || 'Soporte oficial')}</span>
+                    </span>
+                  </div>
+                `
+                    : ''
+                }
               </div>
-              <div style="border-top: 1px solid #E2E8F0; padding-top: 12px; font-size: 0.74rem; color: #64748B; display: flex; justify-content: space-between; align-items: center;">
-                <span>Radicado el: <strong>${new Date(inf.created_at).toLocaleDateString('es-CO')}</strong></span>
-                <button type="button" class="btn btn-ghost btn-sm btn-del-informe" data-id="${inf.id}" data-nombre="${inf.radicado_csu || inf.periodo}" title="Eliminar informe" style="color: #DC2626; padding: 4px 8px; border-radius: 6px; background: transparent; cursor: pointer;">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                </button>
+              <div style="border-top: 1px solid #E2E8F0; padding-top: 12px; font-size: 0.74rem; color: #64748B; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <span>Radicado: <strong>${inf.created_at ? new Date(inf.created_at).toLocaleDateString('es-CO') : ''}</strong></span>
+                <div class="plan-doc-actions">
+                  ${renderAttachmentButtons(inf)}
+                  <button type="button" class="plan-action-btn plan-action-edit btn-edit-informe" data-id="${escapeHtml(inf.id)}" title="Editar informe / adjuntar archivo">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    <span>Editar</span>
+                  </button>
+                  <button type="button" class="plan-action-btn plan-action-del btn-del-informe" data-id="${escapeHtml(inf.id)}" data-nombre="${escapeHtml(inf.radicado_csu || inf.periodo)}" title="Eliminar informe">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  </button>
+                </div>
               </div>
             </div>
-          `).join('')}
+          `
+            )
+            .join('')}
         </div>
       `;
-
-      container.querySelectorAll('.btn-del-informe').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = btn.getAttribute('data-id') || '';
-          const nombre = btn.getAttribute('data-nombre') || 'Informe Rectoral';
-          deleteInforme(id, nombre);
-        });
-      });
     }
+
+    container.querySelectorAll('.btn-del-informe').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id') || '';
+        const nombre = btn.getAttribute('data-nombre') || 'Informe CSU';
+        deleteInforme(id, nombre);
+      });
+    });
+
+    container.querySelectorAll('.btn-edit-informe').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id') || '';
+        const inf = informesList.find((x) => x.id === id);
+        if (inf) openEditModal(inf);
+      });
+    });
   }
 
-  tabs.forEach(tab => {
+  tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
-      tabs.forEach(t => t.classList.remove('active'));
+      tabs.forEach((t) => t.classList.remove('active'));
       tab.classList.add('active');
       currentPlanTab = tab.getAttribute('data-ptab') || 'financieros';
       renderContent();
     });
   });
 
-  // Modal para radicar informe ante CSU
+  // Modal para radicar / editar informe ante CSU
   const modal = document.getElementById('new-planeacion-modal');
   const openBtn = document.getElementById('btn-open-planeacion-modal');
   const closeBtn = document.getElementById('btn-close-plan-modal');
@@ -288,6 +394,11 @@ export async function initPlaneacion() {
   const form = document.getElementById('form-new-planeacion') as HTMLFormElement | null;
   const submitBtn = document.getElementById('btn-submit-plan') as HTMLButtonElement | null;
 
+  const modalTitleEl = document.getElementById('plan-modal-title');
+  const editIdInput = document.getElementById('new-plan-edit-id') as HTMLInputElement | null;
+  const tipoSelect = document.getElementById('new-plan-tipo') as HTMLSelectElement | null;
+  const radicadoInput = document.getElementById('new-plan-radicado') as HTMLInputElement | null;
+  const observacionesInput = document.getElementById('new-plan-observaciones') as HTMLTextAreaElement | null;
   const fechaInicioInput = document.getElementById('new-plan-fecha-inicio') as HTMLInputElement | null;
   const fechaFinInput = document.getElementById('new-plan-fecha-fin') as HTMLInputElement | null;
   const periodoPreviewEl = document.getElementById('new-plan-periodo-preview');
@@ -297,16 +408,87 @@ export async function initPlaneacion() {
   const ejecucionBadge = document.getElementById('new-plan-ejecucion-badge');
   const ejecucionBar = document.getElementById('new-plan-ejecucion-bar') as HTMLElement | null;
 
+  const archivoInput = document.getElementById('new-plan-archivo') as HTMLInputElement | null;
+  const browseFileBtn = document.getElementById('btn-plan-browse-file');
+  const dropzoneEl = document.getElementById('plan-file-dropzone');
+  const filePreviewEl = document.getElementById('plan-file-preview');
+  const fileNameEl = document.getElementById('plan-file-name');
+  const fileSizeEl = document.getElementById('plan-file-size');
+  const clearFileBtn = document.getElementById('btn-plan-clear-file');
+
+  function syncFilePreview() {
+    if (!filePreviewEl || !fileNameEl || !fileSizeEl) return;
+    if (selectedFile) {
+      filePreviewEl.style.display = 'flex';
+      fileNameEl.textContent = selectedFile.name;
+      fileSizeEl.textContent = formatBytes(selectedFile.size);
+    } else if (existingArchivoNombre && !removeExistingArchivo) {
+      filePreviewEl.style.display = 'flex';
+      fileNameEl.textContent = `${existingArchivoNombre} (actual)`;
+      fileSizeEl.textContent = existingArchivoTamano ? formatBytes(existingArchivoTamano) : 'Guardado';
+    } else {
+      filePreviewEl.style.display = 'none';
+      fileNameEl.textContent = '';
+      fileSizeEl.textContent = '';
+    }
+  }
+
+  function handleChosenFile(file?: File | null) {
+    if (!file) return;
+    const ext = getFileExt(file.name);
+    if (!ALLOWED_EXTS.has(ext)) {
+      showNotify('Formato no permitido. Usa PDF, XLSX, XLS, DOCX, DOC o PPTX.', 'warning');
+      return;
+    }
+    if (file.size > MAX_FILE_BYTES) {
+      showNotify('El archivo supera el máximo permitido de 25 MB.', 'warning');
+      return;
+    }
+    selectedFile = file;
+    removeExistingArchivo = false;
+    syncFilePreview();
+  }
+
+  browseFileBtn?.addEventListener('click', () => archivoInput?.click());
+  archivoInput?.addEventListener('change', () => {
+    if (archivoInput.files?.[0]) {
+      handleChosenFile(archivoInput.files[0]);
+      archivoInput.value = '';
+    }
+  });
+
+  if (dropzoneEl) {
+    dropzoneEl.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzoneEl.classList.add('drag-over');
+    });
+    dropzoneEl.addEventListener('dragleave', () => {
+      dropzoneEl.classList.remove('drag-over');
+    });
+    dropzoneEl.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzoneEl.classList.remove('drag-over');
+      if (e.dataTransfer?.files?.[0]) {
+        handleChosenFile(e.dataTransfer.files[0]);
+      }
+    });
+  }
+
+  clearFileBtn?.addEventListener('click', () => {
+    selectedFile = null;
+    if (existingArchivoNombre) {
+      removeExistingArchivo = true;
+    }
+    if (archivoInput) archivoInput.value = '';
+    syncFilePreview();
+  });
+
   function syncEjecucionProgress(rawValue?: number | string) {
     const valNum = Number(rawValue !== undefined ? rawValue : ejecucionInput?.value || 0);
     const clamped = Number.isFinite(valNum) ? Math.max(0, Math.min(100, valNum)) : 0;
     const displayNum = Number.isInteger(clamped) ? String(clamped) : clamped.toFixed(1).replace(/\.0$/, '');
-    if (ejecucionBar) {
-      ejecucionBar.style.width = `${clamped}%`;
-    }
-    if (ejecucionBadge) {
-      ejecucionBadge.textContent = `${displayNum}% ejecutado`;
-    }
+    if (ejecucionBar) ejecucionBar.style.width = `${clamped}%`;
+    if (ejecucionBadge) ejecucionBadge.textContent = `${displayNum}% ejecutado`;
   }
 
   function updatePeriodoPreview() {
@@ -314,10 +496,12 @@ export async function initPlaneacion() {
     const endVal = fechaFinInput?.value || '';
     if (fechaFinInput && startVal) {
       fechaFinInput.min = startVal;
+    } else if (fechaFinInput) {
+      fechaFinInput.removeAttribute('min');
     }
     if (!periodoPreviewEl) return;
     if (!startVal && !endVal) {
-      periodoPreviewEl.textContent = 'Seleccione rango de fechas';
+      periodoPreviewEl.textContent = editingPeriodoFallback || 'Seleccione rango de fechas';
       return;
     }
     if (startVal && endVal) {
@@ -347,9 +531,7 @@ export async function initPlaneacion() {
     if (ingresosVal > 0 && gastosInput?.value.trim()) {
       const pct = Math.max(0, Math.min(100, Math.round((gastosVal / ingresosVal) * 1000) / 10));
       const cleanPct = Number.isInteger(pct) ? String(pct) : pct.toFixed(1).replace(/\.0$/, '');
-      if (ejecucionInput) {
-        ejecucionInput.value = cleanPct;
-      }
+      if (ejecucionInput) ejecucionInput.value = cleanPct;
       syncEjecucionProgress(pct);
     }
   }
@@ -371,12 +553,64 @@ export async function initPlaneacion() {
     syncEjecucionProgress(ejecucionInput.value);
   });
 
+  function resetModalState() {
+    form?.reset();
+    if (editIdInput) editIdInput.value = '';
+    if (modalTitleEl) modalTitleEl.textContent = 'Radicar Informe ante el Consejo Superior (CSU)';
+    if (submitBtn) submitBtn.textContent = 'Radicar Informe';
+    selectedFile = null;
+    existingArchivoNombre = null;
+    existingArchivoTamano = null;
+    removeExistingArchivo = false;
+    editingPeriodoFallback = '';
+    syncFilePreview();
+    updatePeriodoPreview();
+    syncEjecucionProgress(0);
+  }
+
+  function openEditModal(inf: any) {
+    resetModalState();
+    if (!modal) return;
+    if (editIdInput) editIdInput.value = inf.id || '';
+    if (modalTitleEl) modalTitleEl.textContent = 'Editar Informe Ante el CSU';
+    if (submitBtn) submitBtn.textContent = 'Guardar Cambios';
+    if (tipoSelect) tipoSelect.value = inf.tipo === 'rectoral' ? 'rectoral' : 'financiero';
+    if (radicadoInput) radicadoInput.value = inf.radicado_csu || '';
+    if (observacionesInput) observacionesInput.value = inf.observaciones || '';
+
+    const range = parsePeriodoRangeToIso(inf.periodo);
+    if (fechaInicioInput) fechaInicioInput.value = range.startIso;
+    if (fechaFinInput) fechaFinInput.value = range.endIso;
+    editingPeriodoFallback = inf.periodo || '';
+
+    if (ingresosInput) {
+      const ingDigits = String(inf.ingresos || '').replace(/[^\d]/g, '');
+      ingresosInput.value = ingDigits ? formatDigitsWithDots(ingDigits) : '';
+    }
+    if (gastosInput) {
+      const gasDigits = String(inf.gastos || '').replace(/[^\d]/g, '');
+      gastosInput.value = gasDigits ? formatDigitsWithDots(gasDigits) : '';
+    }
+    if (ejecucionInput) {
+      ejecucionInput.value = String(inf.ejecucion_pct ?? 0);
+    }
+
+    existingArchivoNombre = inf.archivo_nombre || (inf.archivo_url ? 'Soporte_Oficial' : null);
+    existingArchivoTamano = inf.archivo_tamano ?? null;
+
+    syncFilePreview();
+    updatePeriodoPreview();
+    syncEjecucionProgress(inf.ejecucion_pct ?? 0);
+
+    modal.classList.add('open');
+    modal.style.display = 'flex';
+  }
+
   openBtn?.addEventListener('click', () => {
+    resetModalState();
     if (modal) {
       modal.classList.add('open');
       modal.style.display = 'flex';
-      updatePeriodoPreview();
-      syncEjecucionProgress(ejecucionInput?.value || 0);
     }
   });
 
@@ -385,6 +619,7 @@ export async function initPlaneacion() {
       modal.classList.remove('open');
       modal.style.display = 'none';
     }
+    resetModalState();
   };
 
   closeBtn?.addEventListener('click', closeModal);
@@ -392,80 +627,82 @@ export async function initPlaneacion() {
 
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const tipo = (document.getElementById('new-plan-tipo') as HTMLSelectElement).value;
+    const editId = editIdInput?.value.trim() || '';
+    const tipo = tipoSelect?.value || 'financiero';
     const fechaInicio = fechaInicioInput?.value || '';
     const fechaFin = fechaFinInput?.value || '';
-    const radicado = (document.getElementById('new-plan-radicado') as HTMLInputElement).value.trim();
+    const radicado = radicadoInput?.value.trim() || '';
     const ejecucion = Math.max(0, Math.min(100, Number(ejecucionInput?.value) || 0));
     const ingresosClean = (ingresosInput?.value || '').replace(/\./g, '').trim();
     const gastosClean = (gastosInput?.value || '').replace(/\./g, '').trim();
-    const observaciones = (document.getElementById('new-plan-observaciones') as HTMLTextAreaElement).value.trim();
+    const observaciones = observacionesInput?.value.trim() || '';
 
-    if (!fechaInicio || !fechaFin) {
-      (window as any).showToast?.('Debe seleccionar la fecha de inicio y la fecha de corte / fin del período.', 'error');
-      (!fechaInicio ? fechaInicioInput : fechaFinInput)?.focus();
-      return;
-    }
-
-    if (fechaFin < fechaInicio) {
-      (window as any).showToast?.('La fecha de corte / fin debe ser igual o posterior a la fecha de inicio.', 'error');
+    if (fechaInicio && fechaFin && fechaFin < fechaInicio) {
+      showNotify('La fecha de corte / fin debe ser igual o posterior a la fecha de inicio.', 'error');
       fechaFinInput?.focus();
       return;
     }
 
-    const periodo = buildPeriodoLabel(fechaInicio, fechaFin);
+    const periodo =
+      fechaInicio && fechaFin
+        ? buildPeriodoLabel(fechaInicio, fechaFin)
+        : editId && editingPeriodoFallback
+          ? editingPeriodoFallback
+          : '';
 
-    const newId = `plan-${Date.now().toString(36)}`;
+    if (!periodo) {
+      showNotify('Debe seleccionar la fecha de inicio y la fecha de corte / fin del período.', 'error');
+      (!fechaInicio ? fechaInicioInput : fechaFinInput)?.focus();
+      return;
+    }
+
     if (submitBtn) {
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Radicando...';
+      submitBtn.textContent = editId ? 'Guardando...' : 'Radicando...';
     }
 
     try {
-      const { error } = await supabase.from('planeacion_informes' as any).insert([{
-        id: newId,
-        tipo,
-        periodo,
-        radicado_csu: radicado || null,
-        ejecucion_pct: ejecucion,
-        ingresos: ingresosClean || null,
-        gastos: gastosClean || null,
-        observaciones: observaciones || null,
-        estado: 'Aprobado CSU',
-        created_at: new Date().toISOString()
-      }] as any);
-
-      if (error) throw error;
-
-      await logSystemActivity({
-        actor: getClientAuditActor(),
-        action: 'Radicación de Informe de Planeación CSU',
-        actionType: 'GESTION',
-        entity: 'Planeación Estratégica',
-        entityId: newId,
-        details: `Se radicó el informe de ${tipo} (${periodo}) ante el Consejo Superior Universitario.`,
-        severity: 'INFO'
-      });
-
-      if (typeof (window as any).showToast === 'function') {
-        (window as any).showToast(`Informe de ${tipo} (${periodo}) radicado exitosamente ante el CSU.`);
+      const fd = new FormData();
+      if (editId) fd.append('id', editId);
+      fd.append('tipo', tipo);
+      fd.append('periodo', periodo);
+      fd.append('radicado_csu', radicado);
+      fd.append('ejecucion_pct', String(ejecucion));
+      fd.append('ingresos', ingresosClean);
+      fd.append('gastos', gastosClean);
+      fd.append('observaciones', observaciones);
+      fd.append('estado', 'Aprobado CSU');
+      if (removeExistingArchivo) {
+        fd.append('remove_archivo', 'true');
       }
+      if (selectedFile) {
+        fd.append('archivo', selectedFile);
+      }
+
+      const res = await fetch('/api/planeacion', {
+        method: 'POST',
+        body: fd,
+      });
+      const payload = await res.json();
+      if (!res.ok || !payload?.success) {
+        throw new Error(payload?.error || 'Error guardando el informe ante el CSU.');
+      }
+
+      showNotify(
+        editId
+          ? `Informe (${periodo}) actualizado exitosamente.`
+          : `Informe de ${tipo} (${periodo}) radicado exitosamente ante el CSU.`,
+        'success'
+      );
       closeModal();
-      form.reset();
-      updatePeriodoPreview();
-      syncEjecucionProgress(0);
       await loadInformes();
     } catch (err: any) {
       console.error('Error guardando informe:', err);
-      if (typeof (window as any).showToast === 'function') {
-        (window as any).showToast('Error al radicar informe: ' + (err.message || 'Error en el servidor'), 'error');
-      } else {
-        alert('Error: ' + err.message);
-      }
+      showNotify(err?.message || 'Error al guardar el informe.', 'error');
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Radicar Informe';
+        submitBtn.textContent = editId ? 'Guardar Cambios' : 'Radicar Informe';
       }
     }
   });

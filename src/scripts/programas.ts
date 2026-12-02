@@ -1,45 +1,155 @@
 // src/scripts/programas.ts
-// Lógica de cliente para Gestión Académica y Acreditación Institucional en Supabase
+// Lógica de cliente para Gestión Académica y Acreditación Institucional (Multi-documento)
 
-import { supabase } from '@lib/supabase';
-import { logSystemActivity, getClientAuditActor } from '@lib/audit';
+export interface ProgramaDocumento {
+  id: string;
+  programa_id: string;
+  titulo: string;
+  tipo_documento?: string | null;
+  archivo_url: string;
+  archivo_nombre: string;
+  tamano_bytes?: number | null;
+  subido_por?: string | null;
+  created_at?: string | null;
+}
+
+const MAX_FILE_BYTES = 25 * 1024 * 1024;
+const ALLOWED_EXTS = new Set(['pdf', 'doc', 'docx', 'xls', 'xlsx', 'png', 'jpg', 'jpeg']);
+
+function escapeHtml(raw: unknown): string {
+  return String(raw ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function showNotify(message: string, type: 'success' | 'error' | 'info' | 'warning' = 'success') {
+  const fn = (window as any).showToast;
+  if (typeof fn === 'function') {
+    fn(message, type);
+  } else {
+    alert(message);
+  }
+}
+
+function formatBytes(bytes?: number | null): string {
+  if (!bytes || bytes <= 0) return 'Tamaño N/D';
+  if (bytes < 1024) return `${bytes} B`;
+  const kb = bytes / 1024;
+  if (kb < 1024) return `${kb.toFixed(1)} KB`;
+  return `${(kb / 1024).toFixed(2)} MB`;
+}
+
+function getFileExt(name: string): string {
+  const clean = String(name || '').split('?')[0] || '';
+  const idx = clean.lastIndexOf('.');
+  return idx >= 0 ? clean.slice(idx + 1).toLowerCase() : '';
+}
+
+function getExtBadgeInfo(name: string): { label: string; cls: string } {
+  const ext = getFileExt(name);
+  if (ext === 'pdf') return { label: 'PDF', cls: 'prog-ext-pdf' };
+  if (ext === 'doc' || ext === 'docx') return { label: ext.toUpperCase(), cls: 'prog-ext-word' };
+  if (ext === 'xls' || ext === 'xlsx') return { label: ext.toUpperCase(), cls: 'prog-ext-excel' };
+  if (ext === 'png' || ext === 'jpg' || ext === 'jpeg') return { label: ext.toUpperCase(), cls: 'prog-ext-img' };
+  return { label: (ext || 'DOC').toUpperCase().slice(0, 4), cls: 'prog-ext-other' };
+}
+
+function getProgramDocuments(p: any): ProgramaDocumento[] {
+  if (!p) return [];
+  if (Array.isArray(p.documentos) && p.documentos.length > 0) {
+    return p.documentos;
+  }
+  if (p.archivo_url) {
+    return [
+      {
+        id: '',
+        programa_id: p.id,
+        titulo: p.archivo_nombre || 'Documento Soporte',
+        tipo_documento: 'Anexo / Soporte',
+        archivo_url: p.archivo_url,
+        archivo_nombre: p.archivo_nombre || 'Documento_Soporte.pdf',
+        tamano_bytes: null,
+        created_at: p.created_at || null,
+      },
+    ];
+  }
+  return [];
+}
+
+function appendValidatedFiles(current: File[], incoming: FileList | File[]): File[] {
+  const next = [...current];
+  const arr = Array.from(incoming || []);
+  for (const file of arr) {
+    const ext = getFileExt(file.name);
+    if (!ALLOWED_EXTS.has(ext)) {
+      showNotify(`Formato no permitido (${file.name}). Usa PDF, DOC, DOCX, XLS, XLSX, PNG o JPG.`, 'warning');
+      continue;
+    }
+    if (file.size > MAX_FILE_BYTES) {
+      showNotify(`"${file.name}" supera el límite de 25 MB.`, 'warning');
+      continue;
+    }
+    const exists = next.some((f) => f.name === file.name && f.size === file.size);
+    if (!exists) {
+      next.push(file);
+    }
+  }
+  return next;
+}
+
+function renderStagedQueue(
+  queueEl: HTMLElement | null,
+  labelEl: HTMLElement | null,
+  files: File[],
+  onRemove: (idx: number) => void
+) {
+  if (labelEl) {
+    if (files.length === 0) {
+      labelEl.textContent = 'Ningún archivo seleccionado';
+      labelEl.style.color = '#64748B';
+      labelEl.style.fontWeight = '600';
+    } else {
+      labelEl.textContent = `${files.length} archivo${files.length === 1 ? '' : 's'} listo${files.length === 1 ? '' : 's'} para subir`;
+      labelEl.style.color = '#00594E';
+      labelEl.style.fontWeight = '750';
+    }
+  }
+  if (!queueEl) return;
+
+  if (files.length === 0) {
+    queueEl.innerHTML = '';
+    return;
+  }
+
+  queueEl.innerHTML = files
+    .map(
+      (f, idx) => `
+      <div class="prog-staged-item">
+        <span class="prog-staged-name" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</span>
+        <span class="prog-staged-size">${formatBytes(f.size)}</span>
+        <button type="button" class="prog-staged-remove" data-remove-idx="${idx}" title="Quitar de la cola">&times;</button>
+      </div>
+    `
+    )
+    .join('');
+
+  queueEl.querySelectorAll('.prog-staged-remove').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.getAttribute('data-remove-idx'));
+      if (!Number.isNaN(idx)) onRemove(idx);
+    });
+  });
+}
 
 let currentProgramasTab = 'historial';
 let programasList: any[] = [];
 let progSearchQuery = '';
 let selectedProgram: any = null;
-
-/**
- * Extrae la información del documento de soporte del programa académico
- */
-function getProgramDocument(p: any): { url: string; nombre: string; path?: string } | null {
-  if (!p) return null;
-  if (p.archivo_url) {
-    return {
-      url: p.archivo_url,
-      nombre: p.archivo_nombre || 'Documento_Soporte.pdf',
-      path: p.archivo_path || '',
-    };
-  }
-  if (p.radicado_saces && typeof p.radicado_saces === 'string' && p.radicado_saces.startsWith('DOC:')) {
-    try {
-      const parsed = JSON.parse(p.radicado_saces.slice(4));
-      return {
-        url: parsed.url,
-        nombre: parsed.nombre || 'Documento_Soporte.pdf',
-        path: parsed.path || '',
-      };
-    } catch (e) {
-      // Formato simple DOC:url|nombre
-      const parts = p.radicado_saces.slice(4).split('|');
-      return {
-        url: parts[0] || '',
-        nombre: parts[1] || 'Documento_Soporte.pdf',
-      };
-    }
-  }
-  return null;
-}
+let selectedDetailFiles: File[] = [];
+let selectedNewProgFiles: File[] = [];
 
 export async function initProgramas() {
   const container = document.getElementById('programas-tab-content');
@@ -53,25 +163,25 @@ export async function initProgramas() {
 
   async function loadProgramas() {
     try {
-      const { data, error } = await supabase
-        .from('programas_academicos' as any)
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (!error && data) {
-        programasList = data;
+      const res = await fetch('/api/programas', { method: 'GET', cache: 'no-store' });
+      const data = await res.json();
+      if (res.ok && data?.success && Array.isArray(data.programas)) {
+        programasList = data.programas;
+      } else {
+        throw new Error(data?.error || 'No se pudieron cargar los programas.');
       }
-    } catch (err) {
-      console.warn('Error cargando programas de Supabase:', err);
+    } catch (err: any) {
+      console.warn('Error cargando programas:', err);
+      showNotify(err?.message || 'Error consultando programas académicos.', 'error');
     }
     updateCounts();
     renderProgramasTab(currentProgramasTab);
   }
 
   function updateCounts() {
-    const hist = programasList.filter(p => p.categoria === 'historial').length;
-    const saces = programasList.filter(p => p.categoria === 'saces').length;
-    const acred = programasList.filter(p => p.categoria === 'acreditacion').length;
+    const hist = programasList.filter((p) => p.categoria === 'historial').length;
+    const saces = programasList.filter((p) => p.categoria === 'saces').length;
+    const acred = programasList.filter((p) => p.categoria === 'acreditacion').length;
 
     const elHist = document.getElementById('prog-count-total');
     const elSaces = document.getElementById('prog-count-saces');
@@ -87,7 +197,7 @@ export async function initProgramas() {
     container.innerHTML = `
       <div style="text-align: center; padding: 48px 16px; color: var(--text-muted); background: var(--bg-surface-elevated); border-radius: var(--radius-md); border: 1px dashed var(--border-color);">
         <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--verde-principal); margin-bottom: 8px;"><path d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 0 1 .665 6.479A11.952 11.952 0 0 0 12 20.055a11.952 11.952 0 0 0-6.824-2.998 12.078 12.078 0 0 1 .665-6.479L12 14zm-4 6v-7.5l4-2.222"/></svg>
-        <div style="font-weight: 700; color: var(--text-main); font-size: 1rem;">No hay ${label} registrados actualmente</div>
+        <div style="font-weight: 700; color: var(--text-main); font-size: 1rem;">No hay ${escapeHtml(label)} registrados actualmente</div>
         <p style="font-size: 0.85rem; margin-top: 4px;">Utilice el botón superior para registrar un nuevo programa o trámite ante el MEN.</p>
       </div>
     `;
@@ -98,18 +208,19 @@ export async function initProgramas() {
     currentProgramasTab = tabName;
     updateCounts();
 
-    document.querySelectorAll('#programas-module-tabs .module-tab-btn').forEach(btn => {
+    document.querySelectorAll('#programas-module-tabs .module-tab-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.getAttribute('data-ptab') === tabName);
     });
 
-    let items = programasList.filter(p => p.categoria === tabName);
+    let items = programasList.filter((p) => p.categoria === tabName);
     if (progSearchQuery) {
-      items = items.filter(p => 
-        String(p.nombre || '').toLowerCase().includes(progSearchQuery) ||
-        String(p.codigo_snies || '').toLowerCase().includes(progSearchQuery) ||
-        String(p.resolucion_men || '').toLowerCase().includes(progSearchQuery) ||
-        String(p.estado || '').toLowerCase().includes(progSearchQuery) ||
-        String(p.nivel || '').toLowerCase().includes(progSearchQuery)
+      items = items.filter(
+        (p) =>
+          String(p.nombre || '').toLowerCase().includes(progSearchQuery) ||
+          String(p.codigo_snies || '').toLowerCase().includes(progSearchQuery) ||
+          String(p.resolucion_men || '').toLowerCase().includes(progSearchQuery) ||
+          String(p.estado || '').toLowerCase().includes(progSearchQuery) ||
+          String(p.nivel || '').toLowerCase().includes(progSearchQuery)
       );
     }
 
@@ -117,7 +228,7 @@ export async function initProgramas() {
       const labels: Record<string, string> = {
         historial: 'programas académicos aprobados o negados',
         saces: 'procesos radicados ante SACES / MEN',
-        acreditacion: 'procesos de acreditación CNA'
+        acreditacion: 'procesos de acreditación CNA',
       };
       renderEmptyState(labels[tabName] || 'registros');
       return;
@@ -125,12 +236,14 @@ export async function initProgramas() {
 
     container.innerHTML = `
       <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; margin-top: 18px;">
-        ${items.map(p => {
-          const doc = getProgramDocument(p);
-          return `
+        ${items
+          .map((p) => {
+            const docs = getProgramDocuments(p);
+            const docCount = docs.length;
+            return `
             <div 
               class="program-card" 
-              data-id="${p.id}" 
+              data-id="${escapeHtml(p.id)}" 
               role="button" 
               tabindex="0"
               style="background: #ffffff; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 18px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 1px 3px rgba(0,0,0,0.05);"
@@ -138,112 +251,245 @@ export async function initProgramas() {
               onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 1px 3px rgba(0,0,0,0.05)';"
             >
               <div>
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; gap: 6px;">
                   <span class="badge" style="background: var(--verde-suave-bg); color: var(--verde-principal); font-size: 0.70rem; font-weight: 700;">
-                    ${p.nivel || 'Pregrado'}
+                    ${escapeHtml(p.nivel || 'Pregrado')}
                   </span>
-                  <div style="display: flex; gap: 6px; align-items: center;">
-                    ${doc ? `
-                      <span title="Documento oficial adjunto" style="font-size: 0.65rem; font-weight: 700; color: #1e40af; background: #dbeafe; padding: 2px 6px; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px;">
-                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                        PDF
+                  <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end;">
+                    ${
+                      docCount > 0
+                        ? `
+                      <span title="${docCount} documento${docCount === 1 ? '' : 's'} de soporte" style="font-size: 0.65rem; font-weight: 800; color: #1e40af; background: #dbeafe; padding: 2px 7px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px;">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        ${docCount} ${docCount === 1 ? 'soporte' : 'soportes'}
                       </span>
-                    ` : ''}
+                    `
+                        : ''
+                    }
                     <span style="font-size: 0.68rem; font-weight: 700; color: #059669; background: #d1fae5; padding: 2px 8px; border-radius: 4px;">
-                      ${p.estado || 'Activo'}
+                      ${escapeHtml(p.estado || 'Activo')}
                     </span>
                   </div>
                 </div>
 
                 <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin: 0 0 6px 0; line-height: 1.35;">
-                  ${p.nombre}
+                  ${escapeHtml(p.nombre)}
                 </h4>
 
-                ${p.facultad ? `
-                  <div style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 8px;">
-                    ${p.facultad}
-                  </div>
-                ` : ''}
+                ${
+                  p.facultad
+                    ? `<div style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 8px;">${escapeHtml(p.facultad)}</div>`
+                    : ''
+                }
 
                 <div style="background: var(--bg-surface-elevated); padding: 10px 12px; border-radius: 6px; font-size: 0.78rem; display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--border-subtle);">
-                  ${p.codigo_snies ? `<div><strong>SNIES:</strong> <span style="font-family: monospace;">${p.codigo_snies}</span></div>` : ''}
-                  ${p.resolucion_men ? `<div><strong>Acto / Radicado:</strong> ${p.resolucion_men}</div>` : ''}
-                  ${p.fecha_resolucion ? `<div><strong>Fecha:</strong> ${p.fecha_resolucion}</div>` : ''}
+                  ${p.codigo_snies ? `<div><strong>SNIES:</strong> <span style="font-family: monospace;">${escapeHtml(p.codigo_snies)}</span></div>` : ''}
+                  ${p.resolucion_men ? `<div><strong>Acto / Radicado:</strong> ${escapeHtml(p.resolucion_men)}</div>` : ''}
+                  ${p.fecha_resolucion ? `<div><strong>Fecha:</strong> ${escapeHtml(p.fecha_resolucion)}</div>` : ''}
                 </div>
               </div>
 
               <div style="border-top: 1px solid var(--border-subtle); padding-top: 10px; margin-top: 14px; font-size: 0.72rem; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center;">
                 <span style="display: inline-flex; align-items: center; gap: 4px; color: var(--verde-principal); font-weight: 700;">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                  Ver expediente y archivo
+                  Ver expediente (${docCount})
                 </span>
-                <span>${new Date(p.created_at).toLocaleDateString('es-CO')}</span>
+                <span>${p.created_at ? new Date(p.created_at).toLocaleDateString('es-CO') : ''}</span>
               </div>
             </div>
           `;
-        }).join('')}
+          })
+          .join('')}
       </div>
     `;
 
-    // Asignar listeners de apertura a las tarjetas
-    container.querySelectorAll('.program-card').forEach(card => {
+    container.querySelectorAll('.program-card').forEach((card) => {
       card.addEventListener('click', () => {
         const progId = card.getAttribute('data-id');
-        const prog = programasList.find(p => p.id === progId);
-        if (prog) {
-          openDetailModal(prog);
-        }
+        const prog = programasList.find((p) => p.id === progId);
+        if (prog) openDetailModal(prog);
       });
     });
   }
 
-  document.querySelectorAll('#programas-module-tabs .module-tab-btn').forEach(btn => {
+  document.querySelectorAll('#programas-module-tabs .module-tab-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const ptab = btn.getAttribute('data-ptab') || 'historial';
       renderProgramasTab(ptab);
     });
   });
 
-  // Modal para Detalle y Gestión del Programa
+  // Referencias Modal Detalle
   const detailModal = document.getElementById('detail-programa-modal');
   const closeDetailBtn = document.getElementById('btn-close-detail-modal');
   const closeDetailBottomBtn = document.getElementById('btn-detail-close');
   const deleteBtn = document.getElementById('btn-detail-delete-prog') as HTMLButtonElement | null;
   const uploadDocBtn = document.getElementById('btn-detail-upload-doc') as HTMLButtonElement | null;
   const detailFileInput = document.getElementById('detail-upload-file-input') as HTMLInputElement | null;
+  const detailBrowseBtn = document.getElementById('btn-detail-browse-files');
+  const detailDropzone = document.getElementById('detail-upload-dropzone');
+  const detailQueueEl = document.getElementById('detail-upload-queue');
   const detailFileLabel = document.getElementById('detail-upload-file-label');
+  const detailTipoDocSelect = document.getElementById('detail-upload-tipo-doc') as HTMLSelectElement | null;
+
+  function syncDetailQueueUI() {
+    renderStagedQueue(detailQueueEl, detailFileLabel, selectedDetailFiles, (idx) => {
+      selectedDetailFiles.splice(idx, 1);
+      syncDetailQueueUI();
+    });
+  }
+
+  detailBrowseBtn?.addEventListener('click', () => detailFileInput?.click());
 
   detailFileInput?.addEventListener('change', () => {
-    if (detailFileInput.files && detailFileInput.files[0] && detailFileLabel) {
-      detailFileLabel.textContent = detailFileInput.files[0].name;
-      detailFileLabel.style.color = '#00594E';
-      detailFileLabel.style.fontWeight = '700';
-    } else if (detailFileLabel) {
-      detailFileLabel.textContent = 'Ningún archivo seleccionado';
-      detailFileLabel.style.color = '#64748B';
-      detailFileLabel.style.fontWeight = 'normal';
+    if (detailFileInput.files && detailFileInput.files.length > 0) {
+      selectedDetailFiles = appendValidatedFiles(selectedDetailFiles, detailFileInput.files);
+      detailFileInput.value = '';
+      syncDetailQueueUI();
     }
   });
 
-  const newProgFileInput = document.getElementById('new-prog-archivo') as HTMLInputElement | null;
-  const newProgFileLabel = document.getElementById('new-prog-archivo-label');
+  if (detailDropzone) {
+    detailDropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      detailDropzone.classList.add('drag-over');
+    });
+    detailDropzone.addEventListener('dragleave', () => {
+      detailDropzone.classList.remove('drag-over');
+    });
+    detailDropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      detailDropzone.classList.remove('drag-over');
+      if (e.dataTransfer?.files?.length) {
+        selectedDetailFiles = appendValidatedFiles(selectedDetailFiles, e.dataTransfer.files);
+        syncDetailQueueUI();
+      }
+    });
+  }
 
-  newProgFileInput?.addEventListener('change', () => {
-    if (newProgFileInput.files && newProgFileInput.files[0] && newProgFileLabel) {
-      newProgFileLabel.textContent = newProgFileInput.files[0].name;
-      newProgFileLabel.style.color = '#00594E';
-      newProgFileLabel.style.fontWeight = '700';
-    } else if (newProgFileLabel) {
-      newProgFileLabel.textContent = 'Ningún archivo seleccionado';
-      newProgFileLabel.style.color = '#64748B';
-      newProgFileLabel.style.fontWeight = 'normal';
+  function renderDetailDocuments(prog: any) {
+    const docContainer = document.getElementById('detail-document-container');
+    const docsCountEl = document.getElementById('detail-docs-count');
+    const docs = getProgramDocuments(prog);
+
+    if (docsCountEl) docsCountEl.textContent = String(docs.length);
+    if (!docContainer) return;
+
+    if (docs.length === 0) {
+      docContainer.innerHTML = `
+        <div class="prog-doc-empty">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <div>Este programa aún no tiene documentos de soporte adjuntos en el expediente digital.</div>
+        </div>
+      `;
+      return;
     }
-  });
+
+    docContainer.innerHTML = docs
+      .map((doc) => {
+        const badge = getExtBadgeInfo(doc.archivo_nombre);
+        const dateStr = doc.created_at ? new Date(doc.created_at).toLocaleDateString('es-CO') : 'Histórico';
+        const sizeStr = formatBytes(doc.tamano_bytes);
+        const canDelete = Boolean(doc.id);
+
+        return `
+          <div class="prog-doc-row">
+            <div class="prog-doc-main">
+              <span class="prog-ext-badge ${badge.cls}">${escapeHtml(badge.label)}</span>
+              <div class="prog-doc-meta">
+                <div class="prog-doc-name" title="${escapeHtml(doc.archivo_nombre)}">${escapeHtml(doc.archivo_nombre)}</div>
+                <div class="prog-doc-sub">
+                  <span class="prog-doc-type-chip">${escapeHtml(doc.tipo_documento || 'Anexo / Soporte')}</span>
+                  <span>${escapeHtml(dateStr)}</span>
+                  ${doc.tamano_bytes ? `<span>· ${escapeHtml(sizeStr)}</span>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="prog-doc-actions">
+              <a
+                href="${escapeHtml(doc.archivo_url)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="prog-doc-btn prog-doc-btn-view"
+                title="Abrir documento en nueva pestaña"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>Ver</span>
+              </a>
+              <a
+                href="${escapeHtml(doc.archivo_url)}"
+                download="${escapeHtml(doc.archivo_nombre)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="prog-doc-btn prog-doc-btn-dl"
+                title="Descargar soporte"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Descargar</span>
+              </a>
+              ${
+                canDelete
+                  ? `
+                <button
+                  type="button"
+                  class="prog-doc-btn prog-doc-btn-del"
+                  data-doc-id="${escapeHtml(doc.id)}"
+                  data-doc-name="${escapeHtml(doc.archivo_nombre)}"
+                  title="Eliminar soporte individual"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+              `
+                  : ''
+              }
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    docContainer.querySelectorAll('.prog-doc-btn-del').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const docId = btn.getAttribute('data-doc-id');
+        const docName = btn.getAttribute('data-doc-name') || 'este documento';
+        if (!docId || !selectedProgram) return;
+
+        const ok = window.confirm(
+          `¿Deseas eliminar el documento "${docName}" del expediente de ${selectedProgram.nombre}?`
+        );
+        if (!ok) return;
+
+        (btn as HTMLButtonElement).disabled = true;
+        try {
+          const res = await fetch('/api/programas/documentos', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: docId }),
+          });
+          const payload = await res.json();
+          if (!res.ok || !payload?.success) {
+            throw new Error(payload?.error || 'No se pudo eliminar el soporte.');
+          }
+          showNotify(`Documento "${docName}" eliminado correctamente.`, 'success');
+          const progId = selectedProgram.id;
+          await loadProgramas();
+          const refreshed = programasList.find((p) => p.id === progId);
+          if (refreshed) openDetailModal(refreshed);
+        } catch (err: any) {
+          console.error('Error eliminando documento:', err);
+          showNotify(err?.message || 'Error al eliminar el soporte.', 'error');
+          (btn as HTMLButtonElement).disabled = false;
+        }
+      });
+    });
+  }
 
   function closeDetail() {
     if (detailModal) {
       detailModal.style.display = 'none';
       selectedProgram = null;
+      selectedDetailFiles = [];
+      syncDetailQueueUI();
     }
   }
 
@@ -261,198 +507,138 @@ export async function initProgramas() {
     const resEl = document.getElementById('detail-resolucion');
     const fechaEl = document.getElementById('detail-fecha');
     const vigEl = document.getElementById('detail-vigencia');
-    const docContainer = document.getElementById('detail-document-container');
 
     if (titleEl) titleEl.textContent = prog.nombre || 'Programa Académico';
-    if (nivelEl) nivelEl.textContent = `${prog.nivel || 'Pregrado Universitario'} — ${prog.categoria?.toUpperCase() || 'HISTORIAL'}`;
+    if (nivelEl)
+      nivelEl.textContent = `${prog.nivel || 'Pregrado Universitario'} — ${String(prog.categoria || 'HISTORIAL').toUpperCase()}`;
     if (sniesEl) sniesEl.textContent = prog.codigo_snies || 'N/A';
     if (facEl) facEl.textContent = prog.facultad || 'No especificada';
     if (resEl) resEl.textContent = prog.resolucion_men || 'En trámite / No registrada';
     if (fechaEl) fechaEl.textContent = prog.fecha_resolucion || 'Sin fecha de expedición';
     if (vigEl) vigEl.textContent = `${prog.vigencia_anos || 7} Años`;
 
-    if (docContainer) {
-      const doc = getProgramDocument(prog);
-      if (doc && doc.url) {
-        docContainer.innerHTML = `
-          <div style="background: #F0FDF4; border: 1px solid #BBF7D0; border-left: 4px solid #16A34A; border-radius: 6px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-            <div style="display: flex; align-items: center; gap: 10px;">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-              <div>
-                <strong style="font-size: 0.88rem; color: #166534; display: block;">${doc.nombre}</strong>
-                <span style="font-size: 0.72rem; color: #15803D;">Documento verificado y custodiado digitalmente</span>
-              </div>
-            </div>
-            <a 
-              href="${doc.url}" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              class="btn btn-primary btn-sm" 
-              style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; padding: 6px 14px;"
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              <span>Ver / Descargar Documento</span>
-            </a>
-          </div>
-        `;
-      } else {
-        docContainer.innerHTML = `
-          <div style="background: var(--bg-surface-elevated); border: 1px dashed var(--border-color); border-radius: 6px; padding: 14px; text-align: center; color: var(--text-muted); font-size: 0.82rem;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-bottom: 4px; display: inline-block;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-            <div>Este programa no tiene documento de soporte adjunto en el expediente digital.</div>
-          </div>
-        `;
-      }
-    }
-
+    renderDetailDocuments(prog);
     if (detailFileInput) detailFileInput.value = '';
+    selectedDetailFiles = [];
+    syncDetailQueueUI();
+
     detailModal.style.display = 'flex';
   }
 
-  // Subir o reemplazar documento desde el modal de detalle
+  // Subida múltiple desde el modal de detalle
   uploadDocBtn?.addEventListener('click', async () => {
     if (!selectedProgram) return;
-    const file = detailFileInput?.files?.[0];
-    if (!file) {
-      if (typeof (window as any).showToast === 'function') {
-        (window as any).showToast('Seleccione un archivo PDF o documento de soporte primero.', 'error');
-      } else {
-        alert('Seleccione un archivo PDF o documento primero.');
-      }
+    if (selectedDetailFiles.length === 0) {
+      showNotify('Selecciona o arrastra al menos un archivo para subir.', 'warning');
       return;
     }
 
     uploadDocBtn.disabled = true;
-    uploadDocBtn.textContent = 'Subiendo...';
+    const origHtml = uploadDocBtn.innerHTML;
+    uploadDocBtn.textContent = `Subiendo (${selectedDetailFiles.length})...`;
 
     try {
-      const cleanFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-      const storagePath = `programas/${selectedProgram.id}/${cleanFileName}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from('peticiones')
-        .upload(storagePath, file, { upsert: true });
-
-      if (uploadError) throw uploadError;
-
-      const { data: publicUrlData } = supabase.storage
-        .from('peticiones')
-        .getPublicUrl(storagePath);
-
-      const publicUrl = publicUrlData.publicUrl;
-      const docPayload = JSON.stringify({ url: publicUrl, nombre: file.name, path: storagePath });
-
-      // Actualizar en base de datos (con fallback transparente si no existe la columna archivo_url)
-      const { error: updateColErr } = await (supabase
-        .from('programas_academicos' as any)
-        .update({
-          archivo_url: publicUrl,
-          archivo_nombre: file.name,
-          radicado_saces: `DOC:${docPayload}`,
-        } as any)
-        .eq('id', selectedProgram.id) as any);
-
-      if (updateColErr) {
-        // Fallback a solo radicado_saces
-        await (supabase
-          .from('programas_academicos' as any)
-          .update({
-            radicado_saces: `DOC:${docPayload}`,
-          } as any)
-          .eq('id', selectedProgram.id) as any);
+      const fd = new FormData();
+      fd.append('programa_id', selectedProgram.id);
+      fd.append('tipo_documento', detailTipoDocSelect?.value || 'Anexo / Soporte');
+      for (const file of selectedDetailFiles) {
+        fd.append('archivos', file);
       }
 
-      await logSystemActivity({
-        actor: getClientAuditActor(),
-        action: `Carga de soporte documental — ${selectedProgram.nombre}`,
-        actionType: 'SUBIDA_ARCHIVO',
-        entity: 'Gestión Académica',
-        entityId: selectedProgram.id,
-        details: `Se subió el documento de soporte "${file.name}" para el programa académico ${selectedProgram.nombre}.`,
-        severity: 'INFO',
+      const res = await fetch('/api/programas/documentos', {
+        method: 'POST',
+        body: fd,
       });
-
-      if (typeof (window as any).showToast === 'function') {
-        (window as any).showToast('Documento subido y vinculado exitosamente al programa.');
+      const payload = await res.json();
+      if (!res.ok || !payload?.success) {
+        throw new Error(payload?.error || 'Error subiendo los documentos.');
       }
 
+      const countUploaded = Array.isArray(payload.documentos) ? payload.documentos.length : selectedDetailFiles.length;
+      showNotify(
+        `${countUploaded} documento${countUploaded === 1 ? '' : 's'} adjuntado${countUploaded === 1 ? '' : 's'} al expediente.`,
+        'success'
+      );
+
+      const progId = selectedProgram.id;
+      selectedDetailFiles = [];
+      syncDetailQueueUI();
       await loadProgramas();
-      const updatedProg = programasList.find(p => p.id === selectedProgram.id);
+      const updatedProg = programasList.find((p) => p.id === progId);
       if (updatedProg) openDetailModal(updatedProg);
     } catch (err: any) {
-      console.error('Error subiendo documento:', err);
-      if (typeof (window as any).showToast === 'function') {
-        (window as any).showToast('Error al subir documento: ' + (err.message || 'Error en servidor'), 'error');
-      } else {
-        alert('Error: ' + err.message);
-      }
+      console.error('Error subiendo documentos:', err);
+      showNotify(err?.message || 'Error al subir documentos.', 'error');
     } finally {
       uploadDocBtn.disabled = false;
-      uploadDocBtn.textContent = 'Subir Documento';
+      uploadDocBtn.innerHTML = origHtml;
     }
   });
 
-  // Eliminar programa académico con confirmación y auditoría
+  // Eliminar programa académico completo
   deleteBtn?.addEventListener('click', async () => {
     if (!selectedProgram) return;
-
     const confirmDelete = window.confirm(
-      `¿Está seguro de eliminar formalmente el programa académico "${selectedProgram.nombre}"?\n\nEsta acción eliminará el registro institucional y sus documentos asociados.`
+      `¿Está seguro de eliminar formalmente el programa académico "${selectedProgram.nombre}"?\n\nEsta acción eliminará el registro institucional y todos sus documentos asociados.`
     );
     if (!confirmDelete) return;
 
     deleteBtn.disabled = true;
+    const origHtml = deleteBtn.innerHTML;
     deleteBtn.textContent = 'Eliminando...';
 
     try {
-      const doc = getProgramDocument(selectedProgram);
-      if (doc && doc.path) {
-        await supabase.storage.from('peticiones').remove([doc.path]).catch(() => {});
-      }
-
-      const { error: delErr } = await (supabase
-        .from('programas_academicos' as any)
-        .delete()
-        .eq('id', selectedProgram.id) as any);
-
-      if (delErr) throw delErr;
-
-      await logSystemActivity({
-        actor: getClientAuditActor(),
-        action: `Eliminación de Programa Académico — ${selectedProgram.nombre}`,
-        actionType: 'ELIMINACION',
-        entity: 'Gestión Académica',
-        entityId: selectedProgram.id,
-        details: `Se eliminó el programa académico "${selectedProgram.nombre}" (${selectedProgram.nivel || 'Pregrado'}).`,
-        severity: 'CRITICAL',
+      const res = await fetch('/api/programas', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: selectedProgram.id }),
       });
-
-      if (typeof (window as any).showToast === 'function') {
-        (window as any).showToast(`Programa "${selectedProgram.nombre}" eliminado correctamente.`);
+      const payload = await res.json();
+      if (!res.ok || !payload?.success) {
+        throw new Error(payload?.error || 'No se pudo eliminar el programa.');
       }
 
+      showNotify(`Programa "${selectedProgram.nombre}" eliminado correctamente.`, 'success');
       closeDetail();
       await loadProgramas();
     } catch (err: any) {
       console.error('Error eliminando programa:', err);
-      if (typeof (window as any).showToast === 'function') {
-        (window as any).showToast('Error al eliminar: ' + (err.message || 'Error en servidor'), 'error');
-      } else {
-        alert('Error: ' + err.message);
-      }
+      showNotify(err?.message || 'Error al eliminar el programa.', 'error');
     } finally {
       deleteBtn.disabled = false;
-      deleteBtn.textContent = 'Eliminar Programa';
+      deleteBtn.innerHTML = origHtml;
     }
   });
 
-  // Modal para nuevo programa
+  // Modal para Nuevo Programa Académico (soporta múltiples soportes al crear)
   const modal = document.getElementById('new-programa-modal');
   const openBtn = document.getElementById('btn-open-programa-modal');
   const closeBtn = document.getElementById('btn-close-new-prog-modal');
   const cancelBtn = document.getElementById('btn-cancel-new-prog');
   const form = document.getElementById('form-new-programa') as HTMLFormElement | null;
   const submitBtn = document.getElementById('btn-submit-prog') as HTMLButtonElement | null;
+  const newProgFileInput = document.getElementById('new-prog-archivo') as HTMLInputElement | null;
+  const newProgBrowseBtn = document.getElementById('btn-new-prog-files');
+  const newProgQueueEl = document.getElementById('new-prog-queue');
+  const newProgFileLabel = document.getElementById('new-prog-archivo-label');
+  const newProgTipoDoc = document.getElementById('new-prog-tipo-doc') as HTMLSelectElement | null;
+
+  function syncNewProgQueueUI() {
+    renderStagedQueue(newProgQueueEl, newProgFileLabel, selectedNewProgFiles, (idx) => {
+      selectedNewProgFiles.splice(idx, 1);
+      syncNewProgQueueUI();
+    });
+  }
+
+  newProgBrowseBtn?.addEventListener('click', () => newProgFileInput?.click());
+
+  newProgFileInput?.addEventListener('change', () => {
+    if (newProgFileInput.files && newProgFileInput.files.length > 0) {
+      selectedNewProgFiles = appendValidatedFiles(selectedNewProgFiles, newProgFileInput.files);
+      newProgFileInput.value = '';
+      syncNewProgQueueUI();
+    }
+  });
 
   openBtn?.addEventListener('click', () => {
     if (modal) {
@@ -466,6 +652,8 @@ export async function initProgramas() {
       modal.classList.remove('open');
       modal.style.display = 'none';
     }
+    selectedNewProgFiles = [];
+    syncNewProgQueueUI();
   };
 
   closeBtn?.addEventListener('click', closeModal);
@@ -480,97 +668,47 @@ export async function initProgramas() {
     const facultad = (document.getElementById('new-prog-facultad') as HTMLInputElement).value.trim();
     const resolucion = (document.getElementById('new-prog-resolucion') as HTMLInputElement).value.trim();
     const fecha = (document.getElementById('new-prog-fecha') as HTMLInputElement).value;
-    const fileInput = document.getElementById('new-prog-archivo') as HTMLInputElement | null;
-    const file = fileInput?.files?.[0];
 
-    const newId = `prog-${Date.now().toString(36)}`;
+    if (!nombre) {
+      showNotify('Ingresa el nombre del programa académico.', 'warning');
+      return;
+    }
+
     if (submitBtn) {
       submitBtn.disabled = true;
       submitBtn.textContent = 'Guardando...';
     }
 
     try {
-      let archivoUrl = null;
-      let archivoNombre = null;
-      let docPayload = null;
-
-      // Si adjuntó archivo, subirlo a Supabase Storage
-      if (file) {
-        const cleanFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-        const storagePath = `programas/${newId}/${cleanFileName}`;
-
-        const { error: uploadError } = await supabase.storage
-          .from('peticiones')
-          .upload(storagePath, file, { upsert: true });
-
-        if (!uploadError) {
-          const { data: publicUrlData } = supabase.storage
-            .from('peticiones')
-            .getPublicUrl(storagePath);
-          archivoUrl = publicUrlData.publicUrl;
-          archivoNombre = file.name;
-          docPayload = JSON.stringify({ url: archivoUrl, nombre: archivoNombre, path: storagePath });
-        }
+      const fd = new FormData();
+      fd.append('categoria', categoria);
+      fd.append('nivel', nivel);
+      fd.append('nombre', nombre);
+      fd.append('codigo_snies', snies);
+      fd.append('facultad', facultad);
+      fd.append('resolucion_men', resolucion);
+      fd.append('fecha_resolucion', fecha);
+      fd.append('tipo_documento', newProgTipoDoc?.value || 'Resolución MEN');
+      for (const file of selectedNewProgFiles) {
+        fd.append('archivos', file);
       }
 
-      const basePayload: any = {
-        id: newId,
-        categoria,
-        nivel,
-        nombre,
-        codigo_snies: snies || null,
-        facultad: facultad || null,
-        resolucion_men: resolucion || null,
-        fecha_resolucion: fecha || null,
-        vigencia_anos: 7,
-        estado: 'Activo',
-        radicado_saces: docPayload ? `DOC:${docPayload}` : null,
-        created_at: new Date().toISOString(),
-      };
-
-      // Intentar guardar con archivo_url si la columna fue creada
-      if (archivoUrl) {
-        const { error: insertWithColErr } = await (supabase
-          .from('programas_academicos' as any)
-          .insert([{ ...basePayload, archivo_url: archivoUrl, archivo_nombre: archivoNombre } as any]) as any);
-
-        if (insertWithColErr) {
-          // Fallback seguro sin columnas archivo_url (metadata persistida en radicado_saces)
-          const { error: fallbackErr } = await (supabase
-            .from('programas_academicos' as any)
-            .insert([basePayload] as any) as any);
-          if (fallbackErr) throw fallbackErr;
-        }
-      } else {
-        const { error } = await (supabase
-          .from('programas_academicos' as any)
-          .insert([basePayload] as any) as any);
-        if (error) throw error;
-      }
-
-      await logSystemActivity({
-        actor: getClientAuditActor(),
-        action: 'Registro de Programa Académico / MEN',
-        actionType: 'GESTION',
-        entity: 'Gestión Académica',
-        entityId: newId,
-        details: `Se registró el programa académico "${nombre}" (${nivel}) en categoría ${categoria}.`,
-        severity: 'INFO',
+      const res = await fetch('/api/programas', {
+        method: 'POST',
+        body: fd,
       });
-
-      if (typeof (window as any).showToast === 'function') {
-        (window as any).showToast(`Programa "${nombre}" registrado exitosamente.`);
+      const payload = await res.json();
+      if (!res.ok || !payload?.success) {
+        throw new Error(payload?.error || 'No se pudo guardar el programa académico.');
       }
-      closeModal();
+
+      showNotify(`Programa "${nombre}" registrado exitosamente.`, 'success');
       form.reset();
+      closeModal();
       await loadProgramas();
     } catch (err: any) {
       console.error('Error guardando programa académico:', err);
-      if (typeof (window as any).showToast === 'function') {
-        (window as any).showToast('Error al guardar programa: ' + (err.message || 'Error en el servidor'), 'error');
-      } else {
-        alert('Error: ' + err.message);
-      }
+      showNotify(err?.message || 'Error al guardar el programa académico.', 'error');
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;

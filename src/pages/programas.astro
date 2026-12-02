@@ -131,21 +131,29 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
           </div>
         </div>
 
-        <!-- Carga de Documento de Soporte -->
+        <!-- Carga de Documentos de Soporte (Múltiples) -->
         <div class="form-group">
-          <label style="font-size: 0.74rem; font-weight: 750; color: #52606D; text-transform: uppercase; display: flex; justify-content: space-between;">
-            <span>Documento de Soporte / Acto Administrativo (PDF, DOC, DOCX)</span>
-            <span style="font-size: 0.70rem; color: #00594E; font-weight: 700;">Opcional</span>
+          <label style="font-size: 0.74rem; font-weight: 750; color: #52606D; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center;">
+            <span>Documentos de Soporte / Actos Administrativos (PDF, DOC, DOCX, XLSX)</span>
+            <span style="font-size: 0.70rem; color: #00594E; font-weight: 700;">Opcional · Múltiple</span>
           </label>
-          <div style="display: flex; gap: 10px; align-items: center; margin-top: 4px;">
-            <input type="file" id="new-prog-archivo" accept=".pdf,.doc,.docx" style="display: none;" />
-            <button type="button" class="btn btn-secondary btn-sm" data-modal-upload-target="#new-prog-archivo" data-modal-title="Documento de Soporte del Programa" data-modal-subtitle="Arrastre el acto administrativo o documento oficial en PDF o examine en su equipo" data-modal-accept=".pdf,.doc,.docx" data-modal-confirm-text="Adjuntar Soporte" style="border: 1.5px solid #00594E; color: #00594E; font-weight: 700; border-radius: 8px; padding: 7px 14px; cursor: pointer; background: #FFFFFF;">
-              Examinar / Arrastrar Documento
+          <div style="display: flex; gap: 10px; align-items: center; margin-top: 6px; flex-wrap: wrap;">
+            <select id="new-prog-tipo-doc" class="form-input" style="max-width: 195px; padding: 7px 10px; font-size: 0.78rem; border-radius: 8px;">
+              <option value="Resolución MEN">Resolución MEN</option>
+              <option value="Registro Calificado">Registro Calificado</option>
+              <option value="Acreditación">Acreditación</option>
+              <option value="Documento Maestro">Documento Maestro</option>
+              <option value="Anexo / Soporte">Anexo / Soporte</option>
+            </select>
+            <input type="file" id="new-prog-archivo" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" style="display: none;" />
+            <button type="button" id="btn-new-prog-files" class="btn btn-secondary btn-sm" style="border: 1.5px solid #00594E; color: #00594E; font-weight: 700; border-radius: 8px; padding: 7px 14px; cursor: pointer; background: #FFFFFF;">
+              Seleccionar Documentos
             </button>
             <span id="new-prog-archivo-label" style="font-size: 0.76rem; color: #64748B;">Ningún archivo seleccionado</span>
           </div>
-          <span style="font-size: 0.72rem; color: #64748B; margin-top: 3px; display: block;">
-            El archivo se custodiará automáticamente en el repositorio digital seguro institucional.
+          <div id="new-prog-queue" class="prog-upload-queue"></div>
+          <span style="font-size: 0.72rem; color: #64748B; margin-top: 4px; display: block;">
+            Puedes adjuntar uno o varios soportes; se custodiarán ordenadamente en el expediente del programa.
           </span>
         </div>
 
@@ -204,30 +212,55 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
           </div>
         </div>
 
-        <!-- Sección de Documento de Soporte -->
-        <div style="border: 1.5px solid #DCE4E3; border-radius: 12px; padding: 18px; background: #ffffff;">
-          <h4 style="margin: 0 0 10px 0; font-size: 0.88rem; font-weight: 800; color: #00594E; display: flex; align-items: center; gap: 8px;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-            <span>Expediente Documental de Soporte</span>
-          </h4>
-
-          <div id="detail-document-container">
-            <!-- Dinámico desde JS: Si tiene documento muestra botón ver/descargar, si no muestra aviso y opción de subir -->
+        <!-- Sección de Expediente de Soportes (Multi-documento) -->
+        <div class="prog-docs-panel">
+          <div class="prog-docs-header">
+            <h4 class="prog-docs-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span>Expediente de Soportes (<span id="detail-docs-count">0</span> documentos)</span>
+            </h4>
           </div>
 
-          <!-- Formulario rápido para adjuntar o reemplazar documento -->
-          <div style="margin-top: 14px; padding-top: 14px; border-top: 1px dashed #DCE4E3;">
-            <label style="font-size: 0.74rem; font-weight: 750; color: #52606D; text-transform: uppercase; display: block; margin-bottom: 6px;">
-              Adjuntar / Reemplazar Documento de Soporte (PDF, DOC, DOCX):
-            </label>
-            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-              <input type="file" id="detail-upload-file-input" accept=".pdf,.doc,.docx" style="display: none;" />
-              <button type="button" class="btn btn-secondary btn-sm" data-modal-upload-target="#detail-upload-file-input" data-modal-title="Documento de Soporte del Programa" data-modal-subtitle="Arrastre el documento oficial (PDF o DOCX) o examine en su equipo" data-modal-accept=".pdf,.doc,.docx" data-modal-confirm-text="Seleccionar Archivo" style="border: 1.5px solid #00594E; color: #00594E; font-weight: 700; border-radius: 8px; padding: 6px 14px; cursor: pointer; background: #FFFFFF;">
-                Examinar Archivo
+          <div id="detail-document-container" class="prog-docs-list">
+            <!-- Dinámico desde JS: filas ordenadas de soportes con badge, metadata, Ver, Descargar y Eliminar -->
+          </div>
+
+          <!-- Formulario de carga múltiple -->
+          <div class="prog-upload-box">
+            <div class="prog-upload-controls-top">
+              <label for="detail-upload-tipo-doc" class="prog-upload-label">
+                Adjuntar Nuevos Documentos de Soporte (Múltiple)
+              </label>
+              <select id="detail-upload-tipo-doc" class="form-input prog-tipo-select">
+                <option value="Resolución MEN">Resolución MEN</option>
+                <option value="Registro Calificado">Registro Calificado</option>
+                <option value="Acreditación">Acreditación</option>
+                <option value="Documento Maestro">Documento Maestro</option>
+                <option value="Anexo / Soporte">Anexo / Soporte</option>
+              </select>
+            </div>
+
+            <div id="detail-upload-dropzone" class="prog-dropzone">
+              <input type="file" id="detail-upload-file-input" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" style="display: none;" />
+              <div class="prog-dropzone-info">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00594E" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <div>
+                  <div class="prog-dropzone-title">Arrastra uno o varios archivos aquí o selecciona desde tu equipo</div>
+                  <div class="prog-dropzone-sub">PDF, DOC, DOCX, XLS, XLSX, PNG, JPG · Máx. 25 MB por archivo</div>
+                </div>
+              </div>
+              <button type="button" id="btn-detail-browse-files" class="prog-browse-btn">
+                Seleccionar Archivos
               </button>
-              <span id="detail-upload-file-label" style="font-size: 0.76rem; color: #64748B; flex: 1; min-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Ningún archivo seleccionado</span>
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-detail-upload-doc" style="white-space: nowrap; font-weight: 750; border: 1.5px solid #B2CFCB; background: #F2F7F6; color: #00594E; border-radius: 8px; padding: 6px 14px; cursor: pointer;">
-                Subir Documento
+            </div>
+
+            <div id="detail-upload-queue" class="prog-upload-queue"></div>
+
+            <div class="prog-upload-footer">
+              <span id="detail-upload-file-label" class="prog-upload-status">Ningún archivo en cola</span>
+              <button type="button" class="prog-submit-docs-btn" id="btn-detail-upload-doc">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Subir Documentos</span>
               </button>
             </div>
           </div>
@@ -247,6 +280,400 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
     </div>
   </div>
 </AppLayout>
+
+<style>
+  .prog-docs-panel {
+    border: 1.5px solid #DCE4E3;
+    border-radius: 14px;
+    padding: 18px;
+    background: #FFFFFF;
+  }
+
+  .prog-docs-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .prog-docs-title {
+    margin: 0;
+    font-size: 0.90rem;
+    font-weight: 800;
+    color: #00594E;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .prog-docs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 290px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .prog-upload-box {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed #DCE4E3;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .prog-upload-controls-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .prog-upload-label {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #52606D;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .prog-tipo-select {
+    max-width: 210px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border-radius: 8px;
+    border: 1.5px solid #DCE4E3;
+    color: #1E293B;
+    background: #F8FAFC;
+  }
+
+  .prog-dropzone {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    border: 1.5px dashed #B2CFCB;
+    border-radius: 10px;
+    background: #F2F7F6;
+    transition: border-color 0.16s ease, background 0.16s ease;
+  }
+
+  .prog-dropzone:hover,
+  :global(.prog-dropzone.drag-over) {
+    border-color: #00594E;
+    background: #E8F3F1;
+  }
+
+  .prog-dropzone-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .prog-dropzone-title {
+    font-size: 0.80rem;
+    font-weight: 700;
+    color: #0F172A;
+  }
+
+  .prog-dropzone-sub {
+    font-size: 0.71rem;
+    color: #64748B;
+    margin-top: 1px;
+  }
+
+  .prog-browse-btn {
+    border: 1.5px solid #00594E;
+    color: #00594E;
+    font-weight: 700;
+    font-size: 0.78rem;
+    border-radius: 8px;
+    padding: 7px 14px;
+    cursor: pointer;
+    background: #FFFFFF;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+
+  .prog-browse-btn:hover {
+    background: #00594E;
+    color: #FFFFFF;
+  }
+
+  .prog-upload-queue {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .prog-upload-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .prog-upload-status {
+    font-size: 0.76rem;
+    color: #64748B;
+    font-weight: 600;
+  }
+
+  .prog-submit-docs-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    font-weight: 800;
+    font-size: 0.80rem;
+    border: none;
+    background: #00594E;
+    color: #FFFFFF;
+    border-radius: 8px;
+    padding: 8px 16px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 89, 78, 0.22);
+    transition: background 0.15s ease, opacity 0.15s ease;
+  }
+
+  .prog-submit-docs-btn:hover:not(:disabled) {
+    background: #00453C;
+  }
+
+  .prog-submit-docs-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  :global(.prog-doc-empty) {
+    background: #FFFBEB;
+    border: 1.5px solid #FDE68A;
+    border-radius: 10px;
+    padding: 14px;
+    color: #92400E;
+    font-size: 0.82rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  :global(.prog-doc-row) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    background: #F8FAFC;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  :global(.prog-doc-row:hover) {
+    border-color: #B2CFCB;
+    background: #FFFFFF;
+  }
+
+  :global(.prog-doc-main) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  :global(.prog-ext-badge) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    height: 30px;
+    padding: 0 7px;
+    border-radius: 7px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  :global(.prog-ext-pdf) {
+    background: #FEF2F2;
+    color: #B91C1C;
+    border: 1px solid #FECACA;
+  }
+
+  :global(.prog-ext-word) {
+    background: #EFF6FF;
+    color: #1D4ED8;
+    border: 1px solid #BFDBFE;
+  }
+
+  :global(.prog-ext-excel) {
+    background: #ECFDF5;
+    color: #047857;
+    border: 1px solid #A7F3D0;
+  }
+
+  :global(.prog-ext-img) {
+    background: #FEF3C7;
+    color: #B45309;
+    border: 1px solid #FDE68A;
+  }
+
+  :global(.prog-ext-other) {
+    background: #F1F5F9;
+    color: #475569;
+    border: 1px solid #CBD5E1;
+  }
+
+  :global(.prog-doc-meta) {
+    min-width: 0;
+    flex: 1;
+  }
+
+  :global(.prog-doc-name) {
+    font-size: 0.82rem;
+    font-weight: 750;
+    color: #0F172A;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  :global(.prog-doc-sub) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.71rem;
+    color: #64748B;
+    margin-top: 2px;
+  }
+
+  :global(.prog-doc-type-chip) {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #EAF4F2;
+    color: #00594E;
+    font-weight: 700;
+    font-size: 0.68rem;
+  }
+
+  :global(.prog-doc-actions) {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  :global(.prog-doc-btn) {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.14s ease;
+  }
+
+  :global(.prog-doc-btn-view) {
+    background: #00594E;
+    color: #FFFFFF;
+  }
+
+  :global(.prog-doc-btn-view:hover) {
+    background: #00453C;
+  }
+
+  :global(.prog-doc-btn-dl) {
+    background: #FFFFFF;
+    color: #00594E;
+    border-color: #B2CFCB;
+  }
+
+  :global(.prog-doc-btn-dl:hover) {
+    background: #F2F7F6;
+  }
+
+  :global(.prog-doc-btn-del) {
+    background: #FEF2F2;
+    color: #DC2626;
+    border-color: #FECACA;
+    padding: 5px 8px;
+  }
+
+  :global(.prog-doc-btn-del:hover) {
+    background: #DC2626;
+    color: #FFFFFF;
+    border-color: #DC2626;
+  }
+
+  :global(.prog-staged-item) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: #FFFFFF;
+    border: 1px solid #B2CFCB;
+    font-size: 0.76rem;
+    color: #0F172A;
+  }
+
+  :global(.prog-staged-name) {
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+  }
+
+  :global(.prog-staged-size) {
+    font-size: 0.70rem;
+    color: #64748B;
+    white-space: nowrap;
+  }
+
+  :global(.prog-staged-remove) {
+    background: transparent;
+    border: none;
+    color: #DC2626;
+    font-weight: 800;
+    font-size: 0.95rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+  }
+
+  @media (max-width: 640px) {
+    :global(.prog-doc-row) {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    :global(.prog-doc-actions) {
+      justify-content: flex-end;
+    }
+  }
+</style>
 
 <script>
   import { initProgramas } from '@scripts/programas';

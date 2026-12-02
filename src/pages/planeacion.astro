@@ -102,12 +102,13 @@ const countRec = informesList.filter((i: any) => i.tipo === 'rectoral').length;
       <div class="modal-header" style="background: #F2F7F6; border-bottom: 1.5px solid #DCE4E3; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 5;">
         <h3 style="font-size: 1.15rem; font-weight: 800; color: #00594E; margin: 0; display: flex; align-items: center; gap: 8px;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-          <span>Radicar Informe ante el Consejo Superior (CSU)</span>
+          <span id="plan-modal-title">Radicar Informe ante el Consejo Superior (CSU)</span>
         </h3>
         <button type="button" class="btn-close-modal" id="btn-close-plan-modal" style="background: transparent; border: none; font-size: 1.5rem; color: #64748B; cursor: pointer; line-height: 1;">&times;</button>
       </div>
 
       <form id="form-new-planeacion" class="plan-modal-form">
+        <input type="hidden" id="new-plan-edit-id" value="" />
         <!-- Sección 1: Datos del Informe y Período con Calendario -->
         <div class="plan-modal-section">
           <div class="plan-section-heading">
@@ -190,6 +191,39 @@ const countRec = informesList.filter((i: any) => i.tipo === 'rectoral').length;
         <div class="form-group">
           <label for="new-plan-observaciones" class="plan-field-label">Resumen Ejecutivo / Observaciones</label>
           <textarea id="new-plan-observaciones" class="form-input plan-field-input" rows="3" placeholder="Síntesis de los logros alcanzados y ejecución reportada al Consejo Superior..." style="resize: vertical; min-height: 82px; line-height: 1.5;"></textarea>
+        </div>
+
+        <!-- Sección 4: Documento Soporte / Informe Oficial Adjunto -->
+        <div class="plan-upload-section">
+          <div class="plan-upload-header">
+            <label for="new-plan-archivo" class="plan-field-label" style="margin: 0;">
+              Documento Soporte / Informe Oficial (PDF, XLSX, DOCX)
+            </label>
+            <span class="plan-optional-pill">Opcional</span>
+          </div>
+
+          <div id="plan-file-dropzone" class="plan-upload-dropbox">
+            <input type="file" id="new-plan-archivo" accept=".pdf,.xlsx,.xls,.docx,.doc,.pptx" style="display: none;" />
+            <div class="plan-upload-copy">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00594E" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <div>
+                <div class="plan-upload-title">Adjuntar archivo oficial o matriz financiera</div>
+                <div class="plan-upload-sub">Arrastra aquí o examina (.pdf, .xlsx, .xls, .docx, .doc, .pptx · Máx. 25 MB)</div>
+              </div>
+            </div>
+            <button type="button" id="btn-plan-browse-file" class="plan-browse-btn">
+              Examinar Archivo
+            </button>
+          </div>
+
+          <div id="plan-file-preview" class="plan-file-preview" style="display: none;">
+            <div class="plan-file-preview-info">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00594E" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span id="plan-file-name" class="plan-file-name"></span>
+              <span id="plan-file-size" class="plan-file-size-chip"></span>
+            </div>
+            <button type="button" id="btn-plan-clear-file" class="plan-file-clear-btn" title="Quitar archivo adjunto">&times;</button>
+          </div>
         </div>
 
         <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; padding-top: 14px; border-top: 1px solid #DCE4E3;">
@@ -370,6 +404,224 @@ const countRec = informesList.filter((i: any) => i.tipo === 'rectoral').length;
     background: #00594E;
     border-radius: 999px;
     transition: width 0.2s ease;
+  }
+
+  .plan-upload-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .plan-upload-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .plan-optional-pill {
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: #00594E;
+    background: #F2F7F6;
+    border: 1px solid #B2CFCB;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .plan-upload-dropbox {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    border: 1.5px dashed #B2CFCB;
+    border-radius: 10px;
+    background: #F2F7F6;
+    transition: border-color 0.16s ease, background 0.16s ease;
+  }
+
+  .plan-upload-dropbox:hover,
+  :global(.plan-upload-dropbox.drag-over) {
+    border-color: #00594E;
+    background: #E8F3F1;
+  }
+
+  .plan-upload-copy {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .plan-upload-title {
+    font-size: 0.80rem;
+    font-weight: 700;
+    color: #0F172A;
+  }
+
+  .plan-upload-sub {
+    font-size: 0.70rem;
+    color: #64748B;
+    margin-top: 1px;
+  }
+
+  .plan-browse-btn {
+    border: 1.5px solid #00594E;
+    color: #00594E;
+    font-weight: 700;
+    font-size: 0.78rem;
+    border-radius: 8px;
+    padding: 7px 14px;
+    cursor: pointer;
+    background: #FFFFFF;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+
+  .plan-browse-btn:hover {
+    background: #00594E;
+    color: #FFFFFF;
+  }
+
+  .plan-file-preview {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    border: 1px solid #B2CFCB;
+    background: #FFFFFF;
+  }
+
+  .plan-file-preview-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .plan-file-name {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #0F172A;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .plan-file-size-chip {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #00594E;
+    background: #EAF4F2;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .plan-file-clear-btn {
+    background: transparent;
+    border: none;
+    color: #DC2626;
+    font-size: 1.15rem;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    padding: 2px 5px;
+    border-radius: 6px;
+  }
+
+  .plan-file-clear-btn:hover {
+    background: #FEF2F2;
+  }
+
+  :global(.plan-doc-actions) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  :global(.plan-action-btn) {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 9px;
+    border-radius: 7px;
+    font-size: 0.73rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.14s ease;
+  }
+
+  :global(.plan-action-view) {
+    background: #00594E;
+    color: #FFFFFF;
+  }
+
+  :global(.plan-action-view:hover) {
+    background: #00453C;
+  }
+
+  :global(.plan-action-dl) {
+    background: #FFFFFF;
+    color: #00594E;
+    border-color: #B2CFCB;
+  }
+
+  :global(.plan-action-dl:hover) {
+    background: #F2F7F6;
+  }
+
+  :global(.plan-action-edit) {
+    background: #F8FAFC;
+    color: #334155;
+    border-color: #CBD5E1;
+  }
+
+  :global(.plan-action-edit:hover) {
+    background: #E2E8F0;
+  }
+
+  :global(.plan-action-del) {
+    background: #FEF2F2;
+    color: #DC2626;
+    border-color: #FECACA;
+    padding: 5px 7px;
+  }
+
+  :global(.plan-action-del:hover) {
+    background: #DC2626;
+    color: #FFFFFF;
+    border-color: #DC2626;
+  }
+
+  :global(.plan-doc-chip) {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 0.70rem;
+    font-weight: 700;
+    background: #EAF4F2;
+    color: #00594E;
+    border: 1px solid #B2CFCB;
+    max-width: 240px;
+  }
+
+  :global(.plan-doc-chip span) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   @media (max-width: 580px) {
