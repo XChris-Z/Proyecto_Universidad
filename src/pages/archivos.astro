@@ -378,20 +378,20 @@ function getDownloadUrl(storagePath: string | null | undefined): string {
 // Paleta institucional estricta para semáforo y Chart Elements en tarjetas
 function getSlaTone(filterSla: string) {
   if (filterSla === 'critical') {
-    return { bar: '#DC2626', text: '#DC2626', badgeBg: '#FEF2F2', badgeBorder: '#FECACA', badgeText: '#B91C1C' };
+    return { bar: '#DC2626', text: '#DC2626', badgeBg: '#FEF2F2', badgeBorder: '#FECACA', badgeText: '#DC2626' };
   }
   if (filterSla === 'warn') {
-    return { bar: '#B5A160', text: '#786832', badgeBg: '#F7F5EE', badgeBorder: '#DBD2B0', badgeText: '#786832' };
+    return { bar: '#B5A160', text: '#8A6D1B', badgeBg: '#FEF8E7', badgeBorder: 'rgba(181, 161, 96, 0.35)', badgeText: '#8A6D1B' };
   }
-  return { bar: '#00594E', text: '#00594E', badgeBg: '#F2F7F6', badgeBorder: '#B2CFCB', badgeText: '#00594E' };
+  return { bar: '#00594E', text: '#00594E', badgeBg: '#ECFDF5', badgeBorder: 'rgba(0, 89, 78, 0.22)', badgeText: '#00594E' };
 }
 
 function getCardSlaMeta(prog: any, isResponded: boolean) {
   const filterSla = isResponded ? 'safe' : getSlaBucket(prog.daysRemaining);
   const slaTone = getSlaTone(filterSla);
-  let cardBadgeText = prog.statusBadge;
+  let cardBadgeText = 'En trámite';
   if (isResponded) {
-    cardBadgeText = 'Expediente Completo';
+    cardBadgeText = 'Completo';
   } else if (prog.daysRemaining <= 0) {
     cardBadgeText = 'Vencido';
   } else if (prog.daysRemaining <= 5) {
@@ -400,6 +400,18 @@ function getCardSlaMeta(prog: any, isResponded: boolean) {
   const cardPct = isResponded ? 100 : prog.percentage;
   const cardPctText = isResponded ? 'Completado' : `${prog.percentage}%`;
   return { filterSla, slaTone, cardBadgeText, cardPct, cardPctText };
+}
+
+function getExternalRadicado(doc: any): string {
+  const candidate = String(
+    doc?.radicado_externo ||
+    doc?.numero_radicado_externo ||
+    doc?.codigo_externo ||
+    ''
+  ).trim();
+  const interno = String(doc?.numero_radicado || '').trim();
+  if (!candidate || candidate.toLowerCase() === interno.toLowerCase()) return '';
+  return candidate;
 }
 
 const peticionesJson = JSON.stringify(peticiones);
@@ -527,6 +539,11 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
             const anexoPrincipal = anexos.find((a) => !a.es_anexo_oficina) || anexos[0];
             const prog = calculateDeadlineProgress(doc.fecha_radicacion || doc.created_at, doc.fecha_limite_entrega);
             const { filterSla, slaTone, cardBadgeText, cardPct, cardPctText } = getCardSlaMeta(prog, isResponded);
+            const codigoExterno = getExternalRadicado(doc);
+            const fechaRegistro = doc.fecha_radicacion
+              ? String(doc.fecha_radicacion).slice(0, 10)
+              : (doc.created_at ? String(doc.created_at).slice(0, 10) : 'Reciente');
+            const solicitanteTipo = doc.solicitante_tipo === 'Docente' ? 'Profesor' : (doc.solicitante_tipo || 'Ciudadano');
 
             return (
               <div
@@ -534,25 +551,20 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
                 id={`card-folder-${doc.id}`}
                 data-folder-id={doc.id}
                 data-id={doc.id}
-                data-radicado={doc.numero_radicado}
+                data-radicado={`${doc.numero_radicado || ''} ${codigoExterno}`.trim()}
                 data-pin={doc.pin_acceso || '849201'}
                 data-asunto={doc.asunto}
                 data-solicitante={doc.solicitante_nombre}
                 data-status={isResponded ? 'responded' : 'pending'}
                 data-sla={filterSla}
               >
-                <!-- Cabecera de Carpeta sin colisión entre código y estado -->
+                <!-- ZONA 1: Cabecera Dividida (Estilo Propuesta C) -->
                 <div class="folder-card-head">
                   <div class="folder-card-id-group">
                     <div class="folder-svg-icon">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"/></svg>
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"/></svg>
                     </div>
-                    <div class="folder-rad-meta">
-                      <span class="radicado-chip">{doc.numero_radicado}</span>
-                      <div class="folder-rad-date">
-                        Radicado: {doc.fecha_radicacion || 'Reciente'}
-                      </div>
-                    </div>
+                    <span class="radicado-chip" title={doc.numero_radicado}>{doc.numero_radicado}</span>
                   </div>
 
                   <span class="folder-sla-badge" style={`background: ${slaTone.badgeBg}; color: ${slaTone.badgeText}; border-color: ${slaTone.badgeBorder};`}>
@@ -560,98 +572,111 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
                   </span>
                 </div>
 
-                <!-- Cuerpo central con altura consistente -->
-                <div class="folder-card-info">
-                  <h4 class="folder-title" title={doc.asunto}>{doc.asunto}</h4>
-                  <div class="folder-requester">
-                    <span class="folder-requester-name">{doc.solicitante_nombre}</span> ({doc.solicitante_tipo === 'Docente' ? 'Profesor' : (doc.solicitante_tipo || 'Ciudadano')})
-                  </div>
-                </div>
-
-                <!-- Bloque inferior nivelado horizontalmente en todas las tarjetas -->
-                <div class="folder-card-bottom">
-                  <!-- Bloque Chart Element: Vencimiento en 1 línea -->
-                  <div class="sla-chart-card">
-                    <div class="sla-chart-header">
-                      <span class="sla-chart-label">Vence: {doc.fecha_limite_entrega || '--'}</span>
-                      <span class="sla-chart-pct" style={`color: ${slaTone.text};`}>{cardPctText}</span>
-                    </div>
-                    <div class="sla-chart-track">
-                      <div class="sla-chart-fill" style={`width: ${cardPct}%; background: ${slaTone.bar};`}></div>
-                    </div>
-                  </div>
-
-                  <!-- Cápsula Bento Pro Max: PIN de Acceso con botón Copiar aireado -->
-                  <div class="pin-acceso-row">
-                    <span class="pin-acceso-label">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#786832" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                      <span>PIN Acceso:</span>
-                    </span>
-                    <span class="pin-acceso-code">{doc.pin_acceso || '849201'}</span>
-                    <button
-                      type="button"
-                      class="btn-copy-pin pin-copy-btn"
-                      data-pin={doc.pin_acceso || '849201'}
-                      title="Copiar PIN de 6 dígitos"
-                    >
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                      <span>Copiar</span>
-                    </button>
-                  </div>
-
-                  <!-- Barra de Acciones nivelada (Abrir Carpeta + 3 botones de 36px) -->
-                  <div class="folder-card-actions">
-                    <button
-                      type="button"
-                      class="btn-open-folder btn-abrir-carpeta btn btn-primary btn-sm"
-                      data-folder-id={doc.id}
-                      data-radicado={doc.numero_radicado}
-                      onclick={`window.openFolderDetail && window.openFolderDetail('${doc.id || doc.numero_radicado}')`}
-                    >
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-                      <span>Abrir Carpeta</span>
-                    </button>
-
-                    {anexoPrincipal && (
-                      <a
-                        href={getDownloadUrl(anexoPrincipal.storage_path)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="btn-icon-action btn-folder-download"
-                        title="Descargar documento principal"
-                      >
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                      </a>
+                <!-- Cuerpo interno (Zonas 2, 3 y 4) -->
+                <div class="folder-card-body">
+                  <!-- ZONA 2: Cuerpo Principal -->
+                  <div class="folder-card-info">
+                    {codigoExterno && (
+                      <div class="folder-ext-rad-chip" title={`Radicado externo: ${codigoExterno}`}>
+                        <span class="folder-ext-rad-label">Rad. externo:</span>
+                        <strong class="folder-ext-rad-code">{codigoExterno}</strong>
+                      </div>
                     )}
+                    <h4 class="folder-title" title={doc.asunto}>{doc.asunto}</h4>
+                    <div class="folder-requester">
+                      {doc.solicitante_nombre} · {solicitanteTipo}
+                    </div>
+                    <div class="folder-reg-date">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                      <span>Registrado el: {fechaRegistro}</span>
+                    </div>
+                  </div>
 
-                    <button
-                      type="button"
-                      class="btn-icon-action btn-edit-pet"
-                      data-id={doc.id}
-                      data-radicado={doc.numero_radicado}
-                      data-asunto={doc.asunto}
-                      data-solicitante={doc.solicitante_nombre}
-                      data-email={doc.solicitante_email || ''}
-                      data-tipo={doc.solicitante_tipo || 'Ciudadano'}
-                      data-categoria={doc.categoria || doc.clasificacion_peticion || ''}
-                      data-prioridad={doc.prioridad || 'Media'}
-                      data-entrega={doc.fecha_limite_entrega ? String(doc.fecha_limite_entrega).slice(0, 10) : ''}
-                      data-responsable={doc.fecha_limite_responsable ? String(doc.fecha_limite_responsable).slice(0, 10) : ''}
-                      data-estado={doc.estado || 'en_tramite'}
-                      title="Editar Expediente"
-                    >
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                    </button>
+                  <!-- ZONA 3 & 4: Bloque de Vencimiento, PIN y Acciones alineado al fondo -->
+                  <div class="folder-card-bottom">
+                    <div class="sla-chart-card">
+                      <div class="sla-chart-header">
+                        <span class="sla-chart-label">Vence: {doc.fecha_limite_entrega || '--'}</span>
+                        <span class="sla-chart-pct" style={`color: ${slaTone.text};`}>{cardPctText}</span>
+                      </div>
+                      <div class="sla-chart-track">
+                        <div class="sla-chart-fill" style={`width: ${cardPct}%; background: ${slaTone.bar};`}></div>
+                      </div>
+                    </div>
 
-                    <button
-                      type="button"
-                      class="btn-icon-action btn-delete-pet"
-                      data-id={doc.id}
-                      data-radicado={doc.numero_radicado}
-                      title="Eliminar Carpeta y Radicado"
-                    >
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
-                    </button>
+                    <div class="pin-acceso-row">
+                      <div class="pin-acceso-left">
+                        <span class="pin-acceso-label">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#786832" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                          <span>PIN:</span>
+                        </span>
+                        <span class="pin-acceso-code">{doc.pin_acceso || '849201'}</span>
+                      </div>
+                      <button
+                        type="button"
+                        class="btn-copy-pin pin-copy-btn"
+                        data-pin={doc.pin_acceso || '849201'}
+                        title="Copiar PIN de 6 dígitos"
+                      >
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        <span>Copiar</span>
+                      </button>
+                    </div>
+
+                    <!-- ZONA 4: Barra de Acciones nivelada -->
+                    <div class="folder-card-actions">
+                      <button
+                        type="button"
+                        class="btn-open-folder btn-abrir-carpeta btn btn-primary btn-sm"
+                        data-folder-id={doc.id}
+                        data-radicado={doc.numero_radicado}
+                        onclick={`window.openFolderDetail && window.openFolderDetail('${doc.id || doc.numero_radicado}')`}
+                      >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                        <span>Abrir Carpeta</span>
+                      </button>
+
+                      {anexoPrincipal && (
+                        <a
+                          href={getDownloadUrl(anexoPrincipal.storage_path)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="btn-icon-action btn-folder-download"
+                          title="Descargar documento principal"
+                        >
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        </a>
+                      )}
+
+                      <button
+                        type="button"
+                        class="btn-icon-action btn-edit-pet"
+                        data-id={doc.id}
+                        data-radicado={doc.numero_radicado}
+                        data-asunto={doc.asunto}
+                        data-solicitante={doc.solicitante_nombre}
+                        data-email={doc.solicitante_email || ''}
+                        data-tipo={doc.solicitante_tipo || 'Ciudadano'}
+                        data-categoria={doc.categoria || doc.clasificacion_peticion || ''}
+                        data-prioridad={doc.prioridad || 'Media'}
+                        data-entrega={doc.fecha_limite_entrega ? String(doc.fecha_limite_entrega).slice(0, 10) : ''}
+                        data-responsable={doc.fecha_limite_responsable ? String(doc.fecha_limite_responsable).slice(0, 10) : ''}
+                        data-estado={doc.estado || 'en_tramite'}
+                        title="Editar Expediente"
+                      >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                      </button>
+
+                      <button
+                        type="button"
+                        class="btn-icon-action btn-delete-pet"
+                        data-id={doc.id}
+                        data-radicado={doc.numero_radicado}
+                        title="Eliminar Carpeta y Radicado"
+                      >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1761,14 +1786,15 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
 
     :global(.drive-folder-card) {
       background: #FFFFFF;
-      border: 1px solid #DCE4E3;
+      border: 1px solid #E2E8F0;
       border-radius: 16px;
-      padding: 16px;
+      padding: 0;
       height: 100%;
+      overflow: hidden;
       transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 2px 8px rgba(17, 24, 39, 0.03);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
       cursor: pointer;
       box-sizing: border-box;
       min-width: 0;
@@ -1779,89 +1805,111 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       transform: translateY(-2px);
     }
 
-    /* BLOQUE 4.1: Cabecera de tarjeta sin colisión entre código y estado */
+    /* ZONA 1: Cabecera Dividida (Estilo Propuesta C) */
     :global(.folder-card-head) {
+      background: #F8FAFC;
+      border-bottom: 1px solid #EEF2F5;
+      padding: 12px 14px;
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
+      flex-shrink: 0;
     }
 
     :global(.folder-card-id-group) {
       display: flex;
-      align-items: flex-start;
-      gap: 9px;
+      align-items: center;
+      gap: 8px;
       min-width: 0;
     }
 
     :global(.folder-svg-icon) {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: #F2F7F6;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #ECFDF5;
       color: #00594E;
-      border: 1px solid #B2CFCB;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      margin-top: 0;
-    }
-
-    :global(.folder-rad-meta) {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
-    }
-
-    :global(.folder-rad-date) {
-      font-size: 0.71rem;
-      color: #64748B;
-      white-space: nowrap;
-      font-weight: 500;
     }
 
     :global(.radicado-chip) {
       font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-      font-size: 0.72rem;
-      font-weight: 800;
+      font-size: 0.78rem;
+      font-weight: 700;
       color: #00594E;
-      background: #F2F7F6;
-      padding: 3px 8px;
-      border-radius: 6px;
-      border: 1px solid #B2CFCB;
-      display: inline-block;
-      width: fit-content;
       white-space: nowrap;
-      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
     }
 
     :global(.folder-sla-badge) {
       font-size: 0.72rem;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 999px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 9999px;
       border: 1px solid transparent;
       white-space: nowrap;
       flex-shrink: 0;
-      line-height: 1.25;
+      line-height: 1.2;
+    }
+
+    /* ZONA 2: Cuerpo Principal */
+    :global(.folder-card-body) {
+      padding: 14px 15px 12px 15px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
     }
 
     :global(.folder-card-info) {
-      min-height: 66px;
-      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    :global(.folder-ext-rad-chip) {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      align-self: flex-start;
+      margin-bottom: 7px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #F1F5F9;
+      border: 1px solid #E2E8F0;
+      font-size: 0.71rem;
+      color: #334155;
+      max-width: 100%;
+    }
+
+    :global(.folder-ext-rad-label) {
+      color: #64748B;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    :global(.folder-ext-rad-code) {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-weight: 700;
+      color: #0F172A;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     :global(.folder-title) {
-      font-size: 0.94rem;
-      font-weight: 800;
-      color: #111827;
-      letter-spacing: -0.015em;
-      margin: 0 0 4px 0;
-      line-height: 1.35;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #0F172A;
+      letter-spacing: -0.01em;
+      margin: 0;
+      line-height: 1.32;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -1869,30 +1917,38 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     }
 
     :global(.folder-requester) {
-      font-size: 0.75rem;
+      font-size: 0.78rem;
       color: #64748B;
+      margin-top: 4px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    :global(.folder-requester-name) {
-      font-weight: 700;
-      color: #111827;
+    :global(.folder-reg-date) {
+      font-size: 0.74rem;
+      color: #475569;
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
     }
 
+    /* ZONA 3: Bloque Vencimiento y PIN alineado al fondo */
     :global(.folder-card-bottom) {
       margin-top: auto;
+      padding-top: 12px;
       display: flex;
       flex-direction: column;
     }
 
-    /* BLOQUE 4.2: Bloque Chart Element en 1 línea uniforme */
     :global(.sla-chart-card) {
       background: #F8FAFC;
-      padding: 10px 11px;
+      padding: 9px 11px;
       border-radius: 10px;
-      border: 1px solid #DCE4E3;
+      border: 1px solid #E2E8F0;
+      margin-bottom: 10px;
     }
 
     :global(.sla-chart-header) {
@@ -1931,7 +1987,6 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    /* BLOQUE 4.3: Fila de PIN de Acceso y botón Copiar con aire */
     :global(.pin-acceso-row) {
       display: flex;
       align-items: center;
@@ -1941,11 +1996,17 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       width: 100%;
       box-sizing: border-box;
       padding: 7px 10px;
-      margin: 10px 0 0 0;
-      background: #FBF9F5;
-      border: 1px solid #E6DEC3;
+      background: #FFFDF7;
+      border: 1px solid rgba(181, 161, 96, 0.35);
       border-radius: 10px;
       overflow: hidden;
+      min-width: 0;
+    }
+
+    :global(.pin-acceso-left) {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       min-width: 0;
     }
 
@@ -1953,7 +2014,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      font-size: 0.72rem;
+      font-size: 0.73rem;
       font-weight: 700;
       color: #786832;
       white-space: nowrap;
@@ -1966,7 +2027,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       font-weight: 800;
       color: #00594E;
       background: #FFFFFF;
-      border: 1px solid #B2CFCB;
+      border: 1px solid rgba(0, 89, 78, 0.22);
       padding: 2px 7px;
       border-radius: 6px;
       letter-spacing: 0.3px;
@@ -1980,13 +2041,12 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       justify-content: center;
       gap: 5px;
       padding: 4px 8px;
-      height: 28px;
       background: #FFFFFF;
       color: #111827;
       border: 1px solid #CBD5E1;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 700;
+      border-radius: 7px;
+      font-size: 0.74rem;
+      font-weight: 600;
       white-space: nowrap;
       flex-shrink: 0;
       cursor: pointer;
@@ -1999,14 +2059,12 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       border-color: #00594E;
     }
 
-    /* BLOQUE 4.4: Fila inferior nivelada (Abrir Carpeta + botones de ícono de 36px) */
+    /* ZONA 4: Fila Inferior de Acciones */
     :global(.folder-card-actions) {
       display: flex;
       align-items: center;
       gap: 6px;
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid #E2E8F0;
+      margin-top: 10px;
     }
 
     :global(.folder-card-actions .btn-abrir-carpeta) {
@@ -2017,11 +2075,19 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       justify-content: center;
       gap: 6px;
       white-space: nowrap;
+      background: #00594E;
+      color: #FFFFFF;
+      border: none;
       font-size: 0.8rem;
-      font-weight: 800;
+      font-weight: 600;
       padding: 0 10px;
       border-radius: 9px;
       cursor: pointer;
+      transition: background 0.16s ease;
+    }
+
+    :global(.folder-card-actions .btn-abrir-carpeta:hover) {
+      background: #00453C;
     }
 
     :global(.folder-card-actions .btn-icon-action) {
