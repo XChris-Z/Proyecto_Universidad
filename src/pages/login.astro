@@ -283,7 +283,8 @@ import AuthLayout from "@layouts/AuthLayout.astro";
     min-height: 100vh;
     min-height: 100dvh;
     display: flex;
-    overflow-x: hidden;
+    overflow-x: clip;
+    box-sizing: border-box;
     background: #F8FAFC;
     font-family:
       "Montserrat",
@@ -828,7 +829,14 @@ import AuthLayout from "@layouts/AuthLayout.astro";
   /* ==========================================================================
      RESPONSIVE
      ========================================================================== */
-  @media (max-width: 1024px) {
+  @media (max-width: 1279px) {
+    .login-brand-panel {
+      min-width: 400px;
+      padding: 2.25rem 2rem;
+    }
+  }
+
+  @media (max-width: 1023px) {
     .login-brand-panel {
       display: none;
     }
@@ -840,11 +848,64 @@ import AuthLayout from "@layouts/AuthLayout.astro";
     }
 
     .login-form-panel {
-      padding: 2rem 1.25rem;
+      width: 100%;
+      min-height: 100dvh;
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      overflow-y: auto;
+      box-sizing: border-box;
+    }
+
+    .login-form-wrapper {
+      width: 100%;
+      margin: auto 0;
     }
 
     .login-card-promax {
-      padding: 28px 20px;
+      padding: 28px 22px;
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .login-form-panel {
+      padding: 16px;
+      min-height: 100dvh;
+    }
+
+    .login-card-promax {
+      padding: 24px 18px;
+    }
+
+    .form-main-title {
+      font-size: 1.42rem;
+    }
+
+    .form-input-promax {
+      font-size: 16px;
+      min-height: 46px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .login-form-panel {
+      padding: 16px 12px;
+    }
+
+    .login-mobile-header {
+      margin-bottom: 12px;
+    }
+
+    .login-card-promax {
+      padding: 20px 16px;
+      border-radius: 16px;
+    }
+
+    .form-card-header {
+      margin-bottom: 18px;
     }
   }
 </style>

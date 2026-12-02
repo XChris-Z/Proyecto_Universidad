@@ -499,13 +499,14 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
     min-height: 100vh;
     min-height: 100dvh;
     width: 100%;
+    max-width: 100%;
     display: flex;
     flex-direction: column;
     background: transparent !important;
     color: var(--uni-black);
     font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
     box-sizing: border-box;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* ==========================================================================
@@ -1737,6 +1738,13 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
   /* ==========================================================================
      RESPONSIVE BREAKPOINTS
      ========================================================================== */
+  @media (max-width: 1023px) {
+    .portal-upload-grid {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+  }
+
   @media (max-width: 860px) {
     .portal-card-login {
       margin: 12px auto;
@@ -1746,54 +1754,213 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
       min-height: auto;
     }
     .split-brand-panel {
-      padding: 28px 24px;
-      gap: 20px;
+      padding: 26px 22px;
+      gap: 18px;
     }
     .split-form-panel {
-      padding: 28px 22px;
+      padding: 26px 22px;
     }
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     .portal-top-header {
-      padding: 10px 16px;
+      padding: 10px 14px;
+    }
+    .portal-header-container {
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .portal-header-brand {
+      gap: 8px;
+      min-width: 0;
+    }
+    .portal-logo-img {
+      height: 32px;
+      max-width: 145px;
     }
     .portal-header-divider,
     .portal-brand-kicker {
       display: none;
     }
+    .portal-header-actions {
+      flex-shrink: 0;
+    }
+    .btn-portal-back-login {
+      padding: 7px 10px;
+      font-size: 0.74rem;
+      gap: 5px;
+    }
+
+    /* Stepper horizontal compacto en 3 columnas */
     .portal-stepper-container {
-      padding: 12px 16px;
+      padding: 10px 12px;
     }
     .portal-stepper-inner {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+      gap: 8px;
     }
     .stepper-line {
       display: none;
+    }
+    .stepper-step {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 5px;
+      min-width: 0;
+    }
+    .step-icon-circle {
+      width: 26px;
+      height: 26px;
+      font-size: 0.74rem;
+    }
+    .step-labels {
+      align-items: center;
+      min-width: 0;
+      width: 100%;
+    }
+    .step-title {
+      font-size: 0.71rem;
+      line-height: 1.15;
+    }
+    .step-desc {
+      display: none;
+    }
+
+    /* Panel superior condensado para exponer rápidamente el formulario */
+    .portal-main-area {
+      padding: 14px;
+      align-items: flex-start;
+    }
+    .portal-card-login {
+      margin: 4px auto 12px auto;
+      border-radius: 16px;
+    }
+    .split-brand-panel {
+      padding: 20px 18px;
+      gap: 12px;
+    }
+    .split-brand-title {
+      font-size: 1.24rem;
+      margin: 10px 0 6px 0;
+    }
+    .split-brand-desc {
+      font-size: 0.82rem;
+    }
+    .split-steps-list {
+      display: none;
+    }
+    .split-security-footer {
+      padding: 10px 12px;
+      font-size: 0.72rem;
+    }
+    .split-form-panel {
+      padding: 22px 18px;
+    }
+    .portal-login-card-header {
+      margin-bottom: 18px;
+    }
+
+    /* Evitar zoom automático en iOS Safari y asegurar ancho completo */
+    .portal-input,
+    .portal-input.code-style {
+      font-size: 16px;
+      min-height: 46px;
+    }
+
+    /* Pasos 2 y 3 apilados limpios sin desbordamiento */
+    .portal-upload-container {
+      gap: 14px;
+      min-width: 0;
+    }
+    .portal-info-card,
+    .portal-doc-card,
+    .portal-upload-card,
+    .portal-history-card {
+      padding: 16px;
+      border-radius: 14px;
+      box-sizing: border-box;
+      min-width: 0;
+    }
+    .portal-sub-reqs-container {
+      grid-template-columns: 1fr;
     }
     .portal-sla-banner {
       flex-direction: column;
       align-items: flex-start;
       gap: 8px;
+      padding: 12px 14px;
     }
     .sla-banner-divider {
       display: none;
+    }
+    .portal-doc-card {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .btn-download-doc {
+      width: 100%;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+    .history-card-header {
+      flex-wrap: wrap;
+      gap: 8px;
     }
     .btn-confirm-upload {
       width: 100%;
       justify-content: center;
     }
+    .anexos-list-container :global(*) {
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
   }
 
-  @media (max-width: 480px) {
+  @media (max-width: 420px) {
+    .portal-top-header {
+      padding: 9px 12px;
+    }
+    .portal-logo-img {
+      height: 28px;
+      max-width: 125px;
+    }
+    .btn-portal-back-login {
+      padding: 6px 9px;
+      font-size: 0.7rem;
+    }
+    .portal-stepper-container {
+      padding: 9px 10px;
+    }
+    .step-title {
+      font-size: 0.66rem;
+    }
+    .portal-main-area {
+      padding: 12px;
+    }
+    .split-brand-panel {
+      padding: 18px 16px;
+    }
+    .split-form-panel {
+      padding: 20px 14px;
+    }
     .portal-otp-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 6px;
+      width: 100%;
     }
     .portal-otp-box {
+      width: 100%;
+      min-width: 0;
       height: 46px;
-      font-size: 1.1rem;
+      font-size: 1.15rem;
+      border-radius: 9px;
+      padding: 0;
     }
   }
 </style>

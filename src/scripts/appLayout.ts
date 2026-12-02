@@ -685,32 +685,81 @@ export function initAppLayout() {
   window.addEventListener('sgd-user-updated', handleProfileUpdatedGlobal);
   window.addEventListener('unitropico:profile-updated', handleProfileUpdatedGlobal);
 
-  // 6. Fecha del Topbar
+  // 6. Fecha del Topbar (formato compacto <= 640px para evitar cortes en móvil)
   const dateText = document.getElementById('current-date-text');
-  if (dateText) {
+  const mqCompactDate = window.matchMedia('(max-width: 640px)');
+  const updateTopbarDate = () => {
+    if (!dateText) return;
     const now = new Date();
-    dateText.textContent = now.toLocaleDateString('es-CO', { month: 'long', year: 'numeric' });
+    if (mqCompactDate.matches) {
+      const compact = now
+        .toLocaleDateString('es-CO', { month: 'short', year: 'numeric' })
+        .replace(/\./g, '')
+        .replace(/\s+de\s+/gi, ' ')
+        .trim();
+      dateText.textContent = compact;
+    } else {
+      dateText.textContent = now.toLocaleDateString('es-CO', { month: 'long', year: 'numeric' });
+    }
+  };
+  updateTopbarDate();
+  if (typeof mqCompactDate.addEventListener === 'function') {
+    mqCompactDate.addEventListener('change', updateTopbarDate);
   }
 
-  // 7. Menú móvil (Sidebar)
+  // 7. Menú móvil / tablet (Drawer deslizante + bloqueo temporal de scroll)
   const btnMenuToggle = document.getElementById('btn-mobile-menu-toggle');
   const btnMenuClose = document.getElementById('btn-mobile-sidebar-close');
   const sidebarBackdrop = document.getElementById('sidebar-backdrop');
   const sidebarEl = document.querySelector('.sidebar');
+  const sidebarNavEl = document.getElementById('sidebar-nav-menu');
+  const mqDesktopShell = window.matchMedia('(min-width: 1025px)');
 
   function openSidebar() {
-    sidebarEl?.classList.add('mobile-open');
+    if (!sidebarEl) return;
+    sidebarEl.classList.add('mobile-open');
     sidebarBackdrop?.classList.add('active');
+    document.body.classList.add('drawer-scroll-locked');
+    btnMenuToggle?.setAttribute('aria-expanded', 'true');
   }
 
   function closeSidebar() {
     sidebarEl?.classList.remove('mobile-open');
     sidebarBackdrop?.classList.remove('active');
+    document.body.classList.remove('drawer-scroll-locked');
+    btnMenuToggle?.setAttribute('aria-expanded', 'false');
   }
 
-  btnMenuToggle?.addEventListener('click', openSidebar);
+  btnMenuToggle?.addEventListener('click', () => {
+    if (sidebarEl?.classList.contains('mobile-open')) {
+      closeSidebar();
+    } else {
+      openSidebar();
+    }
+  });
   btnMenuClose?.addEventListener('click', closeSidebar);
   sidebarBackdrop?.addEventListener('click', closeSidebar);
+
+  // Cerrar drawer automáticamente al pulsar cualquier enlace o tecla Escape
+  sidebarNavEl?.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('a') && !mqDesktopShell.matches) {
+      closeSidebar();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && sidebarEl?.classList.contains('mobile-open')) {
+      closeSidebar();
+    }
+  });
+
+  // Garantizar que al volver a escritorio nunca quede el scroll bloqueado ni el drawer abierto
+  if (typeof mqDesktopShell.addEventListener === 'function') {
+    mqDesktopShell.addEventListener('change', (ev) => {
+      if (ev.matches) closeSidebar();
+    });
+  }
 
   // 7.1 Barra lateral plegable a Mini-Rail con tooltip flotante sin recorte
   const btnCollapseSidebar = document.getElementById('btn-collapse-sidebar');

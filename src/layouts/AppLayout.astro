@@ -188,3 +188,104 @@ Astro.response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate
   initAppLayout();
 </script>
 
+<style>
+  :global(html),
+  :global(body) {
+    box-sizing: border-box;
+    overflow-x: clip;
+  }
+
+  :global(body.drawer-scroll-locked) {
+    overflow: hidden !important;
+    touch-action: none;
+  }
+
+  :global(.app-container),
+  :global(.main-wrapper),
+  :global(.content-body) {
+    box-sizing: border-box;
+  }
+
+  :global(.app-container),
+  :global(.main-wrapper) {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  /* Preservar scroll horizontal intencional de tablas anchas */
+  :global(.table-responsive) {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  @media (max-width: 1279px) {
+    :global(body .app-container > main.main-wrapper > .content-body) {
+      padding: 20px;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    :global(body .app-container > aside#app-sidebar.sidebar) {
+      position: fixed !important;
+      inset: 0 auto 0 0 !important;
+      top: 0 !important;
+      bottom: 0 !important;
+      left: 0 !important;
+      width: min(290px, 84vw) !important;
+      max-width: min(290px, 84vw) !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      z-index: 9500 !important;
+      transform: translateX(-100%) !important;
+      transition: transform 0.24s ease, box-shadow 0.24s ease !important;
+      overflow-y: auto !important;
+      box-sizing: border-box !important;
+    }
+
+    :global(body .app-container > aside#app-sidebar.sidebar.mobile-open) {
+      transform: translateX(0) !important;
+      box-shadow: 12px 0 36px rgba(15, 23, 42, 0.28) !important;
+    }
+
+    /* Asegurar textos/logo completos en drawer aunque en escritorio estuviese colapsado */
+    :global(body.sidebar-collapsed .app-container > aside#app-sidebar.sidebar .sidebar-brand-full) {
+      display: block !important;
+    }
+
+    :global(body.sidebar-collapsed .app-container > aside#app-sidebar.sidebar .sidebar-brand-mini-img) {
+      display: none !important;
+    }
+
+    :global(body .app-container > #sidebar-backdrop.sidebar-backdrop) {
+      background: rgba(15, 23, 42, 0.45) !important;
+      z-index: 9490 !important;
+    }
+
+    :global(body .app-container > main.main-wrapper) {
+      margin-left: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+    }
+
+    :global(body .app-container > main.main-wrapper > .content-body) {
+      padding: 18px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+  }
+
+  @media (max-width: 767px) {
+    :global(body .app-container > main.main-wrapper > .content-body) {
+      padding: 12px 14px 3rem 14px !important;
+    }
+  }
+
+  @media (max-width: 420px) {
+    :global(body .app-container > main.main-wrapper > .content-body) {
+      padding: 12px 12px 3rem 12px !important;
+    }
+  }
+</style>
+
+

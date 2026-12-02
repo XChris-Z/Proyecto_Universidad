@@ -3459,6 +3459,36 @@ p, h1, h2, h3, h4, h5, h6, span, label, td, th {
   color: #1E293B;
   line-height: 1.35;
   word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .toast-container,
+  #global-toast-container,
+  #toast-container {
+    top: 12px;
+    width: min(440px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+    box-sizing: border-box;
+  }
+
+  .toast {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 18px;
+    padding: 10px 12px 13px 11px;
+    gap: 9px;
+  }
+
+  .toast-icon-wrap {
+    width: 30px;
+    height: 30px;
+  }
+
+  .toast-message {
+    font-size: 0.82rem;
+  }
 }
 
 .toast-progress-track {

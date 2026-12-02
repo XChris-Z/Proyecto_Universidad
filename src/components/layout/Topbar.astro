@@ -9,9 +9,9 @@ const { title: _title = 'Dashboard — Panel de Control' } = Astro.props;
 
 <header class="topbar topbar-promax">
   <div class="topbar-left-wrap">
-    <!-- Botón Hamburguesa en Móviles -->
-    <button class="btn-hamburger" id="btn-mobile-menu-toggle" aria-label="Abrir menú de navegación" title="Abrir menú de navegación">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    <!-- Botón Hamburguesa en Móviles y Tablets -->
+    <button type="button" class="btn-hamburger" id="btn-mobile-menu-toggle" aria-label="Abrir menú de navegación" title="Abrir menú de navegación" aria-expanded="false" aria-controls="app-sidebar">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
     </button>
 
     <!-- Contexto Institucional Transversal (Sin título duplicado por módulo) -->
@@ -41,8 +41,8 @@ const { title: _title = 'Dashboard — Panel de Control' } = Astro.props;
 
   <div class="topbar-actions">
     <nav class="topbar-quick-links" aria-label="Accesos rápidos transversales">
-      <a href="/archivos" class="topbar-quick-btn">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <a href="/archivos" class="topbar-quick-btn" title="Carpetas de Radicados" aria-label="Carpetas de Radicados">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
         </svg>
         <span>Carpetas de Radicados</span>
@@ -191,6 +191,13 @@ const { title: _title = 'Dashboard — Panel de Control' } = Astro.props;
     }
   }
 
+  @media (max-width: 1279px) {
+    .topbar-promax {
+      padding: 10px 20px;
+      gap: 12px;
+    }
+  }
+
   @media (max-width: 1180px) {
     .topbar-context-subtitle,
     .topbar-context-sep {
@@ -198,17 +205,138 @@ const { title: _title = 'Dashboard — Panel de Control' } = Astro.props;
     }
   }
 
-  @media (max-width: 768px) {
-    .topbar-promax {
-      padding: 10px 14px;
+  @media (max-width: 1023px) {
+    header.topbar.topbar-promax {
+      padding: 10px 16px !important;
+      gap: 10px !important;
+      flex-wrap: nowrap !important;
+      min-height: 60px !important;
+      box-sizing: border-box !important;
+    }
+
+    .topbar-left-wrap {
+      min-width: 0;
+      flex: 1 1 auto;
+      gap: 10px;
+      display: flex;
+      align-items: center;
+    }
+
+    #btn-mobile-menu-toggle.btn-hamburger {
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      padding: 0;
+      border-radius: 10px;
+      flex-shrink: 0;
     }
 
     .topbar-live-pill {
-      display: none;
+      display: none !important;
+    }
+
+    header.topbar.topbar-promax > .topbar-actions {
+      width: auto !important;
+      flex-shrink: 0 !important;
+      justify-content: flex-end !important;
+      gap: 8px !important;
+    }
+  }
+
+  @media (max-width: 767px) {
+    header.topbar.topbar-promax {
+      padding: 10px 14px !important;
+      min-height: 58px !important;
+      gap: 8px !important;
+    }
+
+    .topbar-quick-btn {
+      width: 38px;
+      height: 38px;
+      padding: 0 !important;
+      justify-content: center;
+      border-radius: 10px;
     }
 
     .topbar-quick-btn:not(.is-primary) span {
       display: none;
+    }
+
+    header.topbar.topbar-promax .date-badge {
+      display: inline-flex !important;
+      align-items: center;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .topbar-left-wrap {
+      gap: 8px;
+    }
+
+    .topbar-brand-pill {
+      padding: 5px 9px;
+      font-size: 0.72rem;
+      gap: 5px;
+      max-width: 100%;
+      overflow: hidden;
+    }
+
+    .topbar-quick-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+    }
+
+    header.topbar.topbar-promax .date-badge {
+      padding: 6px 10px !important;
+      font-size: 0.74rem !important;
+      gap: 5px !important;
+      border-radius: 9px !important;
+    }
+  }
+
+  @media (max-width: 420px) {
+    header.topbar.topbar-promax {
+      padding: 8px 10px !important;
+      gap: 6px !important;
+      min-height: 54px !important;
+    }
+
+    #btn-mobile-menu-toggle.btn-hamburger {
+      width: 38px;
+      height: 38px;
+      min-width: 38px;
+    }
+
+    .topbar-brand-pill {
+      padding: 4px 7px;
+      font-size: 0.68rem;
+      letter-spacing: 0.02em;
+    }
+
+    .topbar-brand-icon {
+      width: 15px !important;
+      height: 15px !important;
+    }
+
+    header.topbar.topbar-promax > .topbar-actions {
+      gap: 6px !important;
+    }
+
+    header.topbar.topbar-promax .date-badge {
+      padding: 5px 8px !important;
+      font-size: 0.7rem !important;
+      gap: 4px !important;
+    }
+
+    header.topbar.topbar-promax .date-badge svg {
+      width: 13px;
+      height: 13px;
     }
   }
 </style>
