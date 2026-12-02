@@ -159,7 +159,7 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
     <!-- Contenedor Maestro Blanco Anti-Saturación de Fondo Halftone -->
     <div class="module-board-card">
       <!-- Cabecera Sobria y Ejecutiva (Bento Pro Max) -->
-      <div style="background: #F8FAFB; border: 1px solid #E2E8F0; border-top: 4px solid #00594E; border-radius: 16px; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; width: 100%; box-sizing: border-box;">
+      <div class="audit-header-card" style="background: #F8FAFB; border: 1px solid #E2E8F0; border-top: 4px solid #00594E; border-radius: 16px; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; width: 100%; box-sizing: border-box;">
         <div style="min-width: 0; flex: 1;">
           <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
             <h1 style="font-size: 1.55rem; font-weight: 800; color: #111827; margin: 0; letter-spacing: -0.01em;">
@@ -175,7 +175,7 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
           </p>
         </div>
 
-        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <div class="audit-header-actions" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
           <button
             class="btn btn-secondary"
             id="btn-verify-audit-chain"
@@ -318,8 +318,8 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
       </div>
 
       <!-- Barra de Filtros y Búsqueda de Logs -->
-      <div style="background: #F8FAFB; border: 1px solid #E2E8F0; border-radius: 14px; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
-        <div style="position: relative; flex: 1; max-width: 440px; min-width: 240px;">
+      <div class="audit-filter-bar" style="background: #F8FAFB; border: 1px solid #E2E8F0; border-radius: 14px; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+        <div class="audit-search-box" style="position: relative; flex: 1; max-width: 440px; min-width: 240px;">
           <input
             type="text"
             id="audit-search-input"
@@ -342,8 +342,8 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
           </div>
         </div>
 
-        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-          <div style="display: flex; align-items: center; gap: 6px;">
+        <div class="audit-filter-controls" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <div class="audit-filter-item" style="display: flex; align-items: center; gap: 6px;">
             <label
               for="audit-filter-user"
               style="font-size: 0.76rem; font-weight: 700; color: #52606D;"
@@ -363,7 +363,7 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
             </select>
           </div>
 
-          <div style="display: flex; align-items: center; gap: 6px;">
+          <div class="audit-filter-item" style="display: flex; align-items: center; gap: 6px;">
             <label
               for="audit-filter-action"
               style="font-size: 0.76rem; font-weight: 700; color: #52606D;"
@@ -385,7 +385,7 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
             </select>
           </div>
 
-          <div style="display: flex; align-items: center; gap: 6px;">
+          <div class="audit-filter-item" style="display: flex; align-items: center; gap: 6px;">
             <label
               for="audit-filter-severity"
               style="font-size: 0.76rem; font-weight: 700; color: #52606D;"
@@ -812,16 +812,128 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
     max-width: 100%;
   }
 
-  @media (max-width: 1024px) {
+  @media (max-width: 1099px) {
+    .auditoria-kpi-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .auditoria-table-wrapper {
+      border-radius: 14px !important;
+    }
+
     .auditoria-table-card .audit-table,
     .auditoria-table {
       min-width: 900px !important;
     }
+
+    .audit-filter-bar {
+      flex-direction: column;
+      align-items: stretch !important;
+      gap: 12px !important;
+    }
+
+    .audit-search-box {
+      max-width: 100% !important;
+      min-width: 0 !important;
+      width: 100%;
+    }
+
+    .audit-filter-controls {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px !important;
+      width: 100%;
+    }
+
+    .audit-filter-item {
+      flex-direction: column;
+      align-items: stretch !important;
+      gap: 4px !important;
+    }
+
+    .audit-filter-item select {
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+
+    #btn-reset-audit-filters {
+      align-self: end;
+      height: 36px;
+      width: 100%;
+    }
   }
 
-  @media (max-width: 960px) {
+  @media (max-width: 767px) {
+    .audit-header-card {
+      flex-direction: column;
+      align-items: stretch !important;
+      gap: 12px !important;
+      padding: 16px !important;
+    }
+
+    .audit-header-actions {
+      width: 100%;
+    }
+
+    .audit-header-actions > button {
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+
+    .audit-filter-bar {
+      padding: 12px 14px !important;
+    }
+
+    #audit-search-input,
+    .audit-filter-item select {
+      font-size: 16px !important;
+      min-height: 40px;
+    }
+
+    #audit-verify-modal {
+      padding: 10px !important;
+    }
+
+    #audit-verify-modal .modal-card {
+      width: calc(100vw - 20px) !important;
+      max-width: calc(100vw - 20px) !important;
+      max-height: 90dvh !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+
+    #audit-verify-modal .modal-header,
+    #audit-verify-modal .modal-footer {
+      flex-shrink: 0;
+      padding: 14px 16px !important;
+    }
+
+    #audit-verify-modal .modal-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: none !important;
+      overflow-y: auto !important;
+      padding: 16px !important;
+    }
+
+    #btn-close-audit-verify-btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .audit-filter-controls {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 520px) {
     .auditoria-kpi-row {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

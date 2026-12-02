@@ -147,8 +147,13 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
     <!-- Botón desplegable móvil (< 960px) -->
     <div class="mobile-tree-toggle-bar">
       <button type="button" id="btn-toggle-tree-mobile" class="btn-mobile-tree-toggle" aria-expanded="false">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-        <span>Ver árbol de carpetas</span>
+        <span class="mobile-tree-btn-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span class="mobile-tree-btn-copy">
+            <strong>Categorías y Carpetas</strong>
+            <span id="mobile-tree-current-path" class="mobile-tree-current-path">Conceptos Internos</span>
+          </span>
+        </span>
         <svg class="mobile-tree-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg>
       </button>
     </div>
@@ -1451,8 +1456,33 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
         display: block;
       }
 
+      .mobile-tree-btn-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        flex: 1;
+        text-align: left;
+      }
+
+      .mobile-tree-btn-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        min-width: 0;
+      }
+
+      .mobile-tree-current-path {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: #64748B;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
       .juridico-workspace-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 14px;
       }
 
@@ -1460,10 +1490,187 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
         display: none;
         position: static;
         max-height: 360px;
+        overflow-y: auto;
       }
 
       .juridico-tree-panel.is-open {
         display: block;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .deep-search-bar-wrap {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .search-input-box {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .search-scope-toggle {
+        width: 100%;
+      }
+
+      .scope-btn {
+        flex: 1 1 0;
+        justify-content: center;
+      }
+
+      .filters-and-modes-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .compact-selects-group {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .compact-filter-field {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .compact-select-wrap,
+      .compact-select-wrap.compact-select-tema {
+        flex: 1;
+        min-width: 0;
+        width: 100%;
+      }
+
+      .view-mode-toggle {
+        width: 100%;
+        justify-content: space-between;
+        overflow-x: auto;
+      }
+
+      .mode-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+      }
+
+      .juridico-search-input,
+      .compact-filter-select,
+      #modal-new-folder input,
+      #modal-new-folder select,
+      #modal-new-folder textarea,
+      #modal-upload-doc input,
+      #modal-upload-doc select,
+      #modal-upload-doc textarea {
+        font-size: 16px !important;
+      }
+
+      .juridico-content-panel {
+        padding: 14px;
+      }
+
+      :global(.juridico-breadcrumbs) {
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      :global(.breadcrumb-btn),
+      :global(.breadcrumb-item),
+      :global(.doc-title-main),
+      .active-folder-title {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        text-align: left;
+      }
+
+      .location-row-title-actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .location-actions-group {
+        width: 100%;
+      }
+
+      .btn-juridico-secondary,
+      .btn-juridico-primary {
+        flex: 1 1 auto;
+        justify-content: center;
+      }
+
+      #modal-new-folder,
+      #modal-upload-doc {
+        padding: 10px !important;
+      }
+
+      #modal-new-folder .modal-card,
+      #modal-upload-doc .modal-card {
+        width: calc(100vw - 20px) !important;
+        max-width: calc(100vw - 20px) !important;
+        max-height: 90dvh !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+      }
+
+      #modal-new-folder .modal-header,
+      #modal-upload-doc .modal-header {
+        flex-shrink: 0;
+        padding: 14px 16px !important;
+      }
+
+      #modal-new-folder .modal-body,
+      #modal-upload-doc .modal-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: none !important;
+        overflow-y: auto !important;
+        padding: 16px !important;
+      }
+
+      #form-new-folder > div[style*="grid-template-columns"],
+      #form-upload-doc > div[style*="grid-template-columns"] {
+        grid-template-columns: 1fr !important;
+      }
+
+      #form-new-folder > div:last-child,
+      #form-upload-doc > div:last-child {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      #form-new-folder > div:last-child > button,
+      #form-upload-doc > div:last-child > button {
+        flex: 1 1 auto;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .subfolders-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      :global(.document-row-card) {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        padding: 12px !important;
+      }
+
+      :global(.doc-actions-inline) {
+        width: 100%;
+        justify-content: flex-start;
+        padding-top: 8px;
+        border-top: 1px dashed #E2E8F0;
+        flex-wrap: wrap;
+      }
+
+      :global(.btn-doc-view),
+      :global(.btn-doc-download) {
+        flex: 1 1 auto;
+        justify-content: center;
       }
     }
   </style>
@@ -2368,6 +2575,23 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       }
 
       breadcrumbsNav.innerHTML = segments.join('');
+
+      const mobilePathEl = document.getElementById('mobile-tree-current-path');
+      if (mobilePathEl) {
+        const trailNames: string[] = [catLabels[currentCategoria] || currentCategoria];
+        if (currentFolderId) {
+          const chainNames: string[] = [];
+          let cNode = carpetas.find((c: any) => c.id === currentFolderId);
+          let safeDepth = 0;
+          while (cNode && safeDepth < 8) {
+            chainNames.unshift(cNode.nombre);
+            cNode = carpetas.find((c: any) => c.id === cNode.parent_id);
+            safeDepth++;
+          }
+          trailNames.push(...chainNames);
+        }
+        mobilePathEl.textContent = trailNames.join(' › ');
+      }
 
       breadcrumbsNav.querySelectorAll<HTMLElement>('.breadcrumb-btn, .breadcrumb-item').forEach((item) => {
         item.addEventListener('click', () => {
