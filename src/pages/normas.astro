@@ -47,7 +47,7 @@ function getOrganStyle(code: string) {
       };
     case 'rectoria':
       return {
-        label: 'Rectoría',
+        label: 'Consejo Rectoral de Administración',
         bg: '#E8F2F0',
         text: '#00443B',
         border: '#9DC4BE',
@@ -114,7 +114,11 @@ const normasView = rawNormas.map((norma: any) => {
   const anioCalculado =
     norma.anio || norma.year || (fechaVal ? fechaVal.split('-')[0] : '2026');
   const organoCode = String(norma.organo_code || '').toLowerCase().trim();
-  const organo = String(norma.cuerpo_colegiado || norma.organo || '').trim();
+  const organoRaw = String(norma.cuerpo_colegiado || norma.organo || '').trim();
+  const organo =
+    organoCode === 'rectoria' && (!organoRaw || /^rector[ií]a$/i.test(organoRaw))
+      ? 'Consejo Rectoral de Administración'
+      : organoRaw;
   const tipo = String(norma.tipo_acto || norma.tipo || '').trim();
   const numero = String(norma.numero_acto || norma.numero || '').trim();
   const titulo = String(norma.asunto || norma.titulo || '').trim();
@@ -161,7 +165,7 @@ const normasJson = JSON.stringify(normasView);
         </div>
         <h2 class="normas-hero-title">Cuerpos Colegiados</h2>
         <p class="normas-hero-subtitle">
-          Repositorio oficial de acuerdos y resoluciones expedidos por el Consejo Superior Universitario, Consejo Académico y Rectoría.
+          Repositorio oficial de acuerdos y resoluciones expedidos por el Consejo Superior Universitario, Consejo Académico y Consejo Rectoral de Administración.
         </p>
       </div>
 
@@ -238,7 +242,7 @@ const normasJson = JSON.stringify(normasView);
 
       <article class="normas-kpi-card accent-dorado">
         <div class="normas-kpi-top">
-          <span class="normas-kpi-label">Rectoría</span>
+          <span class="normas-kpi-label">Consejo Rectoral de Administración</span>
           <span class="normas-kpi-icon dorado">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
           </span>
@@ -246,7 +250,7 @@ const normasJson = JSON.stringify(normasView);
         <div class="normas-kpi-value">{recCount}</div>
         <div class="normas-chart-block">
           <div class="normas-chart-meta">
-            <span>Resoluciones y Actos Rectorales</span>
+            <span>Actos del Consejo Rectoral</span>
             <strong style="color: #786832;">{recPct}% del compendio</strong>
           </div>
           <div class="normas-chart-track">
@@ -273,7 +277,7 @@ const normasJson = JSON.stringify(normasView);
           <span class="tab-count" id="normas-count-ca">{caCount}</span>
         </button>
         <button type="button" class="module-tab-btn" data-org="rectoria">
-          <span>Rectoría</span>
+          <span>Consejo Rectoral de Administración</span>
           <span class="tab-count" id="normas-count-rectoria">{recCount}</span>
         </button>
       </div>
@@ -480,7 +484,7 @@ const normasJson = JSON.stringify(normasView);
               <select class="form-select normas-input" id="new-norma-organo" required>
                 <option value="csu">Consejo Superior Universitario (CSU)</option>
                 <option value="ca">Consejo Académico (CA)</option>
-                <option value="rectoria">Rectoría (Resolución Rectoral)</option>
+                <option value="rectoria">Consejo Rectoral de Administración</option>
               </select>
             </div>
             <div class="form-group">
@@ -581,7 +585,7 @@ const normasJson = JSON.stringify(normasView);
         <div id="excel-dropzone" style="border: 2px dashed #B5A160; border-radius: 12px; padding: 30px 20px; text-align: center; background: #FDFCF9; transition: all 0.2s ease;">
           <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#786832" stroke-width="1.8" style="margin: 0 auto 10px auto;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
           <div style="font-weight: 700; font-size: 0.92rem; color: #111827;">Arrastre su archivo de Excel o CSV aquí</div>
-          <div style="font-size: 0.76rem; color: #64748B; margin-top: 4px;">Soporta archivos .xlsx y .csv (CSU, CA y Rectoría)</div>
+          <div style="font-size: 0.76rem; color: #64748B; margin-top: 4px;">Soporta archivos .xlsx y .csv (CSU, CA y Consejo Rectoral de Administración)</div>
           <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" style="display: none;" />
           <button type="button" id="btn-browse-excel" class="btn btn-secondary btn-sm" style="margin-top: 14px; background: #FFFFFF; border: 1.5px solid #B5A160; color: #786832; font-weight: 700; border-radius: 8px; padding: 7px 16px; cursor: pointer;">
             Examinar Hoja de Cálculo

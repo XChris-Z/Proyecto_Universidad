@@ -13,7 +13,7 @@ import { extractClientIp, resolveSessionActor } from '@lib/request-actor';
 const ORGANO_NAME_MAP: Record<string, string> = {
   csu: 'Consejo Superior Universitario',
   ca: 'Consejo Académico',
-  rectoria: 'Rectoría',
+  rectoria: 'Consejo Rectoral de Administración',
   electoral: 'Consejo Electoral',
 };
 

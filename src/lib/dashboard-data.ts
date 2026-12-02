@@ -783,7 +783,7 @@ export async function getDashboardSnapshotData(): Promise<DashboardSnapshot> {
       numero,
       fecha,
       anio: anioVal,
-      organo: organo || (organoCodeRaw === 'csu' ? 'CSU' : organoCodeRaw === 'ca' ? 'Consejo Académico' : organoCodeRaw === 'rectoria' ? 'Rectoría' : 'Institucional'),
+      organo: organo || (organoCodeRaw === 'csu' ? 'CSU' : organoCodeRaw === 'ca' ? 'Consejo Académico' : organoCodeRaw === 'rectoria' ? 'Consejo Rectoral de Administración' : 'Institucional'),
       organo_code: organoCodeRaw,
       vigencia,
       titulo,

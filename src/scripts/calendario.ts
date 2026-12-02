@@ -323,7 +323,10 @@ function updateSlaCountersFromEvents(events: CalendarioEvent[]) {
  * Carga los eventos unificados (SSR inmediato + Google Calendar + Supabase)
  */
 async function loadEvents() {
-  const ssrEvents = readSsrDeadlines();
+  const hoyInitYmd = getTodayBogotaYmd();
+  const ssrEvents = readSsrDeadlines().filter(
+    (ev) => !ev.completada && ev.urgencia !== 'completed' && clasificarEstadoAgenda(ev, hoyInitYmd) !== 'completado'
+  );
   if (allEvents.length === 0 && ssrEvents.length > 0) {
     allEvents = [...ssrEvents].sort((a, b) => a.fecha.localeCompare(b.fecha));
     updateSlaCountersFromEvents(allEvents);
@@ -359,6 +362,7 @@ async function loadEvents() {
           urgencia: categoriaToUrgency(cat),
         };
       })
+      .filter((ev) => !ev.completada && ev.urgencia !== 'completed')
       .sort((a, b) => a.fecha.localeCompare(b.fecha));
 
     isGoogleConnected = res.isGoogleConnected;
@@ -487,12 +491,15 @@ function switchView(view: 'month' | 'week' | 'day' | 'agenda') {
 function getFilteredEvents(): CalendarioEvent[] {
   const hoyYmd = getTodayBogotaYmd();
   return allEvents.filter((ev) => {
+    // 0. Excluir radicados completados/cerrados; conservar vencidos y en trámite
+    const cat = clasificarEstadoAgenda(ev, hoyYmd);
+    if (ev.completada || ev.urgencia === 'completed' || cat === 'completado') return false;
+
     // 1. Filtro por categoría (solo peticiones radicadas o eventos agendados en Agenda)
     if (!activeCategories.has(ev.tipo)) return false;
 
     // 2. Filtro SLA (desde Bento Header) usando la función única clasificarEstadoAgenda
     if (activeSlaFilter !== 'all') {
-      const cat = clasificarEstadoAgenda(ev, hoyYmd);
       const urg = categoriaToUrgency(cat);
       if (urg !== activeSlaFilter) return false;
     }
@@ -954,7 +961,6 @@ function renderDayView() {
   const critCount = dayEvents.filter((e) => e.urgencia === 'danger').length;
   const warnCount = dayEvents.filter((e) => e.urgencia === 'warning').length;
   const safeCount = dayEvents.filter((e) => e.urgencia === 'safe').length;
-  const doneCount = dayEvents.filter((e) => e.urgencia === 'completed' || e.completada).length;
 
   const headerCard = `
     <div class="gcal-day-header-card">
@@ -966,7 +972,6 @@ function renderDayView() {
         <div class="gcal-day-stat-chip"><span style="color:#ef4444;">●</span> ${critCount} Críticos</div>
         <div class="gcal-day-stat-chip"><span style="color:#f59e0b;">●</span> ${warnCount} Alerta</div>
         <div class="gcal-day-stat-chip"><span style="color:#10b981;">●</span> ${safeCount} En Término</div>
-        <div class="gcal-day-stat-chip"><span style="color:#00594E;">●</span> ${doneCount} Completados</div>
       </div>
     </div>
   `;

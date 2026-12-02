@@ -323,24 +323,23 @@ export async function fetchSupabaseDeadlines(): Promise<CalendarioEvent[]> {
           const urgencia = categoriaToUrgency(categoria);
           const isDone = categoria === 'completado';
 
-          events.push({
-            id: `pet-${pet.id}`,
-            titulo: isDone
-              ? `Completado ${pet.numero_radicado}: ${pet.asunto}`
-              : `Vence Radicado ${pet.numero_radicado}: ${pet.asunto}`,
-            tipo: 'peticion',
-            fecha: entregaFecha,
-            destino: destinoTxt,
-            responsable: pet.solicitante_nombre || 'SGD Unitrópico',
-            urgencia,
-            diasRestantes: isDone ? Math.max(diasRestantes, 1) : diasRestantes,
-            completada: isDone,
-            descripcion: isDone
-              ? `Expediente completado y archivado institucionalmente (límite ${entregaFecha}).`
-              : `Petición oficial con plazo de entrega hasta el ${entregaFecha}.`,
-            link: radicadoUrl,
-            hora: isDone ? 'Expediente Completo' : '17:00 (Cierre de Despacho)',
-          });
+          // En Agenda únicamente permanecen visibles peticiones activas (incluyendo vencidas); las completadas desaparecen
+          if (!isDone) {
+            events.push({
+              id: `pet-${pet.id}`,
+              titulo: `Vence Radicado ${pet.numero_radicado}: ${pet.asunto}`,
+              tipo: 'peticion',
+              fecha: entregaFecha,
+              destino: destinoTxt,
+              responsable: pet.solicitante_nombre || 'SGD Unitrópico',
+              urgencia,
+              diasRestantes,
+              completada: false,
+              descripcion: `Petición oficial con plazo de entrega hasta el ${entregaFecha}.`,
+              link: radicadoUrl,
+              hora: '17:00 (Cierre de Despacho)',
+            });
+          }
         }
 
         const depFecha =
@@ -387,7 +386,12 @@ export async function fetchSupabaseDeadlines(): Promise<CalendarioEvent[]> {
         if (Array.isArray(ssrList) && ssrList.length > 0) {
           const existingIds = new Set(events.map((e) => e.id));
           ssrList.forEach((ev) => {
-            if (ev?.id && ev.tipo === 'peticion' && !existingIds.has(ev.id)) {
+            if (
+              ev?.id &&
+              ev.tipo === 'peticion' &&
+              clasificarEstadoAgenda(ev, hoyYmd) !== 'completado' &&
+              !existingIds.has(ev.id)
+            ) {
               events.push(ev);
               existingIds.add(ev.id);
             }
@@ -446,14 +450,16 @@ export async function getUnifiedCalendarEvents(
   ]);
 
   const hoyYmd = getTodayBogotaYmd();
-  const allEvents = [...googleRes.events, ...supabaseEvents].map((ev) => {
-    const cat = clasificarEstadoAgenda(ev, hoyYmd);
-    return {
-      ...ev,
-      completada: cat === 'completado',
-      urgencia: categoriaToUrgency(cat),
-    };
-  });
+  const allEvents = [...googleRes.events, ...supabaseEvents]
+    .map((ev) => {
+      const cat = clasificarEstadoAgenda(ev, hoyYmd);
+      return {
+        ...ev,
+        completada: cat === 'completado',
+        urgencia: categoriaToUrgency(cat),
+      };
+    })
+    .filter((ev) => !ev.completada && ev.urgencia !== 'completed');
 
   allEvents.sort((a, b) => a.fecha.localeCompare(b.fecha));
 
