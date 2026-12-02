@@ -1577,16 +1577,17 @@ const categoryLabelsMap: Record<string, string> = {
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   }
 
-  @media (max-width: 1200px) {
+  @media (max-width: 1279px) {
     .bento-kpi-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 540px) {
     .bento-kpi-grid,
     .bento-kpi-grid.is-compact-rbac {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
     }
   }
 
@@ -3924,31 +3925,92 @@ const categoryLabelsMap: Record<string, string> = {
     color: #64748B;
   }
 
-  @media (max-width: 1024px) {
-    .dash-band-1,
-    .dash-band-2 {
-      grid-template-columns: 1fr;
+  @media (max-width: 1099px) {
+    .dash-band-1 {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 1023px) {
+    .dash-band-2 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 899px) {
     .band4-audit-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
   @media (max-width: 640px) {
+    .band-card {
+      padding: 16px 14px;
+      border-radius: 14px;
+    }
+    .band1-filter-bar {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      max-width: 100%;
+      padding-bottom: 2px;
+    }
+    .band1-filter-bar::-webkit-scrollbar {
+      display: none;
+    }
+    .dash-segmented-filter {
+      max-width: none;
+      flex-wrap: nowrap;
+    }
+    .dash-seg-btn {
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 6px 11px;
+    }
+    .dash-band-3 {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
     .band1-doc-card {
       flex-direction: column;
       align-items: stretch;
+      padding: 12px 14px 12px 17px;
     }
     .band1-doc-action,
     .band1-open-btn {
       width: 100%;
+      box-sizing: border-box;
     }
+    .band2-norma-row {
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .band2-norma-ver-btn {
+      margin-left: auto;
+    }
+    .band4-audit-top {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+  }
+
+  @media (max-width: 420px) {
     .band1-efficacy-row {
       flex-direction: column;
-      align-items: stretch;
+      align-items: center;
+      text-align: center;
+    }
+    .band1-eff-counters {
+      width: 100%;
+      text-align: left;
+    }
+    .band3-mini-stats {
+      gap: 6px;
+    }
+    .band3-stat-box {
+      padding: 8px 6px;
     }
   }
 
@@ -4017,9 +4079,9 @@ const categoryLabelsMap: Record<string, string> = {
     }
   }
 
-  @media (max-width: 520px) {
+  @media (max-width: 540px) {
     .bento-kpi-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 

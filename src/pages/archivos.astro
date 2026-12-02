@@ -1775,21 +1775,21 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       transition: opacity 0.18s ease, transform 0.22s ease;
     }
 
-    @media (max-width: 1220px) {
+    @media (max-width: 1359px) {
       .archivos-bento-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 1023px) {
       .archivos-bento-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
-    @media (max-width: 580px) {
+    @media (max-width: 639px) {
       .archivos-bento-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
     }
 
@@ -2909,6 +2909,179 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       color: #64748B;
       border-color: #CBD5E1;
       box-shadow: none;
+    }
+
+    /* Garantizar tabla contenida sin desbordar página */
+    #drive-table-container {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    #drive-table-container .table-responsive {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* ========================================================================
+       RESPONSIVIDAD CARPETAS DE RADICADOS, EXPEDIENTE Y MODALES
+       ======================================================================== */
+    @media (max-width: 960px) {
+      .archivos-header-actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .archivos-search-wrap {
+        flex: none;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+      }
+      .archivos-actions-right {
+        margin-left: 0;
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+    }
+
+    @media (max-width: 767px) {
+      :global(#explorer-folder-view > .card) {
+        padding: 14px 16px !important;
+      }
+      :global(#explorer-folder-view .expediente-toolbar) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        width: 100%;
+      }
+      :global(#explorer-folder-view .exp-action-btn) {
+        flex: 1 1 auto;
+        justify-content: center;
+      }
+
+      /* Modales unificados a 90dvh con cabecera y pie fijos y cuerpo scrollable */
+      .rechazar-modal-backdrop,
+      #modal-edit-peticion,
+      #modal-crear-subcarpeta,
+      #modal-prorroga {
+        padding: 10px !important;
+      }
+
+      .rechazar-modal-card,
+      .responder-modal-card,
+      #modal-edit-peticion .modal-card,
+      #modal-crear-subcarpeta .modal-card,
+      #modal-prorroga .modal-card {
+        width: calc(100vw - 20px) !important;
+        max-width: calc(100vw - 20px) !important;
+        max-height: 90dvh !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+      }
+
+      .rechazar-modal-header,
+      .rechazar-modal-footer,
+      .responder-modal-header,
+      .responder-modal-footer {
+        flex-shrink: 0;
+      }
+
+      .rechazar-modal-form {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .rechazar-modal-body,
+      #modal-edit-peticion form,
+      #modal-crear-subcarpeta form,
+      #modal-prorroga form {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+      }
+
+      .rechazar-modal-header,
+      .rechazar-modal-body,
+      .rechazar-modal-footer,
+      .responder-modal-header,
+      .responder-modal-body,
+      .responder-modal-footer {
+        padding: 14px 16px;
+      }
+
+      .rechazar-modal-footer {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .rechazar-btn-cancel,
+      .rechazar-btn-submit {
+        flex: 1 1 0;
+        justify-content: center;
+        text-align: center;
+        min-height: 40px;
+      }
+
+      .archivos-search-input,
+      .rechazar-textarea,
+      .composer-clean-input,
+      .composer-clean-textarea {
+        font-size: 16px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .archivos-filter-toolbar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+      .archivos-filter-toolbar::-webkit-scrollbar {
+        display: none;
+      }
+      .archivos-filter-toolbar :global(.filter-tab) {
+        flex-shrink: 0 !important;
+      }
+
+      .archivos-actions-right .btn-archivos-alerts,
+      .archivos-actions-right .btn-archivos-new {
+        flex: 1 1 auto;
+        justify-content: center;
+      }
+
+      :global(#explorer-folder-view .subcarpeta-header) {
+        padding: 12px 14px !important;
+        align-items: flex-start !important;
+      }
+
+      :global(#explorer-folder-view .aporte-file-row) {
+        flex-direction: column !important;
+        align-items: stretch !important;
+      }
+
+      :global(#explorer-folder-view .aporte-file-actions) {
+        width: 100% !important;
+        justify-content: flex-start !important;
+        padding-top: 6px;
+        border-top: 1px dashed #E2E8F0;
+      }
+
+      :global(#explorer-folder-view .aporte-file-actions > *) {
+        flex: 1 1 auto;
+        justify-content: center;
+      }
     }
   </style>
 
@@ -4157,7 +4330,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
                                           const cleanOaName = (oa.nombre_archivo || 'anexo.pdf').replace(/^\[[^\]]+\]\s*/, '');
                                           const isApproved = approvedIds.has(String(oa.id));
                                           return `
-                                          <div style="background: #ffffff; border: 1px solid ${isApproved ? '#B2CFCB' : 'rgba(15, 23, 42, 0.08)'}; border-radius: 6px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; gap: 10px; flex-wrap: wrap;">
+                                          <div class="aporte-file-row" style="background: #ffffff; border: 1px solid ${isApproved ? '#B2CFCB' : 'rgba(15, 23, 42, 0.08)'}; border-radius: 6px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; gap: 10px; flex-wrap: wrap;">
                                             <div style="display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1;">
                                               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00594E" stroke-width="1.75" style="flex-shrink: 0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                                               <div style="min-width: 0;">
@@ -4176,7 +4349,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
                                                 </div>
                                               </div>
                                             </div>
-                                            <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: wrap;">
+                                            <div class="aporte-file-actions" style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: wrap;">
                                               ${!isApproved ? `
                                                 <button
                                                   type="button"
