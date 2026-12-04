@@ -20,7 +20,8 @@
     "googleapis": "^189.0.0",
     "mammoth": "^1.13.0",
     "nodemailer": "^10.2.1",
-    "unpdf": "^1.9.1"
+    "unpdf": "^1.9.1",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

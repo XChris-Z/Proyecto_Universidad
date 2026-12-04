@@ -1,7 +1,10 @@
 // src/scripts/normas.ts
 // Lógica de cliente para Cuerpos Colegiados en Supabase
 
+import { consumeImportFlashToast, initExcelImportModal } from '@scripts/excel-import-modal';
+
 export function initNormas() {
+  consumeImportFlashToast('sgd_normas_import_flash');
   const rows = document.querySelectorAll('.norma-row') as NodeListOf<HTMLElement>;
   const orgTabs = document.querySelectorAll('#normas-module-tabs .module-tab-btn');
   const yearPills = document.querySelectorAll('#normas-year-tabs .normas-year-pill');
@@ -108,7 +111,7 @@ export function initNormas() {
   const editIdInput = document.getElementById('norma-edit-id') as HTMLInputElement | null;
   const organoSelect = document.getElementById('new-norma-organo') as HTMLSelectElement | null;
   const yearSelect = document.getElementById('new-norma-year') as HTMLSelectElement | null;
-  const tipoInput = document.getElementById('new-norma-tipo') as HTMLInputElement | null;
+  const tipoSelect = document.getElementById('new-norma-tipo') as HTMLSelectElement | null;
   const numeroInput = document.getElementById('new-norma-numero') as HTMLInputElement | null;
   const tituloInput = document.getElementById('new-norma-titulo') as HTMLTextAreaElement | null;
   const fechaInput = document.getElementById('new-norma-fecha') as HTMLInputElement | null;
@@ -136,6 +139,37 @@ export function initNormas() {
     return 'Vigente';
   }
 
+  function setTipoSelectValue(storedTipo?: string | null) {
+    if (!tipoSelect) return;
+    tipoSelect.querySelectorAll('option[data-legacy-tipo="true"]').forEach((opt) => opt.remove());
+
+    const clean = String(storedTipo || '').trim();
+    if (!clean) {
+      tipoSelect.value = '';
+      syncSelectUi(tipoSelect);
+      return;
+    }
+
+    const norm = clean
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+
+    if (norm === 'acuerdo') {
+      tipoSelect.value = 'Acuerdo';
+    } else if (norm === 'resolucion') {
+      tipoSelect.value = 'Resolución';
+    } else {
+      const legacyOpt = document.createElement('option');
+      legacyOpt.value = clean;
+      legacyOpt.textContent = `${clean} (registro histórico)`;
+      legacyOpt.setAttribute('data-legacy-tipo', 'true');
+      tipoSelect.appendChild(legacyOpt);
+      tipoSelect.value = clean;
+    }
+    syncSelectUi(tipoSelect);
+  }
+
   function openCreateModal() {
     form?.reset();
     if (editIdInput) editIdInput.value = '';
@@ -143,6 +177,7 @@ export function initNormas() {
     if (submitBtn) submitBtn.textContent = 'Guardar Acto';
     if (organoSelect) organoSelect.value = 'csu';
     if (yearSelect) yearSelect.value = '2026';
+    setTipoSelectValue('');
     if (vigenciaFormSelect) vigenciaFormSelect.value = 'Vigente';
     if (fechaFinInput) fechaFinInput.value = '';
     if (fileLabel) {
@@ -168,7 +203,7 @@ export function initNormas() {
 
     if (organoSelect) organoSelect.value = norma.organo_code || 'csu';
     if (yearSelect) yearSelect.value = String(norma.year || norma.anio || '2026');
-    if (tipoInput) tipoInput.value = norma.tipo || '';
+    setTipoSelectValue(norma.tipo || norma.tipo_acto || '');
     if (numeroInput) numeroInput.value = norma.numero || '';
     if (tituloInput) tituloInput.value = norma.titulo || '';
     if (fechaInput) fechaInput.value = norma.fecha ? String(norma.fecha).slice(0, 10) : '';
@@ -274,65 +309,14 @@ export function initNormas() {
     if (e.target === modal) closeModal();
   });
 
-  // Modal para Importar Excel
-  const excelModal = document.getElementById('excel-import-modal');
-  const openExcelBtn = document.getElementById('btn-open-excel-modal');
-  const closeExcelBtn = document.getElementById('btn-close-excel-modal');
-  const cancelExcelBtn = document.getElementById('btn-cancel-excel');
-  const browseExcelBtn = document.getElementById('btn-browse-excel');
-  const excelFileInput = document.getElementById('excel-file-input') as HTMLInputElement | null;
-  const excelFileName = document.getElementById('excel-file-name');
-  const submitExcelBtn = document.getElementById('btn-submit-excel');
-
-  openExcelBtn?.addEventListener('click', () => {
-    if (excelModal) excelModal.style.display = 'flex';
-  });
-
-  const closeExcelModal = () => {
-    if (excelModal) excelModal.style.display = 'none';
-  };
-
-  closeExcelBtn?.addEventListener('click', closeExcelModal);
-  cancelExcelBtn?.addEventListener('click', closeExcelModal);
-  excelModal?.addEventListener('click', (e) => {
-    if (e.target === excelModal) closeExcelModal();
-  });
-
-  browseExcelBtn?.addEventListener('click', async (e) => {
-    e.preventDefault();
-    if (typeof (window as any).abrirModalSubida === 'function') {
-      const files = await (window as any).abrirModalSubida({
-        titulo: 'Importar Normativa desde Hoja de Cálculo',
-        subtitulo: 'Arrastre su libro de Excel (.xlsx) o archivo CSV o examine en su equipo',
-        accept: '.xlsx,.xls,.csv',
-        multiple: false,
-        textoConfirmar: 'Cargar Hoja de Cálculo',
-      });
-      if (files && files[0] && excelFileInput) {
-        const dt = new DataTransfer();
-        dt.items.add(files[0]);
-        excelFileInput.files = dt.files;
-        excelFileInput.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-    } else {
-      excelFileInput?.click();
-    }
-  });
-
-  excelFileInput?.addEventListener('change', () => {
-    if (excelFileInput.files && excelFileInput.files[0] && excelFileName) {
-      excelFileName.textContent = `Archivo seleccionado: ${excelFileInput.files[0].name}`;
-      excelFileName.style.display = 'block';
-    }
-  });
-
-  submitExcelBtn?.addEventListener('click', () => {
-    if (!excelFileInput?.files || !excelFileInput.files[0]) {
-      (window as any).showToast?.('Por favor seleccione un archivo .xlsx o .csv antes de continuar.', 'warning');
-      return;
-    }
-    (window as any).showToast?.('Archivo cargado exitosamente. Preparado para la fase de mapeo masivo de columnas.', 'success');
-    closeExcelModal();
+  // Modal compartido de Importación Excel / CSV
+  initExcelImportModal({
+    moduleKey: 'cuerpos_colegiados',
+    endpoint: '/api/cuerpos-colegiados/importar',
+    modalId: 'excel-import-modal',
+    openBtnId: 'btn-open-excel-modal',
+    reloadAfterImport: true,
+    flashStorageKey: 'sgd_normas_import_flash',
   });
 
   // Guardar nuevo acto o actualización a través de /api/normas/guardar
@@ -342,7 +326,7 @@ export function initNormas() {
     const editId = (editIdInput?.value || '').trim();
     const organoCode = organoSelect?.value || 'csu';
     const yearVal = yearSelect?.value || '2026';
-    const tipo = (tipoInput?.value || '').trim();
+    const tipo = (tipoSelect?.value || '').trim();
     const numero = (numeroInput?.value || '').trim();
     const titulo = (tituloInput?.value || '').trim();
     const fecha = (fechaInput?.value || '').trim();

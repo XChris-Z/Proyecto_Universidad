@@ -170,9 +170,19 @@ const normasJson = JSON.stringify(normasView);
       </div>
 
       <div class="normas-hero-actions" style="display: flex; align-items: center; gap: 10px;">
-        <button class="btn-normas-secondary" id="btn-open-excel-modal" type="button" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 10px; background: #F7F5EE; border: 1.5px solid #B5A160; color: #786832; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: all 0.2s ease;">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-          <span>Importar Excel (.xlsx)</span>
+        <button
+          class="btn-excel-import-subtle"
+          id="btn-open-excel-modal"
+          type="button"
+          title="Importar registros desde Excel"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <path d="M12 12v6"/>
+            <polyline points="9 15 12 12 15 15"/>
+          </svg>
+          <span>Importar</span>
         </button>
         <button class="btn-normas-primary" id="btn-open-new-norma-modal" type="button">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 5v14M5 12h14"/></svg>
@@ -502,8 +512,12 @@ const normasJson = JSON.stringify(normasView);
 
           <div class="form-row-2">
             <div class="form-group">
-              <label class="form-label">Tipo de Acto *</label>
-              <input type="text" class="form-input normas-input" id="new-norma-tipo" placeholder="Ej: Acuerdo o Resolución" required />
+              <label class="form-label" for="new-norma-tipo">Tipo de Acto *</label>
+              <select class="form-select normas-input" id="new-norma-tipo" required>
+                <option value="" disabled selected>Seleccione tipo de acto...</option>
+                <option value="Acuerdo">Acuerdo</option>
+                <option value="Resolución">Resolución</option>
+              </select>
             </div>
             <div class="form-group">
               <label class="form-label">Número / Consecutivo *</label>
@@ -567,38 +581,49 @@ const normasJson = JSON.stringify(normasView);
   <!-- Datos de Normas serializados para edición instantánea -->
   <script id="normas-data-json" type="application/json" is:inline set:html={normasJson}></script>
 
-  <!-- Modal para Importar Excel (.XLSX) -->
-  <div class="modal-backdrop" id="excel-import-modal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 1000; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(2px);">
-    <div class="modal-card normas-modal-card" style="max-width: 580px; background: #ffffff; border-radius: 16px; overflow: hidden; border-top: 4px solid #B5A160;">
-      <div class="modal-header" style="border-bottom: 1px solid #DCE4E3; background: #F7F5EE; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center;">
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <div style="width: 34px; height: 34px; border-radius: 9px; background: #B5A160; color: #003830; display: flex; align-items: center; justify-content: center;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+  <!-- Modal Compacto para Importar Excel / CSV (Compatible con Plantilla Maestra) -->
+  <div class="modal-backdrop excel-import-backdrop" id="excel-import-modal" style="display: none;">
+    <div class="modal-card normas-modal-card excel-import-card">
+      <div class="modal-header excel-import-header">
+        <div class="excel-import-title-wrap">
+          <div class="excel-import-icon-box">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 12v6"/><polyline points="9 15 12 12 15 15"/></svg>
           </div>
-          <h3 style="margin: 0; font-size: 1.02rem; font-weight: 800; color: #111827;">Importar Normativa desde Excel (.XLSX)</h3>
+          <div>
+            <h3 class="excel-import-title">Importar Actos de Cuerpos Colegiados</h3>
+            <p class="excel-import-sub">Compatible con Plantilla_Maestra_Importacion_Unitropico.xlsx, .xls o .csv</p>
+          </div>
         </div>
-        <button type="button" class="btn-close-modal" id="btn-close-excel-modal" aria-label="Cerrar modal" style="background: none; border: none; cursor: pointer; color: #64748B;">
+        <button type="button" class="btn-close-modal" data-excel-close aria-label="Cerrar modal">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
-      <div class="modal-body" style="padding: 22px;">
-        <div id="excel-dropzone" style="border: 2px dashed #B5A160; border-radius: 12px; padding: 30px 20px; text-align: center; background: #FDFCF9; transition: all 0.2s ease;">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#786832" stroke-width="1.8" style="margin: 0 auto 10px auto;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-          <div style="font-weight: 700; font-size: 0.92rem; color: #111827;">Arrastre su archivo de Excel o CSV aquí</div>
-          <div style="font-size: 0.76rem; color: #64748B; margin-top: 4px;">Soporta archivos .xlsx y .csv (CSU, CA y Consejo Rectoral de Administración)</div>
-          <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" style="display: none;" />
-          <button type="button" id="btn-browse-excel" class="btn btn-secondary btn-sm" style="margin-top: 14px; background: #FFFFFF; border: 1.5px solid #B5A160; color: #786832; font-weight: 700; border-radius: 8px; padding: 7px 16px; cursor: pointer;">
-            Examinar Hoja de Cálculo
-          </button>
-          <div id="excel-file-name" style="font-size: 0.78rem; font-weight: 700; color: #00594E; margin-top: 10px; display: none;"></div>
+      <div class="modal-body excel-import-body">
+        <div class="excel-dropzone" data-excel-dropzone>
+          <input type="file" accept=".xlsx,.xls,.csv" style="display: none;" data-excel-input />
+          <div class="excel-dropzone-text">
+            <strong>Selecciona o arrastra tu archivo Excel / CSV</strong>
+            <span>Pestaña detectada automáticamente: <em>Cuerpos Colegiados</em> (encabezados flexibles fila 4 o fila 1).</span>
+          </div>
+          <button type="button" class="excel-browse-btn" data-excel-browse>Examinar archivo</button>
+          <div class="excel-file-name" data-excel-file-name style="display: none;"></div>
         </div>
-        <div style="margin-top: 16px; background: #F2F7F6; border: 1px solid #B2CFCB; border-radius: 8px; padding: 12px 14px; font-size: 0.74rem; color: #00443B;">
-          <strong>Estructura esperada:</strong> Columnas de <em>Año, Cuerpo Colegiado, Tipo de Acto, Número, Fecha de Expedición, Asunto / Título, Descriptor Temático</em>.
+
+        <div class="excel-sheet-bar" data-excel-sheet-bar style="display: none;">
+          <label class="excel-sheet-label">
+            <span>Pestaña:</span>
+            <select class="excel-sheet-select" data-excel-sheet-select></select>
+          </label>
+          <span class="excel-header-badge" data-excel-header-badge></span>
         </div>
-        <div class="modal-footer" style="padding: 16px 0 0 0; border-top: 1px solid #DCE4E3; margin-top: 16px; display: flex; justify-content: flex-end; gap: 10px;">
-          <button type="button" class="btn btn-ghost" id="btn-cancel-excel">Cancelar</button>
-          <button type="button" class="btn btn-primary" id="btn-submit-excel" style="background: #00594E; border-color: #00594E; color: #FFFFFF; font-weight: 700; border-radius: 8px; padding: 8px 18px; cursor: pointer;">Preparar Mapeo de Columnas</button>
-        </div>
+
+        <div class="excel-summary-bar" data-excel-summary style="display: none;"></div>
+        <div class="excel-preview-wrap" data-excel-preview-wrap style="display: none;"></div>
+        <div class="excel-errors-box" data-excel-errors-box style="display: none;"></div>
+      </div>
+      <div class="modal-footer excel-import-footer">
+        <button type="button" class="btn btn-ghost" data-excel-close>Cancelar</button>
+        <button type="button" class="btn-normas-primary excel-submit-btn" data-excel-submit disabled>Confirmar e Importar 0 Registros</button>
       </div>
     </div>
   </div>
@@ -1294,7 +1319,7 @@ const normasJson = JSON.stringify(normasView);
         gap: 8px;
       }
 
-      .normas-hero-actions > button {
+      .normas-hero-actions > button:not(.btn-excel-import-subtle) {
         flex: 1 1 auto;
         justify-content: center;
       }
@@ -1403,6 +1428,359 @@ const normasJson = JSON.stringify(normasView);
       .normas-kpi-grid {
         grid-template-columns: minmax(0, 1fr);
       }
+    }
+
+    /* Botón discreto y modal de importación Excel */
+    .btn-excel-import-subtle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid #CBD5E1;
+      background: transparent;
+      color: #64748B;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .btn-excel-import-subtle:hover {
+      background: #F1F5F9;
+      color: #00594E;
+      border-color: rgba(0, 89, 78, 0.3);
+    }
+
+    :global(.excel-import-backdrop) {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      z-index: 1050;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      backdrop-filter: blur(2px);
+    }
+
+    :global(.excel-import-card) {
+      max-width: 680px !important;
+      width: 94vw !important;
+      max-height: 90dvh;
+      background: #ffffff;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border-top: 4px solid #00594E;
+      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.24);
+    }
+
+    :global(.excel-import-header) {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 20px;
+      background: #F2F7F6;
+      border-bottom: 1px solid #DCE4E3;
+      flex-shrink: 0;
+    }
+
+    :global(.excel-import-title-wrap) {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    :global(.excel-import-icon-box) {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: #00594E;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    :global(.excel-import-title) {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    :global(.excel-import-sub) {
+      margin: 2px 0 0 0;
+      font-size: 0.72rem;
+      color: #52606D;
+    }
+
+    :global(.excel-import-body) {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    :global(.excel-dropzone) {
+      border: 1.5px dashed #94A3B8;
+      border-radius: 12px;
+      padding: 18px 16px;
+      text-align: center;
+      background: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.16s ease;
+    }
+
+    :global(.excel-dropzone.is-dragover) {
+      border-color: #00594E;
+      background: #F0F7F5;
+    }
+
+    :global(.excel-dropzone-text) {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.82rem;
+      color: #0F172A;
+    }
+
+    :global(.excel-dropzone-text span) {
+      font-size: 0.73rem;
+      color: #64748B;
+    }
+
+    :global(.excel-browse-btn) {
+      border: 1px solid #00594E;
+      background: #FFFFFF;
+      color: #00594E;
+      font-weight: 700;
+      font-size: 0.76rem;
+      border-radius: 8px;
+      padding: 6px 14px;
+      cursor: pointer;
+    }
+
+    :global(.excel-browse-btn:hover) {
+      background: #F2F7F6;
+    }
+
+    :global(.excel-file-name) {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #00594E;
+    }
+
+    :global(.excel-sheet-bar) {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      font-size: 0.75rem;
+    }
+
+    :global(.excel-sheet-label) {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    :global(.excel-sheet-select) {
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #FFFFFF;
+      color: #0F172A;
+    }
+
+    :global(.excel-header-badge) {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #00594E;
+    }
+
+    :global(.excel-summary-bar) {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    :global(.excel-stat-pill) {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    :global(.excel-stat-pill.is-neutral) {
+      background: #F1F5F9;
+      color: #334155;
+      border: 1px solid #CBD5E1;
+    }
+
+    :global(.excel-stat-pill.is-valid) {
+      background: #ECFDF5;
+      color: #00594E;
+      border: 1px solid #A7F3D0;
+    }
+
+    :global(.excel-stat-pill.is-invalid),
+    :global(.excel-stat-pill.is-error) {
+      background: #FEF2F2;
+      color: #B91C1C;
+      border: 1px solid #FECACA;
+    }
+
+    :global(.excel-preview-scroll) {
+      max-height: 220px;
+      overflow: auto;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      background: #FFFFFF;
+    }
+
+    :global(.excel-preview-table) {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.73rem;
+      min-width: 540px;
+    }
+
+    :global(.excel-preview-table thead th) {
+      position: sticky;
+      top: 0;
+      background: #F2F7F6;
+      color: #00594E;
+      font-weight: 800;
+      text-align: left;
+      padding: 7px 9px;
+      border-bottom: 1px solid #CBD5E1;
+      white-space: nowrap;
+    }
+
+    :global(.excel-preview-table tbody td) {
+      padding: 6px 9px;
+      border-bottom: 1px solid #F1F5F9;
+      color: #1E293B;
+      max-width: 170px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    :global(.excel-preview-table tbody tr.is-row-invalid) {
+      background: #FFF5F5;
+    }
+
+    :global(.excel-col-num) {
+      font-weight: 700;
+      color: #64748B;
+      width: 44px;
+    }
+
+    :global(.excel-row-badge) {
+      display: inline-flex;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.67rem;
+      font-weight: 800;
+    }
+
+    :global(.excel-row-badge.is-ok) {
+      background: #ECFDF5;
+      color: #047857;
+      border: 1px solid #A7F3D0;
+    }
+
+    :global(.excel-row-badge.is-err) {
+      background: #FEE2E2;
+      color: #B91C1C;
+      border: 1px solid #FCA5A5;
+    }
+
+    :global(.excel-preview-footnote) {
+      font-size: 0.71rem;
+      color: #64748B;
+      margin-top: 5px;
+      text-align: right;
+    }
+
+    :global(.excel-preview-empty) {
+      padding: 18px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: #64748B;
+      background: #F8FAFC;
+      border: 1px dashed #CBD5E1;
+      border-radius: 10px;
+    }
+
+    :global(.excel-errors-box) {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.73rem;
+      color: #92400E;
+    }
+
+    :global(.excel-errors-title) {
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    :global(.excel-errors-list) {
+      margin: 0;
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    :global(.excel-errors-more) {
+      margin-top: 4px;
+      font-style: italic;
+    }
+
+    :global(.excel-import-footer) {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 13px 20px;
+      border-top: 1px solid #DCE4E3;
+      background: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    :global(.excel-submit-btn:disabled) {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
     }
   </style>
 </AppLayout>

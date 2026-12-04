@@ -3,8 +3,18 @@
 
 import { supabase } from '@lib/supabase';
 import { logSystemActivity, getClientAuditActor } from '@lib/audit';
+import { consumeImportFlashToast, initExcelImportModal } from '@scripts/excel-import-modal';
 
 export function initRelacionamiento() {
+  consumeImportFlashToast('sgd_convenios_import_flash');
+  initExcelImportModal({
+    moduleKey: 'convenios',
+    endpoint: '/api/convenios/importar',
+    modalId: 'excel-import-convenios-modal',
+    openBtnId: 'btn-open-excel-convenios',
+    reloadAfterImport: true,
+    flashStorageKey: 'sgd_convenios_import_flash',
+  });
   const modal = document.getElementById('new-convenio-modal');
   const openBtn = document.getElementById('btn-open-convenio-modal');
   const closeBtn = document.getElementById('btn-close-new-conv-modal');

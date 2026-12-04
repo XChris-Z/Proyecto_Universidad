@@ -30,7 +30,21 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
         </p>
       </div>
 
-      <div style="display: flex; align-items: center; gap: 10px;">
+      <div class="programas-header-actions" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <button
+          class="btn-excel-import-subtle"
+          id="btn-open-excel-programas"
+          type="button"
+          title="Importar registros desde Excel"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <path d="M12 12v6"/>
+            <polyline points="9 15 12 12 15 15"/>
+          </svg>
+          <span>Importar</span>
+        </button>
         <button class="btn btn-primary" id="btn-open-programa-modal" style="background: #00594E; border: 1.5px solid #00594E; color: #ffffff; font-weight: 800; font-size: 0.84rem; border-radius: 10px; padding: 10px 20px; box-shadow: 0 2px 8px rgba(0, 89, 78, 0.25); cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
           <span>Registrar Programa / Trámite MEN</span>
@@ -71,6 +85,53 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
       </div>
     </div>
   </section>
+
+  <!-- Modal Compacto: Importar Programas Académicos desde Excel / CSV -->
+  <div class="modal-backdrop excel-import-backdrop" id="excel-import-programas-modal" style="display: none;">
+    <div class="modal-card excel-import-card">
+      <div class="modal-header excel-import-header">
+        <div class="excel-import-title-wrap">
+          <div class="excel-import-icon-box">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 12v6"/><polyline points="9 15 12 12 15 15"/></svg>
+          </div>
+          <div>
+            <h3 class="excel-import-title">Importar Programas Académicos desde Excel</h3>
+            <p class="excel-import-sub">Compatible con Plantilla_Maestra_Importacion_Unitropico.xlsx, .xls o .csv</p>
+          </div>
+        </div>
+        <button type="button" class="btn-close-modal" data-excel-close aria-label="Cerrar modal" style="background: none; border: none; cursor: pointer; color: #64748B;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body excel-import-body">
+        <div class="excel-dropzone" data-excel-dropzone>
+          <input type="file" accept=".xlsx,.xls,.csv" style="display: none;" data-excel-input />
+          <div class="excel-dropzone-text">
+            <strong>Selecciona o arrastra tu archivo Excel / CSV</strong>
+            <span>Pestaña detectada automáticamente: <em>Programas Académicos</em> (encabezados flexibles fila 4 o fila 1).</span>
+          </div>
+          <button type="button" class="excel-browse-btn" data-excel-browse>Examinar archivo</button>
+          <div class="excel-file-name" data-excel-file-name style="display: none;"></div>
+        </div>
+
+        <div class="excel-sheet-bar" data-excel-sheet-bar style="display: none;">
+          <label class="excel-sheet-label">
+            <span>Pestaña:</span>
+            <select class="excel-sheet-select" data-excel-sheet-select></select>
+          </label>
+          <span class="excel-header-badge" data-excel-header-badge></span>
+        </div>
+
+        <div class="excel-summary-bar" data-excel-summary style="display: none;"></div>
+        <div class="excel-preview-wrap" data-excel-preview-wrap style="display: none;"></div>
+        <div class="excel-errors-box" data-excel-errors-box style="display: none;"></div>
+      </div>
+      <div class="modal-footer excel-import-footer">
+        <button type="button" class="btn btn-ghost" data-excel-close>Cancelar</button>
+        <button type="button" class="btn btn-primary excel-submit-btn" data-excel-submit disabled style="background: #00594E; border: none; color: #ffffff; font-weight: 800; border-radius: 8px; padding: 9px 18px; cursor: pointer;">Confirmar e Importar 0 Registros</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal: Registrar Programa / Trámite MEN -->
   <div class="modal-backdrop" id="new-programa-modal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 1000; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(2px);">
@@ -685,8 +746,12 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
       gap: 12px;
     }
 
-    #btn-open-programa-modal {
+    .programas-header-actions {
       width: 100%;
+    }
+
+    #btn-open-programa-modal {
+      flex: 1 1 auto;
       justify-content: center;
     }
 
@@ -815,6 +880,357 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
       flex: 1 1 auto;
       justify-content: center;
     }
+  }
+
+  /* Botón discreto y modal de importación Excel */
+  .btn-excel-import-subtle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid #CBD5E1;
+    background: transparent;
+    color: #64748B;
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.16s ease;
+  }
+
+  .btn-excel-import-subtle:hover {
+    background: #F1F5F9;
+    color: #00594E;
+    border-color: rgba(0, 89, 78, 0.3);
+  }
+
+  :global(.excel-import-backdrop) {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.62);
+    z-index: 1050;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    backdrop-filter: blur(2px);
+  }
+
+  :global(.excel-import-card) {
+    max-width: 680px !important;
+    width: 94vw !important;
+    max-height: 90dvh;
+    background: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border-top: 4px solid #00594E;
+    box-shadow: 0 22px 48px rgba(15, 23, 42, 0.24);
+  }
+
+  :global(.excel-import-header) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 15px 20px;
+    background: #F2F7F6;
+    border-bottom: 1px solid #DCE4E3;
+    flex-shrink: 0;
+  }
+
+  :global(.excel-import-title-wrap) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  :global(.excel-import-icon-box) {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: #00594E;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  :global(.excel-import-title) {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: #111827;
+  }
+
+  :global(.excel-import-sub) {
+    margin: 2px 0 0 0;
+    font-size: 0.72rem;
+    color: #52606D;
+  }
+
+  :global(.excel-import-body) {
+    padding: 18px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+  }
+
+  :global(.excel-dropzone) {
+    border: 1.5px dashed #94A3B8;
+    border-radius: 12px;
+    padding: 18px 16px;
+    text-align: center;
+    background: #F8FAFC;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.16s ease;
+  }
+
+  :global(.excel-dropzone.is-dragover) {
+    border-color: #00594E;
+    background: #F0F7F5;
+  }
+
+  :global(.excel-dropzone-text) {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 0.82rem;
+    color: #0F172A;
+  }
+
+  :global(.excel-dropzone-text span) {
+    font-size: 0.73rem;
+    color: #64748B;
+  }
+
+  :global(.excel-browse-btn) {
+    border: 1px solid #00594E;
+    background: #FFFFFF;
+    color: #00594E;
+    font-weight: 700;
+    font-size: 0.76rem;
+    border-radius: 8px;
+    padding: 6px 14px;
+    cursor: pointer;
+  }
+
+  :global(.excel-browse-btn:hover) {
+    background: #F2F7F6;
+  }
+
+  :global(.excel-file-name) {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #00594E;
+  }
+
+  :global(.excel-sheet-bar) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    font-size: 0.75rem;
+  }
+
+  :global(.excel-sheet-label) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    color: #334155;
+  }
+
+  :global(.excel-sheet-select) {
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: #FFFFFF;
+    color: #0F172A;
+  }
+
+  :global(.excel-header-badge) {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #00594E;
+  }
+
+  :global(.excel-summary-bar) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  :global(.excel-stat-pill) {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  :global(.excel-stat-pill.is-neutral) {
+    background: #F1F5F9;
+    color: #334155;
+    border: 1px solid #CBD5E1;
+  }
+
+  :global(.excel-stat-pill.is-valid) {
+    background: #ECFDF5;
+    color: #00594E;
+    border: 1px solid #A7F3D0;
+  }
+
+  :global(.excel-stat-pill.is-invalid),
+  :global(.excel-stat-pill.is-error) {
+    background: #FEF2F2;
+    color: #B91C1C;
+    border: 1px solid #FECACA;
+  }
+
+  :global(.excel-preview-scroll) {
+    max-height: 220px;
+    overflow: auto;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    background: #FFFFFF;
+  }
+
+  :global(.excel-preview-table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.73rem;
+    min-width: 540px;
+  }
+
+  :global(.excel-preview-table thead th) {
+    position: sticky;
+    top: 0;
+    background: #F2F7F6;
+    color: #00594E;
+    font-weight: 800;
+    text-align: left;
+    padding: 7px 9px;
+    border-bottom: 1px solid #CBD5E1;
+    white-space: nowrap;
+  }
+
+  :global(.excel-preview-table tbody td) {
+    padding: 6px 9px;
+    border-bottom: 1px solid #F1F5F9;
+    color: #1E293B;
+    max-width: 170px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :global(.excel-preview-table tbody tr.is-row-invalid) {
+    background: #FFF5F5;
+  }
+
+  :global(.excel-col-num) {
+    font-weight: 700;
+    color: #64748B;
+    width: 44px;
+  }
+
+  :global(.excel-row-badge) {
+    display: inline-flex;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 0.67rem;
+    font-weight: 800;
+  }
+
+  :global(.excel-row-badge.is-ok) {
+    background: #ECFDF5;
+    color: #047857;
+    border: 1px solid #A7F3D0;
+  }
+
+  :global(.excel-row-badge.is-err) {
+    background: #FEE2E2;
+    color: #B91C1C;
+    border: 1px solid #FCA5A5;
+  }
+
+  :global(.excel-preview-footnote) {
+    font-size: 0.71rem;
+    color: #64748B;
+    margin-top: 5px;
+    text-align: right;
+  }
+
+  :global(.excel-preview-empty) {
+    padding: 18px;
+    text-align: center;
+    font-size: 0.78rem;
+    color: #64748B;
+    background: #F8FAFC;
+    border: 1px dashed #CBD5E1;
+    border-radius: 10px;
+  }
+
+  :global(.excel-errors-box) {
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.73rem;
+    color: #92400E;
+  }
+
+  :global(.excel-errors-title) {
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  :global(.excel-errors-list) {
+    margin: 0;
+    padding-left: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  :global(.excel-errors-more) {
+    margin-top: 4px;
+    font-style: italic;
+  }
+
+  :global(.excel-import-footer) {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 13px 20px;
+    border-top: 1px solid #DCE4E3;
+    background: #FFFFFF;
+    flex-shrink: 0;
+  }
+
+  :global(.excel-submit-btn:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 </style>
 

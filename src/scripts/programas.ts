@@ -1,6 +1,8 @@
 // src/scripts/programas.ts
 // Lógica de cliente para Gestión Académica y Acreditación Institucional (Multi-documento)
 
+import { initExcelImportModal } from '@scripts/excel-import-modal';
+
 export interface ProgramaDocumento {
   id: string;
   programa_id: string;
@@ -715,6 +717,17 @@ export async function initProgramas() {
         submitBtn.textContent = 'Guardar Programa';
       }
     }
+  });
+
+  initExcelImportModal({
+    moduleKey: 'programas_academicos',
+    endpoint: '/api/programas-academicos/importar',
+    modalId: 'excel-import-programas-modal',
+    openBtnId: 'btn-open-excel-programas',
+    reloadAfterImport: false,
+    onImported: async () => {
+      await loadProgramas();
+    },
   });
 
   await loadProgramas();
