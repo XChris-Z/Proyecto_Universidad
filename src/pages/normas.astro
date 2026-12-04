@@ -810,7 +810,7 @@ const normasJson = JSON.stringify(normasView);
             <span class="normas-detail-meta-label">Descriptor temático</span>
             <strong class="normas-detail-meta-value" id="detail-norma-descriptor">—</strong>
           </div>
-          <div class="normas-detail-meta-item normas-detail-meta-span">
+          <div class="normas-detail-meta-item" id="detail-norma-signatario-wrap">
             <span class="normas-detail-meta-label">Signatario</span>
             <strong class="normas-detail-meta-value" id="detail-norma-signatario">Secretaría General / Rectoría</strong>
           </div>
@@ -821,14 +821,48 @@ const normasJson = JSON.stringify(normasView);
           <p class="normas-detail-obs-text" id="detail-norma-observaciones">Sin observaciones registradas</p>
         </div>
 
-        <div class="normas-detail-doc-box">
+        <div class="normas-detail-doc-box" id="detail-norma-doc-box">
           <span class="normas-detail-section-label">Documento Soporte Oficial</span>
-          <div class="normas-detail-doc-content" id="detail-norma-doc-section"></div>
+          <div class="normas-detail-doc-content" id="detail-norma-doc-section">
+            <div class="normas-detail-doc-status" id="detail-norma-doc-has" style="display: none;">
+              <div class="normas-detail-doc-meta">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00594E" stroke-width="2.1" style="flex-shrink: 0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span id="detail-norma-doc-filename">Documento.pdf</span>
+              </div>
+              <div class="normas-detail-doc-actions">
+                <a id="detail-norma-doc-view" href="#" target="_blank" rel="noopener noreferrer" class="normas-detail-btn-primary">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <span>Ver Documento</span>
+                </a>
+                <a id="detail-norma-doc-download" href="#" download class="normas-detail-btn-secondary">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span>Descargar</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="normas-detail-doc-status" id="detail-norma-doc-empty">
+              <span class="norma-sin-pdf-badge">Sin documento PDF adjunto</span>
+              {canAttachPdf && (
+                <button
+                  type="button"
+                  id="detail-norma-doc-attach-btn"
+                  class="normas-detail-btn-primary btn-norma-attach-pdf"
+                  data-id=""
+                  data-label=""
+                  title="Adjuntar documento soporte (PDF / DOCX)"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span>Adjuntar PDF</span>
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       </div>
 
       <div class="modal-footer normas-detail-footer">
-        <button type="button" class="btn btn-ghost" id="btn-footer-close-detail-modal">Cerrar</button>
+        <button type="button" class="normas-detail-close-btn" id="btn-footer-close-detail-modal">Cerrar</button>
       </div>
     </div>
   </div>
@@ -2067,10 +2101,10 @@ const normasJson = JSON.stringify(normasView);
     }
 
     .normas-detail-title {
-      margin: 0;
+      margin: 0 0 14px 0;
       font-size: 1.08rem;
       font-weight: 750;
-      line-height: 1.5;
+      line-height: 1.35;
       color: #0F172A;
       -webkit-line-clamp: unset;
       overflow: visible;
@@ -2084,10 +2118,10 @@ const normasJson = JSON.stringify(normasView);
     }
 
     .normas-detail-meta-item {
-      background: #FFFFFF;
+      background: #F8FAFC;
       border: 1px solid #E2E8F0;
       border-radius: 10px;
-      padding: 10px 13px;
+      padding: 10px 14px;
       display: flex;
       flex-direction: column;
       gap: 3px;
@@ -2115,10 +2149,11 @@ const normasJson = JSON.stringify(normasView);
     }
 
     .normas-detail-obs-box {
-      background: #F8FAFC;
-      border: 1px solid #E2E8F0;
-      border-radius: 12px;
-      padding: 14px 16px;
+      background: #FFFDF7;
+      border: 1px solid #EAE3C8;
+      border-left: 3px solid #B5A160;
+      border-radius: 10px;
+      padding: 12px 16px;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -2134,13 +2169,19 @@ const normasJson = JSON.stringify(normasView);
     }
 
     .normas-detail-doc-box {
-      background: #FFFFFF;
-      border: 1px solid #DCE4E3;
+      background: #F8FAFC;
+      border: 1px dashed #CBD5E1;
       border-radius: 12px;
       padding: 14px 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .normas-detail-doc-box.is-has-doc {
+      background: #F0FDF9;
+      border: 1px solid #D1FAE5;
     }
 
     .normas-detail-doc-content {
@@ -2148,7 +2189,17 @@ const normasJson = JSON.stringify(normasView);
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
+      width: 100%;
+    }
+
+    :global(.normas-detail-doc-status) {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      width: 100%;
     }
 
     :global(.normas-detail-doc-meta) {
@@ -2169,6 +2220,66 @@ const normasJson = JSON.stringify(normasView);
       gap: 8px;
     }
 
+    :global(.normas-detail-btn-primary) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid #00594E;
+      background: #00594E;
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      box-sizing: border-box;
+      transition: background-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+    }
+
+    :global(.normas-detail-btn-primary:hover:not(:disabled)) {
+      background: #0D7A6B;
+      border-color: #0D7A6B;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(0, 89, 78, 0.18);
+    }
+
+    :global(.normas-detail-btn-primary:disabled) {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    :global(.normas-detail-btn-secondary) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #0F172A;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      box-sizing: border-box;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    :global(.normas-detail-btn-secondary:hover) {
+      background: #F8FAFC;
+      border-color: #94A3B8;
+      color: #0F172A;
+    }
+
     .normas-detail-footer {
       display: flex;
       justify-content: flex-end;
@@ -2177,6 +2288,28 @@ const normasJson = JSON.stringify(normasView);
       border-top: 1px solid #E2E8F0;
       background: #FFFFFF;
       flex-shrink: 0;
+    }
+
+    .normas-detail-close-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 18px;
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #0F172A;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .normas-detail-close-btn:hover {
+      background: #F8FAFC;
+      border-color: #94A3B8;
     }
 
     /* Pie del modal edición + modal confirmación eliminación */
@@ -2664,9 +2797,68 @@ const normasJson = JSON.stringify(normasView);
         grid-template-columns: minmax(0, 1fr);
       }
 
+      #norma-detail-modal {
+        padding: 12px !important;
+      }
+
+      #norma-detail-modal .normas-detail-card {
+        width: calc(100vw - 24px) !important;
+        max-width: calc(100vw - 24px) !important;
+        max-height: 90dvh !important;
+        border-radius: 16px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+      }
+
+      .normas-detail-header {
+        flex-shrink: 0;
+        align-items: flex-start;
+        padding: 14px 16px !important;
+      }
+
+      .normas-detail-header-badges {
+        flex-wrap: wrap;
+        gap: 6px;
+        flex: 1;
+        min-width: 0;
+      }
+
+      #btn-close-detail-modal {
+        flex-shrink: 0;
+      }
+
+      .normas-detail-body {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        padding: 16px !important;
+      }
+
+      .normas-detail-footer {
+        flex-shrink: 0;
+        padding: 12px 16px !important;
+      }
+
       .normas-detail-meta-grid,
       .normas-modal-card .form-row-2 {
         grid-template-columns: 1fr !important;
+      }
+
+      :global(.normas-detail-doc-status) {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      :global(.normas-detail-doc-actions) {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      :global(.normas-detail-btn-primary),
+      :global(.normas-detail-btn-secondary) {
+        width: 100%;
       }
 
       .normas-selection-bar {
@@ -2687,6 +2879,12 @@ const normasJson = JSON.stringify(normasView);
     @media (max-width: 520px) {
       .normas-kpi-grid {
         grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      #btn-footer-close-detail-modal {
+        width: 100%;
       }
     }
 
@@ -2727,13 +2925,13 @@ const normasJson = JSON.stringify(normasView);
       white-space: nowrap;
     }
 
-    :global(.btn-norma-attach-pdf) {
+    :global(.btn-norma-attach-pdf:not(.normas-detail-btn-primary)) {
       background: #F0F7F5 !important;
       color: #00594E !important;
       border-color: #B2CFCB !important;
     }
 
-    :global(.btn-norma-attach-pdf:hover) {
+    :global(.btn-norma-attach-pdf:not(.normas-detail-btn-primary):hover) {
       background: #00594E !important;
       color: #FFFFFF !important;
       border-color: #00594E !important;

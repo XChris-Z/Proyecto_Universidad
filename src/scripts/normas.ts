@@ -361,57 +361,52 @@ export function initNormas() {
   const detailFechaFinWrapEl = document.getElementById('detail-norma-fecha-fin-wrap') as HTMLElement | null;
   const detailFechaFinEl = document.getElementById('detail-norma-fecha-fin');
   const detailDescriptorEl = document.getElementById('detail-norma-descriptor');
+  const detailSignatarioWrapEl = document.getElementById('detail-norma-signatario-wrap') as HTMLElement | null;
   const detailSignatarioEl = document.getElementById('detail-norma-signatario');
   const detailObsEl = document.getElementById('detail-norma-observaciones');
-  const detailDocSectionEl = document.getElementById('detail-norma-doc-section');
+  const detailDocBoxEl = document.getElementById('detail-norma-doc-box') as HTMLElement | null;
+  const detailDocHasEl = document.getElementById('detail-norma-doc-has') as HTMLElement | null;
+  const detailDocEmptyEl = document.getElementById('detail-norma-doc-empty') as HTMLElement | null;
+  const detailDocFilenameEl = document.getElementById('detail-norma-doc-filename');
+  const detailDocViewEl = document.getElementById('detail-norma-doc-view') as HTMLAnchorElement | null;
+  const detailDocDownloadEl = document.getElementById('detail-norma-doc-download') as HTMLAnchorElement | null;
+  const detailDocAttachBtn = document.getElementById('detail-norma-doc-attach-btn') as HTMLButtonElement | null;
+  const detailAttachDefaultHtml = detailDocAttachBtn?.innerHTML || '';
   const tableBodyEl = document.getElementById('normas-table-body');
-  const canAttachPdf = detailModal?.getAttribute('data-can-attach') === 'true';
   let activeDetailNormaId: string | null = null;
 
-  function escapeAttr(val: string): string {
-    return String(val || '')
-      .replace(/&/g, '&amp;')
-      .replace(/"/g, '&quot;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
-  }
-
   function renderDetailDocSection(norma: any) {
-    if (!detailDocSectionEl) return;
-    if (norma?.archivo_url) {
+    const hasDoc = Boolean(norma?.archivo_url);
+    if (detailDocBoxEl) {
+      detailDocBoxEl.classList.toggle('is-has-doc', hasDoc);
+    }
+
+    if (hasDoc) {
       const fileName = String(norma.archivo_nombre || `${norma.tipo || 'Acto'}_${norma.numero || ''}.pdf`).trim();
-      const safeUrl = escapeAttr(norma.archivo_url);
-      const safeName = escapeAttr(fileName);
-      detailDocSectionEl.innerHTML = `
-        <div class="normas-detail-doc-meta">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00594E" stroke-width="2.1" style="flex-shrink: 0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-          <span>${safeName}</span>
-        </div>
-        <div class="normas-detail-doc-actions">
-          <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn-norma-download" style="text-decoration: none;">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            <span>Ver Documento</span>
-          </a>
-          <a href="${safeUrl}" download="${safeName}" class="btn-norma-download" style="text-decoration: none;">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>Descargar</span>
-          </a>
-        </div>
-      `;
+      const safeUrl = String(norma.archivo_url || '');
+
+      if (detailDocFilenameEl) detailDocFilenameEl.textContent = fileName;
+      if (detailDocViewEl) detailDocViewEl.href = safeUrl;
+      if (detailDocDownloadEl) {
+        detailDocDownloadEl.href = safeUrl;
+        detailDocDownloadEl.setAttribute('download', fileName);
+      }
+
+      if (detailDocHasEl) detailDocHasEl.style.display = 'flex';
+      if (detailDocEmptyEl) detailDocEmptyEl.style.display = 'none';
     } else {
-      const safeId = escapeAttr(String(norma?.id || ''));
-      const safeLabel = escapeAttr(`${norma?.tipo || ''} ${norma?.numero || ''}`.trim());
-      detailDocSectionEl.innerHTML = `
-        <span class="norma-sin-pdf-badge">Sin documento PDF adjunto</span>
-        ${
-          canAttachPdf && safeId
-            ? `<button type="button" class="btn-norma-download btn-norma-attach-pdf" data-id="${safeId}" data-label="${safeLabel}" title="Adjuntar documento soporte (PDF / DOCX)">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                <span>Adjuntar PDF</span>
-              </button>`
-            : ''
-        }
-      `;
+      const id = String(norma?.id || '');
+      const label = `${norma?.tipo || ''} ${norma?.numero || ''}`.trim();
+
+      if (detailDocAttachBtn) {
+        detailDocAttachBtn.disabled = false;
+        if (detailAttachDefaultHtml) detailDocAttachBtn.innerHTML = detailAttachDefaultHtml;
+        detailDocAttachBtn.setAttribute('data-id', id);
+        detailDocAttachBtn.setAttribute('data-label', label);
+      }
+
+      if (detailDocHasEl) detailDocHasEl.style.display = 'none';
+      if (detailDocEmptyEl) detailDocEmptyEl.style.display = 'flex';
     }
   }
 
@@ -443,14 +438,17 @@ export function initNormas() {
     if (detailYearEl) detailYearEl.textContent = String(norma.year || norma.anio || '—');
     if (detailFechaEl) detailFechaEl.textContent = norma.fecha || 'Sin fecha registrada';
 
+    const fin = String(norma.fecha_fin_vigencia || '').trim();
     if (detailFechaFinWrapEl && detailFechaFinEl) {
-      const fin = String(norma.fecha_fin_vigencia || '').trim();
       if (fin) {
         detailFechaFinEl.textContent = fin;
         detailFechaFinWrapEl.style.display = 'flex';
       } else {
         detailFechaFinWrapEl.style.display = 'none';
       }
+    }
+    if (detailSignatarioWrapEl) {
+      detailSignatarioWrapEl.classList.toggle('normas-detail-meta-span', Boolean(fin));
     }
 
     if (detailDescriptorEl) {
