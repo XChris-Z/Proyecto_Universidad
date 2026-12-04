@@ -345,6 +345,146 @@ export function initNormas() {
     }
   }
 
+  // Modal amplio de solo lectura: Ver Detalle del Acto
+  const detailModal = document.getElementById('norma-detail-modal');
+  const detailCloseBtn = document.getElementById('btn-close-detail-modal');
+  const detailFooterCloseBtn = document.getElementById('btn-footer-close-detail-modal');
+  const detailNumeroEl = document.getElementById('detail-norma-numero');
+  const detailTipoEl = document.getElementById('detail-norma-tipo');
+  const detailVigBadgeEl = document.getElementById('detail-norma-vigencia') as HTMLElement | null;
+  const detailVigDotEl = document.getElementById('detail-norma-vig-dot') as HTMLElement | null;
+  const detailVigLabelEl = document.getElementById('detail-norma-vig-label');
+  const detailOrganoEl = document.getElementById('detail-norma-organo');
+  const detailTituloEl = document.getElementById('detail-norma-titulo');
+  const detailYearEl = document.getElementById('detail-norma-year');
+  const detailFechaEl = document.getElementById('detail-norma-fecha');
+  const detailFechaFinWrapEl = document.getElementById('detail-norma-fecha-fin-wrap') as HTMLElement | null;
+  const detailFechaFinEl = document.getElementById('detail-norma-fecha-fin');
+  const detailDescriptorEl = document.getElementById('detail-norma-descriptor');
+  const detailSignatarioEl = document.getElementById('detail-norma-signatario');
+  const detailObsEl = document.getElementById('detail-norma-observaciones');
+  const detailDocSectionEl = document.getElementById('detail-norma-doc-section');
+  const tableBodyEl = document.getElementById('normas-table-body');
+  const canAttachPdf = detailModal?.getAttribute('data-can-attach') === 'true';
+  let activeDetailNormaId: string | null = null;
+
+  function escapeAttr(val: string): string {
+    return String(val || '')
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function renderDetailDocSection(norma: any) {
+    if (!detailDocSectionEl) return;
+    if (norma?.archivo_url) {
+      const fileName = String(norma.archivo_nombre || `${norma.tipo || 'Acto'}_${norma.numero || ''}.pdf`).trim();
+      const safeUrl = escapeAttr(norma.archivo_url);
+      const safeName = escapeAttr(fileName);
+      detailDocSectionEl.innerHTML = `
+        <div class="normas-detail-doc-meta">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00594E" stroke-width="2.1" style="flex-shrink: 0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span>${safeName}</span>
+        </div>
+        <div class="normas-detail-doc-actions">
+          <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn-norma-download" style="text-decoration: none;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Ver Documento</span>
+          </a>
+          <a href="${safeUrl}" download="${safeName}" class="btn-norma-download" style="text-decoration: none;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Descargar</span>
+          </a>
+        </div>
+      `;
+    } else {
+      const safeId = escapeAttr(String(norma?.id || ''));
+      const safeLabel = escapeAttr(`${norma?.tipo || ''} ${norma?.numero || ''}`.trim());
+      detailDocSectionEl.innerHTML = `
+        <span class="norma-sin-pdf-badge">Sin documento PDF adjunto</span>
+        ${
+          canAttachPdf && safeId
+            ? `<button type="button" class="btn-norma-download btn-norma-attach-pdf" data-id="${safeId}" data-label="${safeLabel}" title="Adjuntar documento soporte (PDF / DOCX)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Adjuntar PDF</span>
+              </button>`
+            : ''
+        }
+      `;
+    }
+  }
+
+  function openDetailModal(norma: any) {
+    if (!detailModal || !norma) return;
+    activeDetailNormaId = String(norma.id || '');
+
+    if (detailNumeroEl) detailNumeroEl.textContent = norma.numero || 'Sin consecutivo';
+    if (detailTipoEl) detailTipoEl.textContent = norma.tipo || 'Acto';
+
+    if (detailVigBadgeEl && norma.vigStyle) {
+      detailVigBadgeEl.style.background = norma.vigStyle.bg || '#F2F7F6';
+      detailVigBadgeEl.style.color = norma.vigStyle.text || '#00594E';
+      detailVigBadgeEl.style.border = `1px solid ${norma.vigStyle.border || '#B2CFCB'}`;
+    }
+    if (detailVigDotEl && norma.vigStyle) {
+      detailVigDotEl.style.background = norma.vigStyle.dot || '#00594E';
+    }
+    if (detailVigLabelEl) {
+      detailVigLabelEl.textContent = norma?.vigStyle?.label || norma.vigencia || 'Vigente';
+    }
+
+    if (detailOrganoEl) {
+      detailOrganoEl.textContent = norma.organo || norma?.organStyle?.label || 'Órgano Colegiado';
+    }
+    if (detailTituloEl) {
+      detailTituloEl.textContent = norma.titulo || 'Sin título oficial registrado';
+    }
+    if (detailYearEl) detailYearEl.textContent = String(norma.year || norma.anio || '—');
+    if (detailFechaEl) detailFechaEl.textContent = norma.fecha || 'Sin fecha registrada';
+
+    if (detailFechaFinWrapEl && detailFechaFinEl) {
+      const fin = String(norma.fecha_fin_vigencia || '').trim();
+      if (fin) {
+        detailFechaFinEl.textContent = fin;
+        detailFechaFinWrapEl.style.display = 'flex';
+      } else {
+        detailFechaFinWrapEl.style.display = 'none';
+      }
+    }
+
+    if (detailDescriptorEl) {
+      detailDescriptorEl.textContent = String(norma.descriptor || '').trim() || 'Sin descriptor temático';
+    }
+    if (detailSignatarioEl) {
+      detailSignatarioEl.textContent = String(norma.signatarios || '').trim() || 'Secretaría General / Rectoría';
+    }
+
+    const obsText =
+      String(norma.observaciones || '').trim() ||
+      (norma.resumen && norma.resumen !== norma.titulo ? String(norma.resumen).trim() : '') ||
+      'Sin observaciones registradas';
+    if (detailObsEl) detailObsEl.textContent = obsText;
+
+    renderDetailDocSection(norma);
+
+    detailModal.classList.add('open');
+    detailModal.style.display = 'flex';
+  }
+
+  function closeDetailModal() {
+    if (!detailModal) return;
+    detailModal.classList.remove('open');
+    detailModal.style.display = 'none';
+    activeDetailNormaId = null;
+  }
+
+  detailCloseBtn?.addEventListener('click', closeDetailModal);
+  detailFooterCloseBtn?.addEventListener('click', closeDetailModal);
+  detailModal?.addEventListener('click', (e) => {
+    if (e.target === detailModal) closeDetailModal();
+  });
+
   // Modal unificado Radicar / Editar Acto
   const modal = document.getElementById('new-norma-modal');
   const modalTitle = document.getElementById('norma-modal-title');
@@ -567,7 +707,7 @@ export function initNormas() {
 
   openBtn?.addEventListener('click', openCreateModal);
 
-  // Abrir modal de edición al hacer clic en cualquier área libre de la ficha o en botón Editar
+  // Abrir modal de consulta (solo lectura) al hacer clic en cualquier área libre de la ficha o fila
   cardsGrid?.addEventListener('click', (e) => {
     const target = e.target as HTMLElement | null;
     if (!target) return;
@@ -582,7 +722,7 @@ export function initNormas() {
     const id = card?.getAttribute('data-id') || '';
     const norma = id ? normasById.get(id) : null;
     if (norma) {
-      openEditModal(norma);
+      openDetailModal(norma);
     }
   });
 
@@ -593,7 +733,31 @@ export function initNormas() {
     e.preventDefault();
     const id = target.getAttribute('data-id') || '';
     const norma = id ? normasById.get(id) : null;
-    if (norma) openEditModal(norma);
+    if (norma) openDetailModal(norma);
+  });
+
+  tableBodyEl?.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement | null;
+    if (!target) return;
+    if (
+      target.closest(
+        'a, button, input, label, .norma-select-cb, .norma-doc-actions, .norma-col-actions-td'
+      )
+    ) {
+      return;
+    }
+    const row = target.closest('.norma-row') as HTMLElement | null;
+    const id = row?.getAttribute('data-id') || '';
+    const norma = id ? normasById.get(id) : null;
+    if (norma) {
+      openDetailModal(norma);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && detailModal?.classList.contains('open')) {
+      closeDetailModal();
+    }
   });
 
   document.addEventListener('click', (e) => {
@@ -649,12 +813,17 @@ export function initNormas() {
       }
 
       const prev = normasById.get(normaId) || {};
-      normasById.set(normaId, {
+      const updatedNorma = {
         ...prev,
         ...(data.norma || {}),
         archivo_url: data.archivo_url,
         archivo_nombre: data.archivo_nombre,
-      });
+      };
+      normasById.set(normaId, updatedNorma);
+
+      if (activeDetailNormaId === normaId && detailModal?.classList.contains('open')) {
+        renderDetailDocSection(updatedNorma);
+      }
 
       const safeUrl = String(data.archivo_url || '')
         .replace(/&/g, '&amp;')

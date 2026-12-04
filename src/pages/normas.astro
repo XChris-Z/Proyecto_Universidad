@@ -454,11 +454,9 @@ const normasJson = JSON.stringify(normasView);
                     <!-- Cuerpo de la ficha -->
                     <div class="norma-card-body">
                       <div class="norma-card-organ-row">
-                        <span
-                          class="norma-organ-pill"
-                          style={`background: ${norma.organStyle.bg}; color: ${norma.organStyle.text}; border: 1px solid ${norma.organStyle.border};`}
-                        >
-                          {norma.organo || norma.organStyle.label}
+                        <span class="norma-card-organ-kicker">
+                          <span class="norma-organ-dot" aria-hidden="true"></span>
+                          <span>{norma.organo || norma.organStyle.label}</span>
                         </span>
                         {norma.fecha_fin_vigencia && (
                           <span class="norma-card-vigfin">Hasta {norma.fecha_fin_vigencia}</span>
@@ -587,20 +585,21 @@ const normasJson = JSON.stringify(normasView);
       </div>
 
       <!-- Vista secundaria opcional: Lista Tabular -->
-      <div class="normas-scroll-box pro-scroll-container" id="normas-scroll-container" style="display: none;">
+      <div class="normas-scroll-box" id="normas-scroll-container" style="display: none;">
         {normasView.length > 0 ? (
-          <table class="normas-pro-table">
-            <thead>
-              <tr>
-                {canDeleteNorma && <th style="width: 42px; text-align: center;"></th>}
-                <th style="width: 16%;">Órgano Colegiado</th>
-                <th style="width: 12%;">Acto / Consecutivo</th>
-                <th style="width: 24%;">Título Oficial y Descriptor Temático</th>
-                <th style="width: 15%;">Expedición y Signatarios</th>
-                <th style="width: 11%;">Vigencia</th>
-                <th style="width: 22%; text-align: right;">Documento y Acciones</th>
-              </tr>
-            </thead>
+          <div class="colegiados-table-scroll">
+            <table class="normas-pro-table">
+              <thead>
+                <tr>
+                  {canDeleteNorma && <th style="width: 44px; text-align: center;"></th>}
+                  <th style="min-width: 170px;">Órgano Colegiado</th>
+                  <th style="min-width: 120px;">Acto / Consecutivo</th>
+                  <th style="min-width: 260px;">Título Oficial y Descriptor Temático</th>
+                  <th style="min-width: 145px;">Expedición y Signatarios</th>
+                  <th style="min-width: 115px;">Vigencia</th>
+                  <th class="norma-col-actions-th">Documento y Acciones</th>
+                </tr>
+              </thead>
             <tbody id="normas-table-body">
               {normasView.map((norma: any) => (
                 <tr
@@ -672,7 +671,7 @@ const normasJson = JSON.stringify(normasView);
                       )}
                     </div>
                   </td>
-                  <td style="text-align: right;">
+                  <td class="norma-col-actions-td">
                     <div class="norma-doc-actions" data-norma-actions={norma.id} data-actions-kind="table">
                       {norma.archivo_url ? (
                         <>
@@ -754,7 +753,8 @@ const normasJson = JSON.stringify(normasView);
                 </td>
               </tr>
             </tbody>
-          </table>
+            </table>
+          </div>
         ) : (
           <div class="normas-empty-state">
             <div class="normas-empty-icon">
@@ -767,6 +767,71 @@ const normasJson = JSON.stringify(normasView);
       </div>
     </section>
   </section>
+
+  <!-- Modal Amplio de Solo Lectura: Ver Detalle del Acto -->
+  <div class="modal-backdrop" id="norma-detail-modal" data-can-attach={canAttachPdf ? 'true' : 'false'} style="display: none;">
+    <div class="modal-card normas-modal-card normas-detail-card">
+      <div class="modal-header normas-detail-header">
+        <div class="normas-detail-header-badges">
+          <span class="norma-numero-chip" id="detail-norma-numero">Acto</span>
+          <span class="norma-tipo-pill" id="detail-norma-tipo">Tipo</span>
+          <span class="norma-vigencia-badge" id="detail-norma-vigencia">
+            <span class="norma-vig-dot" id="detail-norma-vig-dot"></span>
+            <span id="detail-norma-vig-label">Vigente</span>
+          </span>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-detail-modal" aria-label="Cerrar detalle">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body normas-detail-body">
+        <div class="normas-detail-organ-kicker">
+          <span class="norma-organ-dot" aria-hidden="true"></span>
+          <span id="detail-norma-organo">Órgano Colegiado</span>
+        </div>
+
+        <h3 class="normas-detail-title" id="detail-norma-titulo">Título Oficial / Asunto</h3>
+
+        <div class="normas-detail-meta-grid">
+          <div class="normas-detail-meta-item">
+            <span class="normas-detail-meta-label">Año del acto</span>
+            <strong class="normas-detail-meta-value" id="detail-norma-year">—</strong>
+          </div>
+          <div class="normas-detail-meta-item">
+            <span class="normas-detail-meta-label">Fecha de expedición</span>
+            <strong class="normas-detail-meta-value" id="detail-norma-fecha">—</strong>
+          </div>
+          <div class="normas-detail-meta-item" id="detail-norma-fecha-fin-wrap" style="display: none;">
+            <span class="normas-detail-meta-label">Fecha fin de vigencia</span>
+            <strong class="normas-detail-meta-value" id="detail-norma-fecha-fin">—</strong>
+          </div>
+          <div class="normas-detail-meta-item">
+            <span class="normas-detail-meta-label">Descriptor temático</span>
+            <strong class="normas-detail-meta-value" id="detail-norma-descriptor">—</strong>
+          </div>
+          <div class="normas-detail-meta-item normas-detail-meta-span">
+            <span class="normas-detail-meta-label">Signatario</span>
+            <strong class="normas-detail-meta-value" id="detail-norma-signatario">Secretaría General / Rectoría</strong>
+          </div>
+        </div>
+
+        <div class="normas-detail-obs-box">
+          <span class="normas-detail-section-label">Observaciones</span>
+          <p class="normas-detail-obs-text" id="detail-norma-observaciones">Sin observaciones registradas</p>
+        </div>
+
+        <div class="normas-detail-doc-box">
+          <span class="normas-detail-section-label">Documento Soporte Oficial</span>
+          <div class="normas-detail-doc-content" id="detail-norma-doc-section"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer normas-detail-footer">
+        <button type="button" class="btn btn-ghost" id="btn-footer-close-detail-modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Unificado: Radicar Nuevo Acto / Editar Acto y Vigencia -->
   <div class="modal-backdrop" id="new-norma-modal" style="display: none;">
@@ -1366,18 +1431,44 @@ const normasJson = JSON.stringify(normasView);
       white-space: nowrap;
     }
 
-    /* Scrollbar propia .pro-scroll-container + Sticky Header */
+    /* Contenedor con tarjeta exterior + wrapper exclusivo de scroll horizontal */
     .normas-scroll-box {
-      max-height: 540px;
-      overflow-y: auto;
-      overflow-x: auto;
-      border: 1px solid #DCE4E3;
-      border-radius: 12px;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
       background: #FFFFFF;
+      overflow: visible;
     }
 
     .normas-scroll-box.normas-crossfade-in {
       animation: normasCrossfade 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .colegiados-table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: visible;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 14px;
+      scrollbar-width: thin;
+      scrollbar-color: #CBD5E1 #F8FAFC;
+    }
+
+    .colegiados-table-scroll::-webkit-scrollbar {
+      height: 9px;
+    }
+
+    .colegiados-table-scroll::-webkit-scrollbar-track {
+      background: #F8FAFC;
+      border-top: 1px solid #F1F5F9;
+    }
+
+    .colegiados-table-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 999px;
+    }
+
+    .colegiados-table-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
     }
 
     @keyframes normasCrossfade {
@@ -1393,8 +1484,8 @@ const normasJson = JSON.stringify(normasView);
 
     .normas-pro-table {
       width: 100%;
+      min-width: 1060px;
       border-collapse: collapse;
-      table-layout: fixed;
     }
 
     .normas-pro-table thead th {
@@ -1415,6 +1506,14 @@ const normasJson = JSON.stringify(normasView);
       vertical-align: middle;
     }
 
+    .normas-pro-table thead th.norma-col-actions-th,
+    .normas-scroll-box :global(.normas-pro-table tbody td.norma-col-actions-td) {
+      white-space: nowrap;
+      min-width: 270px;
+      padding-right: 18px;
+      text-align: right;
+    }
+
     .normas-scroll-box :global(.normas-pro-table tbody tr) {
       display: table-row;
       border-radius: 0;
@@ -1425,6 +1524,7 @@ const normasJson = JSON.stringify(normasView);
       background: transparent;
       transform: none;
       box-shadow: none;
+      cursor: pointer;
     }
 
     .normas-scroll-box :global(.normas-pro-table tbody tr::before) {
@@ -1452,10 +1552,6 @@ const normasJson = JSON.stringify(normasView);
     }
 
     @media (min-width: 1024px) {
-      .normas-scroll-box {
-        overflow-x: hidden;
-      }
-
       .normas-scroll-box :global(.normas-pro-table tbody tr:not([hidden]):not(.is-hidden-row):not(.hidden)) {
         display: table-row;
       }
@@ -1465,6 +1561,10 @@ const normasJson = JSON.stringify(normasView);
         vertical-align: middle !important;
         padding: 14px 16px;
         border-bottom: 1px solid #EEF2F5;
+      }
+
+      .normas-scroll-box :global(.normas-pro-table tbody td.norma-col-actions-td) {
+        padding-right: 18px !important;
       }
     }
 
@@ -1498,12 +1598,6 @@ const normasJson = JSON.stringify(normasView);
       background: #B5A160;
       border-color: #B5A160;
       color: #FFFFFF;
-    }
-
-    @media (max-width: 1023px) {
-      .normas-pro-table {
-        min-width: 960px;
-      }
     }
 
     /* Selector Fichas | Lista, botón Seleccionar y barra contextual de lote */
@@ -1676,6 +1770,7 @@ const normasJson = JSON.stringify(normasView);
       padding: 16px;
       display: flex;
       flex-direction: column;
+      gap: 8px;
       height: 100%;
       box-sizing: border-box;
       cursor: pointer;
@@ -1710,7 +1805,7 @@ const normasJson = JSON.stringify(normasView);
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 2px;
       flex-wrap: wrap;
     }
 
@@ -1739,12 +1834,12 @@ const normasJson = JSON.stringify(normasView);
     }
 
     :global(.norma-tipo-pill) {
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: #64748B;
-      background: #F8FAFC;
-      border: 1px solid #E2E8F0;
-      padding: 2px 7px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #475569;
+      background: #F1F5F9;
+      border: none;
+      padding: 2px 8px;
       border-radius: 999px;
       white-space: nowrap;
     }
@@ -1763,6 +1858,30 @@ const normasJson = JSON.stringify(normasView);
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
+    }
+
+    :global(.norma-card-organ-kicker) {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #0D7A6B;
+      background: transparent;
+      border: none;
+      padding: 0;
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+
+    :global(.norma-organ-dot) {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #B5A160;
+      flex-shrink: 0;
     }
 
     :global(.norma-card-vigfin) {
@@ -1835,7 +1954,7 @@ const normasJson = JSON.stringify(normasView);
     :global(.norma-card-footer) {
       border-top: 1px solid #F1F5F9;
       padding-top: 10px;
-      margin-top: 12px;
+      margin-top: auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1895,6 +2014,169 @@ const normasJson = JSON.stringify(normasView);
     :global(.btn-norma-view-pdf) {
       padding: 5px 10px !important;
       font-size: 0.74rem !important;
+    }
+
+    /* Modal amplio de solo lectura: Ver Detalle del Acto */
+    .normas-detail-card {
+      max-width: 720px !important;
+      width: min(94vw, 720px) !important;
+      max-height: 90dvh !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+
+    .normas-detail-header {
+      background: #FFFFFF !important;
+      border-bottom: 1px solid #E2E8F0 !important;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 22px !important;
+      flex-shrink: 0;
+    }
+
+    .normas-detail-header-badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .normas-detail-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 20px 22px !important;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .normas-detail-organ-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #0D7A6B;
+    }
+
+    .normas-detail-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 750;
+      line-height: 1.5;
+      color: #0F172A;
+      -webkit-line-clamp: unset;
+      overflow: visible;
+      overflow-wrap: anywhere;
+    }
+
+    .normas-detail-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .normas-detail-meta-item {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 10px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .normas-detail-meta-span {
+      grid-column: 1 / -1;
+    }
+
+    .normas-detail-meta-label,
+    .normas-detail-section-label {
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748B;
+    }
+
+    .normas-detail-meta-value {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #0F172A;
+      overflow-wrap: anywhere;
+    }
+
+    .normas-detail-obs-box {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .normas-detail-obs-text {
+      margin: 0;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: #334155;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .normas-detail-doc-box {
+      background: #FFFFFF;
+      border: 1px solid #DCE4E3;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .normas-detail-doc-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    :global(.normas-detail-doc-meta) {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: #0F172A;
+      overflow-wrap: anywhere;
+    }
+
+    :global(.normas-detail-doc-actions) {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .normas-detail-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 13px 22px;
+      border-top: 1px solid #E2E8F0;
+      background: #FFFFFF;
+      flex-shrink: 0;
     }
 
     /* Pie del modal edición + modal confirmación eliminación */
@@ -2032,12 +2314,17 @@ const normasJson = JSON.stringify(normasView);
       align-items: center;
       justify-content: flex-end;
       gap: 6px;
+      flex-wrap: nowrap;
       white-space: nowrap;
     }
 
     .normas-scroll-box :global(.norma-doc-actions .btn-norma-download) {
       padding: 5px 8px;
       font-size: 0.73rem;
+    }
+
+    .normas-scroll-box :global(.norma-doc-actions .btn-norma-icon-btn) {
+      flex-shrink: 0;
     }
 
     .norma-consecutivo-wrap {
@@ -2250,6 +2537,7 @@ const normasJson = JSON.stringify(normasView);
         gap: 8px;
       }
 
+      #norma-detail-modal .normas-modal-card,
       #new-norma-modal .normas-modal-card,
       #excel-import-modal .normas-modal-card,
       #norma-delete-confirm-modal .normas-modal-card {
@@ -2261,6 +2549,12 @@ const normasJson = JSON.stringify(normasView);
         overflow: hidden !important;
       }
 
+      #norma-detail-modal .normas-detail-card {
+        width: min(94vw, 720px) !important;
+        max-width: min(94vw, 720px) !important;
+      }
+
+      #norma-detail-modal .modal-body,
       #new-norma-modal .modal-body,
       #excel-import-modal .modal-body,
       #norma-delete-confirm-modal .modal-body {
@@ -2317,8 +2611,7 @@ const normasJson = JSON.stringify(normasView);
 
       .normas-scroll-box {
         width: 100%;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
+        overflow: visible;
         border-radius: 14px;
       }
 
@@ -2327,6 +2620,7 @@ const normasJson = JSON.stringify(normasView);
         overflow-wrap: anywhere;
       }
 
+      #norma-detail-modal,
       #new-norma-modal,
       #excel-import-modal,
       #norma-delete-confirm-modal {
@@ -2370,6 +2664,7 @@ const normasJson = JSON.stringify(normasView);
         grid-template-columns: minmax(0, 1fr);
       }
 
+      .normas-detail-meta-grid,
       .normas-modal-card .form-row-2 {
         grid-template-columns: 1fr !important;
       }
