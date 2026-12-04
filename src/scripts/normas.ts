@@ -1,20 +1,34 @@
 // src/scripts/normas.ts
-// Lógica de cliente para Cuerpos Colegiados en Supabase
+// Lógica de cliente para Cuerpos Colegiados en Supabase (Vista Fichas/Lista, Selección Lote, Edición y Adjuntar PDF)
 
 import { consumeImportFlashToast, initExcelImportModal } from '@scripts/excel-import-modal';
 
 export function initNormas() {
   consumeImportFlashToast('sgd_normas_import_flash');
-  const rows = document.querySelectorAll('.norma-row') as NodeListOf<HTMLElement>;
+
   const orgTabs = document.querySelectorAll('#normas-module-tabs .module-tab-btn');
-  const yearPills = document.querySelectorAll('#normas-year-tabs .normas-year-pill');
+  const yearTabsContainer = document.getElementById('normas-year-tabs');
   const searchInput = document.getElementById('normas-search-input') as HTMLInputElement | null;
   const vigenciaSelect = document.getElementById('normas-filter-vigencia') as HTMLSelectElement | null;
+  const cardsContainer = document.getElementById('normas-cards-container');
+  const cardsGrid = document.getElementById('normas-cards-grid');
   const scrollContainer = document.getElementById('normas-scroll-container');
   const visibleCountEl = document.getElementById('normas-visible-count');
+  const totalCountEl = document.getElementById('normas-total-count');
+  const cardsFilterEmpty = document.getElementById('normas-cards-filter-empty');
   const filterEmptyRow = document.getElementById('normas-filter-empty-row') as HTMLTableRowElement | null;
 
-  // Mapa de registros cargados desde el DOM para edición directa
+  const viewSwitcherBtns = document.querySelectorAll<HTMLButtonElement>('#normas-view-switcher .normas-view-btn');
+  const selectModeBtn = document.getElementById('btn-toggle-select-mode') as HTMLButtonElement | null;
+  const selectionBar = document.getElementById('normas-selection-bar');
+  const selCountEl = document.getElementById('normas-sel-count');
+  const selVisibleTotalEl = document.getElementById('normas-sel-visible-total');
+  const selBtnCountEl = document.getElementById('normas-sel-btn-count');
+  const selectAllVisibleBtn = document.getElementById('btn-select-all-visible');
+  const clearSelectionBtn = document.getElementById('btn-clear-selection');
+  const deleteSelectedBtn = document.getElementById('btn-delete-selected') as HTMLButtonElement | null;
+
+  // Mapa de registros cargados desde el DOM para edición, KPIs y eliminación en vivo
   const normasById = new Map<string, any>();
   try {
     const jsonEl = document.getElementById('normas-data-json');
@@ -30,12 +44,70 @@ export function initNormas() {
 
   let currentOrg = 'all';
   let currentYear = 'all';
+  let currentViewMode: 'fichas' | 'lista' = 'fichas';
+  let selectionModeActive = false;
+  const selectedIds = new Set<string>();
 
-  function triggerCrossfade() {
-    if (!scrollContainer) return;
-    scrollContainer.classList.remove('normas-crossfade-in');
-    void scrollContainer.offsetWidth;
-    scrollContainer.classList.add('normas-crossfade-in');
+  function getCards(): HTMLElement[] {
+    return Array.from(document.querySelectorAll<HTMLElement>('.norma-card'));
+  }
+
+  function getRows(): HTMLElement[] {
+    return Array.from(document.querySelectorAll<HTMLElement>('.norma-row'));
+  }
+
+  function triggerCrossfade(el: HTMLElement | null) {
+    if (!el) return;
+    el.classList.remove('normas-crossfade-in');
+    void el.offsetWidth;
+    el.classList.add('normas-crossfade-in');
+  }
+
+  function getVisibleNormaIds(): string[] {
+    return getCards()
+      .filter((card) => !card.classList.contains('is-hidden-card'))
+      .map((card) => card.getAttribute('data-id') || '')
+      .filter(Boolean);
+  }
+
+  function syncSelectionUI() {
+    const selectedCount = selectedIds.size;
+
+    getCards().forEach((card) => {
+      const id = card.getAttribute('data-id') || '';
+      const checked = selectedIds.has(id);
+      card.classList.toggle('is-selected', checked);
+      const cb = card.querySelector<HTMLInputElement>('.norma-select-cb');
+      if (cb) cb.checked = checked;
+    });
+
+    getRows().forEach((row) => {
+      const id = row.getAttribute('data-id') || '';
+      const checked = selectedIds.has(id);
+      row.classList.toggle('is-selected', checked);
+      const cb = row.querySelector<HTMLInputElement>('.norma-select-cb');
+      if (cb) cb.checked = checked;
+    });
+
+    if (selectModeBtn) {
+      selectModeBtn.classList.toggle('active', selectionModeActive);
+      selectModeBtn.setAttribute('aria-pressed', selectionModeActive ? 'true' : 'false');
+    }
+
+    if (selectionBar) {
+      const showBar = selectionModeActive || selectedCount > 0;
+      selectionBar.style.display = showBar ? 'flex' : 'none';
+    }
+
+    if (selCountEl) {
+      selCountEl.textContent = `${selectedCount} acto${selectedCount === 1 ? '' : 's'} seleccionado${selectedCount === 1 ? '' : 's'}`;
+    }
+    if (selBtnCountEl) {
+      selBtnCountEl.textContent = String(selectedCount);
+    }
+    if (deleteSelectedBtn) {
+      deleteSelectedBtn.disabled = selectedCount === 0;
+    }
   }
 
   function filterNormas(animate = false) {
@@ -44,7 +116,23 @@ export function initNormas() {
 
     let visibleCount = 0;
 
-    rows.forEach((row) => {
+    getCards().forEach((card) => {
+      const org = (card.getAttribute('data-org') || '').toLowerCase().trim();
+      const rowVig = (card.getAttribute('data-vigencia') || '').toLowerCase().trim();
+      const rowYear = (card.getAttribute('data-year') || '').trim();
+      const searchable = (card.getAttribute('data-search') || card.textContent || '').toLowerCase();
+
+      const matchesOrg = currentOrg === 'all' || org === currentOrg;
+      const matchesVig = vig === 'all' || rowVig === vig;
+      const matchesYear = currentYear === 'all' || rowYear === currentYear;
+      const matchesQ = !q || searchable.includes(q);
+      const show = matchesOrg && matchesVig && matchesYear && matchesQ;
+
+      card.classList.toggle('is-hidden-card', !show);
+      if (show) visibleCount += 1;
+    });
+
+    getRows().forEach((row) => {
       const org = (row.getAttribute('data-org') || '').toLowerCase().trim();
       const rowVig = (row.getAttribute('data-vigencia') || '').toLowerCase().trim();
       const rowYear = (row.getAttribute('data-year') || '').trim();
@@ -59,23 +147,51 @@ export function initNormas() {
       row.hidden = !show;
       row.classList.toggle('is-hidden-row', !show);
       row.style.display = show ? '' : 'none';
-      if (show) visibleCount += 1;
     });
 
-    if (visibleCountEl) {
-      visibleCountEl.textContent = String(visibleCount);
+    const totalItems = normasById.size;
+    if (visibleCountEl) visibleCountEl.textContent = String(visibleCount);
+    if (totalCountEl) totalCountEl.textContent = String(totalItems);
+    if (selVisibleTotalEl) selVisibleTotalEl.textContent = String(visibleCount);
+
+    if (cardsFilterEmpty) {
+      cardsFilterEmpty.style.display = visibleCount === 0 && totalItems > 0 ? 'block' : 'none';
+    }
+    if (cardsGrid) {
+      cardsGrid.style.display = visibleCount === 0 && totalItems > 0 ? 'none' : 'grid';
     }
 
-    if (filterEmptyRow && rows.length > 0) {
+    if (filterEmptyRow && totalItems > 0) {
       const showEmpty = visibleCount === 0;
       filterEmptyRow.hidden = !showEmpty;
       filterEmptyRow.classList.toggle('is-hidden-row', !showEmpty);
     }
 
     if (animate) {
-      triggerCrossfade();
+      triggerCrossfade(currentViewMode === 'fichas' ? cardsContainer : scrollContainer);
     }
   }
+
+  function setViewMode(mode: 'fichas' | 'lista') {
+    currentViewMode = mode;
+    viewSwitcherBtns.forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-view') === mode);
+    });
+    if (cardsContainer) {
+      cardsContainer.style.display = mode === 'fichas' ? '' : 'none';
+    }
+    if (scrollContainer) {
+      scrollContainer.style.display = mode === 'lista' ? '' : 'none';
+    }
+    filterNormas(true);
+  }
+
+  viewSwitcherBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.getAttribute('data-view') === 'lista' ? 'lista' : 'fichas';
+      setViewMode(mode);
+    });
+  });
 
   orgTabs.forEach((tab) => {
     tab.addEventListener('click', () => {
@@ -86,18 +202,148 @@ export function initNormas() {
     });
   });
 
-  yearPills.forEach((pill) => {
-    pill.addEventListener('click', () => {
-      yearPills.forEach((p) => p.classList.remove('active'));
-      pill.classList.add('active');
-      currentYear = (pill.getAttribute('data-year') || 'all').toLowerCase().trim();
-      filterNormas(true);
-    });
+  // Delegación en #normas-year-tabs para soportar reconstrucción dinámica tras borrados
+  yearTabsContainer?.addEventListener('click', (e) => {
+    const pill = (e.target as HTMLElement | null)?.closest('.normas-year-pill') as HTMLElement | null;
+    if (!pill) return;
+    yearTabsContainer.querySelectorAll('.normas-year-pill').forEach((p) => p.classList.remove('active'));
+    pill.classList.add('active');
+    currentYear = (pill.getAttribute('data-year') || 'all').toLowerCase().trim();
+    filterNormas(true);
   });
 
   searchInput?.addEventListener('input', () => filterNormas(false));
   vigenciaSelect?.addEventListener('change', () => filterNormas(true));
   vigenciaSelect?.addEventListener('input', () => filterNormas(true));
+
+  // Controles de selección múltiple
+  selectModeBtn?.addEventListener('click', () => {
+    selectionModeActive = !selectionModeActive;
+    syncSelectionUI();
+  });
+
+  document.addEventListener('change', (e) => {
+    const cb = e.target as HTMLInputElement | null;
+    if (!cb || !cb.classList.contains('norma-select-cb')) return;
+    const id = cb.getAttribute('data-id') || '';
+    if (!id) return;
+    if (cb.checked) selectedIds.add(id);
+    else selectedIds.delete(id);
+    syncSelectionUI();
+  });
+
+  document.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement | null;
+    if (target?.classList.contains('norma-select-cb') || target?.closest('.norma-cb-wrap')) {
+      e.stopPropagation();
+    }
+  });
+
+  selectAllVisibleBtn?.addEventListener('click', () => {
+    const visibleIds = getVisibleNormaIds();
+    visibleIds.forEach((id) => selectedIds.add(id));
+    syncSelectionUI();
+  });
+
+  clearSelectionBtn?.addEventListener('click', () => {
+    selectedIds.clear();
+    selectionModeActive = false;
+    syncSelectionUI();
+  });
+
+  function refreshDashboardStatsAndYears() {
+    const allItems = Array.from(normasById.values());
+    const total = allItems.length;
+    const csuCount = allItems.filter((n) => String(n.organo_code || '').toLowerCase() === 'csu').length;
+    const caCount = allItems.filter((n) => String(n.organo_code || '').toLowerCase() === 'ca').length;
+    const recCount = allItems.filter((n) => String(n.organo_code || '').toLowerCase() === 'rectoria').length;
+    const vigentesCount = allItems.filter((n) => String(n?.vigStyle?.key || '').toLowerCase() === 'vigente').length;
+
+    const vigentesPct = total > 0 ? Math.round((vigentesCount / total) * 100) : 0;
+    const csuPct = total > 0 ? Math.round((csuCount / total) * 100) : 0;
+    const caPct = total > 0 ? Math.round((caCount / total) * 100) : 0;
+    const recPct = total > 0 ? Math.round((recCount / total) * 100) : 0;
+
+    const setEl = (id: string, text: string) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    };
+    const setBar = (id: string, pct: number) => {
+      const el = document.getElementById(id) as HTMLElement | null;
+      if (el) el.style.width = `${pct}%`;
+    };
+
+    setEl('normas-kpi-total', String(total));
+    setEl('normas-kpi-vigentes-text', `${vigentesCount} (${vigentesPct}%)`);
+    setBar('normas-kpi-vigentes-bar', vigentesPct);
+
+    setEl('normas-kpi-csu', String(csuCount));
+    setEl('normas-kpi-csu-text', `${csuPct}% del compendio`);
+    setBar('normas-kpi-csu-bar', csuPct);
+
+    setEl('normas-kpi-ca', String(caCount));
+    setEl('normas-kpi-ca-text', `${caPct}% del compendio`);
+    setBar('normas-kpi-ca-bar', caPct);
+
+    setEl('normas-kpi-rec', String(recCount));
+    setEl('normas-kpi-rec-text', `${recPct}% del compendio`);
+    setBar('normas-kpi-rec-bar', recPct);
+
+    setEl('normas-count-all', String(total));
+    setEl('normas-count-csu', String(csuCount));
+    setEl('normas-count-ca', String(caCount));
+    setEl('normas-count-rectoria', String(recCount));
+
+    // Reconstruir píldoras de años preservando baseline 2021..2026 + años activos restantes
+    if (yearTabsContainer) {
+      const yearsSet = new Set<number>([2026, 2025, 2024, 2023, 2022, 2021]);
+      allItems.forEach((n) => {
+        const yNum = parseInt(String(n.year || n.anio || ''), 10);
+        if (Number.isFinite(yNum) && yNum >= 1950 && yNum <= 2150) {
+          yearsSet.add(yNum);
+        }
+      });
+      const sortedYears = Array.from(yearsSet).sort((a, b) => b - a);
+      if (currentYear !== 'all' && !yearsSet.has(Number(currentYear))) {
+        currentYear = 'all';
+      }
+
+      yearTabsContainer.innerHTML = '';
+      const labelSpan = document.createElement('span');
+      labelSpan.style.cssText =
+        'font-size: 0.74rem; font-weight: 700; color: #64748B; text-transform: uppercase; margin-right: 2px;';
+      labelSpan.textContent = 'Año:';
+      yearTabsContainer.appendChild(labelSpan);
+
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = `normas-year-pill ${currentYear === 'all' ? 'active' : ''}`;
+      allBtn.setAttribute('data-year', 'all');
+      allBtn.textContent = 'Todos';
+      yearTabsContainer.appendChild(allBtn);
+
+      sortedYears.forEach((yr) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `normas-year-pill ${currentYear === String(yr) ? 'active' : ''}`;
+        btn.setAttribute('data-year', String(yr));
+        btn.textContent = String(yr);
+        yearTabsContainer.appendChild(btn);
+      });
+    }
+
+    if (total === 0 && cardsContainer) {
+      cardsContainer.innerHTML = `
+        <div class="normas-empty-state" id="normas-global-empty">
+          <div class="normas-empty-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+          </div>
+          <div class="normas-empty-title">No hay actos ni normas sistematizadas actualmente</div>
+          <p class="normas-empty-desc">Utilice el botón superior para radicar el primer acto administrativo oficial.</p>
+        </div>
+      `;
+    }
+  }
 
   // Modal unificado Radicar / Editar Acto
   const modal = document.getElementById('new-norma-modal');
@@ -107,6 +353,7 @@ export function initNormas() {
   const cancelBtn = document.getElementById('btn-cancel-norma');
   const form = document.getElementById('form-new-norma') as HTMLFormElement | null;
   const submitBtn = document.getElementById('btn-submit-norma') as HTMLButtonElement | null;
+  const modalDeleteBtn = document.getElementById('btn-modal-delete-norma') as HTMLButtonElement | null;
 
   const editIdInput = document.getElementById('norma-edit-id') as HTMLInputElement | null;
   const organoSelect = document.getElementById('new-norma-organo') as HTMLSelectElement | null;
@@ -122,6 +369,7 @@ export function initNormas() {
   const fileInput = document.getElementById('new-norma-archivo') as HTMLInputElement | null;
   const browseFileBtn = document.getElementById('btn-browse-norma-archivo');
   const fileLabel = document.getElementById('norma-archivo-label');
+  const currentDocLink = document.getElementById('norma-current-doc-link') as HTMLAnchorElement | null;
   const quickPdfInput = document.getElementById('norma-quick-pdf-input') as HTMLInputElement | null;
 
   function syncSelectUi(sel: HTMLSelectElement | null) {
@@ -189,12 +437,17 @@ export function initNormas() {
     if (editIdInput) editIdInput.value = '';
     if (modalTitle) modalTitle.textContent = 'Radicar Nuevo Acto / Norma';
     if (submitBtn) submitBtn.textContent = 'Guardar Acto';
+    if (modalDeleteBtn) modalDeleteBtn.style.display = 'none';
     if (organoSelect) organoSelect.value = 'csu';
     ensureYearSelectOption('2026');
     setTipoSelectValue('');
     if (vigenciaFormSelect) vigenciaFormSelect.value = 'Vigente';
     if (fechaFinInput) fechaFinInput.value = '';
     if (observacionesInput) observacionesInput.value = '';
+    if (currentDocLink) {
+      currentDocLink.style.display = 'none';
+      currentDocLink.href = '#';
+    }
     if (fileLabel) {
       fileLabel.textContent = 'Ningún documento adjunto (opcional)';
       fileLabel.style.color = '#64748B';
@@ -213,8 +466,9 @@ export function initNormas() {
   function openEditModal(norma: any) {
     form?.reset();
     if (editIdInput) editIdInput.value = String(norma.id || '');
-    if (modalTitle) modalTitle.textContent = `Editar Acto · ${norma.tipo || ''} ${norma.numero || ''}`.trim();
+    if (modalTitle) modalTitle.textContent = `Editar Acto · ${norma.numero || norma.tipo || ''}`.trim();
     if (submitBtn) submitBtn.textContent = 'Guardar Cambios';
+    if (modalDeleteBtn) modalDeleteBtn.style.display = 'inline-flex';
 
     if (organoSelect) organoSelect.value = norma.organo_code || 'csu';
     ensureYearSelectOption(String(norma.year || norma.anio || '2026'));
@@ -230,6 +484,16 @@ export function initNormas() {
         norma.observaciones ||
         (norma.resumen && norma.resumen !== norma.titulo ? norma.resumen : '') ||
         '';
+    }
+
+    if (currentDocLink) {
+      if (norma.archivo_url) {
+        currentDocLink.href = norma.archivo_url;
+        currentDocLink.style.display = 'inline-flex';
+      } else {
+        currentDocLink.style.display = 'none';
+        currentDocLink.href = '#';
+      }
     }
 
     if (fileLabel) {
@@ -254,7 +518,6 @@ export function initNormas() {
     }
   }
 
-  // Autocalcular año al cambiar la fecha de expedición
   fechaInput?.addEventListener('change', () => {
     if (fechaInput.value && yearSelect) {
       const parts = fechaInput.value.split('-');
@@ -304,17 +567,46 @@ export function initNormas() {
 
   openBtn?.addEventListener('click', openCreateModal);
 
-  // Botón Editar por fila
-  document.querySelectorAll('.btn-norma-edit').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const id = btn.getAttribute('data-id') || '';
-      const norma = normasById.get(id);
-      if (!norma) {
-        (window as any).showToast?.('No se encontró la información del acto seleccionado.', 'error');
-        return;
-      }
+  // Abrir modal de edición al hacer clic en cualquier área libre de la ficha o en botón Editar
+  cardsGrid?.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement | null;
+    if (!target) return;
+    if (
+      target.closest(
+        'a, button, input, label, .norma-cb-wrap, .norma-card-doc-slot, .norma-card-quick-actions'
+      )
+    ) {
+      return;
+    }
+    const card = target.closest('.norma-card') as HTMLElement | null;
+    const id = card?.getAttribute('data-id') || '';
+    const norma = id ? normasById.get(id) : null;
+    if (norma) {
       openEditModal(norma);
-    });
+    }
+  });
+
+  cardsGrid?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const target = e.target as HTMLElement | null;
+    if (!target || !target.classList.contains('norma-card')) return;
+    e.preventDefault();
+    const id = target.getAttribute('data-id') || '';
+    const norma = id ? normasById.get(id) : null;
+    if (norma) openEditModal(norma);
+  });
+
+  document.addEventListener('click', (e) => {
+    const editBtn = (e.target as HTMLElement | null)?.closest('.btn-norma-edit') as HTMLElement | null;
+    if (!editBtn) return;
+    e.stopPropagation();
+    const id = editBtn.getAttribute('data-id') || '';
+    const norma = normasById.get(id);
+    if (!norma) {
+      (window as any).showToast?.('No se encontró la información del acto seleccionado.', 'error');
+      return;
+    }
+    openEditModal(norma);
   });
 
   const closeModal = () => {
@@ -330,7 +622,7 @@ export function initNormas() {
     if (e.target === modal) closeModal();
   });
 
-  // Carga rápida posterior de PDF/DOCX sin recrear el acto
+  // Carga rápida posterior de PDF/DOCX sin recrear el acto (sincroniza Ficha + Fila)
   let pendingQuickAttachNormaId: string | null = null;
   let pendingQuickAttachTrigger: HTMLButtonElement | null = null;
 
@@ -364,30 +656,44 @@ export function initNormas() {
         archivo_nombre: data.archivo_nombre,
       });
 
-      const actionsBox = document.querySelector(`.norma-doc-actions[data-norma-actions="${CSS.escape(normaId)}"]`);
-      if (actionsBox) {
-        const editBtn = actionsBox.querySelector('.btn-norma-edit');
-        const safeUrl = String(data.archivo_url || '')
-          .replace(/&/g, '&amp;')
-          .replace(/"/g, '&quot;');
-        const safeName = String(data.archivo_nombre || 'Soporte.pdf')
-          .replace(/&/g, '&amp;')
-          .replace(/"/g, '&quot;');
+      const safeUrl = String(data.archivo_url || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;');
+      const safeName = String(data.archivo_nombre || 'Soporte.pdf')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;');
 
-        actionsBox.innerHTML = `
-          <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn-norma-download" title="Ver documento: ${safeName}" style="text-decoration: none;">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            <span>Ver</span>
-          </a>
-          <a href="${safeUrl}" download="${safeName}" class="btn-norma-download" title="Descargar documento" style="text-decoration: none;">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>Descargar</span>
-          </a>
-        `;
-        if (editBtn) {
-          actionsBox.appendChild(editBtn);
-        }
-      }
+      document
+        .querySelectorAll<HTMLElement>(`[data-norma-actions="${CSS.escape(normaId)}"]`)
+        .forEach((slot) => {
+          const kind = slot.getAttribute('data-actions-kind');
+          if (kind === 'card') {
+            slot.innerHTML = `
+              <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn-norma-download btn-norma-view-pdf" title="Ver documento: ${safeName}">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>Ver PDF</span>
+              </a>
+              <a href="${safeUrl}" download="${safeName}" class="btn-norma-icon-btn" title="Descargar soporte" aria-label="Descargar soporte">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              </a>
+            `;
+          } else {
+            const editBtn = slot.querySelector('.btn-norma-edit');
+            const delBtn = slot.querySelector('.btn-norma-delete');
+            slot.innerHTML = `
+              <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn-norma-download" title="Ver documento: ${safeName}" style="text-decoration: none;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>Ver</span>
+              </a>
+              <a href="${safeUrl}" download="${safeName}" class="btn-norma-download" title="Descargar documento" style="text-decoration: none;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Descargar</span>
+              </a>
+            `;
+            if (editBtn) slot.appendChild(editBtn);
+            if (delBtn) slot.appendChild(delBtn);
+          }
+        });
 
       (window as any).showToast?.(`Soporte "${data.archivo_nombre}" adjuntado exitosamente.`, 'success');
     } catch (err: any) {
@@ -400,30 +706,32 @@ export function initNormas() {
     }
   }
 
-  document.querySelectorAll<HTMLButtonElement>('.btn-norma-attach-pdf').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const id = btn.getAttribute('data-id') || '';
-      const label = btn.getAttribute('data-label') || 'este acto';
-      if (!id) return;
+  document.addEventListener('click', async (e) => {
+    const btn = (e.target as HTMLElement | null)?.closest('.btn-norma-attach-pdf') as HTMLButtonElement | null;
+    if (!btn) return;
+    e.stopPropagation();
 
-      if (typeof (window as any).abrirModalSubida === 'function') {
-        const files = await (window as any).abrirModalSubida({
-          titulo: `Adjuntar Soporte · ${label}`,
-          subtitulo: 'Arrastre el documento oficial (PDF o DOCX) o examine en su equipo',
-          accept: '.pdf,.docx,.doc,.png,.jpg,.jpeg',
-          multiple: false,
-          textoConfirmar: 'Subir y Asociar',
-        });
-        if (files && files[0]) {
-          await uploadQuickPdfForNorma(id, files[0], btn);
-        }
-      } else if (quickPdfInput) {
-        pendingQuickAttachNormaId = id;
-        pendingQuickAttachTrigger = btn;
-        quickPdfInput.value = '';
-        quickPdfInput.click();
+    const id = btn.getAttribute('data-id') || '';
+    const label = btn.getAttribute('data-label') || 'este acto';
+    if (!id) return;
+
+    if (typeof (window as any).abrirModalSubida === 'function') {
+      const files = await (window as any).abrirModalSubida({
+        titulo: `Adjuntar Soporte · ${label}`,
+        subtitulo: 'Arrastre el documento oficial (PDF o DOCX) o examine en su equipo',
+        accept: '.pdf,.docx,.doc,.png,.jpg,.jpeg',
+        multiple: false,
+        textoConfirmar: 'Subir y Asociar',
+      });
+      if (files && files[0]) {
+        await uploadQuickPdfForNorma(id, files[0], btn);
       }
-    });
+    } else if (quickPdfInput) {
+      pendingQuickAttachNormaId = id;
+      pendingQuickAttachTrigger = btn;
+      quickPdfInput.value = '';
+      quickPdfInput.click();
+    }
   });
 
   quickPdfInput?.addEventListener('change', async () => {
@@ -434,6 +742,155 @@ export function initNormas() {
       pendingQuickAttachNormaId = null;
       pendingQuickAttachTrigger = null;
       await uploadQuickPdfForNorma(id, file, btn);
+    }
+  });
+
+  // =========================================================================
+  // MODAL PROPIO DE CONFIRMACIÓN DE ELIMINACIÓN (Individual y en Lote)
+  // =========================================================================
+  const deleteConfirmModal = document.getElementById('norma-delete-confirm-modal');
+  const closeDeleteModalBtn = document.getElementById('btn-close-delete-modal');
+  const cancelDeleteBtn = document.getElementById('btn-cancel-delete-normas');
+  const confirmDeleteBtn = document.getElementById('btn-confirm-delete-normas') as HTMLButtonElement | null;
+  const deleteTitleEl = document.getElementById('norma-delete-confirm-title');
+  const deleteMsgEl = document.getElementById('norma-delete-confirm-message');
+  const deleteSubEl = document.getElementById('norma-delete-confirm-sub');
+
+  let pendingDeleteIds: string[] = [];
+  let isDeletingBatch = false;
+
+  function openDeleteConfirmModal(ids: string[]) {
+    const cleanIds = Array.from(new Set(ids.map((v) => String(v || '').trim()).filter(Boolean)));
+    if (cleanIds.length === 0 || !deleteConfirmModal) return;
+
+    pendingDeleteIds = cleanIds;
+
+    if (cleanIds.length === 1) {
+      const norma = normasById.get(cleanIds[0]!);
+      const consecutivo = norma?.numero || norma?.tipo || cleanIds[0];
+      const rawTitle = String(norma?.titulo || '').trim();
+      const shortTitle = rawTitle.length > 110 ? `${rawTitle.slice(0, 107)}...` : rawTitle;
+
+      if (deleteTitleEl) deleteTitleEl.textContent = 'Eliminar acto administrativo';
+      if (deleteMsgEl) {
+        deleteMsgEl.textContent = shortTitle
+          ? `¿Eliminar permanentemente "${consecutivo}" — "${shortTitle}"?`
+          : `¿Eliminar permanentemente el acto "${consecutivo}"?`;
+      }
+      if (deleteSubEl) {
+        deleteSubEl.textContent = norma?.archivo_url
+          ? 'Se eliminará también su documento soporte adjunto en el almacenamiento institucional.'
+          : 'Esta acción no se puede deshacer y quedará registrada en la bitácora de Auditoría.';
+      }
+    } else {
+      if (deleteTitleEl) deleteTitleEl.textContent = 'Eliminar actos en lote';
+      if (deleteMsgEl) {
+        deleteMsgEl.textContent = `Vas a eliminar ${cleanIds.length} actos administrativos de forma permanente.`;
+      }
+      if (deleteSubEl) {
+        deleteSubEl.textContent =
+          'Se eliminarán también sus archivos adjuntos en almacenamiento si los tuvieran. Esta acción quedará registrada en Auditoría.';
+      }
+    }
+
+    if (confirmDeleteBtn) {
+      confirmDeleteBtn.disabled = false;
+      confirmDeleteBtn.textContent = `Confirmar eliminación (${cleanIds.length})`;
+    }
+
+    deleteConfirmModal.classList.add('open');
+    deleteConfirmModal.style.display = 'flex';
+  }
+
+  function closeDeleteConfirmModal() {
+    if (isDeletingBatch || !deleteConfirmModal) return;
+    deleteConfirmModal.classList.remove('open');
+    deleteConfirmModal.style.display = 'none';
+    pendingDeleteIds = [];
+  }
+
+  closeDeleteModalBtn?.addEventListener('click', closeDeleteConfirmModal);
+  cancelDeleteBtn?.addEventListener('click', closeDeleteConfirmModal);
+  deleteConfirmModal?.addEventListener('click', (e) => {
+    if (e.target === deleteConfirmModal) closeDeleteConfirmModal();
+  });
+
+  // Disparo individual desde botón papelera (Ficha o Lista)
+  document.addEventListener('click', (e) => {
+    const delBtn = (e.target as HTMLElement | null)?.closest('.btn-norma-delete') as HTMLElement | null;
+    if (!delBtn) return;
+    e.stopPropagation();
+    const id = delBtn.getAttribute('data-id') || '';
+    if (id) openDeleteConfirmModal([id]);
+  });
+
+  // Disparo individual desde el pie izquierdo del Modal de Edición
+  modalDeleteBtn?.addEventListener('click', () => {
+    const id = (editIdInput?.value || '').trim();
+    if (id) openDeleteConfirmModal([id]);
+  });
+
+  // Disparo masivo desde barra de selección
+  deleteSelectedBtn?.addEventListener('click', () => {
+    const ids = Array.from(selectedIds);
+    if (ids.length > 0) openDeleteConfirmModal(ids);
+  });
+
+  confirmDeleteBtn?.addEventListener('click', async () => {
+    if (isDeletingBatch || pendingDeleteIds.length === 0) return;
+
+    isDeletingBatch = true;
+    const countTarget = pendingDeleteIds.length;
+    confirmDeleteBtn.disabled = true;
+    confirmDeleteBtn.textContent = 'Eliminando...';
+
+    try {
+      const res = await fetch('/api/cuerpos-colegiados/eliminar-lote', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids: pendingDeleteIds }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.error || 'Error eliminando actos en el servidor.');
+      }
+
+      const deletedIds: string[] = Array.isArray(data.deletedIds) ? data.deletedIds : pendingDeleteIds;
+      const deletedCount = Number(data.deletedCount) || deletedIds.length;
+
+      deletedIds.forEach((delId) => {
+        normasById.delete(delId);
+        selectedIds.delete(delId);
+        document
+          .querySelectorAll<HTMLElement>(`.norma-card[data-id="${CSS.escape(delId)}"], .norma-row[data-id="${CSS.escape(delId)}"]`)
+          .forEach((el) => el.remove());
+      });
+
+      selectionModeActive = false;
+      isDeletingBatch = false;
+      closeDeleteConfirmModal();
+
+      if (editIdInput?.value && deletedIds.includes(editIdInput.value)) {
+        closeModal();
+      }
+
+      refreshDashboardStatsAndYears();
+      syncSelectionUI();
+      filterNormas(false);
+
+      const toastMsg =
+        deletedCount === 1
+          ? `Se eliminó "${data?.sample?.[0] || 'el acto'}" correctamente.`
+          : `Se eliminaron ${deletedCount} actos correctamente.`;
+      (window as any).showToast?.(toastMsg, 'success');
+    } catch (err: any) {
+      console.error('Error eliminando actos:', err);
+      (window as any).showToast?.(err?.message || 'Error al eliminar actos.', 'error');
+      isDeletingBatch = false;
+      confirmDeleteBtn.disabled = false;
+      confirmDeleteBtn.textContent = `Confirmar eliminación (${countTarget})`;
     }
   });
 
@@ -519,5 +976,6 @@ export function initNormas() {
     }
   });
 
+  syncSelectionUI();
   filterNormas(false);
 }

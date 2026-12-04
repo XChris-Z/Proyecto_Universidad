@@ -20,6 +20,10 @@ const canEditNorma = Boolean(
   currentRbac?.authenticated &&
     (currentRbac.isAdmin || tienePermiso(currentRbac, 'cuerpos_colegiados', 'editar'))
 );
+const canDeleteNorma = Boolean(
+  currentRbac?.authenticated &&
+    (currentRbac.isAdmin || tienePermiso(currentRbac, 'cuerpos_colegiados', 'eliminar'))
+);
 const canAttachPdf = canCreateNorma || canEditNorma;
 
 const db = (supabaseAdmin || supabase) as any;
@@ -92,10 +96,10 @@ function getVigenciaStyle(vig: string | null | undefined, fechaFin?: string | nu
     return {
       key: 'derogado',
       label: 'Derogado',
-      bg: '#FFFBEB',
-      text: '#B45309',
-      border: '#FDE68A',
-      dot: '#D97706',
+      bg: '#F1F5F9',
+      text: '#475569',
+      border: '#CBD5E1',
+      dot: '#64748B',
     };
   }
   if (
@@ -248,14 +252,14 @@ const normasJson = JSON.stringify(normasView);
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
           </span>
         </div>
-        <div class="normas-kpi-value">{csuCount}</div>
+        <div class="normas-kpi-value" id="normas-kpi-csu">{csuCount}</div>
         <div class="normas-chart-block">
           <div class="normas-chart-meta">
             <span>Participación CSU</span>
-            <strong style="color: #00594E;">{csuPct}% del compendio</strong>
+            <strong id="normas-kpi-csu-text" style="color: #00594E;">{csuPct}% del compendio</strong>
           </div>
           <div class="normas-chart-track">
-            <div class="normas-chart-fill" style={`width: ${csuPct}%; background: #00594E;`}></div>
+            <div class="normas-chart-fill" id="normas-kpi-csu-bar" style={`width: ${csuPct}%; background: #00594E;`}></div>
           </div>
         </div>
       </article>
@@ -267,14 +271,14 @@ const normasJson = JSON.stringify(normasView);
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
           </span>
         </div>
-        <div class="normas-kpi-value">{caCount}</div>
+        <div class="normas-kpi-value" id="normas-kpi-ca">{caCount}</div>
         <div class="normas-chart-block">
           <div class="normas-chart-meta">
             <span>Participación CA</span>
-            <strong style="color: #786832;">{caPct}% del compendio</strong>
+            <strong id="normas-kpi-ca-text" style="color: #786832;">{caPct}% del compendio</strong>
           </div>
           <div class="normas-chart-track">
-            <div class="normas-chart-fill" style={`width: ${caPct}%; background: #B5A160;`}></div>
+            <div class="normas-chart-fill" id="normas-kpi-ca-bar" style={`width: ${caPct}%; background: #B5A160;`}></div>
           </div>
         </div>
       </article>
@@ -286,14 +290,14 @@ const normasJson = JSON.stringify(normasView);
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
           </span>
         </div>
-        <div class="normas-kpi-value">{recCount}</div>
+        <div class="normas-kpi-value" id="normas-kpi-rec">{recCount}</div>
         <div class="normas-chart-block">
           <div class="normas-chart-meta">
             <span>Actos del Consejo Rectoral</span>
-            <strong style="color: #786832;">{recPct}% del compendio</strong>
+            <strong id="normas-kpi-rec-text" style="color: #786832;">{recPct}% del compendio</strong>
           </div>
           <div class="normas-chart-track">
-            <div class="normas-chart-fill" style={`width: ${recPct}%; background: #B5A160;`}></div>
+            <div class="normas-chart-fill" id="normas-kpi-rec-bar" style={`width: ${recPct}%; background: #B5A160;`}></div>
           </div>
         </div>
       </article>
@@ -349,26 +353,252 @@ const normasJson = JSON.stringify(normasView);
             <option value="derogado">Derogado / Modificado</option>
           </select>
 
+          <!-- Selector compacto Fichas | Lista (Fichas por defecto) -->
+          <div class="normas-view-switcher" id="normas-view-switcher" role="group" aria-label="Modo de visualización">
+            <button type="button" class="normas-view-btn active" data-view="fichas" title="Vista de Fichas">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+              <span>Fichas</span>
+            </button>
+            <button type="button" class="normas-view-btn" data-view="lista" title="Vista de Lista">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              <span>Lista</span>
+            </button>
+          </div>
+
+          {canDeleteNorma && (
+            <button
+              type="button"
+              class="normas-select-mode-btn"
+              id="btn-toggle-select-mode"
+              aria-pressed="false"
+              title="Activar selección múltiple para eliminación en lote"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <span>Seleccionar</span>
+            </button>
+          )}
+
           <div class="normas-visible-badge">
             <span>Mostrando</span>
             <strong id="normas-visible-count">{total}</strong>
-            <span>de {total}</span>
+            <span>de <span id="normas-total-count">{total}</span></span>
           </div>
         </div>
       </div>
 
-      <!-- Contenedor con Scrollbar Propia (.pro-scroll-container) y Cabecera Sticky -->
-      <div class="normas-scroll-box pro-scroll-container" id="normas-scroll-container">
+      {canDeleteNorma && (
+        <div class="normas-selection-bar" id="normas-selection-bar" style="display: none;">
+          <div class="normas-selection-info">
+            <span class="normas-selection-dot"></span>
+            <strong id="normas-sel-count">0 actos seleccionados</strong>
+          </div>
+          <div class="normas-selection-actions">
+            <button type="button" class="normas-sel-btn" id="btn-select-all-visible">
+              Seleccionar todos (<span id="normas-sel-visible-total">{total}</span> visibles)
+            </button>
+            <button type="button" class="normas-sel-btn" id="btn-clear-selection">
+              Limpiar selección
+            </button>
+            <button type="button" class="normas-sel-btn-danger" id="btn-delete-selected" disabled>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              <span>Eliminar seleccionados (<span id="normas-sel-btn-count">0</span>)</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      <!-- Vista por defecto: Cuadrícula responsiva de Fichas -->
+      <div class="normas-cards-container pro-scroll-container" id="normas-cards-container">
+        {normasView.length > 0 ? (
+          <>
+            <div class="normas-cards-grid" id="normas-cards-grid">
+              {normasView.map((norma: any) => {
+                const obsText = norma.observaciones || (norma.resumen && norma.resumen !== norma.titulo ? norma.resumen : '');
+                const searchText = `${norma.numero} ${norma.tipo} ${norma.titulo} ${norma.descriptor || ''} ${obsText} ${norma.organo || ''} ${norma.signatarios || ''} ${norma.year}`.toLowerCase();
+                return (
+                  <article
+                    class="norma-card"
+                    data-id={norma.id}
+                    data-org={norma.organo_code}
+                    data-vigencia={norma.vigStyle.key}
+                    data-year={norma.year}
+                    data-search={searchText}
+                    tabindex="0"
+                    aria-label={`${norma.numero} - ${norma.titulo}`}
+                  >
+                    <!-- Cabecera dividida de la ficha -->
+                    <div class="norma-card-header">
+                      <div class="norma-card-head-left">
+                        {canDeleteNorma && (
+                          <label class="norma-cb-wrap" title="Seleccionar acto">
+                            <input
+                              type="checkbox"
+                              class="norma-select-cb"
+                              data-id={norma.id}
+                              aria-label={`Seleccionar ${norma.numero}`}
+                            />
+                          </label>
+                        )}
+                        <span class="norma-numero-chip">{norma.numero}</span>
+                        <span class="norma-tipo-pill">{norma.tipo}</span>
+                      </div>
+                      <span
+                        class="norma-vigencia-badge"
+                        style={`background: ${norma.vigStyle.bg}; color: ${norma.vigStyle.text}; border: 1px solid ${norma.vigStyle.border};`}
+                      >
+                        <span class="norma-vig-dot" style={`background: ${norma.vigStyle.dot};`}></span>
+                        <span>{norma.vigStyle.label}</span>
+                      </span>
+                    </div>
+
+                    <!-- Cuerpo de la ficha -->
+                    <div class="norma-card-body">
+                      <div class="norma-card-organ-row">
+                        <span
+                          class="norma-organ-pill"
+                          style={`background: ${norma.organStyle.bg}; color: ${norma.organStyle.text}; border: 1px solid ${norma.organStyle.border};`}
+                        >
+                          {norma.organo || norma.organStyle.label}
+                        </span>
+                        {norma.fecha_fin_vigencia && (
+                          <span class="norma-card-vigfin">Hasta {norma.fecha_fin_vigencia}</span>
+                        )}
+                      </div>
+
+                      <h3 class="norma-card-title" title={norma.titulo}>
+                        {norma.titulo}
+                      </h3>
+
+                      <div class="norma-card-meta">
+                        <span class="norma-card-meta-item" title="Fecha de expedición">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                          <span>{norma.fecha || 'Sin fecha'}</span>
+                        </span>
+                        {norma.descriptor && (
+                          <span class="norma-card-meta-item norma-card-desc-chip" title="Descriptor temático">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                            <span>{norma.descriptor}</span>
+                          </span>
+                        )}
+                        <span class="norma-card-meta-item norma-card-signatario">
+                          {norma.signatarios || 'Secretaría General / Rectoría'}
+                        </span>
+                      </div>
+
+                      {obsText && (
+                        <div class="norma-card-obs" title={obsText}>
+                          <strong>Obs:</strong> {obsText}
+                        </div>
+                      )}
+                    </div>
+
+                    <!-- Pie dividido de la ficha -->
+                    <div class="norma-card-footer">
+                      <div class="norma-card-doc-slot" data-norma-actions={norma.id} data-actions-kind="card">
+                        {norma.archivo_url ? (
+                          <>
+                            <a
+                              href={norma.archivo_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              class="btn-norma-download btn-norma-view-pdf"
+                              title={`Ver documento: ${norma.archivo_nombre || 'PDF'}`}
+                            >
+                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                              <span>Ver PDF</span>
+                            </a>
+                            <a
+                              href={norma.archivo_url}
+                              download={norma.archivo_nombre || `${norma.tipo}_${norma.numero}.pdf`}
+                              class="btn-norma-icon-btn"
+                              title="Descargar soporte"
+                              aria-label="Descargar soporte"
+                            >
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            </a>
+                          </>
+                        ) : (
+                          <>
+                            <span class="norma-sin-pdf-badge" title="Pendiente de soporte documental">Sin PDF</span>
+                            {canAttachPdf && (
+                              <button
+                                type="button"
+                                class="btn-norma-download btn-norma-attach-pdf"
+                                data-id={norma.id}
+                                data-label={`${norma.tipo} ${norma.numero}`}
+                                title="Adjuntar documento soporte (PDF / DOCX)"
+                              >
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                <span>Adjuntar PDF</span>
+                              </button>
+                            )}
+                          </>
+                        )}
+                      </div>
+
+                      <div class="norma-card-quick-actions">
+                        {canEditNorma && (
+                          <button
+                            type="button"
+                            class="btn-norma-icon-btn btn-norma-edit"
+                            data-id={norma.id}
+                            title={`Editar acto: ${norma.numero}`}
+                            aria-label={`Editar ${norma.numero}`}
+                          >
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                          </button>
+                        )}
+                        {canDeleteNorma && (
+                          <button
+                            type="button"
+                            class="btn-norma-icon-btn btn-norma-delete"
+                            data-id={norma.id}
+                            data-label={norma.numero}
+                            title={`Eliminar acto: ${norma.numero}`}
+                            aria-label={`Eliminar ${norma.numero}`}
+                          >
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            <div id="normas-cards-filter-empty" class="normas-empty-state" style="display: none; padding: 36px 16px;">
+              <div class="normas-empty-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+              </div>
+              <div class="normas-empty-title">No hay actos que coincidan con los filtros seleccionados</div>
+              <p class="normas-empty-desc">Ajuste el órgano colegiado, año, vigencia o términos de búsqueda.</p>
+            </div>
+          </>
+        ) : (
+          <div class="normas-empty-state" id="normas-global-empty">
+            <div class="normas-empty-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+            </div>
+            <div class="normas-empty-title">No hay actos ni normas sistematizadas actualmente</div>
+            <p class="normas-empty-desc">Utilice el botón superior para radicar el primer acto administrativo oficial.</p>
+          </div>
+        )}
+      </div>
+
+      <!-- Vista secundaria opcional: Lista Tabular -->
+      <div class="normas-scroll-box pro-scroll-container" id="normas-scroll-container" style="display: none;">
         {normasView.length > 0 ? (
           <table class="normas-pro-table">
             <thead>
               <tr>
-                <th style="width: 17%;">Órgano Colegiado</th>
+                {canDeleteNorma && <th style="width: 42px; text-align: center;"></th>}
+                <th style="width: 16%;">Órgano Colegiado</th>
                 <th style="width: 12%;">Acto / Consecutivo</th>
                 <th style="width: 24%;">Título Oficial y Descriptor Temático</th>
-                <th style="width: 16%;">Expedición y Signatarios</th>
-                <th style="width: 12%;">Vigencia</th>
-                <th style="width: 19%; text-align: right;">Documento</th>
+                <th style="width: 15%;">Expedición y Signatarios</th>
+                <th style="width: 11%;">Vigencia</th>
+                <th style="width: 22%; text-align: right;">Documento y Acciones</th>
               </tr>
             </thead>
             <tbody id="normas-table-body">
@@ -381,6 +611,16 @@ const normasJson = JSON.stringify(normasView);
                   data-year={norma.year}
                   data-search={`${norma.numero} ${norma.tipo} ${norma.titulo} ${norma.descriptor || ''} ${norma.observaciones || ''} ${norma.resumen || ''} ${norma.organo || ''} ${norma.signatarios || ''} ${norma.year}`.toLowerCase()}
                 >
+                  {canDeleteNorma && (
+                    <td style="text-align: center;">
+                      <input
+                        type="checkbox"
+                        class="norma-select-cb"
+                        data-id={norma.id}
+                        aria-label={`Seleccionar ${norma.numero}`}
+                      />
+                    </td>
+                  )}
                   <td>
                     <span
                       class="norma-organ-pill"
@@ -433,7 +673,7 @@ const normasJson = JSON.stringify(normasView);
                     </div>
                   </td>
                   <td style="text-align: right;">
-                    <div class="norma-doc-actions" data-norma-actions={norma.id}>
+                    <div class="norma-doc-actions" data-norma-actions={norma.id} data-actions-kind="table">
                       {norma.archivo_url ? (
                         <>
                           <a
@@ -486,12 +726,24 @@ const normasJson = JSON.stringify(normasView);
                           <span>Editar</span>
                         </button>
                       )}
+                      {canDeleteNorma && (
+                        <button
+                          type="button"
+                          class="btn-norma-icon-btn btn-norma-delete"
+                          data-id={norma.id}
+                          data-label={norma.numero}
+                          title={`Eliminar acto: ${norma.numero}`}
+                          aria-label={`Eliminar ${norma.numero}`}
+                        >
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
               ))}
               <tr id="normas-filter-empty-row" class="normas-filter-empty-row is-hidden-row">
-                <td colspan="6">
+                <td colspan={canDeleteNorma ? 7 : 6}>
                   <div class="normas-empty-state" style="padding: 36px 16px;">
                     <div class="normas-empty-icon">
                       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
@@ -518,13 +770,13 @@ const normasJson = JSON.stringify(normasView);
 
   <!-- Modal Unificado: Radicar Nuevo Acto / Editar Acto y Vigencia -->
   <div class="modal-backdrop" id="new-norma-modal" style="display: none;">
-    <div class="modal-card normas-modal-card" style="max-width: 620px;">
-      <div class="modal-header" style="border-bottom: 1px solid #DCE4E3; background: #F2F7F6;">
+    <div class="modal-card normas-modal-card" style="max-width: 640px;">
+      <div class="modal-header" style="border-bottom: 1px solid #E2E8F0; background: #FFFFFF;">
         <div style="display: flex; align-items: center; gap: 10px;">
-          <div style="width: 34px; height: 34px; border-radius: 9px; background: #00594E; color: #FFFFFF; display: flex; align-items: center; justify-content: center;">
+          <div style="width: 34px; height: 34px; border-radius: 9px; background: #ECFDF5; border: 1px solid #A7F3D0; color: #00594E; display: flex; align-items: center; justify-content: center;">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
           </div>
-          <h3 id="norma-modal-title" style="margin: 0; font-size: 1.02rem; font-weight: 800; color: #111827;">Radicar Nuevo Acto / Norma</h3>
+          <h3 id="norma-modal-title" style="margin: 0; font-size: 1.02rem; font-weight: 800; color: #0F172A;">Radicar Nuevo Acto / Norma</h3>
         </div>
         <button type="button" class="btn-close-modal" id="btn-close-new-norma-modal" aria-label="Cerrar modal">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -570,7 +822,7 @@ const normasJson = JSON.stringify(normasView);
 
           <div class="form-group">
             <label class="form-label">Título Oficial / Asunto *</label>
-            <textarea class="form-textarea normas-input" id="new-norma-titulo" rows="2" placeholder="Por el cual se adopta..." required></textarea>
+            <textarea class="form-textarea normas-input" id="new-norma-titulo" rows="3" placeholder="Por el cual se adopta..." required></textarea>
           </div>
 
           <div class="form-row-2">
@@ -608,20 +860,70 @@ const normasJson = JSON.stringify(normasView);
             <label class="form-label">Documento Soporte Oficial (PDF o DOCX)</label>
             <div style="border: 1.5px dashed #B2CFCB; border-radius: 10px; padding: 14px; background: #F8FAFB; text-align: center;">
               <input type="file" id="new-norma-archivo" accept=".pdf,.docx" style="display: none;" />
-              <button type="button" id="btn-browse-norma-archivo" class="btn btn-secondary btn-sm" style="background: #FFFFFF; border: 1.5px solid #00594E; color: #00594E; font-weight: 700; padding: 6px 14px; border-radius: 8px; cursor: pointer;">
-                Seleccionar Documento (PDF / DOCX)
-              </button>
+              <div style="display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;">
+                <button type="button" id="btn-browse-norma-archivo" class="btn btn-secondary btn-sm" style="background: #FFFFFF; border: 1.5px solid #00594E; color: #00594E; font-weight: 700; padding: 6px 14px; border-radius: 8px; cursor: pointer;">
+                  Seleccionar Documento (PDF / DOCX)
+                </button>
+                <a
+                  id="norma-current-doc-link"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style="display: none; align-items: center; gap: 5px; background: #ECFDF5; border: 1px solid #A7F3D0; color: #00594E; font-weight: 700; font-size: 0.76rem; padding: 6px 12px; border-radius: 8px; text-decoration: none;"
+                >
+                  Ver documento actual &nearr;
+                </a>
+              </div>
               <div id="norma-archivo-label" style="font-size: 0.74rem; color: #64748B; margin-top: 6px;">
                 Ningún documento adjunto (opcional)
               </div>
             </div>
           </div>
 
-          <div class="modal-footer" style="padding: 14px 0 0 0; border-top: 1px solid #DCE4E3; margin-top: 6px;">
-            <button type="button" class="btn btn-ghost" id="btn-cancel-norma">Cancelar</button>
-            <button type="submit" class="btn-normas-primary" id="btn-submit-norma">Guardar Acto</button>
+          <div class="modal-footer normas-edit-footer">
+            <div class="normas-edit-footer-left">
+              {canDeleteNorma && (
+                <button type="button" class="btn-norma-modal-delete" id="btn-modal-delete-norma" style="display: none;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  <span>Eliminar acto</span>
+                </button>
+              )}
+            </div>
+            <div class="normas-edit-footer-right">
+              <button type="button" class="btn btn-ghost" id="btn-cancel-norma">Cancelar</button>
+              <button type="submit" class="btn-normas-primary" id="btn-submit-norma">Guardar Acto</button>
+            </div>
           </div>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Confirmación Segura de Eliminación (Individual y Lote) -->
+  <div class="modal-backdrop" id="norma-delete-confirm-modal" style="display: none;">
+    <div class="modal-card normas-modal-card normas-delete-card">
+      <div class="modal-header normas-delete-header">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div class="normas-delete-icon-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+          </div>
+          <h3 id="norma-delete-confirm-title" style="margin: 0; font-size: 1rem; font-weight: 800; color: #0F172A;">
+            Confirmar eliminación
+          </h3>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-delete-modal" aria-label="Cerrar modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" style="padding: 18px 22px;">
+        <p id="norma-delete-confirm-message" class="normas-delete-msg"></p>
+        <p id="norma-delete-confirm-sub" class="normas-delete-sub"></p>
+      </div>
+      <div class="modal-footer normas-delete-footer">
+        <button type="button" class="btn btn-ghost" id="btn-cancel-delete-normas">Cancelar</button>
+        <button type="button" class="btn-norma-confirm-danger" id="btn-confirm-delete-normas">
+          Confirmar eliminación (1)
+        </button>
       </div>
     </div>
   </div>
@@ -1190,8 +1492,516 @@ const normasJson = JSON.stringify(normasView);
 
     @media (max-width: 1023px) {
       .normas-pro-table {
-        min-width: 820px;
+        min-width: 960px;
       }
+    }
+
+    /* Selector Fichas | Lista, botón Seleccionar y barra contextual de lote */
+    .normas-view-switcher {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid #E2E8F0;
+      background: #F8FAFC;
+      gap: 2px;
+    }
+
+    .normas-view-btn {
+      all: unset;
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #64748B;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .normas-view-btn:hover {
+      color: #0F172A;
+    }
+
+    .normas-view-btn.active {
+      background: #FFFFFF;
+      color: #00594E;
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    .normas-select-mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1px solid #E2E8F0;
+      background: #FFFFFF;
+      color: #475569;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .normas-select-mode-btn:hover {
+      background: #F8FAFC;
+      border-color: #CBD5E1;
+      color: #0F172A;
+    }
+
+    .normas-select-mode-btn.active {
+      background: #F0FDF9;
+      border-color: #0D7A6B;
+      color: #00594E;
+      font-weight: 700;
+    }
+
+    .normas-selection-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #F0FDF9;
+      border: 1px solid #99F6E4;
+      animation: normasCrossfade 0.18s ease;
+    }
+
+    .normas-selection-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: #00594E;
+    }
+
+    .normas-selection-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #0D7A6B;
+    }
+
+    .normas-selection-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .normas-sel-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #334155;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .normas-sel-btn:hover {
+      background: #F8FAFC;
+      border-color: #94A3B8;
+      color: #0F172A;
+    }
+
+    .normas-sel-btn-danger {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #DC2626;
+      background: #DC2626;
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .normas-sel-btn-danger:hover:not(:disabled) {
+      background: #B91C1C;
+      border-color: #B91C1C;
+    }
+
+    .normas-sel-btn-danger:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Cuadrícula responsiva de Fichas (Vista por defecto estilo Carpetas de Radicados) */
+    .normas-cards-container {
+      max-height: 620px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 2px;
+    }
+
+    .normas-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    :global(.norma-card) {
+      background: #FFFFFF;
+      border-radius: 14px;
+      border: 1px solid #E2E8F0;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      box-sizing: border-box;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+      min-width: 0;
+    }
+
+    :global(.norma-card:hover) {
+      border-color: #0D7A6B;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+      transform: translateY(-1px);
+    }
+
+    :global(.norma-card:focus-visible) {
+      outline: 2px solid #0D7A6B;
+      outline-offset: 2px;
+    }
+
+    :global(.norma-card.is-selected) {
+      border-color: #0D7A6B !important;
+      background: #F0FDF9 !important;
+      box-shadow: 0 0 0 2px rgba(13, 122, 107, 0.15);
+    }
+
+    :global(.norma-card.is-hidden-card) {
+      display: none !important;
+    }
+
+    :global(.norma-card-header) {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    :global(.norma-card-head-left) {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    :global(.norma-cb-wrap) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 2px;
+      margin: -2px 0 -2px -2px;
+    }
+
+    :global(.norma-select-cb) {
+      width: 16px;
+      height: 16px;
+      accent-color: #0D7A6B;
+      cursor: pointer;
+    }
+
+    :global(.norma-tipo-pill) {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #64748B;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    :global(.norma-card-body) {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    :global(.norma-card-organ-row) {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    :global(.norma-card-vigfin) {
+      font-size: 0.69rem;
+      font-weight: 600;
+      color: #64748B;
+      white-space: nowrap;
+    }
+
+    :global(.norma-card-title) {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 700;
+      line-height: 1.4;
+      color: #0F172A;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+
+    :global(.norma-card-meta) {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      font-size: 0.74rem;
+      color: #475569;
+    }
+
+    :global(.norma-card-meta-item) {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    :global(.norma-card-desc-chip) {
+      background: #F7F5EE;
+      border: 1px solid #DBD2B0;
+      color: #786832;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+    }
+
+    :global(.norma-card-signatario) {
+      color: #64748B;
+      font-size: 0.72rem;
+    }
+
+    :global(.norma-card-obs) {
+      margin-top: 2px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: #F8FAFC;
+      border: 1px solid #EEF2F6;
+      font-size: 0.8rem;
+      line-height: 1.35;
+      color: #475569;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+
+    :global(.norma-card-footer) {
+      border-top: 1px solid #F1F5F9;
+      padding-top: 10px;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    :global(.norma-card-doc-slot) {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    :global(.norma-card-quick-actions) {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    :global(.btn-norma-icon-btn) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 8px;
+      border: 1px solid #E2E8F0;
+      background: #FFFFFF;
+      color: #64748B;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.16s ease;
+    }
+
+    :global(.btn-norma-icon-btn:hover) {
+      background: #F8FAFC;
+      border-color: #CBD5E1;
+      color: #0F172A;
+    }
+
+    :global(.btn-norma-icon-btn.btn-norma-edit:hover) {
+      background: #F7F5EE;
+      border-color: #B5A160;
+      color: #786832;
+    }
+
+    :global(.btn-norma-icon-btn.btn-norma-delete:hover) {
+      background: #FEF2F2;
+      border-color: #FECACA;
+      color: #DC2626;
+    }
+
+    :global(.btn-norma-view-pdf) {
+      padding: 5px 10px !important;
+      font-size: 0.74rem !important;
+    }
+
+    /* Pie del modal edición + modal confirmación eliminación */
+    .normas-edit-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 14px 0 0 0;
+      border-top: 1px solid #E2E8F0;
+      margin-top: 6px;
+    }
+
+    .normas-edit-footer-left,
+    .normas-edit-footer-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-norma-modal-delete {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid #E2E8F0;
+      background: transparent;
+      color: #64748B;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn-norma-modal-delete:hover {
+      background: #FEF2F2;
+      border-color: #FECACA;
+      color: #DC2626;
+    }
+
+    #norma-delete-confirm-modal {
+      z-index: 1100;
+    }
+
+    .normas-delete-card {
+      max-width: 460px !important;
+      border-top: 4px solid #DC2626;
+    }
+
+    .normas-delete-header {
+      background: #FFFFFF !important;
+      border-bottom: 1px solid #E2E8F0 !important;
+      padding: 16px 20px !important;
+    }
+
+    .normas-delete-icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: #DC2626;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .normas-delete-msg {
+      margin: 0 0 8px 0;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #0F172A;
+      line-height: 1.45;
+    }
+
+    .normas-delete-sub {
+      margin: 0;
+      font-size: 0.8rem;
+      color: #64748B;
+      line-height: 1.45;
+    }
+
+    .normas-delete-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 13px 20px;
+      border-top: 1px solid #E2E8F0;
+      background: #FFFFFF;
+    }
+
+    .btn-norma-confirm-danger {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid #DC2626;
+      background: #DC2626;
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn-norma-confirm-danger:hover:not(:disabled) {
+      background: #B91C1C;
+      border-color: #B91C1C;
+    }
+
+    .btn-norma-confirm-danger:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .normas-scroll-box :global(.norma-organ-pill) {
@@ -1457,7 +2267,8 @@ const normasJson = JSON.stringify(normasView);
       }
 
       #new-norma-modal,
-      #excel-import-modal {
+      #excel-import-modal,
+      #norma-delete-confirm-modal {
         padding: 10px !important;
       }
 
@@ -1492,6 +2303,26 @@ const normasJson = JSON.stringify(normasView);
       }
 
       .normas-modal-card .modal-footer > button {
+        flex: 1 1 auto;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .normas-cards-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .normas-selection-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .normas-selection-actions {
+        width: 100%;
+      }
+
+      .normas-selection-actions > button {
         flex: 1 1 auto;
         justify-content: center;
       }
