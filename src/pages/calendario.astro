@@ -2406,8 +2406,11 @@ const {
     }
     .view-segmented-control {
       width: 100%;
-      justify-content: space-between;
-      overflow-x: auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: 4px;
+      overflow-x: visible;
       max-width: 100%;
     }
     .gcal-view-btn {
@@ -2415,6 +2418,7 @@ const {
       padding: 6px 8px;
       font-size: 0.75rem;
       white-space: nowrap;
+      word-break: keep-all;
     }
     .btn-promax-secondary,
     .btn-promax-primary {

@@ -756,6 +756,36 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
     }
   }
 
+  @media (max-width: 1024px) {
+    .programas-header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    #programas-module-tabs {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      gap: 8px !important;
+      overflow: visible !important;
+      max-width: 100%;
+    }
+
+    #programas-module-tabs .module-tab-btn {
+      white-space: nowrap !important;
+      word-break: keep-all !important;
+      overflow-wrap: normal !important;
+      flex: 0 0 auto !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+    }
+
+    #programas-module-tabs .tab-count {
+      flex-shrink: 0 !important;
+    }
+  }
+
   @media (max-width: 767px) {
     .module-board-header {
       flex-direction: column;
@@ -770,23 +800,6 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
     #btn-open-programa-modal {
       flex: 1 1 auto;
       justify-content: center;
-    }
-
-    #programas-module-tabs {
-      flex-wrap: nowrap !important;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      max-width: 100%;
-    }
-
-    #programas-module-tabs::-webkit-scrollbar {
-      display: none;
-    }
-
-    #programas-module-tabs .module-tab-btn {
-      flex-shrink: 0;
-      white-space: nowrap;
     }
 
     .search-bar-wrapper {

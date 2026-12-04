@@ -1546,13 +1546,17 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
 
       .view-mode-toggle {
         width: 100%;
-        justify-content: space-between;
-        overflow-x: auto;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 6px;
+        overflow-x: visible;
       }
 
       .mode-btn {
         flex: 1 1 auto;
         justify-content: center;
+        white-space: nowrap;
       }
 
       .juridico-search-input,

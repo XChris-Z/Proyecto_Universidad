@@ -1000,7 +1000,22 @@ body.sidebar-collapsed .hero-banner {
   padding: 8px 14px !important;
   font-weight: 600 !important;
   font-size: 0.84rem !important;
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
   transition: all 0.18s ease !important;
+}
+
+.tab-btn .tab-count,
+.module-tab-btn .tab-count,
+.module-tab-button .tab-count,
+.filter-tab .filter-count,
+.filter-tab .dist-dot {
+  flex-shrink: 0 !important;
 }
 
 .tab-btn:hover,
@@ -3861,11 +3876,45 @@ p, h1, h2, h3, h4, h5, h6, span, label, td, th {
   }
 
   .filter-tabs,
-  .module-tabs {
-    overflow-x: auto !important;
-    flex-wrap: nowrap !important;
-    padding-bottom: 6px !important;
-    -webkit-overflow-scrolling: touch !important;
+  .module-tabs,
+  .module-tabs-container,
+  .normas-tabs-bar,
+  .archivos-filter-toolbar,
+  [role="tablist"] {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+    overflow-x: visible !important;
+    max-width: 100% !important;
+    width: 100%;
+    box-sizing: border-box !important;
+  }
+
+  .filter-tab,
+  .module-tab-btn,
+  .module-tab-button,
+  .tab-btn,
+  .btn-sub-filter-tab,
+  .user-filter-btn {
+    white-space: nowrap !important;
+    word-break: keep-all !important;
+    overflow-wrap: normal !important;
+    flex: 0 0 auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 8px 12px !important;
+  }
+
+  .filter-tab .dist-dot,
+  .filter-tab .filter-count,
+  .module-tab-btn .tab-count,
+  .tab-btn .tab-count,
+  .dist-dot,
+  .filter-count,
+  .tab-count {
+    flex-shrink: 0 !important;
   }
 
   .audit-toolbar {

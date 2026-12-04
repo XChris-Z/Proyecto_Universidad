@@ -818,9 +818,12 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
     }
   }
 
-  @media (max-width: 1023px) {
+  @media (max-width: 1024px) {
     .auditoria-table-wrapper {
       border-radius: 14px !important;
+      width: 100%;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
     }
 
     .auditoria-table-card .audit-table,

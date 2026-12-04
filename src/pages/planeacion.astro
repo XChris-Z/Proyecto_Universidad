@@ -650,9 +650,37 @@ const countRec = informesList.filter((i: any) => i.tipo === 'rectoral').length;
     }
   }
 
-  @media (max-width: 1023px) {
+  @media (max-width: 1024px) {
+    :global(#planeacion-tab-content) {
+      width: 100%;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+    }
+
     :global(#planeacion-tab-content .doc-table) {
       min-width: 820px;
+    }
+
+    #planeacion-module-tabs {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      gap: 8px !important;
+      overflow: visible !important;
+      max-width: 100%;
+    }
+
+    #planeacion-module-tabs .module-tab-btn {
+      white-space: nowrap !important;
+      word-break: keep-all !important;
+      overflow-wrap: normal !important;
+      flex: 0 0 auto !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+    }
+
+    #planeacion-module-tabs .tab-count {
+      flex-shrink: 0 !important;
     }
   }
 
@@ -666,23 +694,6 @@ const countRec = informesList.filter((i: any) => i.tipo === 'rectoral').length;
     #btn-open-planeacion-modal {
       width: 100%;
       justify-content: center;
-    }
-
-    #planeacion-module-tabs {
-      flex-wrap: nowrap !important;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      max-width: 100%;
-    }
-
-    #planeacion-module-tabs::-webkit-scrollbar {
-      display: none;
-    }
-
-    #planeacion-module-tabs .module-tab-btn {
-      flex-shrink: 0;
-      white-space: nowrap;
     }
 
     .search-bar-wrapper {

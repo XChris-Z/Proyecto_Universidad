@@ -198,7 +198,7 @@ const normasJson = JSON.stringify(normasView);
         </p>
       </div>
 
-      <div class="normas-hero-actions" style="display: flex; align-items: center; gap: 10px;">
+      <div class="normas-hero-actions" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
         {canCreateNorma && (
           <button
             class="btn-excel-import-subtle"
@@ -1017,6 +1017,10 @@ const normasJson = JSON.stringify(normasView);
       border: 1px solid #DCE4E3;
       border-radius: 999px;
       cursor: pointer;
+      white-space: nowrap;
+      word-break: keep-all;
+      overflow-wrap: normal;
+      flex: 0 0 auto;
       transition: all 0.16s ease;
       user-select: none;
     }
@@ -1244,6 +1248,12 @@ const normasJson = JSON.stringify(normasView);
       font-size: 0.8rem;
       font-weight: 700;
       gap: 7px;
+      white-space: nowrap;
+      word-break: keep-all;
+      overflow-wrap: normal;
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
       transition: all 0.18s ease;
     }
 
@@ -1654,7 +1664,7 @@ const normasJson = JSON.stringify(normasView);
 
     .normas-cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
       gap: 16px;
       align-items: stretch;
     }
@@ -2187,6 +2197,77 @@ const normasJson = JSON.stringify(normasView);
       .normas-kpi-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
+
+      .normas-cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .normas-hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .normas-tabs-bar,
+      .normas-year-pills {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        overflow-x: visible !important;
+        max-width: 100%;
+      }
+
+      .normas-tabs-bar .module-tab-btn,
+      .normas-year-pill {
+        white-space: nowrap !important;
+        word-break: keep-all !important;
+        overflow-wrap: normal !important;
+        flex: 0 0 auto !important;
+      }
+
+      .normas-toolbar {
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .normas-search-wrap {
+        min-width: 220px;
+      }
+
+      .normas-toolbar-right {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        max-width: 100%;
+      }
+
+      .normas-selection-bar {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      #new-norma-modal .normas-modal-card,
+      #excel-import-modal .normas-modal-card,
+      #norma-delete-confirm-modal .normas-modal-card {
+        width: min(94vw, 680px) !important;
+        max-width: min(94vw, 680px) !important;
+        max-height: 90dvh !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+      }
+
+      #new-norma-modal .modal-body,
+      #excel-import-modal .modal-body,
+      #norma-delete-confirm-modal .modal-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+      }
     }
 
     @media (max-width: 767px) {
@@ -2205,26 +2286,6 @@ const normasJson = JSON.stringify(normasView);
       .normas-hero-actions > button:not(.btn-excel-import-subtle) {
         flex: 1 1 auto;
         justify-content: center;
-      }
-
-      .normas-tabs-bar,
-      .normas-year-pills {
-        flex-wrap: nowrap !important;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-        max-width: 100%;
-      }
-
-      .normas-tabs-bar::-webkit-scrollbar,
-      .normas-year-pills::-webkit-scrollbar {
-        display: none;
-      }
-
-      .normas-tabs-bar .module-tab-btn,
-      .normas-year-pill {
-        flex-shrink: 0;
-        white-space: nowrap;
       }
 
       .normas-toolbar {
@@ -2293,10 +2354,6 @@ const normasJson = JSON.stringify(normasView);
         padding: 16px !important;
       }
 
-      .normas-modal-card .form-row-2 {
-        grid-template-columns: 1fr !important;
-      }
-
       .normas-modal-card .modal-footer {
         flex-wrap: wrap;
         gap: 8px;
@@ -2310,7 +2367,11 @@ const normasJson = JSON.stringify(normasView);
 
     @media (max-width: 640px) {
       .normas-cards-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .normas-modal-card .form-row-2 {
+        grid-template-columns: 1fr !important;
       }
 
       .normas-selection-bar {
@@ -2648,7 +2709,10 @@ const normasJson = JSON.stringify(normasView);
 
     :global(.excel-preview-scroll) {
       max-height: 220px;
+      width: 100%;
+      max-width: 100%;
       overflow: auto;
+      -webkit-overflow-scrolling: touch;
       border: 1px solid #E2E8F0;
       border-radius: 10px;
       background: #FFFFFF;

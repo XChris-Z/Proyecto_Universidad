@@ -580,6 +580,48 @@ function formatConvenioCode(numero?: string | null): string {
     }
   }
 
+  @media (max-width: 1024px) {
+    .relacionamiento-header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    #convenios-module-tabs {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      gap: 8px !important;
+      overflow: visible !important;
+      max-width: 100%;
+    }
+
+    #convenios-module-tabs .module-tab-btn {
+      white-space: nowrap !important;
+      word-break: keep-all !important;
+      overflow-wrap: normal !important;
+      flex: 0 0 auto !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+    }
+
+    #convenios-module-tabs .tab-count {
+      flex-shrink: 0 !important;
+    }
+
+    .relacionamiento-scroll {
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .relacionamiento-container :global(.convenios-grid),
+    .relacionamiento-container :global(#convenios-cards-grid) {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+  }
+
   @media (max-width: 767px) {
     .relacionamiento-container .module-board-header {
       flex-direction: column;
@@ -594,23 +636,6 @@ function formatConvenioCode(numero?: string | null): string {
     #btn-open-convenio-modal {
       flex: 1 1 auto;
       justify-content: center;
-    }
-
-    #convenios-module-tabs {
-      flex-wrap: nowrap !important;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      max-width: 100%;
-    }
-
-    #convenios-module-tabs::-webkit-scrollbar {
-      display: none;
-    }
-
-    #convenios-module-tabs .module-tab-btn {
-      flex-shrink: 0;
-      white-space: nowrap;
     }
 
     .relacionamiento-container .search-bar-wrapper {

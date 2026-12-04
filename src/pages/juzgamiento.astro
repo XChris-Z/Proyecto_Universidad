@@ -949,7 +949,7 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
     background: #F1F5F9;
   }
 
-  @media (max-width: 1023px) {
+  @media (max-width: 1024px) {
     .juzgamiento-board .juzg-table-scroll {
       width: 100%;
       overflow-x: auto;
@@ -959,6 +959,28 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
 
     .juzgamiento-board .juzg-table {
       min-width: 880px !important;
+    }
+
+    #juzgamiento-module-tabs {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      gap: 8px !important;
+      overflow: visible !important;
+      max-width: 100%;
+    }
+
+    #juzgamiento-module-tabs .module-tab-btn {
+      white-space: nowrap !important;
+      word-break: keep-all !important;
+      overflow-wrap: normal !important;
+      flex: 0 0 auto !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+    }
+
+    #juzgamiento-module-tabs .tab-count {
+      flex-shrink: 0 !important;
     }
   }
 
@@ -972,23 +994,6 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
     #btn-open-juzgamiento-modal {
       width: 100%;
       justify-content: center;
-    }
-
-    #juzgamiento-module-tabs {
-      flex-wrap: nowrap !important;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      max-width: 100%;
-    }
-
-    #juzgamiento-module-tabs::-webkit-scrollbar {
-      display: none;
-    }
-
-    #juzgamiento-module-tabs .module-tab-btn {
-      flex-shrink: 0;
-      white-space: nowrap;
     }
 
     .juzgamiento-board .search-bar-wrapper {

@@ -239,13 +239,13 @@ function getPetSlaTone(bucket: string, responded: boolean) {
       </div>
     </div>
 
-    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-      <div style="background: #F2F7F6; border: 1px solid #B2CFCB; border-radius: 12px; padding: 9px 14px; display: flex; flex-direction: column; align-items: flex-end; min-width: 152px;">
+    <div class="peticiones-header-actions" style="display: flex; align-items: stretch; gap: 12px; flex-wrap: wrap;">
+      <div class="peticiones-kpi-eficacia" style="background: #F2F7F6; border: 1px solid #B2CFCB; border-radius: 12px; padding: 9px 14px; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; min-width: 152px;">
         <span style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #00594E;">Tasa de Atención / Eficacia</span>
         <strong id="bento-eficacia-pct" style="font-size: 1.2rem; font-weight: 800; color: #00594E; line-height: 1.15;">{eficaciaPct}%</strong>
         <span id="bento-eficacia-sub" style="font-size: 0.69rem; color: #475569; font-weight: 600;">{respondidasCount} de {totalCount} despachadas</span>
       </div>
-      <a href="/peticiones/subir" class="btn-bento-cta" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px; background: #00594E; border: 1px solid #00594E; color: #FFFFFF; font-weight: 700; font-size: 0.82rem; padding: 10px 16px; border-radius: 10px; box-shadow: 0 4px 12px -2px rgba(0, 89, 78, 0.25); transition: all 0.18s ease; white-space: nowrap;">
+      <a href="/peticiones/subir" class="btn-bento-cta" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #00594E; border: 1px solid #00594E; color: #FFFFFF; font-weight: 700; font-size: 0.82rem; padding: 10px 16px; border-radius: 10px; box-shadow: 0 4px 12px -2px rgba(0, 89, 78, 0.25); transition: all 0.18s ease; white-space: nowrap;">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
         <span>Subir Petición</span>
       </a>
@@ -253,7 +253,7 @@ function getPetSlaTone(bucket: string, responded: boolean) {
   </header>
 
   <div class="section-toolbar peticiones-toolbar-bento" style="margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; width: 100%;">
+    <div class="peticiones-toolbar-inner" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; width: 100%;">
       <div class="filter-tabs" id="peticiones-filter-tabs">
         <button class="filter-tab active" data-pfilter="all">
           <span>Todas</span>
@@ -282,7 +282,7 @@ function getPetSlaTone(bucket: string, responded: boolean) {
       </div>
 
       <!-- Buscador en tiempo real de Peticiones -->
-      <div style="position: relative; min-width: 295px; flex: 1; max-width: 380px;">
+      <div class="peticiones-search-wrap" style="position: relative; min-width: 295px; flex: 1; max-width: 380px;">
         <input type="text" id="peticiones-search-input" placeholder="Buscar radicado, solicitante, asunto..." class="form-input" style="padding-left: 34px; height: 38px; font-size: 0.82rem; width: 100%;" />
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position: absolute; left: 11px; top: 12px; color: var(--text-muted);"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       </div>
@@ -1450,6 +1450,90 @@ function getPetSlaTone(bucket: string, responded: boolean) {
       background: #DC2626 !important;
       border-color: #DC2626 !important;
       color: #FFFFFF !important;
+    }
+
+    #peticiones-filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+    }
+
+    #peticiones-filter-tabs .filter-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      white-space: nowrap;
+      word-break: keep-all;
+      overflow-wrap: normal;
+      flex: 0 0 auto;
+    }
+
+    #peticiones-filter-tabs .dist-dot,
+    #peticiones-filter-tabs .filter-count {
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 1024px) {
+      .peticiones-header-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: stretch;
+        gap: 12px;
+      }
+
+      .peticiones-toolbar-inner {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+      }
+
+      #peticiones-filter-tabs {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow-x: visible !important;
+      }
+
+      .peticiones-search-wrap {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        flex: 1 1 100% !important;
+      }
+
+      .table-scroll-wrapper {
+        width: 100%;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      #tabla-peticiones {
+        min-width: 780px !important;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .peticiones-header-actions {
+        width: 100%;
+      }
+
+      .peticiones-kpi-eficacia {
+        flex: 1 1 180px;
+        align-items: flex-start !important;
+      }
+
+      .peticiones-header-actions .btn-bento-cta {
+        flex: 1 1 150px;
+      }
+
+      #peticiones-search-input {
+        font-size: 16px !important;
+      }
     }
   </style>
 </AppLayout>
