@@ -5,6 +5,17 @@ import { logSystemActivity } from '@lib/audit';
 import { resolveSessionActor } from '@lib/request-actor';
 import { requireApiPermission } from '@lib/rbac-server';
 
+const ALLOWED_PARTICIPACION = ['Permanente', 'Principal', 'Suplente'] as const;
+
+function normalizeCalidadParticipacion(raw: unknown): 'Permanente' | 'Principal' | 'Suplente' | null {
+  if (raw === undefined || raw === null || String(raw).trim() === '') return 'Principal';
+  const clean = String(raw).trim().toLowerCase();
+  if (clean === 'permanente') return 'Permanente';
+  if (clean === 'principal') return 'Principal';
+  if (clean === 'suplente') return 'Suplente';
+  return null;
+}
+
 export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
   try {
     const body = await request.json();
@@ -20,6 +31,7 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
       cuerpo_colegiado,
       nombre_completo,
       cargo_calidad,
+      calidad_participacion,
       correo,
       fecha_inicio,
       fecha_fin,
@@ -46,6 +58,16 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
       });
     }
 
+    const normalizedParticipacion = normalizeCalidadParticipacion(calidad_participacion);
+    if (!normalizedParticipacion) {
+      return new Response(
+        JSON.stringify({
+          error: 'Calidad de participación inválida. Debe ser Permanente, Principal o Suplente.',
+        }),
+        { status: 400, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
     const db = (supabaseAdmin || supabase) as any;
     const nowIso = new Date().toISOString();
 
@@ -59,6 +81,7 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
       cuerpo_colegiado: cuerpo_colegiado.trim(),
       nombre_completo: nombre_completo.trim(),
       cargo_calidad: cargo_calidad.trim(),
+      calidad_participacion: normalizedParticipacion,
       correo: correo ? correo.trim() : null,
       fecha_inicio,
       fecha_fin,
@@ -116,7 +139,7 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
       actionType,
       entity: 'Cuerpos Colegiados',
       entityId: resultData?.id || id || 'miembro',
-      details: `${actionType === 'GESTION' ? 'Se registró' : 'Se actualizó'} el miembro: ${payload.nombre_completo} (${payload.cuerpo_colegiado} - ${payload.cargo_calidad}). Periodo: ${payload.fecha_inicio} a ${payload.fecha_fin}. Estado: ${payload.estado}.`,
+      details: `${actionType === 'GESTION' ? 'Se registró' : 'Se actualizó'} el miembro: ${payload.nombre_completo} (${payload.cuerpo_colegiado} - ${payload.cargo_calidad} [${payload.calidad_participacion}]). Periodo: ${payload.fecha_inicio} a ${payload.fecha_fin}. Estado: ${payload.estado}.`,
       severity: 'INFO',
       request,
       clientAddress,
@@ -134,3 +157,5 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
     });
   }
 };
+
+export const PATCH: APIRoute = POST;

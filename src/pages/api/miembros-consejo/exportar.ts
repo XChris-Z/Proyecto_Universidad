@@ -64,6 +64,7 @@ interface MiembroExportRow {
   cuerpo: string;
   nombre: string;
   cargo: string;
+  calidadParticipacion: string;
   correo: string;
   fechaInicio: string;
   fechaFin: string;
@@ -71,6 +72,13 @@ interface MiembroExportRow {
   isActivo: boolean;
   estadoLabel: string;
   motivo: string;
+}
+
+function normalizeParticipacionExport(raw?: string | null): string {
+  const clean = String(raw || '').trim().toLowerCase();
+  if (clean === 'permanente') return 'Permanente';
+  if (clean === 'suplente') return 'Suplente';
+  return 'Principal';
 }
 
 export const GET: APIRoute = async ({ cookies }) => {
@@ -147,6 +155,7 @@ export const GET: APIRoute = async ({ cookies }) => {
         cuerpo: String(m?.cuerpo_colegiado || 'Sin Cuerpo Asignado').trim(),
         nombre: String(m?.nombre_completo || 'Sin nombre').trim(),
         cargo: String(m?.cargo_calidad || 'Representante').trim(),
+        calidadParticipacion: normalizeParticipacionExport(m?.calidad_participacion),
         correo: String(m?.correo || 'No registrado').trim(),
         fechaInicio,
         fechaFin: fechaFin || 'No definida',
@@ -174,12 +183,14 @@ export const GET: APIRoute = async ({ cookies }) => {
         { value: '', style: 1 },
         { value: '', style: 1 },
         { value: '', style: 1 },
+        { value: '', style: 1 },
         { value: `Corte: ${generatedAt}`, style: 1 },
       ],
       [
         { value: 'Cuerpo Colegiado', style: 2 },
         { value: 'Nombre Completo', style: 2 },
         { value: 'Cargo / Calidad de Representación', style: 2 },
+        { value: 'Calidad de Participación', style: 2 },
         { value: 'Correo Institucional', style: 2 },
         { value: 'Fecha Inicio', style: 2 },
         { value: 'Fecha Fin / Caducidad', style: 2 },
@@ -198,6 +209,7 @@ export const GET: APIRoute = async ({ cookies }) => {
         { value: '--', style: 5 },
         { value: '--', style: 5 },
         { value: '--', style: 5 },
+        { value: '--', style: 5 },
       ]);
     } else {
       allSorted.forEach((r, idx) => {
@@ -206,6 +218,7 @@ export const GET: APIRoute = async ({ cookies }) => {
           { value: r.cuerpo, style: st },
           { value: r.nombre, style: st },
           { value: r.cargo, style: st },
+          { value: r.calidadParticipacion, style: st },
           { value: r.correo, style: st },
           { value: r.fechaInicio, style: st },
           { value: r.fechaFin, style: st },
@@ -217,7 +230,7 @@ export const GET: APIRoute = async ({ cookies }) => {
 
     const sheet1: XlsxSheetSpec = {
       name: 'Miembros por Cuerpo',
-      colWidths: computeColWidths(sheet1Rows, [28, 28, 30, 30, 14, 20, 24, 34]),
+      colWidths: computeColWidths(sheet1Rows, [28, 28, 30, 24, 30, 14, 20, 24, 34]),
       rows: sheet1Rows,
     };
 
@@ -242,12 +255,14 @@ export const GET: APIRoute = async ({ cookies }) => {
         { value: '', style: 1 },
         { value: '', style: 1 },
         { value: '', style: 1 },
+        { value: '', style: 1 },
         { value: `Corte: ${generatedAt}`, style: 1 },
       ],
       [
         { value: 'Cuerpo Colegiado', style: 2 },
         { value: 'Nombre Completo', style: 2 },
         { value: 'Cargo / Calidad de Representación', style: 2 },
+        { value: 'Calidad de Participación', style: 2 },
         { value: 'Correo Institucional', style: 2 },
         { value: 'Fecha Inicio', style: 2 },
         { value: 'Fecha Fin / Caducidad', style: 2 },
@@ -266,6 +281,7 @@ export const GET: APIRoute = async ({ cookies }) => {
         { value: '--', style: 5 },
         { value: '--', style: 5 },
         { value: '--', style: 5 },
+        { value: '--', style: 5 },
       ]);
     } else {
       activosSorted.forEach((r, idx) => {
@@ -274,6 +290,7 @@ export const GET: APIRoute = async ({ cookies }) => {
           { value: r.cuerpo, style: st },
           { value: r.nombre, style: st },
           { value: r.cargo, style: st },
+          { value: r.calidadParticipacion, style: st },
           { value: r.correo, style: st },
           { value: r.fechaInicio, style: st },
           { value: r.fechaFin, style: st },
@@ -285,7 +302,7 @@ export const GET: APIRoute = async ({ cookies }) => {
 
     const sheet2: XlsxSheetSpec = {
       name: 'Activos',
-      colWidths: computeColWidths(sheet2Rows, [28, 28, 30, 30, 14, 20, 16, 24]),
+      colWidths: computeColWidths(sheet2Rows, [28, 28, 30, 24, 30, 14, 20, 16, 24]),
       rows: sheet2Rows,
     };
 
@@ -310,12 +327,14 @@ export const GET: APIRoute = async ({ cookies }) => {
         { value: '', style: 1 },
         { value: '', style: 1 },
         { value: '', style: 1 },
+        { value: '', style: 1 },
         { value: `Corte: ${generatedAt}`, style: 1 },
       ],
       [
         { value: 'Cuerpo Colegiado', style: 2 },
         { value: 'Nombre Completo', style: 2 },
         { value: 'Cargo / Calidad de Representación', style: 2 },
+        { value: 'Calidad de Participación', style: 2 },
         { value: 'Correo Institucional', style: 2 },
         { value: 'Fecha Inicio', style: 2 },
         { value: 'Fecha Fin / Caducidad', style: 2 },
@@ -334,6 +353,7 @@ export const GET: APIRoute = async ({ cookies }) => {
         { value: '--', style: 5 },
         { value: '--', style: 5 },
         { value: '--', style: 5 },
+        { value: '--', style: 5 },
       ]);
     } else {
       archivoSorted.forEach((r, idx) => {
@@ -342,6 +362,7 @@ export const GET: APIRoute = async ({ cookies }) => {
           { value: r.cuerpo, style: st },
           { value: r.nombre, style: st },
           { value: r.cargo, style: st },
+          { value: r.calidadParticipacion, style: st },
           { value: r.correo, style: st },
           { value: r.fechaInicio, style: st },
           { value: r.fechaFin, style: st },
@@ -353,7 +374,7 @@ export const GET: APIRoute = async ({ cookies }) => {
 
     const sheet3: XlsxSheetSpec = {
       name: 'Inactivos y Archivo',
-      colWidths: computeColWidths(sheet3Rows, [28, 28, 30, 30, 14, 20, 24, 36]),
+      colWidths: computeColWidths(sheet3Rows, [28, 28, 30, 24, 30, 14, 20, 24, 36]),
       rows: sheet3Rows,
     };
 

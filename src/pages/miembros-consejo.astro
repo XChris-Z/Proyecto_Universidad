@@ -109,12 +109,24 @@ function getColegiadoCode(nombre: string) {
   return 'otro';
 }
 
+function getParticipacionInfo(raw?: string | null) {
+  const clean = String(raw || '').trim().toLowerCase();
+  if (clean === 'permanente') {
+    return { label: 'Permanente', badgeClass: 'participacion-permanente' };
+  }
+  if (clean === 'suplente') {
+    return { label: 'Suplente', badgeClass: 'participacion-suplente' };
+  }
+  return { label: 'Principal', badgeClass: 'participacion-principal' };
+}
+
 const miembrosView = rawMiembros.map((m: any) => {
   const statusInfo = calculateStatus(m);
   return {
     ...m,
     statusInfo,
     colegiadoCode: getColegiadoCode(m.cuerpo_colegiado),
+    participacionInfo: getParticipacionInfo(m.calidad_participacion),
     initials: getInitials(m.nombre_completo),
     fechaInicioFmt: formatDate(m.fecha_inicio),
     fechaFinFmt: formatDate(m.fecha_fin),
@@ -315,10 +327,13 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
                   <h3 style="margin: 0; font-size: 0.96rem; font-weight: 800; color: #111827; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title={m.nombre_completo}>
                     {m.nombre_completo}
                   </h3>
-                  <div style="font-size: 0.77rem; font-weight: 700; color: #786832; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                    {m.cargo_calidad}
+                  <div class="member-cargo-row">
+                    <span class="member-cargo-text" title={m.cargo_calidad}>{m.cargo_calidad}</span>
+                    <span class={`participacion-badge ${m.participacionInfo.badgeClass}`}>
+                      {m.participacionInfo.label}
+                    </span>
                   </div>
-                  <div style="font-size: 0.71rem; color: #64748B; margin-top: 1px;">
+                  <div style="font-size: 0.71rem; color: #64748B; margin-top: 2px;">
                     {m.cuerpo_colegiado}
                   </div>
                 </div>
@@ -489,19 +504,30 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
           </div>
 
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; align-items: end;">
-            <div style="display: flex; flex-direction: column; justify-content: flex-end;">
+            <div style="display: flex; flex-direction: column; justify-content: flex-end; min-width: 0;">
               <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: #0F172A; text-transform: uppercase; margin-bottom: 5px; min-height: 2.2em; display: flex; align-items: flex-end;">Nombre Completo *</label>
               <input type="text" id="member-form-nombre" class="form-input" placeholder="Ej: Dr. Juan Carlos Pérez" required style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid #DCE4E3; font-size: 0.85rem;" />
             </div>
-            <div style="display: flex; flex-direction: column; justify-content: flex-end;">
-              <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: #0F172A; text-transform: uppercase; margin-bottom: 5px; min-height: 2.2em; display: flex; align-items: flex-end;">Cargo / Calidad de Representación *</label>
-              <input type="text" id="member-form-cargo" class="form-input" placeholder="Ej: Representante de los Docentes" required style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid #DCE4E3; font-size: 0.85rem;" />
+            <div style="display: flex; flex-direction: column; justify-content: flex-end; min-width: 0;">
+              <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: #0F172A; text-transform: uppercase; margin-bottom: 5px; min-height: 2.2em; display: flex; align-items: flex-end;">Correo Electrónico Institucional</label>
+              <input type="email" id="member-form-correo" class="form-input" placeholder="ejemplo@unitropico.edu.co" style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid #DCE4E3; font-size: 0.85rem;" />
             </div>
           </div>
 
-          <div class="form-group" style="margin-bottom: 14px;">
-            <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: #0F172A; text-transform: uppercase; margin-bottom: 5px; display: block;">Correo Electrónico Institucional</label>
-            <input type="email" id="member-form-correo" class="form-input" placeholder="ejemplo@unitropico.edu.co" style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid #DCE4E3; font-size: 0.85rem;" />
+          <div style="display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 12px; margin-bottom: 14px; align-items: end;">
+            <div style="display: flex; flex-direction: column; justify-content: flex-end; min-width: 0;">
+              <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: #0F172A; text-transform: uppercase; margin-bottom: 5px; min-height: 2.2em; display: flex; align-items: flex-end;">Cargo / Calidad de Representación *</label>
+              <select id="member-form-cargo-select" class="form-input" required style="width: 100%; min-width: 0; height: 38px; border-radius: 8px; border: 1.5px solid #DCE4E3; font-size: 0.84rem; font-weight: 600;"></select>
+              <input type="text" id="member-form-cargo-input" class="form-input" placeholder="Ej. Rector, Asesor de Rectoría..." style="display: none; width: 100%; min-width: 0; height: 38px; border-radius: 8px; border: 1.5px solid #DCE4E3; font-size: 0.85rem;" />
+            </div>
+            <div style="display: flex; flex-direction: column; justify-content: flex-end; min-width: 0;">
+              <label for="member-form-participacion" class="form-label" style="font-size: 0.76rem; font-weight: 700; color: #0F172A; text-transform: uppercase; margin-bottom: 5px; min-height: 2.2em; display: flex; align-items: flex-end;">Calidad de Participación *</label>
+              <select id="member-form-participacion" class="form-input" required style="width: 100%; min-width: 0; height: 38px; border-radius: 8px; border: 1.5px solid #DCE4E3; font-size: 0.84rem; font-weight: 600;">
+                <option value="Permanente">Permanente (miembro nato por estatuto)</option>
+                <option value="Principal" selected>Principal (representante titular)</option>
+                <option value="Suplente">Suplente (representante suplente)</option>
+              </select>
+            </div>
           </div>
 
           <!-- Fechas sin restricciones de año mínimo (admite 2021, 2020, 2018...) -->
@@ -707,6 +733,55 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
       background: #F1F5F9;
       color: #475569;
       border: 1px solid #CBD5E1;
+    }
+
+    /* Fila Cargo + Badge Calidad de Participación */
+    .member-cargo-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 3px;
+    }
+
+    .member-cargo-text {
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: #786832;
+      line-height: 1.25;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .participacion-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .participacion-permanente {
+      background: #ECFDF5;
+      color: #00594E;
+      border: 1px solid #A7F3D0;
+    }
+
+    .participacion-principal {
+      background: #EFF6FF;
+      color: #1D4ED8;
+      border: 1px solid #BFDBFE;
+    }
+
+    .participacion-suplente {
+      background: #FFFBEB;
+      color: #92400E;
+      border: 1px solid #FDE68A;
     }
 
     .pulsing-dot {
@@ -1016,8 +1091,193 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
     const idInput = document.getElementById('member-form-id') as HTMLInputElement | null;
     const colSelect = document.getElementById('member-form-colegiado') as HTMLSelectElement | null;
     const nombreInput = document.getElementById('member-form-nombre') as HTMLInputElement | null;
-    const cargoInput = document.getElementById('member-form-cargo') as HTMLInputElement | null;
+    const cargoSelect = document.getElementById('member-form-cargo-select') as HTMLSelectElement | null;
+    const cargoTextInput = document.getElementById('member-form-cargo-input') as HTMLInputElement | null;
+    const participacionSelect = document.getElementById('member-form-participacion') as HTMLSelectElement | null;
     const correoInput = document.getElementById('member-form-correo') as HTMLInputElement | null;
+
+    const CARGOS_CSU: string[] = [
+      'Gobernador de Casanare (Presidente)',
+      'Ministro de Educación Nacional o su delegado',
+      'Miembro designado por el Presidente de la República',
+      'Representante de las Directivas Académicas',
+      'Representante de los Profesores',
+      'Representante de los Egresados',
+      'Representante de los Estudiantes',
+      'Representante del Sector Productivo',
+      'Ex Rector de la Universidad',
+      'Rector de la Universidad (con voz, sin voto)',
+      'Secretario General (Secretario del Consejo)',
+    ];
+
+    const CARGOS_CA: string[] = [
+      'Rector (Presidente)',
+      'Vicerrector Académico',
+      'Vicerrector de Investigaciones',
+      'Vicerrector de Proyección Social',
+      'Decano / Director de Escuela',
+      'Representante de los Profesores',
+      'Representante de los Líderes y/o Coordinadores de Programas',
+      'Representante de los Coordinadores de Centros, Institutos y Departamentos',
+      'Representante de los Estudiantes',
+      'Representante de los Egresados',
+      'Secretario General (Secretario del Consejo)',
+    ];
+
+    const CARGOS_NATOS_PERMANENTES = new Set<string>([
+      'Gobernador de Casanare (Presidente)',
+      'Ministro de Educación Nacional o su delegado',
+      'Rector de la Universidad (con voz, sin voto)',
+      'Rector (Presidente)',
+      'Vicerrector Académico',
+      'Vicerrector de Investigaciones',
+      'Vicerrector de Proyección Social',
+      'Decano / Director de Escuela',
+      'Secretario General (Secretario del Consejo)',
+    ]);
+
+    let participacionManuallyEdited = false;
+
+    function getColegiadoKind(colegiado: string): 'csu' | 'ca' | 'rectoria' {
+      const lower = (colegiado || '').toLowerCase();
+      if (lower.includes('superior') || lower.includes('csu')) return 'csu';
+      if (lower.includes('académico') || lower.includes('academico') || lower.includes('ca')) return 'ca';
+      return 'rectoria';
+    }
+
+    function normalizeParticipacionClient(raw?: string | null): 'Permanente' | 'Principal' | 'Suplente' {
+      const clean = String(raw || '').trim().toLowerCase();
+      if (clean === 'permanente') return 'Permanente';
+      if (clean === 'suplente') return 'Suplente';
+      return 'Principal';
+    }
+
+    function inferParticipacionFromCargo(cargo: string, kind: 'csu' | 'ca' | 'rectoria'): 'Permanente' | 'Principal' {
+      const clean = String(cargo || '').trim();
+      if (CARGOS_NATOS_PERMANENTES.has(clean)) return 'Permanente';
+      const lower = clean.toLowerCase();
+      if (
+        lower.startsWith('representante') ||
+        lower.startsWith('ex rector') ||
+        lower.startsWith('miembro designado')
+      ) {
+        return 'Principal';
+      }
+      if (kind === 'rectoria' && /^(rector|rectora|vicerrector|secretario general)\b/i.test(clean)) {
+        return 'Permanente';
+      }
+      return 'Principal';
+    }
+
+    function getActiveCargoValue(): string {
+      const kind = getColegiadoKind(colSelect?.value || '');
+      if (kind === 'rectoria') {
+        return cargoTextInput?.value.trim() || '';
+      }
+      return cargoSelect?.value.trim() || '';
+    }
+
+    function syncCargoControl(
+      colegiado: string,
+      options?: { preservedCargo?: string; autoSelectParticipacion?: boolean }
+    ) {
+      const kind = getColegiadoKind(colegiado);
+      const preserved = options?.preservedCargo !== undefined ? String(options.preservedCargo).trim() : '';
+
+      if (kind === 'rectoria') {
+        if (cargoSelect) {
+          cargoSelect.style.display = 'none';
+          cargoSelect.disabled = true;
+          cargoSelect.required = false;
+        }
+        if (cargoTextInput) {
+          cargoTextInput.style.display = 'block';
+          cargoTextInput.disabled = false;
+          cargoTextInput.required = true;
+          if (options?.preservedCargo !== undefined) {
+            cargoTextInput.value = preserved;
+          }
+        }
+      } else {
+        const list = kind === 'csu' ? CARGOS_CSU : CARGOS_CA;
+        if (cargoTextInput) {
+          cargoTextInput.style.display = 'none';
+          cargoTextInput.disabled = true;
+          cargoTextInput.required = false;
+        }
+        if (cargoSelect) {
+          cargoSelect.style.display = 'block';
+          cargoSelect.disabled = false;
+          cargoSelect.required = true;
+          cargoSelect.innerHTML = '';
+
+          const placeholderOpt = document.createElement('option');
+          placeholderOpt.value = '';
+          placeholderOpt.textContent = 'Seleccione cargo o calidad de representación...';
+          placeholderOpt.disabled = true;
+          cargoSelect.appendChild(placeholderOpt);
+
+          if (preserved && !list.includes(preserved)) {
+            const legacyOpt = document.createElement('option');
+            legacyOpt.value = preserved;
+            legacyOpt.textContent = `${preserved} (registro previo)`;
+            cargoSelect.appendChild(legacyOpt);
+          }
+
+          list.forEach((cargoName) => {
+            const opt = document.createElement('option');
+            opt.value = cargoName;
+            opt.textContent = cargoName;
+            cargoSelect.appendChild(opt);
+          });
+
+          cargoSelect.value = preserved || '';
+        }
+      }
+
+      if (options?.autoSelectParticipacion && participacionSelect) {
+        const activeCargo = getActiveCargoValue();
+        if (activeCargo) {
+          participacionSelect.value = inferParticipacionFromCargo(activeCargo, kind);
+        }
+      }
+    }
+
+    colSelect?.addEventListener('change', () => {
+      const kind = getColegiadoKind(colSelect.value);
+      const prevCargo = (cargoSelect && !cargoSelect.disabled ? cargoSelect.value : cargoTextInput?.value || '').trim();
+      let keptCargo = '';
+      if (kind === 'csu' && CARGOS_CSU.includes(prevCargo)) {
+        keptCargo = prevCargo;
+      } else if (kind === 'ca' && CARGOS_CA.includes(prevCargo)) {
+        keptCargo = prevCargo;
+      } else if (kind === 'rectoria') {
+        keptCargo = prevCargo;
+      }
+      syncCargoControl(colSelect.value, {
+        preservedCargo: keptCargo,
+        autoSelectParticipacion: Boolean(keptCargo),
+      });
+    });
+
+    cargoSelect?.addEventListener('change', () => {
+      const kind = getColegiadoKind(colSelect?.value || '');
+      participacionManuallyEdited = false;
+      if (participacionSelect && cargoSelect.value) {
+        participacionSelect.value = inferParticipacionFromCargo(cargoSelect.value, kind);
+      }
+    });
+
+    cargoTextInput?.addEventListener('input', () => {
+      if (participacionManuallyEdited || !participacionSelect) return;
+      const val = cargoTextInput.value.trim();
+      if (!val) return;
+      participacionSelect.value = inferParticipacionFromCargo(val, 'rectoria');
+    });
+
+    participacionSelect?.addEventListener('change', () => {
+      participacionManuallyEdited = true;
+    });
     const inicioInput = document.getElementById('member-form-inicio') as HTMLInputElement | null;
     const finInput = document.getElementById('member-form-fin') as HTMLInputElement | null;
     const razonHistInput = document.getElementById('member-form-razon-hist') as HTMLInputElement | null;
@@ -1177,6 +1437,19 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
       if (!memberModal) return;
       if (memberForm) memberForm.reset();
       if (idInput) idInput.value = '';
+      participacionManuallyEdited = false;
+
+      if (colSelect) {
+        if (currentColegiado === 'ca') {
+          colSelect.value = 'Consejo Académico (CA)';
+        } else if (currentColegiado === 'rectoria') {
+          colSelect.value = 'Rectoría';
+        } else {
+          colSelect.value = 'Consejo Superior Universitario (CSU)';
+        }
+        syncCargoControl(colSelect.value, { preservedCargo: '', autoSelectParticipacion: false });
+      }
+      if (participacionSelect) participacionSelect.value = 'Principal';
 
       if (currentView === 'archivo') {
         if (memberModalTitle) memberModalTitle.textContent = 'Registrar Miembro Histórico (Archivo)';
@@ -1211,9 +1484,17 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
         try {
           const m = JSON.parse(raw);
           if (idInput) idInput.value = m.id || '';
-          if (colSelect) colSelect.value = m.cuerpo_colegiado || 'Consejo Superior Universitario (CSU)';
+          const targetCol = m.cuerpo_colegiado || 'Consejo Superior Universitario (CSU)';
+          if (colSelect) colSelect.value = targetCol;
           if (nombreInput) nombreInput.value = m.nombre_completo || '';
-          if (cargoInput) cargoInput.value = m.cargo_calidad || '';
+          syncCargoControl(colSelect?.value || targetCol, {
+            preservedCargo: m.cargo_calidad || '',
+            autoSelectParticipacion: false,
+          });
+          if (participacionSelect) {
+            participacionSelect.value = normalizeParticipacionClient(m.calidad_participacion);
+          }
+          participacionManuallyEdited = true;
           if (correoInput) correoInput.value = m.correo || '';
           if (inicioInput) inicioInput.value = m.fecha_inicio || '';
           if (finInput) finInput.value = m.fecha_fin || '';
@@ -1244,9 +1525,17 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
           const m = JSON.parse(raw);
           if (memberForm) memberForm.reset();
           if (idInput) idInput.value = ''; // Crear nuevo periodo como registro limpio
-          if (colSelect) colSelect.value = m.cuerpo_colegiado || 'Consejo Superior Universitario (CSU)';
+          const targetCol = m.cuerpo_colegiado || 'Consejo Superior Universitario (CSU)';
+          if (colSelect) colSelect.value = targetCol;
           if (nombreInput) nombreInput.value = m.nombre_completo || '';
-          if (cargoInput) cargoInput.value = m.cargo_calidad || '';
+          syncCargoControl(colSelect?.value || targetCol, {
+            preservedCargo: m.cargo_calidad || '',
+            autoSelectParticipacion: false,
+          });
+          if (participacionSelect) {
+            participacionSelect.value = normalizeParticipacionClient(m.calidad_participacion);
+          }
+          participacionManuallyEdited = true;
           if (correoInput) correoInput.value = m.correo || '';
 
           const todayIso = new Date().toISOString().slice(0, 10);
@@ -1328,11 +1617,17 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
           }
         }
 
+        const cargoCalidad = getActiveCargoValue();
+        if (!cargoCalidad) {
+          throw new Error('Debe indicar o seleccionar el cargo / calidad de representación.');
+        }
+
         const payload: Record<string, any> = {
           id: memberId,
           cuerpo_colegiado: colSelect?.value || 'Consejo Superior Universitario (CSU)',
           nombre_completo: nombreInput?.value.trim() || '',
-          cargo_calidad: cargoInput?.value.trim() || '',
+          cargo_calidad: cargoCalidad,
+          calidad_participacion: normalizeParticipacionClient(participacionSelect?.value),
           correo: correoInput?.value.trim() || null,
           fecha_inicio: inicioInput.value,
           fecha_fin: finInput.value,
