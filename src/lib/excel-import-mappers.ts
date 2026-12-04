@@ -45,6 +45,79 @@ export function normalizeHeaderKey(raw: unknown): string {
     .trim();
 }
 
+const SPANISH_MONTHS: Array<[RegExp, number]> = [
+  [/^ene/, 1],
+  [/^feb/, 2],
+  [/^mar/, 3],
+  [/^abr/, 4],
+  [/^may/, 5],
+  [/^jun/, 6],
+  [/^jul/, 7],
+  [/^(?:ago|ags|agst)/, 8],
+  [/^(?:sep|set)/, 9],
+  [/^oct/, 10],
+  [/^nov/, 11],
+  [/^dic/, 12],
+];
+
+function matchSpanishMonth(rawMonth: string): number | null {
+  let clean = normalizeText(rawMonth).toLowerCase().replace(/[^a-z]/g, '');
+  if (!clean) return null;
+  if (clean.length > 4 && clean.endsWith('de')) {
+    clean = clean.slice(0, -2);
+  }
+  clean = clean
+    .replace(/^agsoto$/, 'agosto')
+    .replace(/^agsto$/, 'agosto')
+    .replace(/^agoto$/, 'agosto')
+    .replace(/^setiembre$/, 'septiembre')
+    .replace(/^novimebre$/, 'noviembre')
+    .replace(/^dicimebre$/, 'diciembre');
+
+  for (const [re, monthNum] of SPANISH_MONTHS) {
+    if (re.test(clean)) return monthNum;
+  }
+  return null;
+}
+
+export function parseSpanishDateFromText(raw: unknown): string | null {
+  const txt = normalizeText(raw);
+  if (!txt) return null;
+
+  // Buscar formato español: "29 de agosto de 2023", "29de agsoto de 2023", "15 noviembrede 2022"
+  const reEs = /(\d{1,2})\s*(?:de\s*)?([a-zA-Z]{3,16})\s*(?:de|del)?\s*(\d{4})/gi;
+  let m: RegExpExecArray | null;
+  while ((m = reEs.exec(txt)) !== null) {
+    const day = Number(m[1]);
+    const month = matchSpanishMonth(m[2] || '');
+    const year = Number(m[3]);
+    if (month) {
+      const ymd = buildValidatedYmd(year, month, day);
+      if (ymd) return ymd;
+    }
+  }
+
+  // Buscar formato numérico dentro de texto libre: DD/MM/YYYY o YYYY-MM-DD
+  const numIso = txt.match(/\b(\d{4})[-/](\d{1,2})[-/](\d{1,2})\b/);
+  if (numIso) {
+    const ymd = buildValidatedYmd(Number(numIso[1]), Number(numIso[2]), Number(numIso[3]));
+    if (ymd) return ymd;
+  }
+
+  const numDmy = txt.match(/\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})\b/);
+  if (numDmy) {
+    const p1 = Number(numDmy[1]);
+    const p2 = Number(numDmy[2]);
+    const y = Number(numDmy[3]);
+    if (p2 <= 12 && p1 <= 31) {
+      const ymd = buildValidatedYmd(y, p2, p1);
+      if (ymd) return ymd;
+    }
+  }
+
+  return null;
+}
+
 export function parseExcelDateToYmd(raw: unknown): string | null {
   if (raw === null || raw === undefined) return null;
 
@@ -103,7 +176,8 @@ export function parseExcelDateToYmd(raw: unknown): string | null {
     }
   }
 
-  return null;
+  // Intentar fecha textual en español (p. ej. "29de agsoto de 2023")
+  return parseSpanishDateFromText(str);
 }
 
 function buildValidatedYmd(year: number, month: number, day: number): string | null {
@@ -196,7 +270,7 @@ const MODULE_FIELD_SPECS: Record<ImportModuleKey, FieldSpec[]> = {
     {
       key: 'asunto',
       label: 'Asunto / Título',
-      aliases: ['asunto titulo del acto', 'asunto', 'titulo del acto', 'titulo oficial asunto', 'titulo'],
+      aliases: ['asunto titulo del acto', 'asunto', 'titulo oficial asunto', 'titulo asunto', 'titulo del acto', 'titulo'],
     },
     {
       key: 'vigencia',
@@ -304,8 +378,8 @@ const MODULE_FIELD_SPECS: Record<ImportModuleKey, FieldSpec[]> = {
     },
     {
       key: 'fecha_vencimiento_rc',
-      label: 'Fecha Vencimiento RC',
-      aliases: ['fecha vencimiento rc', 'fecha vencimiento', 'fecha fin rc', 'vencimiento rc'],
+      label: 'Vencimiento Reg. Calificado',
+      aliases: ['vencimiento reg calificado', 'fecha vencimiento rc', 'fecha vencimiento', 'fecha fin rc', 'vencimiento rc'],
     },
     {
       key: 'modalidad',
@@ -316,6 +390,11 @@ const MODULE_FIELD_SPECS: Record<ImportModuleKey, FieldSpec[]> = {
       key: 'estado',
       label: 'Estado',
       aliases: ['estado', 'estado actual'],
+    },
+    {
+      key: 'acreditacion',
+      label: 'Acreditación Alta Calidad',
+      aliases: ['acreditacion alta calidad', 'acreditacion cna', 'acreditacion'],
     },
     {
       key: 'observaciones',
@@ -483,6 +562,9 @@ export function normalizeAndValidateImportRow(
 
     const rawYearStr = String(rawFields.anio ?? '').trim();
     let anioNum = parseInt(rawYearStr.replace(/[^\d]/g, ''), 10);
+    if ((!Number.isFinite(anioNum) || anioNum < 1950 || anioNum > 2150) && fechaExp) {
+      anioNum = Number(fechaExp.slice(0, 4));
+    }
     if (!Number.isFinite(anioNum) || anioNum < 1950 || anioNum > 2150) {
       if (rawYearStr) {
         errors.push('Año inválido');
@@ -491,12 +573,15 @@ export function normalizeAndValidateImportRow(
       }
     }
 
-    const titulo = String(rawFields.asunto ?? '').trim();
+    const titulo = String(rawFields.asunto ?? '')
+      .replace(/^["'“”«»]+|["'“”«»]+$/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
     if (!titulo) errors.push('Falta Asunto / Título del Acto');
 
     const vigenciaRaw = String(rawFields.vigencia ?? '').trim();
-    const vigenciaNorm = normalizeVigenciaActo(vigenciaRaw);
-    if (!vigenciaNorm) errors.push('Estado de Vigencia inválido o vacío');
+    const vigenciaNorm = vigenciaRaw ? normalizeVigenciaActo(vigenciaRaw) : 'Vigente';
+    if (!vigenciaNorm) errors.push('Estado de Vigencia inválido');
 
     const rawFechaFin = String(rawFields.fecha_fin_vigencia ?? '').trim();
     const fechaFin = parseExcelDateToYmd(rawFields.fecha_fin_vigencia);
@@ -539,7 +624,8 @@ export function normalizeAndValidateImportRow(
             titulo,
             descriptor,
             vigencia: vigenciaNorm,
-            resumen: observaciones || titulo,
+            resumen: titulo,
+            observaciones: observaciones || null,
             signatarios: 'Secretaría General / Rectoría',
           }
         : {};
@@ -615,17 +701,11 @@ export function normalizeAndValidateImportRow(
   const nombre = String(rawFields.nombre ?? '').trim();
   if (!nombre) errors.push('Falta Nombre del Programa');
 
-  const facultad = String(rawFields.facultad ?? '').trim();
-  if (!facultad) errors.push('Falta Facultad');
-
-  const nivel = String(rawFields.nivel ?? '').trim();
-  if (!nivel) errors.push('Falta Nivel de Formación');
-
-  const modalidad = String(rawFields.modalidad ?? '').trim();
-  if (!modalidad) errors.push('Falta Modalidad');
-
-  const estado = String(rawFields.estado ?? '').trim();
-  if (!estado) errors.push('Falta Estado');
+  const facultad = String(rawFields.facultad ?? '').trim() || 'General';
+  const nivel = String(rawFields.nivel ?? '').trim() || 'Pregrado Universitario';
+  const modalidad = String(rawFields.modalidad ?? '').trim() || 'Presencial';
+  const estado = String(rawFields.estado ?? '').trim() || 'Activo';
+  const acreditacion = String(rawFields.acreditacion ?? '').trim();
 
   const codigoSnies = String(rawFields.codigo_snies ?? '').trim() || null;
   const resolucionMen = String(rawFields.resolucion_men ?? '').trim() || null;
@@ -657,17 +737,24 @@ export function normalizeAndValidateImportRow(
 
   const observaciones = String(rawFields.observaciones ?? '').trim();
   const categoriaRaw = normalizeHeaderKey(rawFields.categoria);
+  const acredNorm = normalizeHeaderKey(acreditacion);
   const contextoCat = `${categoriaRaw} ${normalizeHeaderKey(estado)} ${normalizeHeaderKey(observaciones)}`;
   let categoria: 'historial' | 'saces' | 'acreditacion' = 'historial';
   if (categoriaRaw === 'saces' || contextoCat.includes('saces')) {
     categoria = 'saces';
-  } else if (categoriaRaw === 'acreditacion' || contextoCat.includes('acredit') || contextoCat.includes('cna')) {
+  } else if (
+    categoriaRaw === 'acreditacion' ||
+    (acredNorm && !['no', 'na', 'ninguna', 'sin acreditacion'].includes(acredNorm)) ||
+    contextoCat.includes('acredit') ||
+    contextoCat.includes('cna')
+  ) {
     categoria = 'acreditacion';
   }
 
   const metaParts: string[] = [];
   if (modalidad) metaParts.push(`Modalidad: ${modalidad}`);
   if (fechaVencimiento) metaParts.push(`Vence RC: ${fechaVencimiento}`);
+  if (acreditacion) metaParts.push(`Acreditación: ${acreditacion}`);
   if (observaciones) metaParts.push(`Obs: ${observaciones}`);
 
   const preview = {

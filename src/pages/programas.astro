@@ -2,6 +2,16 @@
 // src/pages/programas.astro
 import AppLayout from '@layouts/AppLayout.astro';
 import { supabase } from '@lib/supabase';
+import { SESSION_COOKIE_KEY } from '@lib/constants';
+import { resolveUserRbacServer } from '@lib/rbac-server';
+import { tienePermiso } from '@lib/permisos';
+
+const sessionUserId = Astro.cookies.get(SESSION_COOKIE_KEY)?.value;
+const currentRbac = sessionUserId ? await resolveUserRbacServer(sessionUserId) : null;
+const canCreatePrograma = Boolean(
+  currentRbac?.authenticated &&
+    (currentRbac.isAdmin || tienePermiso(currentRbac, 'programas_academicos', 'crear'))
+);
 
 // Consultar programas académicos reales desde Supabase
 const { data: dbProgramas } = await (supabase
@@ -31,24 +41,28 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
       </div>
 
       <div class="programas-header-actions" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-        <button
-          class="btn-excel-import-subtle"
-          id="btn-open-excel-programas"
-          type="button"
-          title="Importar registros desde Excel"
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-            <path d="M12 12v6"/>
-            <polyline points="9 15 12 12 15 15"/>
-          </svg>
-          <span>Importar</span>
-        </button>
-        <button class="btn btn-primary" id="btn-open-programa-modal" style="background: #00594E; border: 1.5px solid #00594E; color: #ffffff; font-weight: 800; font-size: 0.84rem; border-radius: 10px; padding: 10px 20px; box-shadow: 0 2px 8px rgba(0, 89, 78, 0.25); cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
-          <span>Registrar Programa / Trámite MEN</span>
-        </button>
+        {canCreatePrograma && (
+          <button
+            class="btn-excel-import-subtle"
+            id="btn-open-excel-programas"
+            type="button"
+            title="Importar registros desde Excel (.xlsx)"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <path d="M12 12v6"/>
+              <polyline points="9 15 12 12 15 15"/>
+            </svg>
+            <span>Importar</span>
+          </button>
+        )}
+        {canCreatePrograma && (
+          <button class="btn btn-primary" id="btn-open-programa-modal" style="background: #00594E; border: 1.5px solid #00594E; color: #ffffff; font-weight: 800; font-size: 0.84rem; border-radius: 10px; padding: 10px 20px; box-shadow: 0 2px 8px rgba(0, 89, 78, 0.25); cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Registrar Programa / Trámite MEN</span>
+          </button>
+        )}
       </div>
     </div>
 
@@ -115,10 +129,13 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
         </div>
 
         <div class="excel-sheet-bar" data-excel-sheet-bar style="display: none;">
-          <label class="excel-sheet-label">
-            <span>Pestaña:</span>
-            <select class="excel-sheet-select" data-excel-sheet-select></select>
-          </label>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span class="excel-mode-pill" data-excel-mode-pill></span>
+            <label class="excel-sheet-label">
+              <span>Pestaña:</span>
+              <select class="excel-sheet-select" data-excel-sheet-select></select>
+            </label>
+          </div>
           <span class="excel-header-badge" data-excel-header-badge></span>
         </div>
 
@@ -128,7 +145,7 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
       </div>
       <div class="modal-footer excel-import-footer">
         <button type="button" class="btn btn-ghost" data-excel-close>Cancelar</button>
-        <button type="button" class="btn btn-primary excel-submit-btn" data-excel-submit disabled style="background: #00594E; border: none; color: #ffffff; font-weight: 800; border-radius: 8px; padding: 9px 18px; cursor: pointer;">Confirmar e Importar 0 Registros</button>
+        <button type="button" class="btn btn-primary excel-submit-btn" data-excel-submit disabled style="background: #00594E; border: none; color: #ffffff; font-weight: 800; border-radius: 8px; padding: 9px 18px; cursor: pointer;">Confirmar Importación (0 registros)</button>
       </div>
     </div>
   </div>
@@ -884,27 +901,53 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
 
   /* Botón discreto y modal de importación Excel */
   .btn-excel-import-subtle {
+    background: transparent;
+    border: 1px solid #E2E8F0;
+    color: #64748B;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 500;
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    height: 32px;
-    padding: 0 10px;
-    border-radius: 8px;
-    border: 1px solid #CBD5E1;
-    background: transparent;
-    color: #64748B;
-    font-family: inherit;
-    font-size: 0.76rem;
-    font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
     transition: all 0.16s ease;
   }
 
   .btn-excel-import-subtle:hover {
-    background: #F1F5F9;
+    background: #F8FAFC;
+    border-color: #CBD5E1;
+    color: #0F172A;
+  }
+
+  :global(.excel-mode-pill) {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.69rem;
+    font-weight: 800;
+  }
+
+  :global(.excel-mode-pill.is-plantilla) {
+    background: #ECFDF5;
     color: #00594E;
-    border-color: rgba(0, 89, 78, 0.3);
+    border: 1px solid #A7F3D0;
+  }
+
+  :global(.excel-mode-pill.is-crudo) {
+    background: #F7F5EE;
+    color: #786832;
+    border: 1px solid #DBD2B0;
+  }
+
+  :global(.excel-stat-pill.is-warn) {
+    background: #FFFBEB;
+    color: #B45309;
+    border: 1px solid #FDE68A;
   }
 
   :global(.excel-import-backdrop) {

@@ -721,7 +721,7 @@ export async function initProgramas() {
 
   initExcelImportModal({
     moduleKey: 'programas_academicos',
-    endpoint: '/api/programas-academicos/importar',
+    endpoint: '/api/programas/importar',
     modalId: 'excel-import-programas-modal',
     openBtnId: 'btn-open-excel-programas',
     reloadAfterImport: false,

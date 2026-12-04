@@ -1,22 +1,44 @@
 // src/scripts/excel-import-modal.ts
-// Controlador compartido para el modal compacto de importación Excel/CSV en Cuerpos Colegiados, Convenios y Programas Académicos
-
-import * as XLSX from 'xlsx';
-import {
-  findModuleSheetName,
-  parseSheetRowsForModule,
-  type ImportModuleKey,
-  type ParsedSheetResult,
-} from '@lib/excel-import-mappers';
+// Controlador compartido server-assisted para vista previa e importación Excel/CSV en Cuerpos Colegiados, Convenios y Programas Académicos
 
 export interface ExcelImportModalOptions {
-  moduleKey: ImportModuleKey;
+  moduleKey: 'cuerpos_colegiados' | 'convenios' | 'programas_academicos';
   endpoint: string;
   modalId: string;
   openBtnId: string;
   reloadAfterImport?: boolean;
   flashStorageKey?: string;
   onImported?: (result: { importedCount: number; skippedCount: number; fileName: string }) => Promise<void> | void;
+}
+
+interface PreviewApiResponse {
+  success: boolean;
+  error?: string;
+  fileName: string;
+  mode: 'plantilla' | 'crudo';
+  modeLabel: string;
+  sheetName: string;
+  sheetNames: string[];
+  headerRowNumber: number;
+  detectedOrganoCode?: string;
+  detectedTipo?: 'Acuerdo' | 'Resolución';
+  previewColumns: Array<{ key: string; label: string }>;
+  stats: {
+    totalFound: number;
+    validCount: number;
+    vigentesCount?: number;
+    noVigentesCount?: number;
+    skippedEmptyCount: number;
+    errorCount: number;
+  };
+  previewRows: Array<{
+    rowNumber: number;
+    valid: boolean;
+    errors: string[];
+    preview: Record<string, string>;
+  }>;
+  invalidDetails: Array<{ rowNumber: number; reason: string }>;
+  skippedDetails: Array<{ rowNumber: number; code: string; reason: string }>;
 }
 
 function escapeHtml(raw: unknown): string {
@@ -63,21 +85,23 @@ export function initExcelImportModal(options: ExcelImportModalOptions) {
   const fileNameEl = modal.querySelector('[data-excel-file-name]') as HTMLElement | null;
   const sheetBarEl = modal.querySelector('[data-excel-sheet-bar]') as HTMLElement | null;
   const sheetSelect = modal.querySelector('[data-excel-sheet-select]') as HTMLSelectElement | null;
+  const modePillEl = modal.querySelector('[data-excel-mode-pill]') as HTMLElement | null;
   const headerBadgeEl = modal.querySelector('[data-excel-header-badge]') as HTMLElement | null;
+  const crudoControlsEl = modal.querySelector('[data-excel-crudo-controls]') as HTMLElement | null;
+  const organoOverrideSel = modal.querySelector('[data-excel-organo-override]') as HTMLSelectElement | null;
+  const tipoOverrideSel = modal.querySelector('[data-excel-tipo-override]') as HTMLSelectElement | null;
   const summaryEl = modal.querySelector('[data-excel-summary]') as HTMLElement | null;
   const previewWrapEl = modal.querySelector('[data-excel-preview-wrap]') as HTMLElement | null;
   const errorsBoxEl = modal.querySelector('[data-excel-errors-box]') as HTMLElement | null;
   const submitBtn = modal.querySelector('[data-excel-submit]') as HTMLButtonElement | null;
 
-  let currentWorkbook: XLSX.WorkBook | null = null;
-  let currentFileName = '';
-  let currentParsed: ParsedSheetResult | null = null;
-  let isSubmitting = false;
+  let selectedFile: File | null = null;
+  let lastValidCount = 0;
+  let isBusy = false;
 
   function resetModalState() {
-    currentWorkbook = null;
-    currentFileName = '';
-    currentParsed = null;
+    selectedFile = null;
+    lastValidCount = 0;
     if (fileInput) fileInput.value = '';
     if (fileNameEl) {
       fileNameEl.textContent = '';
@@ -85,7 +109,9 @@ export function initExcelImportModal(options: ExcelImportModalOptions) {
     }
     if (sheetBarEl) sheetBarEl.style.display = 'none';
     if (sheetSelect) sheetSelect.innerHTML = '';
+    if (modePillEl) modePillEl.textContent = '';
     if (headerBadgeEl) headerBadgeEl.textContent = '';
+    if (crudoControlsEl) crudoControlsEl.style.display = 'none';
     if (summaryEl) {
       summaryEl.innerHTML = '';
       summaryEl.style.display = 'none';
@@ -100,7 +126,7 @@ export function initExcelImportModal(options: ExcelImportModalOptions) {
     }
     if (submitBtn) {
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Confirmar e Importar 0 Registros';
+      submitBtn.textContent = 'Confirmar Importación (0 registros)';
     }
   }
 
@@ -111,71 +137,100 @@ export function initExcelImportModal(options: ExcelImportModalOptions) {
   }
 
   function closeModal() {
-    if (isSubmitting) return;
+    if (isBusy) return;
     modal!.classList.remove('open');
     modal!.style.display = 'none';
   }
 
-  function parseSelectedSheet(sheetName: string) {
-    if (!currentWorkbook) return;
-    const ws = currentWorkbook.Sheets[sheetName];
-    if (!ws) return;
+  function renderPreview(data: PreviewApiResponse) {
+    lastValidCount = data.stats.validCount;
 
-    const aoa = XLSX.utils.sheet_to_json(ws, {
-      header: 1,
-      raw: true,
-      defval: '',
-    }) as unknown[][];
+    if (sheetBarEl) sheetBarEl.style.display = 'flex';
+    if (sheetSelect && Array.isArray(data.sheetNames)) {
+      sheetSelect.innerHTML = '';
+      data.sheetNames.forEach((name) => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        sheetSelect.appendChild(opt);
+      });
+      sheetSelect.value = data.sheetName;
+    }
 
-    const parsed = parseSheetRowsForModule(aoa, options.moduleKey);
-    currentParsed = parsed;
+    if (modePillEl) {
+      modePillEl.textContent = data.mode === 'crudo' ? 'Formato Crudo' : 'Plantilla';
+      modePillEl.className = `excel-mode-pill ${data.mode === 'crudo' ? 'is-crudo' : 'is-plantilla'}`;
+    }
 
     if (headerBadgeEl) {
       headerBadgeEl.textContent =
-        parsed.headerRowNumber > 0
-          ? `Encabezados detectados en fila ${parsed.headerRowNumber} (${parsed.matchedFieldsCount} columnas)`
-          : 'No se detectaron encabezados compatibles';
+        data.headerRowNumber > 0
+          ? `Hoja "${data.sheetName}" · Encabezado fila ${data.headerRowNumber}`
+          : `Hoja "${data.sheetName}" · Sin encabezados compatibles`;
+    }
+
+    if (crudoControlsEl) {
+      if (data.mode === 'crudo') {
+        crudoControlsEl.style.display = 'grid';
+        if (organoOverrideSel && data.detectedOrganoCode) {
+          organoOverrideSel.value = data.detectedOrganoCode;
+        }
+        if (tipoOverrideSel && data.detectedTipo) {
+          tipoOverrideSel.value = data.detectedTipo;
+        }
+      } else {
+        crudoControlsEl.style.display = 'none';
+      }
     }
 
     if (summaryEl) {
       summaryEl.style.display = 'flex';
-      if (parsed.headerRowNumber === 0) {
+      if (data.headerRowNumber === 0) {
         summaryEl.innerHTML = `
-          <span class="excel-stat-pill is-error">Sin columnas reconocidas en "${escapeHtml(sheetName)}"</span>
+          <span class="excel-stat-pill is-error">Sin columnas reconocidas en "${escapeHtml(data.sheetName)}"</span>
         `;
       } else {
+        const breakdownHtml =
+          typeof data.stats.vigentesCount === 'number'
+            ? `<span class="excel-stat-pill is-neutral">Vigentes: ${data.stats.vigentesCount} · No Vigentes: ${data.stats.noVigentesCount ?? 0}</span>`
+            : '';
+
+        const skippedHtml =
+          data.stats.skippedEmptyCount > 0
+            ? `<span class="excel-stat-pill is-warn">${data.stats.skippedEmptyCount} fila${data.stats.skippedEmptyCount === 1 ? '' : 's'} vacía${data.stats.skippedEmptyCount === 1 ? '' : 's'} omitida${data.stats.skippedEmptyCount === 1 ? '' : 's'}</span>`
+            : '';
+
+        const errorHtml =
+          data.stats.errorCount > 0
+            ? `<span class="excel-stat-pill is-invalid">${data.stats.errorCount} con error</span>`
+            : '';
+
         summaryEl.innerHTML = `
-          <span class="excel-stat-pill is-neutral">${parsed.totalNonEmptyRows} fila${parsed.totalNonEmptyRows === 1 ? '' : 's'} con datos</span>
-          <span class="excel-stat-pill is-valid">${parsed.validRows.length} válida${parsed.validRows.length === 1 ? '' : 's'}</span>
-          ${
-            parsed.invalidRows.length > 0
-              ? `<span class="excel-stat-pill is-invalid">${parsed.invalidRows.length} con faltantes / error</span>`
-              : ''
-          }
+          <span class="excel-stat-pill is-valid">${data.stats.validCount} registro${data.stats.validCount === 1 ? '' : 's'} válido${data.stats.validCount === 1 ? '' : 's'}</span>
+          ${breakdownHtml}
+          ${skippedHtml}
+          ${errorHtml}
         `;
       }
     }
 
     if (previewWrapEl) {
-      if (parsed.previewRows.length === 0) {
+      if (data.previewRows.length === 0) {
         previewWrapEl.style.display = 'block';
         previewWrapEl.innerHTML = `
           <div class="excel-preview-empty">
             ${
-              parsed.headerRowNumber === 0
-                ? 'Verifica que la pestaña corresponda al módulo o que incluya los encabezados oficiales de la plantilla.'
-                : 'No se encontraron filas con datos debajo de los encabezados.'
+              data.headerRowNumber === 0
+                ? 'Verifica que la pestaña corresponda al módulo o incluya los encabezados esperados.'
+                : 'No se encontraron registros válidos debajo de los encabezados.'
             }
           </div>
         `;
       } else {
-        const headersHtml = parsed.previewColumns
-          .map((col) => `<th>${escapeHtml(col.label)}</th>`)
-          .join('');
-
-        const bodyHtml = parsed.previewRows
+        const headersHtml = data.previewColumns.map((col) => `<th>${escapeHtml(col.label)}</th>`).join('');
+        const bodyHtml = data.previewRows
           .map((row) => {
-            const cellsHtml = parsed.previewColumns
+            const cellsHtml = data.previewColumns
               .map((col) => {
                 const val = row.preview[col.key] ?? '--';
                 return `<td title="${escapeHtml(val)}">${escapeHtml(val)}</td>`;
@@ -196,9 +251,9 @@ export function initExcelImportModal(options: ExcelImportModalOptions) {
           })
           .join('');
 
-        const extraNote =
-          parsed.totalNonEmptyRows > parsed.previewRows.length
-            ? `<div class="excel-preview-footnote">Mostrando las primeras ${parsed.previewRows.length} filas de ${parsed.totalNonEmptyRows} detectadas.</div>`
+        const totalShownInfo =
+          data.stats.validCount + data.stats.errorCount > data.previewRows.length
+            ? `<div class="excel-preview-footnote">Mostrando las primeras ${data.previewRows.length} filas de ${data.stats.validCount + data.stats.errorCount} procesadas.</div>`
             : '';
 
         previewWrapEl.style.display = 'block';
@@ -215,33 +270,25 @@ export function initExcelImportModal(options: ExcelImportModalOptions) {
               <tbody>${bodyHtml}</tbody>
             </table>
           </div>
-          ${extraNote}
+          ${totalShownInfo}
         `;
       }
     }
 
     if (errorsBoxEl) {
-      if (parsed.invalidRows.length > 0) {
-        const itemsHtml = parsed.invalidRows
-          .slice(0, 8)
-          .map(
-            (r) => `
-            <li>
-              <strong>Fila ${r.rowNumber}:</strong> ${escapeHtml(r.errors.join('; '))}
-            </li>
-          `
-          )
-          .join('');
-        const moreText =
-          parsed.invalidRows.length > 8
-            ? `<div class="excel-errors-more">... y ${parsed.invalidRows.length - 8} fila(s) adicional(es) con observaciones (se omitirán al importar las válidas).</div>`
-            : '';
+      const notes: string[] = [];
+      data.skippedDetails?.slice(0, 6).forEach((s) => {
+        notes.push(`<li><strong>Fila ${s.rowNumber} (${escapeHtml(s.code)}):</strong> ${escapeHtml(s.reason)}</li>`);
+      });
+      data.invalidDetails?.slice(0, 6).forEach((err) => {
+        notes.push(`<li><strong>Fila ${err.rowNumber}:</strong> ${escapeHtml(err.reason)}</li>`);
+      });
 
+      if (notes.length > 0) {
         errorsBoxEl.style.display = 'block';
         errorsBoxEl.innerHTML = `
-          <div class="excel-errors-title">Filas omitidas por campos obligatorios faltantes o inválidos:</div>
-          <ul class="excel-errors-list">${itemsHtml}</ul>
-          ${moreText}
+          <div class="excel-errors-title">Observaciones de lectura (estas filas no se importarán):</div>
+          <ul class="excel-errors-list">${notes.join('')}</ul>
         `;
       } else {
         errorsBoxEl.innerHTML = '';
@@ -250,9 +297,49 @@ export function initExcelImportModal(options: ExcelImportModalOptions) {
     }
 
     if (submitBtn) {
-      const count = parsed.validRows.length;
-      submitBtn.disabled = count === 0;
-      submitBtn.textContent = `Confirmar e Importar ${count} Registro${count === 1 ? '' : 's'}`;
+      submitBtn.disabled = data.stats.validCount === 0;
+      submitBtn.textContent = `Confirmar Importación (${data.stats.validCount} registro${data.stats.validCount === 1 ? '' : 's'})`;
+    }
+  }
+
+  async function requestServerPreview(useCurrentOverrides = false) {
+    if (!selectedFile) return;
+    isBusy = true;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Analizando archivo...';
+    }
+
+    try {
+      const fd = new FormData();
+      fd.append('action', 'preview');
+      fd.append('file', selectedFile);
+      if (useCurrentOverrides && sheetSelect?.value) {
+        fd.append('sheetName', sheetSelect.value);
+      }
+      if (useCurrentOverrides && crudoControlsEl && crudoControlsEl.style.display !== 'none') {
+        if (organoOverrideSel?.value) fd.append('organo_override', organoOverrideSel.value);
+        if (tipoOverrideSel?.value) fd.append('tipo_override', tipoOverrideSel.value);
+      }
+
+      const res = await fetch(options.endpoint, {
+        method: 'POST',
+        credentials: 'same-origin',
+        body: fd,
+      });
+
+      const data = (await res.json().catch(() => ({}))) as PreviewApiResponse;
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.error || 'No se pudo analizar la hoja de cálculo.');
+      }
+
+      renderPreview(data);
+    } catch (err: any) {
+      console.error('Error previsualizando Excel:', err);
+      showToast(err?.message || 'Error analizando el archivo Excel.', 'error');
+      resetModalState();
+    } finally {
+      isBusy = false;
     }
   }
 
@@ -263,55 +350,12 @@ export function initExcelImportModal(options: ExcelImportModalOptions) {
       return;
     }
 
-    currentFileName = file.name;
+    selectedFile = file;
     if (fileNameEl) {
-      fileNameEl.textContent = `Archivo: ${file.name}`;
+      fileNameEl.textContent = `Archivo seleccionado: ${file.name}`;
       fileNameEl.style.display = 'block';
     }
-
-    try {
-      let wb: XLSX.WorkBook;
-      if (ext === 'csv') {
-        const text = await file.text();
-        wb = XLSX.read(text, { type: 'string', raw: true });
-      } else {
-        const buf = await file.arrayBuffer();
-        wb = XLSX.read(buf, { type: 'array', raw: true });
-      }
-
-      currentWorkbook = wb;
-      const sheetNames = wb.SheetNames || [];
-      if (sheetNames.length === 0) {
-        throw new Error('El libro seleccionado no contiene pestañas con datos.');
-      }
-
-      const sheetHasRows = (name: string) => {
-        const ws = wb.Sheets[name];
-        if (!ws) return false;
-        const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' }) as unknown[][];
-        return aoa.some((row) => Array.isArray(row) && row.some((cell) => String(cell ?? '').trim() !== ''));
-      };
-
-      const targetSheet = findModuleSheetName(sheetNames, options.moduleKey, sheetHasRows) || sheetNames[0]!;
-
-      if (sheetSelect && sheetBarEl) {
-        sheetBarEl.style.display = 'flex';
-        sheetSelect.innerHTML = '';
-        sheetNames.forEach((name) => {
-          const opt = document.createElement('option');
-          opt.value = name;
-          opt.textContent = name;
-          sheetSelect.appendChild(opt);
-        });
-        sheetSelect.value = targetSheet;
-      }
-
-      parseSelectedSheet(targetSheet);
-    } catch (err: any) {
-      console.error('Error leyendo archivo Excel:', err);
-      showToast(err?.message || 'No se pudo leer el archivo de hoja de cálculo.', 'error');
-      resetModalState();
-    }
+    await requestServerPreview(false);
   }
 
   openBtn.addEventListener('click', openModal);
@@ -344,32 +388,31 @@ export function initExcelImportModal(options: ExcelImportModalOptions) {
     });
   }
 
-  sheetSelect?.addEventListener('change', () => {
-    if (sheetSelect.value) {
-      parseSelectedSheet(sheetSelect.value);
-    }
-  });
+  sheetSelect?.addEventListener('change', () => void requestServerPreview(true));
+  organoOverrideSel?.addEventListener('change', () => void requestServerPreview(true));
+  tipoOverrideSel?.addEventListener('change', () => void requestServerPreview(true));
 
   submitBtn?.addEventListener('click', async () => {
-    if (isSubmitting || !currentParsed || currentParsed.validRows.length === 0) return;
+    if (isBusy || !selectedFile || lastValidCount === 0) return;
 
-    isSubmitting = true;
-    const totalValid = currentParsed.validRows.length;
+    isBusy = true;
     submitBtn.disabled = true;
-    submitBtn.textContent = `Importando ${totalValid}...`;
+    submitBtn.textContent = `Importando ${lastValidCount}...`;
 
     try {
+      const fd = new FormData();
+      fd.append('action', 'import');
+      fd.append('file', selectedFile);
+      if (sheetSelect?.value) fd.append('sheetName', sheetSelect.value);
+      if (crudoControlsEl && crudoControlsEl.style.display !== 'none') {
+        if (organoOverrideSel?.value) fd.append('organo_override', organoOverrideSel.value);
+        if (tipoOverrideSel?.value) fd.append('tipo_override', tipoOverrideSel.value);
+      }
+
       const res = await fetch(options.endpoint, {
         method: 'POST',
         credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          fileName: currentFileName || 'plantilla_excel.xlsx',
-          rows: currentParsed.validRows.map((r) => ({
-            rowNumber: r.rowNumber,
-            rawFields: r.rawFields,
-          })),
-        }),
+        body: fd,
       });
 
       const data = await res.json().catch(() => ({}));
@@ -377,14 +420,14 @@ export function initExcelImportModal(options: ExcelImportModalOptions) {
         throw new Error(data?.error || 'Error importando los registros en el servidor.');
       }
 
-      const importedCount = Number(data.importedCount) || totalValid;
+      const importedCount = Number(data.importedCount) || lastValidCount;
       const skippedCount = Number(data.skippedCount) || 0;
       const msg =
         skippedCount > 0
-          ? `Se importaron ${importedCount} registro(s) desde "${currentFileName}" (${skippedCount} omitido(s)).`
-          : `Se importaron ${importedCount} registro(s) exitosamente desde "${currentFileName}".`;
+          ? `Se importaron ${importedCount} registro(s) desde "${selectedFile.name}" (${skippedCount} omitido(s)).`
+          : `Se importaron ${importedCount} registro(s) exitosamente desde "${selectedFile.name}".`;
 
-      isSubmitting = false;
+      isBusy = false;
       closeModal();
 
       if (options.reloadAfterImport) {
@@ -394,23 +437,22 @@ export function initExcelImportModal(options: ExcelImportModalOptions) {
           } catch {}
         }
         showToast(msg, 'success');
-        window.setTimeout(() => window.location.reload(), 350);
+        window.setTimeout(() => window.location.reload(), 300);
         return;
       }
 
       showToast(msg, 'success');
       if (options.onImported) {
-        await options.onImported({ importedCount, skippedCount, fileName: currentFileName });
+        await options.onImported({ importedCount, skippedCount, fileName: selectedFile.name });
       }
     } catch (err: any) {
       console.error('Error confirmando importación Excel:', err);
       showToast(err?.message || 'Error al importar registros.', 'error');
     } finally {
-      isSubmitting = false;
-      if (currentParsed && submitBtn) {
-        const count = currentParsed.validRows.length;
-        submitBtn.disabled = count === 0;
-        submitBtn.textContent = `Confirmar e Importar ${count} Registro${count === 1 ? '' : 's'}`;
+      isBusy = false;
+      if (submitBtn) {
+        submitBtn.disabled = lastValidCount === 0;
+        submitBtn.textContent = `Confirmar Importación (${lastValidCount} registro${lastValidCount === 1 ? '' : 's'})`;
       }
     }
   });

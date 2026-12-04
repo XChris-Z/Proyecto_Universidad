@@ -55,6 +55,7 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
     let fechaExpedicion = '';
     let fechaFinVigencia = '';
     let descriptor = '';
+    let observaciones = '';
     let vigenciaRaw = 'Vigente';
     let yearRaw = '';
     let fileEntry: File | null = null;
@@ -69,6 +70,7 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
       fechaExpedicion = String(formData.get('fecha_expedicion') || '').trim();
       fechaFinVigencia = String(formData.get('fecha_fin_vigencia') || '').trim();
       descriptor = String(formData.get('descriptor') || '').trim();
+      observaciones = String(formData.get('observaciones') || '').trim();
       vigenciaRaw = String(formData.get('vigencia') || 'Vigente').trim();
       yearRaw = String(formData.get('year') || '').trim();
       const rawFile = formData.get('archivo');
@@ -85,6 +87,7 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
       fechaExpedicion = String(body?.fecha_expedicion || body?.fecha || '').trim();
       fechaFinVigencia = String(body?.fecha_fin_vigencia || '').trim();
       descriptor = String(body?.descriptor || '').trim();
+      observaciones = String(body?.observaciones || '').trim();
       vigenciaRaw = String(body?.vigencia || 'Vigente').trim();
       yearRaw = String(body?.year || body?.anio || '').trim();
     }
@@ -163,6 +166,7 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
       descriptor: descriptor || 'General',
       vigencia: vigenciaNorm,
       resumen: titulo,
+      observaciones: observaciones || null,
     };
 
     if (uploadedUrl !== undefined) {
