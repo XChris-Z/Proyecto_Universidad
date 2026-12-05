@@ -3951,6 +3951,50 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
                 </div>
               </div>
             </div>
+            ${(() => {
+              const prorrogasList = Array.isArray(respuestaMeta?.prorrogas) ? respuestaMeta.prorrogas : [];
+              if (prorrogasList.length === 0) return '';
+              const ordered = [...prorrogasList].reverse();
+              const latest = ordered[0];
+              const latestMotivo = String(latest?.motivo || '').trim() || 'Sin motivo registrado';
+              const latestAutor = String(latest?.autorizado_por || 'Usuario autorizado').trim();
+              const latestFecha = latest?.fecha_registro ? safeFormatDate(latest.fecha_registro) : '';
+              return `
+                <div style="background: #FFFDF7; border: 1px solid #E5D9B6; border-left: 4px solid #B5A160; border-radius: 10px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px;">
+                  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                    <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; color: #786832;">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                      <span>Motivo de Prórroga (${prorrogasList.length})</span>
+                    </span>
+                    <span style="font-size: 0.72rem; color: #64748B; font-weight: 600;">
+                      Autorizada por <strong style="color: #334155;">${escapeHtml(latestAutor)}</strong>${latestFecha ? ` &bull; ${escapeHtml(latestFecha)}` : ''}
+                    </span>
+                  </div>
+                  <div style="font-size: 0.85rem; color: #1E293B; line-height: 1.5; font-weight: 500; overflow-wrap: anywhere;">
+                    ${escapeHtml(latestMotivo)}
+                  </div>
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.74rem; color: #475569;">
+                    <span>Límite general: <strong style="font-family: monospace; color: #0F172A;">${escapeHtml(latest?.fecha_anterior_entrega || '--')}</strong> &rarr; <strong style="font-family: monospace; color: #00594E;">${escapeHtml(latest?.fecha_nueva_entrega || '--')}</strong></span>
+                    ${latest?.fecha_nueva_responsable ? `<span>Límite dependencias: <strong style="font-family: monospace; color: #0F172A;">${escapeHtml(latest?.fecha_anterior_responsable || '--')}</strong> &rarr; <strong style="font-family: monospace; color: #786832;">${escapeHtml(latest.fecha_nueva_responsable)}</strong></span>` : ''}
+                  </div>
+                  ${ordered.length > 1 ? `
+                    <details style="margin-top: 2px; font-size: 0.76rem; color: #475569;">
+                      <summary style="cursor: pointer; font-weight: 700; color: #786832;">Ver historial completo (${ordered.length - 1} prórroga${ordered.length - 1 === 1 ? '' : 's'} anterior${ordered.length - 1 === 1 ? '' : 'es'})</summary>
+                      <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px; padding-left: 10px; border-left: 2px solid #E5D9B6;">
+                        ${ordered.slice(1).map((pr: any) => `
+                          <div style="line-height: 1.4;">
+                            <strong style="color: #334155;">${escapeHtml(pr?.fecha_registro ? safeFormatDate(pr.fecha_registro) : 'Registro previo')}</strong>
+                            (${escapeHtml(pr?.autorizado_por || 'Usuario')}):
+                            <span>${escapeHtml(pr?.motivo || 'Sin motivo registrado')}</span>
+                            <span style="color: #64748B;">(${escapeHtml(pr?.fecha_anterior_entrega || '--')} &rarr; ${escapeHtml(pr?.fecha_nueva_entrega || '--')})</span>
+                          </div>
+                        `).join('')}
+                      </div>
+                    </details>
+                  ` : ''}
+                </div>
+              `;
+            })()}
           </div>
 
           <!-- ESTRUCTURA DOCUMENTAL (ÁRBOL PLANO SIN NIVELES INTERMEDIOS) -->
@@ -4615,29 +4659,43 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
 
                 const data = await res.json().catch(() => ({}));
                 if (data.success) {
-                  const subCard = b.closest('.subfolder-bento-card');
-                  if (subCard) {
-                    const depPill = subCard.querySelector(`.dep-status-pill[data-resp-id="${respId}"]`);
-                    if (depPill) {
-                      depPill.classList.remove('is-pending');
-                      depPill.classList.add('is-delivered');
-                      depPill.setAttribute('title', `${ofiNombre}: Aporte entregado`);
-                    }
+                  if (!Array.isArray(peticion.peticion_anexos)) {
+                    peticion.peticion_anexos = [];
+                  }
+                  const createdAnexo = {
+                    ...(data.anexo || {}),
+                    id: data.anexo?.id || `anexo-local-${Date.now()}`,
+                    peticion_id: peticion.id,
+                    peticion_responsable_id: data.anexo?.peticion_responsable_id || data.responsable_id || respId || null,
+                    subcarpeta_id: data.anexo?.subcarpeta_id || subcarpetaIdClean || null,
+                    nombre_archivo: data.anexo?.nombre_archivo || cleanFileName,
+                    storage_path: data.anexo?.storage_path || uploadedPath || '',
+                    tamano_bytes: data.anexo?.tamano_bytes ?? file.size,
+                    mime_type: data.anexo?.mime_type || file.type || 'application/octet-stream',
+                    es_anexo_oficina: true,
+                    created_at: data.anexo?.created_at || new Date().toISOString(),
+                  };
+                  const existsAnexo = peticion.peticion_anexos.some((a: any) => String(a?.id) === String(createdAnexo.id));
+                  if (!existsAnexo) {
+                    peticion.peticion_anexos.push(createdAnexo);
+                  }
 
-                    const allPills = subCard.querySelectorAll('.dep-status-pill');
-                    const deliveredPills = subCard.querySelectorAll('.dep-status-pill.is-delivered');
-                    const delCount = deliveredPills.length;
-                    const totalCount = allPills.length;
-                    const badge = subCard.querySelector('.subfolder-delivered-badge') as HTMLElement | null;
-                    if (badge) {
-                      badge.textContent = `${delCount} de ${totalCount} Aportes entregados`;
-                      if (delCount >= totalCount && totalCount > 0) {
-                        badge.style.background = '#E6EFEF';
-                        badge.style.color = '#00594E';
-                        badge.style.borderColor = '#B2CFCB';
-                      }
+                  if (Array.isArray(peticion.peticion_responsables)) {
+                    const targetRespId = data.responsable_id || respId;
+                    const respObj = peticion.peticion_responsables.find((r: any) => String(r.id) === String(targetRespId));
+                    if (respObj) {
+                      respObj.estado_entrega = 'Entregado';
+                      respObj.fecha_entrega = new Date().toISOString();
+                      respObj.observaciones_entrega = addApprovedAnexoMarker(
+                        respObj.observaciones_entrega || '',
+                        String(createdAnexo.id),
+                        subNombre
+                      );
                     }
                   }
+
+                  indexPeticion(peticion);
+                  syncExplorerCountsAndCard(peticion);
 
                   if (typeof (window as any).showToast === 'function') {
                     (window as any).showToast('Soporte cargado exitosamente.', 'success');
@@ -5785,7 +5843,17 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
           } else {
             pet.peticion_anexos.push(data.archivo);
           }
+          const { textoLimpio: cleanInst, respuestaMeta: oldMeta } = separarRespuestaMeta(pet.instrucciones_anexos || '');
+          const nextMeta = {
+            ...(oldMeta && typeof oldMeta === 'object' ? oldMeta : {}),
+            archivo_respuesta: data.archivo,
+            respuesta_archivo: data.archivo,
+          };
+          pet.instrucciones_anexos = [cleanInst.trim(), `[RESPUESTA_META]: ${JSON.stringify(nextMeta)}`]
+            .filter(Boolean)
+            .join('\n\n');
           indexPeticion(pet);
+          syncExplorerCountsAndCard(pet);
 
           // Si la vista de detalle de la carpeta está activa, refrescarla al instante
           if (currentActiveFolderId === currentUploadPetId) {

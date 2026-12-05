@@ -319,7 +319,7 @@ function getPetSlaTone(bucket: string, responded: boolean) {
                 : (prog.daysRemaining > 0 ? `${prog.daysRemaining} días restantes` : 'Término expirado');
 
               return (
-                <tr id={`row-pet-${pet.id}`} class="peticion-row" data-estado={pet.estado} data-responded={isResponded ? 'true' : 'false'} data-sla={slaBucket} style="border-bottom: 1px solid #DCE4E3; font-size: 0.84rem;">
+                <tr id={`row-pet-${pet.id}`} data-id={pet.id} class="peticion-row" data-estado={pet.estado} data-responded={isResponded ? 'true' : 'false'} data-sla={slaBucket} style="border-bottom: 1px solid #DCE4E3; font-size: 0.84rem;">
                   <td style="padding: 12px 8px;">
                     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                       <a 
@@ -362,7 +362,7 @@ function getPetSlaTone(bucket: string, responded: boolean) {
                   <!-- Columna Chart Element: Fecha de Expiración -->
                   <td style="padding: 12px 8px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 0.76rem; gap: 6px;">
-                      <span style="font-weight: 700; color: #111827;">{pet.fecha_limite_entrega || 'Por definir'}</span>
+                      <span class="pet-deadline-entrega" style="font-weight: 700; color: #111827;">{pet.fecha_limite_entrega || 'Por definir'}</span>
                       <span style={`font-weight: 800; font-size: 0.68rem; padding: 2px 7px; border-radius: 5px; border: 1px solid ${slaTone.badgeBorder}; background: ${slaTone.badgeBg}; color: ${slaTone.text}; white-space: nowrap;`}>
                         {slaTone.label}
                       </span>
@@ -377,19 +377,29 @@ function getPetSlaTone(bucket: string, responded: boolean) {
                   </td>
 
                   <td style="padding: 12px 8px;">
-                    <div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-start;">
-                      <span style="color: #786832; font-weight: 800; background: #F7F5EE; padding: 3px 8px; border-radius: 5px; border: 1px solid #DBD2B0; font-family: monospace; font-size: 0.8rem;">
+                    <div class="pet-prorroga-cell" style="display: flex; flex-direction: column; gap: 4px; align-items: flex-start;">
+                      <span class="pet-deadline-responsable" style="color: #786832; font-weight: 800; background: #F7F5EE; padding: 3px 8px; border-radius: 5px; border: 1px solid #DBD2B0; font-family: monospace; font-size: 0.8rem;">
                         {pet.fecha_limite_responsable ? String(pet.fecha_limite_responsable).slice(0, 10) : 'Por definir'}
                       </span>
-                      {rowProrrogas.length > 0 && (
-                        <span
-                          title={rowProrrogas[rowProrrogas.length - 1]?.motivo || 'Prórroga registrada'}
-                          style="font-size: 0.66rem; font-weight: 800; color: #786832; background: #F7F5EE; border: 1px solid #B5A160; padding: 1px 6px; border-radius: 4px; display: inline-flex; align-items: center; gap: 3px;"
-                        >
-                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                          <span>+{rowProrrogas.length} Prórroga</span>
-                        </span>
-                      )}
+                      <div class="pet-prorroga-wrap" style={rowProrrogas.length > 0 ? 'display: flex; flex-direction: column; gap: 4px; align-items: flex-start;' : 'display: none;'}>
+                        {rowProrrogas.length > 0 && (() => {
+                          const lastMotivo = rowProrrogas[rowProrrogas.length - 1]?.motivo || 'Prórroga registrada';
+                          return (
+                            <>
+                              <span
+                                title={lastMotivo}
+                                style="font-size: 0.66rem; font-weight: 800; color: #786832; background: #F7F5EE; border: 1px solid #B5A160; padding: 1px 6px; border-radius: 4px; display: inline-flex; align-items: center; gap: 3px;"
+                              >
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                <span>+{rowProrrogas.length} Prórroga</span>
+                              </span>
+                              <div class="pet-prorroga-motivo" title={lastMotivo}>
+                                <strong>Motivo:</strong> {lastMotivo}
+                              </div>
+                            </>
+                          );
+                        })()}
+                      </div>
                     </div>
                   </td>
 
@@ -1244,12 +1254,52 @@ function getPetSlaTone(bucket: string, responded: boolean) {
           (window as any).showToast(data.error || 'No se pudo registrar la prórroga.', 'error');
           return;
         }
-        closeProrroga();
         const prorrogaId = inputProrrogaId.value;
-        const row = document.querySelector(`tr[data-id="${prorrogaId}"]`);
-        if (row && data.nueva_fecha_entrega) {
-          const dateCell = row.querySelector('.pet-delivery-deadline');
-          if (dateCell) dateCell.textContent = data.nueva_fecha_entrega;
+        const nuevaEntregaVal = inputProrrogaEntrega.value;
+        const nuevaRespVal = inputProrrogaResp?.value || '';
+        closeProrroga();
+
+        const row = (document.getElementById(`row-pet-${prorrogaId}`) || document.querySelector(`tr[data-id="${prorrogaId}"]`)) as HTMLElement | null;
+        if (row) {
+          const entregaEl = row.querySelector('.pet-deadline-entrega');
+          if (entregaEl && (data.prorroga?.fecha_nueva_entrega || nuevaEntregaVal)) {
+            entregaEl.textContent = data.prorroga?.fecha_nueva_entrega || nuevaEntregaVal;
+          }
+          const respEl = row.querySelector('.pet-deadline-responsable');
+          const nextResp = data.prorroga?.fecha_nueva_responsable || nuevaRespVal;
+          if (respEl && nextResp) {
+            respEl.textContent = nextResp;
+          }
+
+          const prorrogaBtn = row.querySelector('.btn-open-prorroga') as HTMLElement | null;
+          if (prorrogaBtn) {
+            prorrogaBtn.dataset.entrega = data.prorroga?.fecha_nueva_entrega || nuevaEntregaVal;
+            if (nextResp) prorrogaBtn.dataset.responsable = nextResp;
+          }
+
+          const wrap = row.querySelector('.pet-prorroga-wrap') as HTMLElement | null;
+          if (wrap) {
+            const totalPr = Number(data.total_prorrogas) || 1;
+            const rawMotivo = String(data.prorroga?.motivo || motivo || 'Prórroga registrada');
+            const safeMotivo = rawMotivo
+              .replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;')
+              .replace(/"/g, '&quot;');
+            wrap.style.display = 'flex';
+            wrap.style.flexDirection = 'column';
+            wrap.style.gap = '4px';
+            wrap.style.alignItems = 'flex-start';
+            wrap.innerHTML = `
+              <span title="${safeMotivo}" style="font-size: 0.66rem; font-weight: 800; color: #786832; background: #F7F5EE; border: 1px solid #B5A160; padding: 1px 6px; border-radius: 4px; display: inline-flex; align-items: center; gap: 3px;">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>+${totalPr} Prórroga</span>
+              </span>
+              <div class="pet-prorroga-motivo" title="${safeMotivo}">
+                <strong>Motivo:</strong> ${safeMotivo}
+              </div>
+            `;
+          }
         }
         (window as any).showToast(
           data.message || 'Prórroga registrada con trazabilidad en Auditoría.',
@@ -1450,6 +1500,19 @@ function getPetSlaTone(bucket: string, responded: boolean) {
       background: #DC2626 !important;
       border-color: #DC2626 !important;
       color: #FFFFFF !important;
+    }
+
+    :global(.pet-prorroga-motivo) {
+      font-size: 0.71rem;
+      line-height: 1.32;
+      color: #786832;
+      background: #FFFDF7;
+      border: 1px solid #EAE3C8;
+      border-left: 2.5px solid #B5A160;
+      border-radius: 5px;
+      padding: 3px 7px;
+      max-width: 240px;
+      overflow-wrap: anywhere;
     }
 
     #peticiones-filter-tabs {

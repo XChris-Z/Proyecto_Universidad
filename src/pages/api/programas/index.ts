@@ -117,7 +117,11 @@ export const GET: APIRoute = async ({ cookies }) => {
 
     return new Response(JSON.stringify({ success: true, programas: enriched }), {
       status: 200,
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+        Pragma: 'no-cache',
+      },
     });
   } catch (err: any) {
     console.error('[PROGRAMAS GET] Error:', err);

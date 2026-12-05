@@ -86,7 +86,7 @@ export async function initJuzgamiento() {
 
   async function loadProcesos() {
     try {
-      const res = await fetch('/api/juzgamiento', { method: 'GET', cache: 'no-store' });
+      const res = await fetch(`/api/juzgamiento?_ts=${Date.now()}`, { method: 'GET', cache: 'no-store' });
       const payload = await res.json();
       if (res.ok && payload?.success && Array.isArray(payload.procesos)) {
         procesosList = payload.procesos;

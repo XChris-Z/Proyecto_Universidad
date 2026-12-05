@@ -370,15 +370,29 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
     return new Response(
       JSON.stringify({
         success: true,
-        anexo: anexoData || {
-          nombre_archivo: fileName,
-          storage_path: fullStoragePath,
-          tamano_bytes: fileSize,
-          subcarpeta_id: subcarpetaId || null,
-        },
+        anexo: anexoData
+          ? {
+              ...anexoData,
+              es_anexo_oficina: anexoData.es_anexo_oficina ?? true,
+              peticion_responsable_id: anexoData.peticion_responsable_id ?? (responsableId || null),
+              subcarpeta_id: anexoData.subcarpeta_id ?? (subcarpetaId || null),
+            }
+          : {
+              id: `anexo-${Date.now()}`,
+              peticion_id: peticionId,
+              peticion_responsable_id: responsableId || null,
+              nombre_archivo: fileName,
+              storage_path: fullStoragePath,
+              tamano_bytes: fileSize,
+              mime_type: fileMime,
+              es_anexo_oficina: true,
+              subcarpeta_id: subcarpetaId || null,
+              created_at: new Date().toISOString(),
+            },
+        responsable_id: responsableId || null,
         message: 'Anexo recibido y registrado correctamente en la subcarpeta del radicado.',
       }),
-      { status: 200, headers: { 'Content-Type': 'application/json' } }
+      { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }
     );
   } catch (err: any) {
     console.error('Error en /api/portal/subir-anexo:', err);

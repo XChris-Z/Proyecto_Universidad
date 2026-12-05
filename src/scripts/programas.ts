@@ -165,7 +165,7 @@ export async function initProgramas() {
 
   async function loadProgramas() {
     try {
-      const res = await fetch('/api/programas', { method: 'GET', cache: 'no-store' });
+      const res = await fetch(`/api/programas?_ts=${Date.now()}`, { method: 'GET', cache: 'no-store' });
       const data = await res.json();
       if (res.ok && data?.success && Array.isArray(data.programas)) {
         programasList = data.programas;

@@ -203,7 +203,14 @@ export const GET: APIRoute = async ({ url, cookies }) => {
         documentos: documentosProcesados,
         carpetas: carpetasEncontradas,
       }),
-      { status: 200, headers: { 'Content-Type': 'application/json' } }
+      {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+          Pragma: 'no-cache',
+        },
+      }
     );
   } catch (err: any) {
     console.error('[JURIDICO BUSCAR API] Error general:', err);

@@ -118,7 +118,7 @@ export async function initPlaneacion() {
 
   async function loadInformes() {
     try {
-      const res = await fetch('/api/planeacion', { method: 'GET', cache: 'no-store' });
+      const res = await fetch(`/api/planeacion?_ts=${Date.now()}`, { method: 'GET', cache: 'no-store' });
       const payload = await res.json();
       if (res.ok && payload?.success && Array.isArray(payload.informes)) {
         informesList = payload.informes;
