@@ -248,7 +248,7 @@ export async function fetchSupabaseDeadlines(): Promise<CalendarioEvent[]> {
   const hoyYmd = getTodayBogotaYmd();
 
   try {
-    const [petRes, anexosRes, auditRes, respRes] = await Promise.all([
+    const [petRes, anexosRes, auditRes] = await Promise.all([
       (supabase
         .from('peticiones' as any)
         .select('*')
@@ -260,9 +260,6 @@ export async function fetchSupabaseDeadlines(): Promise<CalendarioEvent[]> {
         .from('audit_logs' as any)
         .select('action, action_type, entity_id, details')
         .limit(450) as any),
-      (supabase
-        .from('peticion_responsables' as any)
-        .select('peticion_id') as any),
     ]);
 
     const peticiones = petRes?.data || [];
@@ -275,19 +272,19 @@ export async function fetchSupabaseDeadlines(): Promise<CalendarioEvent[]> {
       anexosByPet.set(ax.peticion_id, list);
     });
 
-    const respCountByPet = new Map<string, number>();
-    ((respRes?.data || []) as any[]).forEach((rp) => {
-      if (!rp?.peticion_id) return;
-      respCountByPet.set(rp.peticion_id, (respCountByPet.get(rp.peticion_id) || 0) + 1);
-    });
-
     const auditRespLogs = ((auditRes?.data || []) as any[]).filter((l) => {
       const t = String(l?.action_type || '').toUpperCase();
       return t === 'RESPUESTA' || t === 'GESTION' || String(l?.action || '').includes('EXPEDIENTE_COMPLETO');
     });
 
+    const seenPeticionIds = new Set<string>();
+
     if (Array.isArray(peticiones) && peticiones.length > 0) {
       peticiones.forEach((pet: any) => {
+        const petIdStr = String(pet?.id || '').trim();
+        if (!petIdStr || seenPeticionIds.has(petIdStr)) return;
+        seenPeticionIds.add(petIdStr);
+
         const auditMatch = auditRespLogs.some((log: any) =>
           isAuditLogOfficialResponse(log, pet)
         );
@@ -304,6 +301,7 @@ export async function fetchSupabaseDeadlines(): Promise<CalendarioEvent[]> {
           : [];
         const ultimaProrroga = prorrogasList.length > 0 ? prorrogasList[prorrogasList.length - 1] : null;
 
+        // En Agenda se registra EXCLUSIVAMENTE la fecha límite general de cada radicado (un evento por radicado)
         const entregaFecha =
           normalizeCalendarDate(pet.fecha_limite_entrega) ||
           normalizeCalendarDate(ultimaProrroga?.nueva_fecha_entrega) ||
@@ -311,8 +309,7 @@ export async function fetchSupabaseDeadlines(): Promise<CalendarioEvent[]> {
         const radicadoUrl = pet.numero_radicado
           ? `/archivos?radicado=${encodeURIComponent(pet.numero_radicado)}`
           : '/archivos';
-        const depCount = respCountByPet.get(pet.id) || 0;
-        const destinoTxt = depCount > 0 ? `${depCount} dependencia(s) asignadas` : 'Expediente Institucional';
+        const destinoTxt = String(pet.categoria || '').trim() || 'Expediente Institucional';
 
         if (entregaFecha) {
           const { diasRestantes } = calculateEventUrgency(entregaFecha, hoyYmd);
@@ -335,40 +332,11 @@ export async function fetchSupabaseDeadlines(): Promise<CalendarioEvent[]> {
               urgencia,
               diasRestantes,
               completada: false,
-              descripcion: `Petición oficial con plazo de entrega hasta el ${entregaFecha}.`,
+              descripcion: `Petición oficial con plazo general de entrega hasta el ${entregaFecha}.`,
               link: radicadoUrl,
-              hora: '17:00 (Cierre de Despacho)',
+              hora: '17:00 (Cierre General)',
             });
           }
-        }
-
-        const depFecha =
-          normalizeCalendarDate(pet.fecha_limite_responsable) ||
-          normalizeCalendarDate(ultimaProrroga?.nueva_fecha_responsable);
-
-        if (!completada && depFecha && depFecha !== entregaFecha) {
-          const { diasRestantes } = calculateEventUrgency(depFecha, hoyYmd);
-          const categoria = clasificarEstadoAgenda(
-            { completada, estado: pet.estado, diasRestantes, fecha: depFecha },
-            hoyYmd
-          );
-          if (categoria === 'completado') return;
-          const urgencia = categoriaToUrgency(categoria);
-
-          events.push({
-            id: `pet-dep-${pet.id}`,
-            titulo: `Límite Dependencias ${pet.numero_radicado}: ${pet.asunto}`,
-            tipo: 'peticion',
-            fecha: depFecha,
-            destino: destinoTxt,
-            responsable: pet.solicitante_nombre || 'SGD Unitrópico',
-            urgencia,
-            diasRestantes,
-            completada: false,
-            descripcion: `Fecha límite configurada para aportes de dependencias en ${pet.numero_radicado}.`,
-            link: radicadoUrl,
-            hora: '17:00 (Cierre Dependencias)',
-          });
         }
       });
     } else if (petError) {
@@ -378,7 +346,7 @@ export async function fetchSupabaseDeadlines(): Promise<CalendarioEvent[]> {
     console.warn('Error cargando fechas de Peticiones desde Supabase:', err);
   }
 
-  // Fallback / mezcla segura con datos SSR incrustados (solo eventos de peticiones)
+  // Fallback / mezcla segura con datos SSR incrustados (solo fecha general de peticiones, nunca plazos de dependencias)
   if (typeof document !== 'undefined') {
     const ssrEl = document.getElementById('calendario-ssr-events');
     if (ssrEl?.textContent) {
@@ -389,6 +357,7 @@ export async function fetchSupabaseDeadlines(): Promise<CalendarioEvent[]> {
           ssrList.forEach((ev) => {
             if (
               ev?.id &&
+              !String(ev.id).startsWith('pet-dep-') &&
               ev.tipo === 'peticion' &&
               clasificarEstadoAgenda(ev, hoyYmd) !== 'completado' &&
               !existingIds.has(ev.id)

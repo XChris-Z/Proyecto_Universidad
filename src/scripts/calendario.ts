@@ -369,7 +369,12 @@ function updateSlaCountersFromEvents(events: CalendarioEvent[]) {
 async function loadEvents() {
   const hoyInitYmd = getTodayBogotaYmd();
   const ssrEvents = readSsrDeadlines().filter(
-    (ev) => !ev.completada && ev.urgencia !== 'completed' && clasificarEstadoAgenda(ev, hoyInitYmd) !== 'completado'
+    (ev) =>
+      ev?.id &&
+      !String(ev.id).startsWith('pet-dep-') &&
+      !ev.completada &&
+      ev.urgencia !== 'completed' &&
+      clasificarEstadoAgenda(ev, hoyInitYmd) !== 'completado'
   );
   if (allEvents.length === 0 && ssrEvents.length > 0) {
     allEvents = [...ssrEvents].sort((a, b) => a.fecha.localeCompare(b.fecha));
@@ -397,7 +402,14 @@ async function loadEvents() {
       ? res.events
       : [...res.events, ...ssrEvents.filter((se) => !res.events.some((le) => le.id === se.id))];
 
+    const seenIds = new Set<string>();
     allEvents = baseEvents
+      .filter((ev) => {
+        const eid = String(ev?.id || '');
+        if (!eid || eid.startsWith('pet-dep-') || seenIds.has(eid)) return false;
+        seenIds.add(eid);
+        return true;
+      })
       .map((ev) => {
         const cat = clasificarEstadoAgenda(ev, hoyYmd);
         return {
@@ -587,7 +599,7 @@ function getRadicadoCode(ev: CalendarioEvent): string {
       if (radParam) return radParam;
     } catch {}
   }
-  const titlePrefixMatch = ev.titulo.match(/(?:Vence Radicado|L\u00EDmite Dependencias|Completado|Radicado)\s+([^:]+):/i);
+  const titlePrefixMatch = ev.titulo.match(/(?:Vence Radicado|Completado|Radicado)\s+([^:]+):/i);
   if (titlePrefixMatch && titlePrefixMatch[1]) return titlePrefixMatch[1].trim();
 
   const match =

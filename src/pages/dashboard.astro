@@ -590,7 +590,7 @@ const categoryLabelsMap: Record<string, string> = {
                     <h3 id="reparto-main-heading" class="band-title">Reparto Prioritario y Agenda</h3>
                   </div>
                   <p class="band-subtitle">
-                    Control dual de plazos y respaldo en Drive: {dashSnap.peticionesConDriveCount}/{dashSnap.totalPeticiones}
+                    Vencimiento general de radicados y respaldo en Drive: {dashSnap.peticionesConDriveCount}/{dashSnap.totalPeticiones}
                   </p>
                 </div>
 
@@ -662,7 +662,7 @@ const categoryLabelsMap: Record<string, string> = {
                               Solicitante: <strong>{doc.solicitante_nombre}</strong>
                             </div>
 
-                            <!-- Chips duales de plazo integrados desde Agenda -->
+                            <!-- Plazo general integrado y alineado con Agenda -->
                             <div class="band1-dates-row">
                               {
                                 doc.statusCategory === 'completed' ? (
@@ -670,16 +670,9 @@ const categoryLabelsMap: Record<string, string> = {
                                     &bull; Expediente Completo &middot; {doc.cierreDate || doc.fecha_limite_entrega}
                                   </span>
                                 ) : (
-                                  <>
-                                    {doc.fecha_limite_responsable !== '--' && (
-                                      <span class="band1-date-chip is-resp">
-                                        Límite Oficinas: <strong class="tabular-nums">{doc.fecha_limite_responsable}</strong>
-                                      </span>
-                                    )}
-                                    <span class="band1-date-chip is-close">
-                                      Cierre General: <strong class="tabular-nums">{doc.fecha_limite_entrega || 'En trámite'}</strong>
-                                    </span>
-                                  </>
+                                  <span class="band1-date-chip is-close">
+                                    Cierre General: <strong class="tabular-nums">{doc.fecha_limite_entrega || 'En trámite'}</strong>
+                                  </span>
                                 )
                               }
                             </div>

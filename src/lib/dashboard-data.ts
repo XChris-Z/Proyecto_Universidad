@@ -11,7 +11,6 @@ import {
   obtenerIniciales,
 } from './audit';
 import {
-  getSlaBucket,
   isAuditLogOfficialResponse,
   isPeticionRespondida,
   limpiarBloquesRespuestaMeta,
@@ -327,28 +326,23 @@ function normalizePeticionState(
 function computeSlaProgressForDoc(
   pet: any,
   todayYmd: string,
-  hasPendingResponsables: boolean
+  _hasPendingResponsables: boolean
 ): DashboardPriorityDoc['progress'] & {
   statusCategory: 'safe' | 'warn' | 'danger';
   daysRemainingResponsable: number | null;
   responsableAlertBadge: string | null;
 } {
-  const limitYmd = normalizeYmd(pet.fecha_limite_entrega);
-  const respYmd = normalizeYmd(pet.fecha_limite_responsable);
-  const effectiveLimitYmd = limitYmd || respYmd;
+  // Regla unificada con Agenda: evaluar exclusivamente con la fecha límite general del radicado
+  const { respuestaMeta } = separarRespuestaMeta(pet.instrucciones_anexos || '');
+  const prorrogasList = Array.isArray((respuestaMeta as any)?.prorrogas)
+    ? (respuestaMeta as any).prorrogas
+    : [];
+  const ultimaProrroga = prorrogasList.length > 0 ? prorrogasList[prorrogasList.length - 1] : null;
+  const effectiveLimitYmd =
+    normalizeYmd(pet.fecha_limite_entrega) ||
+    normalizeYmd(ultimaProrroga?.nueva_fecha_entrega) ||
+    normalizeYmd(pet.created_at);
   const startYmd = normalizeYmd(pet.fecha_radicacion || pet.created_at) || todayYmd;
-
-  const daysRemainingResponsable = respYmd ? diffDaysYmd(respYmd, todayYmd) : null;
-  let responsableAlertBadge: string | null = null;
-  if (daysRemainingResponsable !== null && hasPendingResponsables) {
-    if (daysRemainingResponsable < 0) {
-      responsableAlertBadge = `Resp. vencido (${Math.abs(daysRemainingResponsable)}d)`;
-    } else if (daysRemainingResponsable === 0) {
-      responsableAlertBadge = 'Resp. vence hoy';
-    } else if (daysRemainingResponsable <= 3) {
-      responsableAlertBadge = `Resp. en ${daysRemainingResponsable}d`;
-    }
-  }
 
   if (!effectiveLimitYmd) {
     return {
@@ -357,8 +351,8 @@ function computeSlaProgressForDoc(
       statusBadge: 'En Trámite',
       daysRemaining: 10,
       statusCategory: 'safe',
-      daysRemainingResponsable,
-      responsableAlertBadge,
+      daysRemainingResponsable: null,
+      responsableAlertBadge: null,
     };
   }
 
@@ -366,54 +360,27 @@ function computeSlaProgressForDoc(
   const totalSpan = Math.max(1, diffDaysYmd(effectiveLimitYmd, startYmd));
   const elapsed = Math.max(0, totalSpan - daysRemaining);
   const percentage = Math.min(100, Math.max(5, Math.round((elapsed / totalSpan) * 100)));
-  const bucket = getSlaBucket(daysRemaining);
 
-  if (daysRemaining < 0) {
+  if (daysRemaining <= 0) {
     return {
       percentage: 100,
       statusClass: 'badge-danger',
-      statusBadge: `Vencido (${Math.abs(daysRemaining)}d)`,
+      statusBadge: daysRemaining === 0 ? 'Vence Hoy' : `Vencido (${Math.abs(daysRemaining)}d)`,
       daysRemaining,
       statusCategory: 'danger',
-      daysRemainingResponsable,
-      responsableAlertBadge,
+      daysRemainingResponsable: null,
+      responsableAlertBadge: null,
     };
   }
-  if (daysRemaining === 0) {
+  if (daysRemaining <= 5) {
     return {
-      percentage: 100,
-      statusClass: 'badge-danger',
-      statusBadge: 'Vence Hoy',
-      daysRemaining: 0,
-      statusCategory: 'danger',
-      daysRemainingResponsable,
-      responsableAlertBadge,
-    };
-  }
-  if (bucket === 'critical' || daysRemaining <= 2) {
-    return {
-      percentage: Math.max(percentage, 80),
-      statusClass: 'badge-danger',
-      statusBadge: `Crítico (${daysRemaining}d)`,
-      daysRemaining,
-      statusCategory: 'danger',
-      daysRemainingResponsable,
-      responsableAlertBadge,
-    };
-  }
-  if (
-    bucket === 'warn' ||
-    percentage >= 50 ||
-    (daysRemainingResponsable !== null && hasPendingResponsables && daysRemainingResponsable < 0)
-  ) {
-    return {
-      percentage: Math.max(percentage, 50),
+      percentage: Math.max(percentage, 60),
       statusClass: 'badge-warn',
       statusBadge: `Próximo (${daysRemaining}d)`,
       daysRemaining,
       statusCategory: 'warn',
-      daysRemainingResponsable,
-      responsableAlertBadge,
+      daysRemainingResponsable: null,
+      responsableAlertBadge: null,
     };
   }
   return {
@@ -422,8 +389,8 @@ function computeSlaProgressForDoc(
     statusBadge: `En Término (${daysRemaining}d)`,
     daysRemaining,
     statusCategory: 'safe',
-    daysRemainingResponsable,
-    responsableAlertBadge,
+    daysRemainingResponsable: null,
+    responsableAlertBadge: null,
   };
 }
 
@@ -625,18 +592,8 @@ export async function getDashboardSnapshotData(): Promise<DashboardSnapshot> {
     });
   }
 
-  // Ordenar Reparto Prioritario: menor días restantes primero (teniendo en cuenta vencimiento de responsable si es más próximo)
-  urgentPeticiones.sort((a, b) => {
-    const aEff =
-      a.hasPendingResponsables && a.daysRemainingResponsable !== null
-        ? Math.min(a.progress.daysRemaining, a.daysRemainingResponsable)
-        : a.progress.daysRemaining;
-    const bEff =
-      b.hasPendingResponsables && b.daysRemainingResponsable !== null
-        ? Math.min(b.progress.daysRemaining, b.daysRemainingResponsable)
-        : b.progress.daysRemaining;
-    return aEff - bEff;
-  });
+  // Ordenar Reparto Prioritario exclusivamente por fecha límite general del radicado (alineado con Agenda)
+  urgentPeticiones.sort((a, b) => a.progress.daysRemaining - b.progress.daysRemaining);
 
   const activeTotal = slaSafe + slaWarn + slaDanger;
   const slaSafePct = activeTotal > 0 ? Math.round((slaSafe / activeTotal) * 100) : totalPeticiones > 0 ? 100 : 0;
