@@ -69,7 +69,7 @@ export const GET: APIRoute = async ({ url, cookies }) => {
       const actionTitle = cleanAuditActionTitle(d.action);
       const ipDisplay = sanitizeAuditDisplayIp(d.ip_address || d.ip);
       const fechaBogota = formatBogotaTimestamp(d.raw_timestamp || d.timestamp);
-      const moduleRef = [d.entity || 'Sistema SGD', d.entity_id || '']
+      const moduleRef = [d.entity || 'Plataforma Institucional', d.entity_id || '']
         .filter(Boolean)
         .join(' • ');
 
@@ -172,7 +172,7 @@ export const GET: APIRoute = async ({ url, cookies }) => {
 
     const summaryRows: XlsxCell[][] = [
       [
-        { value: 'RESUMEN DE CONTROL E INTEGRIDAD — AUDITORÍA SGD', style: 1 },
+        { value: 'RESUMEN DE CONTROL E INTEGRIDAD — AUDITORÍA DE SEGUIMIENTO', style: 1 },
         { value: '', style: 1 },
       ],
       [
@@ -234,7 +234,7 @@ export const GET: APIRoute = async ({ url, cookies }) => {
       status: 200,
       headers: {
         'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        'Content-Disposition': `attachment; filename="Auditoria_SGD_Unitropico_${todayBogota}.xlsx"`,
+        'Content-Disposition': `attachment; filename="Auditoria_Seguimiento_Peticiones_${todayBogota}.xlsx"`,
         'Cache-Control': 'no-store, no-cache, must-revalidate',
         Pragma: 'no-cache',
         Expires: '0',

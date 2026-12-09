@@ -758,21 +758,61 @@ export function initAppLayout() {
   window.addEventListener('sgd-user-updated', handleProfileUpdatedGlobal);
   window.addEventListener('unitropico:profile-updated', handleProfileUpdatedGlobal);
 
-  // 6. Fecha del Topbar (formato compacto <= 640px para evitar cortes en móvil)
+  // 6. Fecha del Topbar en zona horaria America/Bogota (formato compacto < 640px)
+  const dateBadge = document.getElementById('topbar-date-badge');
+  const dateWeekdayEl = document.getElementById('current-date-weekday');
+  const dateMainEl = document.getElementById('current-date-main');
   const dateText = document.getElementById('current-date-text');
-  const mqCompactDate = window.matchMedia('(max-width: 640px)');
+  const mqCompactDate = window.matchMedia('(max-width: 639px)');
+  const MONTHS_SHORT_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const MONTHS_LONG_ES = [
+    'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+    'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
+  ];
+
   const updateTopbarDate = () => {
-    if (!dateText) return;
     const now = new Date();
-    if (mqCompactDate.matches) {
-      const compact = now
-        .toLocaleDateString('es-CO', { month: 'short', year: 'numeric' })
-        .replace(/\./g, '')
-        .replace(/\s+de\s+/gi, ' ')
-        .trim();
-      dateText.textContent = compact;
-    } else {
-      dateText.textContent = now.toLocaleDateString('es-CO', { month: 'long', year: 'numeric' });
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Bogota',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(now);
+
+    const yearNum = Number(parts.find((p) => p.type === 'year')?.value || now.getFullYear());
+    const monthIdx = Math.max(0, Math.min(11, Number(parts.find((p) => p.type === 'month')?.value || 1) - 1));
+    const dayNum = Number(parts.find((p) => p.type === 'day')?.value || now.getDate());
+    const dayPadded = String(dayNum).padStart(2, '0');
+
+    const wShortRaw = new Intl.DateTimeFormat('es-CO', {
+      timeZone: 'America/Bogota',
+      weekday: 'short',
+    })
+      .format(now)
+      .replace(/\./g, '')
+      .trim();
+    const wShort = wShortRaw ? wShortRaw.charAt(0).toUpperCase() + wShortRaw.slice(1) : '';
+
+    const wLongRaw = new Intl.DateTimeFormat('es-CO', {
+      timeZone: 'America/Bogota',
+      weekday: 'long',
+    }).format(now);
+    const wLong = wLongRaw ? wLongRaw.charAt(0).toUpperCase() + wLongRaw.slice(1) : '';
+
+    const fullTitle = `${wLong}, ${dayNum} de ${MONTHS_LONG_ES[monthIdx]} de ${yearNum}`;
+    const desktopStr = `${dayNum} ${MONTHS_SHORT_ES[monthIdx]} ${yearNum}`;
+    const mobileStr = `${dayPadded} ${MONTHS_SHORT_ES[monthIdx]}`;
+
+    if (dateBadge) {
+      dateBadge.setAttribute('title', fullTitle);
+    }
+    if (dateWeekdayEl) {
+      dateWeekdayEl.textContent = wShort;
+    }
+    if (dateMainEl) {
+      dateMainEl.textContent = mqCompactDate.matches ? mobileStr : desktopStr;
+    } else if (dateText) {
+      dateText.textContent = mqCompactDate.matches ? mobileStr : `${wShort} · ${desktopStr}`;
     }
   };
   updateTopbarDate();

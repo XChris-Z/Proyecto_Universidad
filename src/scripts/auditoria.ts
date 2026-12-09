@@ -337,7 +337,7 @@ export async function initAuditoria() {
     let allValid = true;
     const verificationLogs: string[] = [];
 
-    verificationLogs.push(`[SISTEMA SGD UNITRÓPICO] Iniciando verificación criptográfica SHA-256 / AES-256 en el registro institucional...`);
+    verificationLogs.push(`[SISTEMA UNITRÓPICO] Iniciando verificación criptográfica SHA-256 / AES-256 en el registro institucional...`);
     verificationLogs.push(`[CONFIGURACIÓN] Algoritmo de integridad: SHA-256 AEAD. Servidor Institucional: Activo.`);
     verificationLogs.push(`--------------------------------------------------------------------------------`);
 
@@ -419,7 +419,7 @@ export async function initAuditoria() {
       const blobUrl = URL.createObjectURL(blob);
       const downloadAnchor = document.createElement('a');
       downloadAnchor.href = blobUrl;
-      downloadAnchor.download = `Auditoria_SGD_Unitropico_${dateStr}.xlsx`;
+      downloadAnchor.download = `Auditoria_Seguimiento_Peticiones_${dateStr}.xlsx`;
       document.body.appendChild(downloadAnchor);
       downloadAnchor.click();
       downloadAnchor.remove();

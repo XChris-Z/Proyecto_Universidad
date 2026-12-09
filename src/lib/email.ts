@@ -534,7 +534,7 @@ function buildEmailLayout(options: {
           <!-- PIE DE CORREO INSTITUCIONAL LIMPIO -->
           <tr>
             <td style="background-color: #F8FAFC; border-top: 1px solid #DCE4E3; padding: 18px 24px; text-align: center; font-size: 12px; color: #64748B; line-height: 1.55;">
-              Universidad Internacional del Trópico Americano - Unitrópico &middot; Sede Yopal, Casanare, Colombia &middot; Sistema Institucional de Gestión Documental
+              Universidad Internacional del Trópico Americano - Unitrópico &middot; Sede Yopal, Casanare, Colombia &middot; Plataforma Institucional de Seguimiento de Peticiones
             </td>
           </tr>
         </table>
@@ -755,7 +755,7 @@ export async function enviarCorreoRecordatorioDependencia(
   });
 
   return dispatchSmtpMail({
-    fromLabel: 'Sistema de Alertas SGD Unitrópico',
+    fromLabel: 'Sistema de Alertas · Unitrópico',
     toEmail: params.toEmail,
     subject,
     html,

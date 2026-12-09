@@ -2,39 +2,100 @@
 // src/components/layout/Topbar.astro
 interface Props {
   title?: string;
+  activeNav?: string;
 }
 
-const { title: _title = 'Dashboard — Panel de Control' } = Astro.props;
+const { title = 'Dashboard', activeNav = 'dashboard' } = Astro.props;
+
+const MODULE_LABELS: Record<string, string> = {
+  dashboard: 'Dashboard',
+  peticiones: 'Peticiones Radicadas',
+  'subir-peticion': 'Subir Petición',
+  archivos: 'Carpetas de Radicados',
+  calendario: 'Agenda',
+  normas: 'Cuerpos Colegiados',
+  'miembros-consejo': 'Miembros de Consejo',
+  juridicos: 'Asuntos Jurídicos',
+  juzgamiento: 'Fase de Juzgamiento',
+  programas: 'Programas Académicos',
+  planeacion: 'Planeación y Gestión CSU',
+  relacionamiento: 'Relacionamiento y Convenios',
+  usuarios: 'Usuarios y Roles',
+  dependencias: 'Catálogo de Dependencias',
+  auditoria: 'Auditoría y Trazabilidad',
+  perfil: 'Mi Perfil Institucional',
+};
+
+const cleanTitle = String(title || '').split('—')[0].trim();
+const currentModuleName = MODULE_LABELS[activeNav] || cleanTitle || 'Dashboard';
+
+const MONTHS_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const MONTHS_LONG = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const bogotaParts = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Bogota',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+}).formatToParts(new Date());
+const yearNum = Number(bogotaParts.find((p) => p.type === 'year')?.value || new Date().getFullYear());
+const monthIdx = Math.max(0, Math.min(11, Number(bogotaParts.find((p) => p.type === 'month')?.value || 1) - 1));
+const dayNum = Number(bogotaParts.find((p) => p.type === 'day')?.value || new Date().getDate());
+const dayPadded = String(dayNum).padStart(2, '0');
+const weekdayShortRaw = new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', weekday: 'short' })
+  .format(new Date())
+  .replace(/\./g, '')
+  .trim();
+const weekdayShort = weekdayShortRaw ? weekdayShortRaw.charAt(0).toUpperCase() + weekdayShortRaw.slice(1) : '';
+const weekdayLongRaw = new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', weekday: 'long' }).format(new Date());
+const weekdayLong = weekdayLongRaw ? weekdayLongRaw.charAt(0).toUpperCase() + weekdayLongRaw.slice(1) : '';
+const fullDateTitle = `${weekdayLong}, ${dayNum} de ${MONTHS_LONG[monthIdx]} de ${yearNum}`;
+const desktopDateStr = `${dayNum} ${MONTHS_SHORT[monthIdx]} ${yearNum}`;
+const mobileDateStr = `${dayPadded} ${MONTHS_SHORT[monthIdx]}`;
 ---
 
 <header class="topbar topbar-promax">
   <div class="topbar-left-wrap">
     <!-- Botón Hamburguesa en Móviles y Tablets -->
-    <button type="button" class="btn-hamburger" id="btn-mobile-menu-toggle" aria-label="Abrir menú de navegación" title="Abrir menú de navegación" aria-expanded="false" aria-controls="app-sidebar">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    <button
+      type="button"
+      class="btn-hamburger"
+      id="btn-mobile-menu-toggle"
+      aria-label="Abrir menú de navegación"
+      title="Abrir menú de navegación"
+      aria-expanded="false"
+      aria-controls="app-sidebar"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;" aria-hidden="true">
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
     </button>
 
-    <!-- Contexto Institucional Transversal (Sin título duplicado por módulo) -->
+    <!-- Indicador contextual limpio del módulo actual -->
     <div class="topbar-context-bar">
-      <span class="topbar-brand-pill">
-        <img 
-          src="/escudo-color.png" 
-          alt="Escudo Unitrópico" 
-          class="topbar-brand-icon" 
-          style="width: 18px; height: 18px; object-fit: contain; flex-shrink: 0;" 
+      <!-- Compacto solo en móvil/tablet (< 1024px) cuando el sidebar está colapsado -->
+      <span class="topbar-mobile-brand" aria-label="Unitrópico">
+        <img
+          src="/escudo-color.png"
+          alt="Escudo Unitrópico"
+          class="topbar-brand-icon"
+          style="width: 17px; height: 17px; object-fit: contain; flex-shrink: 0;"
         />
-        <span style="color: #00594E; font-weight: 800; letter-spacing: 0.05em;">UNITRÓPICO</span>
+        <span>UNITRÓPICO</span>
       </span>
 
-      <span class="topbar-context-sep" aria-hidden="true">/</span>
+      <!-- Breadcrumb contextual en escritorio (>= 1024px) -->
+      <nav class="topbar-breadcrumb" aria-label="Ubicación del módulo actual">
+        <span class="topbar-gold-dot" aria-hidden="true"></span>
+        <span class="topbar-breadcrumb-root">Seguimiento de Peticiones</span>
+        <span class="topbar-context-sep" aria-hidden="true">/</span>
+        <span class="topbar-breadcrumb-module">{currentModuleName}</span>
+      </nav>
 
-      <span class="topbar-context-subtitle">
-        Plataforma de Trazabilidad de Peticiones y Expedientes
-      </span>
-
-      <span class="topbar-live-pill" title="Conexión activa en tiempo real con la base documental institucional">
+      <span class="topbar-live-pill" title="Conexión activa en tiempo real con la plataforma institucional">
         <span class="topbar-live-dot" aria-hidden="true"></span>
-        <span>Sincronizado en línea</span>
+        <span>En línea</span>
       </span>
     </div>
   </div>
@@ -42,16 +103,27 @@ const { title: _title = 'Dashboard — Panel de Control' } = Astro.props;
   <div class="topbar-actions">
     <nav class="topbar-quick-links" aria-label="Accesos rápidos transversales">
       <a href="/archivos" class="topbar-quick-btn" title="Carpetas de Radicados" aria-label="Carpetas de Radicados">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;" aria-hidden="true">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
         </svg>
         <span>Carpetas de Radicados</span>
       </a>
     </nav>
 
-    <div class="date-badge">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-      <span id="current-date-text">Noviembre 2026</span>
+    <div class="date-badge topbar-date-pill" id="topbar-date-badge" title={fullDateTitle}>
+      <span class="date-badge-icon" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+      </span>
+      <span class="date-badge-text" id="current-date-text">
+        <span class="date-weekday" id="current-date-weekday">{weekdayShort}</span>
+        <span class="date-sep" id="current-date-sep" aria-hidden="true">&middot;</span>
+        <span class="date-main" id="current-date-main" data-desktop-date={desktopDateStr} data-mobile-date={mobileDateStr}>{desktopDateStr}</span>
+      </span>
     </div>
   </div>
 </header>
@@ -75,13 +147,13 @@ const { title: _title = 'Dashboard — Panel de Control' } = Astro.props;
   .topbar-context-bar {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     min-width: 0;
     overflow: hidden;
   }
 
-  .topbar-brand-pill {
-    display: inline-flex;
+  .topbar-mobile-brand {
+    display: none;
     align-items: center;
     gap: 6px;
     background: #F2F7F6;
@@ -96,17 +168,41 @@ const { title: _title = 'Dashboard — Panel de Control' } = Astro.props;
     flex-shrink: 0;
   }
 
-  .topbar-context-sep {
-    color: #CBD5E1;
-    font-size: 0.85rem;
-    font-weight: 600;
+  .topbar-breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .topbar-gold-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: #B5A160;
     flex-shrink: 0;
   }
 
-  .topbar-context-subtitle {
-    font-size: 0.82rem;
-    font-weight: 600;
+  .topbar-breadcrumb-root {
+    font-size: 0.76rem;
+    font-weight: 500;
     color: #64748B;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .topbar-context-sep {
+    color: #CBD5E1;
+    font-size: 0.84rem;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .topbar-breadcrumb-module {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #0F172A;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -118,23 +214,22 @@ const { title: _title = 'Dashboard — Panel de Control' } = Astro.props;
     align-items: center;
     gap: 6px;
     font-size: 0.72rem;
-    font-weight: 700;
-    color: #00594E;
-    background: #F2F7F6;
-    border: 1px solid #DCE4E3;
+    font-weight: 600;
+    color: #047857;
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
     padding: 3px 9px;
     border-radius: 999px;
     white-space: nowrap;
     flex-shrink: 0;
+    margin-left: 2px;
   }
 
   .topbar-live-dot {
-    width: 7px;
-    height: 7px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
-    background: #00594E;
-    box-shadow: 0 0 0 0 rgba(0, 89, 78, 0.45);
-    animation: topbarStatusPulse 2.2s infinite;
+    background: #047857;
     flex-shrink: 0;
   }
 
@@ -149,46 +244,75 @@ const { title: _title = 'Dashboard — Panel de Control' } = Astro.props;
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 6px 11px;
-    border-radius: 8px;
-    border: 1px solid #DCE4E3;
-    background: #F8FAFC;
+    min-height: 36px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
     color: #334155;
-    font-size: 0.76rem;
-    font-weight: 700;
+    font-size: 0.78rem;
+    font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
-    transition: all 0.18s ease;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    box-sizing: border-box;
   }
 
   .topbar-quick-btn:hover {
-    background: #E6F0EE;
-    border-color: #B2CFCB;
+    background: #ECFDF5;
+    border-color: #A7F3D0;
     color: #00594E;
   }
 
-  .topbar-quick-btn.is-primary {
-    background: #00594E;
-    border-color: #00594E;
-    color: #FFFFFF;
+  header.topbar.topbar-promax .topbar-date-pill {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 4px 12px 4px 5px !important;
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 999px !important;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-sizing: border-box;
   }
 
-  .topbar-quick-btn.is-primary:hover {
-    background: #00453C;
-    border-color: #00453C;
-    color: #FFFFFF;
+  .date-badge-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: #ECFDF5;
+    color: #00594E;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
   }
 
-  @keyframes topbarStatusPulse {
-    0% {
-      box-shadow: 0 0 0 0 rgba(0, 89, 78, 0.45);
-    }
-    70% {
-      box-shadow: 0 0 0 6px rgba(0, 89, 78, 0);
-    }
-    100% {
-      box-shadow: 0 0 0 0 rgba(0, 89, 78, 0);
-    }
+  .date-badge-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+
+  .date-weekday {
+    color: #00594E;
+    font-weight: 700;
+    font-size: 0.78rem;
+  }
+
+  .date-sep {
+    color: #CBD5E1;
+    font-weight: 700;
+    font-size: 0.8rem;
+  }
+
+  .date-main {
+    color: #0F172A;
+    font-weight: 600;
+    font-size: 0.8rem;
   }
 
   @media (max-width: 1279px) {
@@ -198,10 +322,9 @@ const { title: _title = 'Dashboard — Panel de Control' } = Astro.props;
     }
   }
 
-  @media (max-width: 1180px) {
-    .topbar-context-subtitle,
-    .topbar-context-sep {
-      display: none;
+  @media (max-width: 1099px) {
+    .topbar-live-pill {
+      display: none !important;
     }
   }
 
@@ -234,7 +357,11 @@ const { title: _title = 'Dashboard — Panel de Control' } = Astro.props;
       flex-shrink: 0;
     }
 
-    .topbar-live-pill {
+    .topbar-mobile-brand {
+      display: inline-flex;
+    }
+
+    .topbar-breadcrumb {
       display: none !important;
     }
 
@@ -254,31 +381,24 @@ const { title: _title = 'Dashboard — Panel de Control' } = Astro.props;
     }
 
     .topbar-quick-btn {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
+      min-height: 36px;
       padding: 0 !important;
       justify-content: center;
-      border-radius: 10px;
     }
 
-    .topbar-quick-btn:not(.is-primary) span {
+    .topbar-quick-btn span {
       display: none;
-    }
-
-    header.topbar.topbar-promax .date-badge {
-      display: inline-flex !important;
-      align-items: center;
-      flex-shrink: 0;
-      white-space: nowrap;
     }
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 639px) {
     .topbar-left-wrap {
       gap: 8px;
     }
 
-    .topbar-brand-pill {
+    .topbar-mobile-brand {
       padding: 5px 9px;
       font-size: 0.72rem;
       gap: 5px;
@@ -286,17 +406,24 @@ const { title: _title = 'Dashboard — Panel de Control' } = Astro.props;
       overflow: hidden;
     }
 
-    .topbar-quick-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
+    .date-weekday,
+    .date-sep {
+      display: none !important;
     }
 
-    header.topbar.topbar-promax .date-badge {
-      padding: 6px 10px !important;
-      font-size: 0.74rem !important;
-      gap: 5px !important;
-      border-radius: 9px !important;
+    header.topbar.topbar-promax .topbar-date-pill {
+      padding: 4px 10px 4px 4px !important;
+      gap: 6px !important;
+      min-height: 34px;
+    }
+
+    .date-badge-icon {
+      width: 24px;
+      height: 24px;
+    }
+
+    .date-main {
+      font-size: 0.76rem;
     }
   }
 
@@ -313,7 +440,7 @@ const { title: _title = 'Dashboard — Panel de Control' } = Astro.props;
       min-width: 38px;
     }
 
-    .topbar-brand-pill {
+    .topbar-mobile-brand {
       padding: 4px 7px;
       font-size: 0.68rem;
       letter-spacing: 0.02em;
@@ -326,17 +453,6 @@ const { title: _title = 'Dashboard — Panel de Control' } = Astro.props;
 
     header.topbar.topbar-promax > .topbar-actions {
       gap: 6px !important;
-    }
-
-    header.topbar.topbar-promax .date-badge {
-      padding: 5px 8px !important;
-      font-size: 0.7rem !important;
-      gap: 4px !important;
-    }
-
-    header.topbar.topbar-promax .date-badge svg {
-      width: 13px;
-      height: 13px;
     }
   }
 </style>

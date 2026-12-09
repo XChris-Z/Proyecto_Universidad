@@ -32,9 +32,9 @@ export const GET: APIRoute = async ({ cookies }) => {
       colWidths: [38, 22, 48],
       rows: [
         [
-          { value: 'INFORME EJECUTIVO DE TRAZABILIDAD DE PETICIONES Y EXPEDIENTES', style: 1 },
+          { value: 'INFORME EJECUTIVO DE SEGUIMIENTO DE PETICIONES INSTITUCIONALES', style: 1 },
           { value: `Generado: ${snap.generatedAtBogota}`, style: 1 },
-          { value: 'SGD Unitrópico · Secretaría General', style: 1 },
+          { value: 'Seguimiento de Peticiones · Unitrópico · Secretaría General', style: 1 },
         ],
         [
           { value: 'Indicador Clave de Gestión', style: 2 },
@@ -107,7 +107,7 @@ export const GET: APIRoute = async ({ cookies }) => {
 
     const sheet2Rows: XlsxCell[][] = [
       [
-        { value: 'TRAZABILIDAD DE PETICIONES Y CARPETAS DE EXPEDIENTES', style: 1 },
+        { value: 'SEGUIMIENTO DE PETICIONES Y CARPETAS DE EXPEDIENTES', style: 1 },
         { value: '', style: 1 },
         { value: '', style: 1 },
         { value: '', style: 1 },
@@ -299,7 +299,7 @@ export const GET: APIRoute = async ({ cookies }) => {
       status: 200,
       headers: {
         'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        'Content-Disposition': `attachment; filename="Informe_Ejecutivo_SGD_Unitropico_${todayIso}.xlsx"`,
+        'Content-Disposition': `attachment; filename="Informe_Ejecutivo_Seguimiento_Peticiones_${todayIso}.xlsx"`,
         'Cache-Control': 'no-store, no-cache, must-revalidate',
         Pragma: 'no-cache',
         Expires: '0',

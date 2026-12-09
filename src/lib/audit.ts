@@ -307,7 +307,7 @@ export function normalizeAuditActor(actor: {
   } else if (lowerRole.includes('oficina') || lowerRole.includes('dependencia') || lowerRole === 'external') {
     roleLabel = 'Dependencia Asignada';
   } else if (lowerRole.includes('automat') || lowerRole === 'cron' || lowerRole === 'sistema') {
-    roleLabel = 'Automatización SGD';
+    roleLabel = 'Automatización Institucional';
   } else if (
     lowerRole === 'admin' ||
     lowerRole === 'superadmin' ||

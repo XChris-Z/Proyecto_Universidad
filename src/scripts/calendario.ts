@@ -874,7 +874,7 @@ function renderTimelineMonitor(focusEventId?: string) {
           </div>
           <div class="meta-item" title="Funcionario Responsable">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            <span>${escapeHtml(ev.responsable || 'SGD Unitrópico')}</span>
+            <span>${escapeHtml(ev.responsable || 'Unitrópico')}</span>
           </div>
           <div class="meta-item" title="Fecha y Hora">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
@@ -1048,7 +1048,7 @@ function renderDayView() {
             <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0 0 10px 0; line-height: 1.4;">${escapeHtml(ev.descripcion || 'Sin descripción adicional registrada.')}</p>
             <div style="font-size: 0.78rem; color: var(--text-muted); display: flex; gap: 16px;">
               <span><strong>Destino:</strong> ${escapeHtml(ev.destino)}</span>
-              <span><strong>Responsable:</strong> ${escapeHtml(ev.responsable || 'SGD Unitrópico')}</span>
+              <span><strong>Responsable:</strong> ${escapeHtml(ev.responsable || 'Unitrópico')}</span>
             </div>
           </div>
           ${buildEventActionLinkHtml(ev.link, 'day')}
@@ -1127,7 +1127,7 @@ function renderAgendaView() {
                 ${escapeHtml(ev.titulo)}
               </div>
               <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 3px;">
-                ${escapeHtml(ev.hora || 'Todo el día')} &bull; Destino: ${escapeHtml(ev.destino)} &bull; Resp: ${escapeHtml(ev.responsable || 'SGD Unitrópico')}
+                ${escapeHtml(ev.hora || 'Todo el día')} &bull; Destino: ${escapeHtml(ev.destino)} &bull; Resp: ${escapeHtml(ev.responsable || 'Unitrópico')}
               </div>
             </div>
           </div>

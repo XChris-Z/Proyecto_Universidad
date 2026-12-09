@@ -54,7 +54,7 @@ export async function initJuridicos() {
     if (!container) return;
     container.innerHTML = `
       <div style="text-align: center; padding: 48px 16px; color: var(--text-muted); background: var(--bg-surface-elevated); border-radius: var(--radius-md); border: 1px dashed var(--border-color);">
-        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--verde-principal); margin-bottom: 8px;"><path d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="color: var(--verde-principal); margin-bottom: 8px; flex-shrink: 0;"><path d="M12 3v18"/><path d="M7 21h10"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/><path d="m2 16 3-9 3 9c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m16 16 3-9 3 9c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/></svg>
         <div style="font-weight: 700; color: var(--text-main); font-size: 1rem;">No hay ${label} registrados actualmente</div>
         <p style="font-size: 0.85rem; margin-top: 4px;">Utilice el botón superior para registrar un nuevo asunto en la Oficina Asesora Jurídica.</p>
       </div>

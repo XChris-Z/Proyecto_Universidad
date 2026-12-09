@@ -186,7 +186,7 @@ export const MODULOS_SISTEMA: ModuloSistemaDef[] = [
     groupKey: 'gobernanza',
     groupLabel: 'Gobernanza, Consejos y Jurídico',
     description: 'Explorador recursivo de Conceptos Internos, Conceptos Externos, Litigios y Auditoría de Entes de Control + búsqueda profunda.',
-    icon: 'M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3',
+    icon: 'M12 3v18 M7 21h10 M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2 M2 16l3-9 3 9c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z M16 16l3-9 3 9c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z',
     acciones: [
       { id: 'ver', label: 'Ver Explorador Jurídico', desc: 'Navegar y consultar conceptos, litigios y actuaciones de control.' },
       { id: 'crear_carpetas', label: 'Crear Subcarpetas', desc: 'Organizar la estructura jerárquica por temas y años.' },
@@ -203,7 +203,7 @@ export const MODULOS_SISTEMA: ModuloSistemaDef[] = [
     groupKey: 'gobernanza',
     groupLabel: 'Gobernanza, Consejos y Jurídico',
     description: 'Seguimiento a expedientes disciplinarios y actuaciones procesales reservadas.',
-    icon: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z',
+    icon: 'M14 13l-7.5 7.5a2.12 2.12 0 0 1-3-3L11 10 M16 16l6-6 M8 8l6-6 M9 7l8 8 M21 11l-8-8',
     acciones: [
       { id: 'ver', label: 'Ver Expedientes Disciplinarios', desc: 'Consultar procesos en etapa de juzgamiento.' },
       { id: 'crear', label: 'Crear Actuaciones', desc: 'Radicar nuevas piezas y expedientes disciplinarios.' },

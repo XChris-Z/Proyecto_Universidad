@@ -1,8 +1,8 @@
 // src/lib/constants.ts
-// Constantes globales del SGD Unitrópico
+// Constantes globales — Plataforma Institucional de Seguimiento de Peticiones (Unitrópico)
 
-export const APP_NAME = 'SGD Unitrópico';
-export const APP_FULL_NAME = 'Plataforma de Trazabilidad de Peticiones y Expedientes';
+export const APP_NAME = 'Seguimiento de Peticiones · Unitrópico';
+export const APP_FULL_NAME = 'Plataforma Institucional de Seguimiento de Peticiones';
 export const INSTITUTION_NAME = 'Universidad Internacional del Trópico Americano';
 
 /** Etiqueta informativa para carga ilimitada directa a Storage */

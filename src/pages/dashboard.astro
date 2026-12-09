@@ -115,7 +115,7 @@ const categoryLabelsMap: Record<string, string> = {
           <h2 class="hero-title">Rectoría</h2>
         </div>
         <p class="hero-desc">
-          Monitoreo integral de gobierno universitario: cuerpos colegiados, asuntos jurídicos, convenios interinstitucionales, radicación oficial y control de términos de la Universidad Internacional del Trópico Americano.
+          Seguimiento centralizado de peticiones institucionales, control de plazos y gestión administrativa de la Universidad Internacional del Trópico Americano.
         </p>
 
         <!-- Saludo y Rol RBAC exacto del usuario autenticado -->
@@ -140,7 +140,7 @@ const categoryLabelsMap: Record<string, string> = {
               style="display: inline-flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 14px; background: rgba(255, 255, 255, 0.12); border: 1.5px solid rgba(255, 255, 255, 0.22); backdrop-filter: blur(12px); text-decoration: none; color: #ffffff;"
             >
               <div class="capsule-icon-wrap mint" style="width: 36px; height: 36px; border-radius: 10px; background: rgba(16, 185, 129, 0.2); color: #34D399; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
               </div>
               <div>
                 <div class="number tabular-nums" id="quick-sla-compliance" style="font-size: 1.25rem; font-weight: 850; line-height: 1; color: #FFFFFF;">
@@ -164,7 +164,7 @@ const categoryLabelsMap: Record<string, string> = {
               class="btn-reporte-general"
               title="Descargar informe general completo en Microsoft Excel (.xlsx)"
             >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                 <polyline points="14 2 14 8 20 8"/>
                 <line x1="12" y1="18" x2="12" y2="12"/>
@@ -190,7 +190,7 @@ const categoryLabelsMap: Record<string, string> = {
     {
       hasVisibleKpis && (
         <section
-          class={`kpi-grid-6 bento-kpi-grid ${visibleKpiCount > 0 && visibleKpiCount <= 3 ? 'is-compact-rbac' : ''}`}
+          class={`bento-kpi-grid ${visibleKpiCount > 0 && visibleKpiCount <= 3 ? 'is-compact-rbac' : ''}`}
           aria-label="Indicadores Clave de Gestión"
         >
 
@@ -204,11 +204,11 @@ const categoryLabelsMap: Record<string, string> = {
                 <div class="kpi-zone-top">
                   <div class="kpi-identity-left">
                     <div class={`kpi-icon-box ${dashSnap.totalPendientes > 0 ? 'tone-gold' : 'tone-green'}`}>
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                     </div>
                     <span class="kpi-title-clean">Peticiones / Expedientes</span>
                   </div>
-                  <svg class="kpi-arrow-diag" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
+                  <svg class="kpi-arrow-diag" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
                 </div>
 
                 <div class="kpi-zone-center">
@@ -247,11 +247,11 @@ const categoryLabelsMap: Record<string, string> = {
                 <div class="kpi-zone-top">
                   <div class="kpi-identity-left">
                     <div class="kpi-icon-box tone-green">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5m-4 0h4"/></svg>
                     </div>
                     <span class="kpi-title-clean">Cuerpos Colegiados</span>
                   </div>
-                  <svg class="kpi-arrow-diag" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
+                  <svg class="kpi-arrow-diag" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
                 </div>
 
                 <div class="kpi-zone-center">
@@ -282,11 +282,11 @@ const categoryLabelsMap: Record<string, string> = {
                 <div class="kpi-zone-top">
                   <div class="kpi-identity-left">
                     <div class={`kpi-icon-box ${dashSnap.miembrosProximosVencer.length > 0 ? 'tone-gold' : 'tone-green'}`}>
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                     </div>
                     <span class="kpi-title-clean">Miembros de Consejo</span>
                   </div>
-                  <svg class="kpi-arrow-diag" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
+                  <svg class="kpi-arrow-diag" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
                 </div>
 
                 <div class="kpi-zone-center">
@@ -321,11 +321,11 @@ const categoryLabelsMap: Record<string, string> = {
                 <div class="kpi-zone-top">
                   <div class="kpi-identity-left">
                     <div class="kpi-icon-box tone-green">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M12 3v18"/><path d="M7 21h10"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/><path d="m2 16 3-9 3 9c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m16 16 3-9 3 9c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/></svg>
                     </div>
                     <span class="kpi-title-clean">Asuntos Jurídicos</span>
                   </div>
-                  <svg class="kpi-arrow-diag" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
+                  <svg class="kpi-arrow-diag" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
                 </div>
 
                 <div class="kpi-zone-center">
@@ -360,11 +360,11 @@ const categoryLabelsMap: Record<string, string> = {
                 <div class="kpi-zone-top">
                   <div class="kpi-identity-left">
                     <div class={`kpi-icon-box ${(dashSnap.juzgamientoProximosVencerCount > 0 || dashSnap.juzgamientoActivosCount > 0) ? 'tone-gold' : 'tone-green'}`}>
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M14 13l-7.5 7.5a2.12 2.12 0 0 1-3-3L11 10"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/></svg>
                     </div>
                     <span class="kpi-title-clean">Juzgamiento Disciplinario</span>
                   </div>
-                  <svg class="kpi-arrow-diag" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
+                  <svg class="kpi-arrow-diag" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
                 </div>
 
                 <div class="kpi-zone-center">
@@ -395,11 +395,11 @@ const categoryLabelsMap: Record<string, string> = {
                 <div class="kpi-zone-top">
                   <div class="kpi-identity-left">
                     <div class="kpi-icon-box tone-green">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M9 19v-6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2zm0 0V9a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v10m-6 0a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2m0 0V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2z"/></svg>
                     </div>
                     <span class="kpi-title-clean">Planeación y CSU</span>
                   </div>
-                  <svg class="kpi-arrow-diag" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
+                  <svg class="kpi-arrow-diag" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
                 </div>
 
                 <div class="kpi-zone-center">
@@ -440,11 +440,11 @@ const categoryLabelsMap: Record<string, string> = {
                 <div class="kpi-zone-top">
                   <div class="kpi-identity-left">
                     <div class={`kpi-icon-box ${dashSnap.conveniosProximosVencerCount > 0 ? 'tone-gold' : 'tone-green'}`}>
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M21 12a9 9 0 0 1-9 9m9-9a9 9 0 0 0-9-9m9 9H3m9 9a9 9 0 0 1-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 0 1 9-9"/></svg>
                     </div>
                     <span class="kpi-title-clean">Convenios Activos</span>
                   </div>
-                  <svg class="kpi-arrow-diag" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
+                  <svg class="kpi-arrow-diag" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
                 </div>
 
                 <div class="kpi-zone-center">
@@ -481,11 +481,11 @@ const categoryLabelsMap: Record<string, string> = {
                 <div class="kpi-zone-top">
                   <div class="kpi-identity-left">
                     <div class="kpi-icon-box tone-green">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 14l9-5-9-5-9 5 9 5z"/><path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M12 14l9-5-9-5-9 5 9 5z"/><path d="M12 14l6.16-3.422a12.083 12.083 0 0 1 .665 6.479A11.952 11.952 0 0 0 12 20.055a11.952 11.952 0 0 0-6.824-2.998 12.078 12.078 0 0 1 .665-6.479L12 14z"/></svg>
                     </div>
                     <span class="kpi-title-clean">Programas Académicos</span>
                   </div>
-                  <svg class="kpi-arrow-diag" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
+                  <svg class="kpi-arrow-diag" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
                 </div>
 
                 <div class="kpi-zone-center">
@@ -585,7 +585,7 @@ const categoryLabelsMap: Record<string, string> = {
                 <div class="band-head-left">
                   <div class="band-head-title-row">
                     <div class="band-icon-wrap gold">
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                     </div>
                     <h3 id="reparto-main-heading" class="band-title">Reparto Prioritario y Agenda</h3>
                   </div>
@@ -714,7 +714,7 @@ const categoryLabelsMap: Record<string, string> = {
                 <div class="band-head-left">
                   <div class="band-head-title-row">
                     <div class="band-icon-wrap emerald">
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><polyline points="9 10 12 7 15 10"/><line x1="12" y1="7" x2="12" y2="13"/></svg>
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><polyline points="9 10 12 7 15 10"/><line x1="12" y1="7" x2="12" y2="13"/></svg>
                     </div>
                     <h3 class="band-title">Eficacia y Semáforo SLA</h3>
                   </div>
@@ -824,7 +824,7 @@ const categoryLabelsMap: Record<string, string> = {
                 id="btn-quick-manage-petitions"
               >
                 <div class="cta-left">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                   <span>Atender Peticiones Pendientes</span>
                 </div>
                 <span class="badge-counter promax-counter-badge" id="widget-pending-badge">
@@ -1083,7 +1083,7 @@ const categoryLabelsMap: Record<string, string> = {
                   <div class="band-head-left">
                     <div class="band-head-title-row">
                       <div class="band-icon-wrap emerald">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M12 3v18"/><path d="M7 21h10"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/><path d="m2 16 3-9 3 9c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m16 16 3-9 3 9c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/></svg>
                       </div>
                       <h3 class="band-title">Asuntos Jurídicos</h3>
                     </div>
@@ -1146,7 +1146,7 @@ const categoryLabelsMap: Record<string, string> = {
                   <div class="band-head-left">
                     <div class="band-head-title-row">
                       <div class="band-icon-wrap gold">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M14 13l-7.5 7.5a2.12 2.12 0 0 1-3-3L11 10"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/></svg>
                       </div>
                       <h3 class="band-title">Fase de Juzgamiento</h3>
                     </div>
@@ -1561,7 +1561,7 @@ const categoryLabelsMap: Record<string, string> = {
   .bento-kpi-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 18px;
+    gap: 16px;
     align-items: stretch;
     width: 100%;
   }
@@ -1570,16 +1570,16 @@ const categoryLabelsMap: Record<string, string> = {
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   }
 
-  @media (max-width: 1279px) {
+  @media (max-width: 1199px) {
     .bento-kpi-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  @media (max-width: 540px) {
+  @media (max-width: 640px) {
     .bento-kpi-grid,
     .bento-kpi-grid.is-compact-rbac {
-      grid-template-columns: minmax(0, 1fr);
+      grid-template-columns: 1fr;
       gap: 12px;
     }
   }
@@ -1651,9 +1651,9 @@ const categoryLabelsMap: Record<string, string> = {
   }
 
   .kpi-icon-box {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1774,20 +1774,18 @@ const categoryLabelsMap: Record<string, string> = {
     margin-top: auto;
     background: #F8FAFC;
     border-top: 1px solid #EEF2F5;
-    padding: 11px 18px;
+    padding: 10px 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    font-size: 0.76rem;
+    gap: 8px;
+    font-size: 0.74rem;
   }
 
   .kpi-foot-left {
     color: #64748B;
     font-weight: 500;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
     min-width: 0;
   }
 
@@ -4072,9 +4070,9 @@ const categoryLabelsMap: Record<string, string> = {
     }
   }
 
-  @media (max-width: 540px) {
+  @media (max-width: 640px) {
     .bento-kpi-grid {
-      grid-template-columns: minmax(0, 1fr);
+      grid-template-columns: 1fr;
     }
   }
 

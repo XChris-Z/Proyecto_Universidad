@@ -1,10 +1,10 @@
 ---
 // src/pages/login.astro
-// Pantalla de Autenticación Institucional Oficial UI/UX Pro Max — SGD Unitrópico
+// Pantalla de Autenticación Institucional Oficial — Seguimiento de Peticiones · Unitrópico
 import AuthLayout from "@layouts/AuthLayout.astro";
 ---
 
-<AuthLayout title="Acceso al Sistema — SGD Unitrópico">
+<AuthLayout title="Acceso al Sistema — Seguimiento de Peticiones · Unitrópico">
   <div class="login-promax-wrapper">
     <!-- =====================================================================
          PANEL IZQUIERDO: IDENTIDAD INSTITUCIONAL LIMPIA Y CENTRADA
@@ -25,12 +25,12 @@ import AuthLayout from "@layouts/AuthLayout.astro";
 
           <!-- 2. Título Principal Centrado -->
           <h1 class="brand-main-title">
-            Sistema de Gestión Documental
+            Plataforma Institucional de Seguimiento de Peticiones
           </h1>
 
           <!-- 3. Subtítulo Institucional + Línea de Acento Dorado Centrada -->
           <p class="brand-subtitle">
-            PLATAFORMA INSTITUCIONAL PARA LA RADICACIÓN, SEGUIMIENTO Y GESTIÓN DE EXPEDIENTES OFICIALES.
+            CONTROL DE PLAZOS, ASIGNACIÓN POR DEPENDENCIAS Y TRAZABILIDAD DE PETICIONES INSTITUCIONALES.
           </p>
           <div class="w-16 h-[3px] bg-[#B5A160] rounded-full mx-auto opacity-90 mb-12 brand-gold-accent"></div>
         </div>
@@ -71,7 +71,7 @@ import AuthLayout from "@layouts/AuthLayout.astro";
             </div>
             <h2 class="form-main-title">Iniciar Sesión</h2>
             <p class="form-main-subtitle">
-              Ingrese su correo institucional para acceder al panel de control y gestión de expedientes.
+              Ingrese su correo institucional para acceder al panel de control y seguimiento de peticiones.
             </p>
           </div>
 
@@ -88,7 +88,10 @@ import AuthLayout from "@layouts/AuthLayout.astro";
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              stroke-width="2"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="flex-shrink: 0;"
               class="alert-icon"
             >
               <circle cx="12" cy="12" r="10"></circle>
@@ -114,7 +117,9 @@ import AuthLayout from "@layouts/AuthLayout.astro";
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="2"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
                   class="input-icon-promax"
                 >
                   <path
@@ -149,7 +154,9 @@ import AuthLayout from "@layouts/AuthLayout.astro";
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="2"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
                   class="input-icon-promax"
                 >
                   <rect x="3" y="11" width="18" height="11" rx="2" ry="2"
@@ -179,7 +186,9 @@ import AuthLayout from "@layouts/AuthLayout.astro";
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    stroke-width="2"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
                   >
                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"
                     ></path>
@@ -192,7 +201,9 @@ import AuthLayout from "@layouts/AuthLayout.astro";
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    stroke-width="2"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
                     style="display: none;"
                   >
                     <path
@@ -241,7 +252,7 @@ import AuthLayout from "@layouts/AuthLayout.astro";
             <!-- Portal Externo de Dependencias -->
             <a href="/portal-responsable" class="sec-portal-item office" title="Portal de Entrega de Anexos">
               <div class="sec-portal-icon office">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
                   <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
                   <polyline points="12 11 12 17"></polyline>
                   <polyline points="9 14 12 11 15 14"></polyline>
@@ -251,7 +262,7 @@ import AuthLayout from "@layouts/AuthLayout.astro";
                 <span class="sec-portal-badge office">Dependencias</span>
                 <strong class="sec-portal-title">Aportar Soportes con Código</strong>
               </div>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="sec-arrow"><polyline points="9 18 15 12 9 6"/></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;" class="sec-arrow"><polyline points="9 18 15 12 9 6"/></svg>
             </a>
           </div>
         </div>

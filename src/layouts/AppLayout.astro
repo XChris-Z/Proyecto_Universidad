@@ -22,7 +22,7 @@ const ssrUserEmail = (appRbac.email || '').trim().toLowerCase();
 Astro.response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
 ---
 
-<Layout title={`${title} | SGD Unitrópico`}>
+<Layout title={`${title} | Seguimiento de Peticiones · Unitrópico`}>
   <script is:inline define:vars={{ ssrUserId, ssrUserEmail }}>
     (function () {
       try {
@@ -130,7 +130,7 @@ Astro.response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate
 
     <!-- Contenido principal -->
     <main class="main-wrapper app-content-area main-content" style="flex: 1 1 auto; min-width: 0;">
-      <Topbar title={title} />
+      <Topbar title={title} activeNav={activeNav} />
 
       <div class="content-body">
         <slot />

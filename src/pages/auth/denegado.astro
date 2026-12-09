@@ -5,7 +5,7 @@ import AuthLayout from '@layouts/AuthLayout.astro';
 const email = Astro.url.searchParams.get('email') || 'tu_correo@unitropico.edu.co';
 ---
 
-<AuthLayout title="Acceso Denegado — SGD Unitrópico">
+<AuthLayout title="Acceso Denegado — Seguimiento de Peticiones · Unitrópico">
   <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;">
     <div class="card" style="max-width: 540px; width: 100%; padding: 36px 32px; text-align: center; background: #ffffff; border-radius: var(--radius-md); box-shadow: var(--shadow-md); border-top: 5px solid #dc2626;">
       
@@ -22,7 +22,7 @@ const email = Astro.url.searchParams.get('email') || 'tu_correo@unitropico.edu.c
       </h2>
 
       <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; margin: 0 0 18px 0;">
-        La cuenta de Google <strong style="color: #0f172a; word-break: break-all;">{email}</strong> fue autenticada por Google, pero <strong>NO se encuentra registrada en la Lista Blanca (Whitelist)</strong> del SGD Unitrópico.
+        La cuenta de Google <strong style="color: #0f172a; word-break: break-all;">{email}</strong> fue autenticada por Google, pero <strong>NO se encuentra registrada en la Lista Blanca (Whitelist)</strong> de la Plataforma de Seguimiento de Peticiones de Unitrópico.
       </p>
 
       <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 14px 16px; text-align: left; font-size: 0.80rem; color: #475569; margin-bottom: 24px; line-height: 1.45;">
@@ -37,7 +37,7 @@ const email = Astro.url.searchParams.get('email') || 'tu_correo@unitropico.edu.c
         <a href="/login" class="btn btn-primary" style="padding: 10px 22px; font-weight: 700; text-decoration: none;">
           &larr; Volver a Iniciar Sesión
         </a>
-        <a href="mailto:soporte.dti@unitropico.edu.co?subject=Solicitud%20de%20Acceso%20SGD%20Unitropico" class="btn btn-secondary" style="padding: 10px 20px; font-weight: 700; text-decoration: none;">
+        <a href="mailto:soporte.dti@unitropico.edu.co?subject=Solicitud%20de%20Acceso%20Plataforma%20de%20Seguimiento%20de%20Peticiones%20Unitropico" class="btn btn-secondary" style="padding: 10px 20px; font-weight: 700; text-decoration: none;">
           Solicitar Autorización
         </a>
       </div>

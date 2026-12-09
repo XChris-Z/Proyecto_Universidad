@@ -328,7 +328,7 @@ export async function fetchSupabaseDeadlines(): Promise<CalendarioEvent[]> {
               tipo: 'peticion',
               fecha: entregaFecha,
               destino: destinoTxt,
-              responsable: pet.solicitante_nombre || 'SGD Unitrópico',
+              responsable: pet.solicitante_nombre || 'Unitrópico',
               urgencia,
               diasRestantes,
               completada: false,
@@ -466,7 +466,7 @@ export async function createGoogleCalendarEvent(eventData: {
   try {
     const body = {
       summary: eventData.titulo,
-      description: `${eventData.descripcion || ''}\n\n[SGD Unitrópico]\nTipo: ${eventData.tipo.toUpperCase()}\nDestino: ${eventData.destino || 'Institucional'}\nResponsable: ${eventData.responsable || 'General'}`,
+      description: `${eventData.descripcion || ''}\n\n[Seguimiento de Peticiones · Unitrópico]\nTipo: ${eventData.tipo.toUpperCase()}\nDestino: ${eventData.destino || 'Institucional'}\nResponsable: ${eventData.responsable || 'General'}`,
       start: { date: eventData.fecha },
       end: { date: eventData.fecha },
     };

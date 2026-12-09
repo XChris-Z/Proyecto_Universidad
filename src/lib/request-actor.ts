@@ -67,7 +67,7 @@ export function normalizeInstitutionalRole(rawRole?: string | null): string {
     return 'Dependencia Asignada';
   }
   if (lower.includes('automatiz') || lower.includes('sistema')) {
-    return 'Sistema Automático SGD';
+    return 'Sistema Automático';
   }
   return r;
 }
