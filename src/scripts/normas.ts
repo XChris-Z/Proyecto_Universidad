@@ -418,12 +418,14 @@ export function initNormas() {
     if (detailTipoEl) detailTipoEl.textContent = norma.tipo || 'Acto';
 
     if (detailVigBadgeEl && norma.vigStyle) {
-      detailVigBadgeEl.style.background = norma.vigStyle.bg || '#F2F7F6';
-      detailVigBadgeEl.style.color = norma.vigStyle.text || '#00594E';
-      detailVigBadgeEl.style.border = `1px solid ${norma.vigStyle.border || '#B2CFCB'}`;
+      const vigKey = String(norma.vigStyle.key || 'vigente');
+      detailVigBadgeEl.setAttribute('data-vig-key', vigKey);
+      detailVigBadgeEl.style.background = '';
+      detailVigBadgeEl.style.color = '';
+      detailVigBadgeEl.style.border = '';
     }
-    if (detailVigDotEl && norma.vigStyle) {
-      detailVigDotEl.style.background = norma.vigStyle.dot || '#00594E';
+    if (detailVigDotEl) {
+      detailVigDotEl.style.background = '';
     }
     if (detailVigLabelEl) {
       detailVigLabelEl.textContent = norma?.vigStyle?.label || norma.vigencia || 'Vigente';

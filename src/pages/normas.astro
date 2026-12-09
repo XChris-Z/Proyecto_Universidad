@@ -415,6 +415,9 @@ const normasJson = JSON.stringify(normasView);
               {normasView.map((norma: any) => {
                 const obsText = norma.observaciones || (norma.resumen && norma.resumen !== norma.titulo ? norma.resumen : '');
                 const searchText = `${norma.numero} ${norma.tipo} ${norma.titulo} ${norma.descriptor || ''} ${obsText} ${norma.organo || ''} ${norma.signatarios || ''} ${norma.year}`.toLowerCase();
+                const normTipo = String(norma.tipo || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                const normNumero = String(norma.numero || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                const showTipoChip = Boolean(norma.tipo) && (!normTipo || !normNumero.includes(normTipo));
                 return (
                   <article
                     class="norma-card"
@@ -440,13 +443,13 @@ const normasJson = JSON.stringify(normasView);
                           </label>
                         )}
                         <span class="norma-numero-chip">{norma.numero}</span>
-                        <span class="norma-tipo-pill">{norma.tipo}</span>
+                        {showTipoChip && <span class="norma-tipo-pill">{norma.tipo}</span>}
                       </div>
                       <span
                         class="norma-vigencia-badge"
-                        style={`background: ${norma.vigStyle.bg}; color: ${norma.vigStyle.text}; border: 1px solid ${norma.vigStyle.border};`}
+                        data-vig-key={norma.vigStyle.key}
                       >
-                        <span class="norma-vig-dot" style={`background: ${norma.vigStyle.dot};`}></span>
+                        <span class="norma-vig-dot"></span>
                         <span>{norma.vigStyle.label}</span>
                       </span>
                     </div>
@@ -473,19 +476,19 @@ const normasJson = JSON.stringify(normasView);
                           <span>{norma.fecha || 'Sin fecha'}</span>
                         </span>
                         {norma.descriptor && (
-                          <span class="norma-card-meta-item norma-card-desc-chip" title="Descriptor temático">
-                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-                            <span>{norma.descriptor}</span>
-                          </span>
+                          <>
+                            <span class="norma-card-meta-sep" aria-hidden="true">&middot;</span>
+                            <span class="norma-card-meta-item norma-card-desc-inline" title="Descriptor temático">
+                              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                              <span>{norma.descriptor}</span>
+                            </span>
+                          </>
                         )}
-                        <span class="norma-card-meta-item norma-card-signatario">
-                          {norma.signatarios || 'Secretaría General / Rectoría'}
-                        </span>
                       </div>
 
                       {obsText && (
                         <div class="norma-card-obs" title={obsText}>
-                          <strong>Obs:</strong> {obsText}
+                          {obsText}
                         </div>
                       )}
                     </div>
@@ -623,7 +626,7 @@ const normasJson = JSON.stringify(normasView);
                   <td>
                     <span
                       class="norma-organ-pill"
-                      style={`background: ${norma.organStyle.bg}; color: ${norma.organStyle.text}; border: 1px solid ${norma.organStyle.border};`}
+                      data-organ-code={norma.organo_code || 'default'}
                     >
                       {norma.organo || norma.organStyle.label}
                     </span>
@@ -661,9 +664,9 @@ const normasJson = JSON.stringify(normasView);
                     <div class="norma-vig-cell">
                       <span
                         class="norma-vigencia-badge"
-                        style={`background: ${norma.vigStyle.bg}; color: ${norma.vigStyle.text}; border: 1px solid ${norma.vigStyle.border};`}
+                        data-vig-key={norma.vigStyle.key}
                       >
-                        <span class="norma-vig-dot" style={`background: ${norma.vigStyle.dot};`}></span>
+                        <span class="norma-vig-dot"></span>
                         <span>{norma.vigStyle.label}</span>
                       </span>
                       {norma.fecha_fin_vigencia && (
@@ -1484,7 +1487,7 @@ const normasJson = JSON.stringify(normasView);
       -webkit-overflow-scrolling: touch;
       border-radius: 14px;
       scrollbar-width: thin;
-      scrollbar-color: #CBD5E1 #F8FAFC;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
     }
 
     .colegiados-table-scroll::-webkit-scrollbar {
@@ -1492,17 +1495,17 @@ const normasJson = JSON.stringify(normasView);
     }
 
     .colegiados-table-scroll::-webkit-scrollbar-track {
-      background: var(--bg-subtle);
-      border-top: 1px solid #F1F5F9;
+      background: var(--scrollbar-track);
+      border-top: 1px solid var(--border-color);
     }
 
     .colegiados-table-scroll::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
+      background: var(--scrollbar-thumb);
       border-radius: 999px;
     }
 
     .colegiados-table-scroll::-webkit-scrollbar-thumb:hover {
-      background: #94A3B8;
+      background: var(--scrollbar-thumb-hover);
     }
 
     @keyframes normasCrossfade {
@@ -1702,6 +1705,12 @@ const normasJson = JSON.stringify(normasView);
       font-weight: 700;
     }
 
+    :global(html[data-theme="dark"]) .normas-select-mode-btn.active {
+      background: rgba(13, 122, 107, 0.22);
+      border-color: #10B981;
+      color: #6EE7B7;
+    }
+
     .normas-selection-bar {
       display: flex;
       align-items: center;
@@ -1713,6 +1722,33 @@ const normasJson = JSON.stringify(normasView);
       background: #F0FDF9;
       border: 1px solid #99F6E4;
       animation: normasCrossfade 0.18s ease;
+    }
+
+    :global(html[data-theme="dark"]) .normas-selection-bar {
+      background: #132234;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #F1F5F9;
+    }
+
+    :global(html[data-theme="dark"]) .normas-selection-info,
+    :global(html[data-theme="dark"]) #normas-sel-count {
+      color: #6EE7B7;
+    }
+
+    :global(html[data-theme="dark"]) .normas-selection-dot {
+      background: #34D399;
+    }
+
+    :global(html[data-theme="dark"]) .normas-sel-btn {
+      background: #182338;
+      border-color: #334155;
+      color: #F1F5F9;
+    }
+
+    :global(html[data-theme="dark"]) .normas-sel-btn:hover {
+      background: #1E2D46;
+      border-color: #475569;
+      color: #FFFFFF;
     }
 
     .normas-selection-info {
@@ -1792,8 +1828,8 @@ const normasJson = JSON.stringify(normasView);
 
     .normas-cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
       align-items: stretch;
     }
 
@@ -1801,10 +1837,10 @@ const normasJson = JSON.stringify(normasView);
       background: var(--bg-surface);
       border-radius: 14px;
       border: 1px solid var(--border-color);
-      padding: 16px;
+      padding: 18px 20px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 12px;
       height: 100%;
       box-sizing: border-box;
       cursor: pointer;
@@ -1828,6 +1864,16 @@ const normasJson = JSON.stringify(normasView);
       border-color: #0D7A6B !important;
       background: #F0FDF9 !important;
       box-shadow: 0 0 0 2px rgba(13, 122, 107, 0.15);
+    }
+
+    :global(html[data-theme="dark"]) :global(.norma-card.is-selected) {
+      background: rgba(13, 122, 107, 0.16) !important;
+      border-color: #10B981 !important;
+      box-shadow: 0 0 0 1px #10B981 !important;
+    }
+
+    :global(html[data-theme="dark"]) .normas-scroll-box :global(.normas-pro-table tbody tr.is-selected) {
+      background: rgba(13, 122, 107, 0.16) !important;
     }
 
     :global(.norma-card.is-hidden-card) {
@@ -1898,7 +1944,7 @@ const normasJson = JSON.stringify(normasView);
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       letter-spacing: 0.03em;
       text-transform: uppercase;
@@ -1906,7 +1952,7 @@ const normasJson = JSON.stringify(normasView);
       background: transparent;
       border: none;
       padding: 0;
-      margin-bottom: 4px;
+      margin-bottom: 0;
       line-height: 1.3;
     }
 
@@ -1928,11 +1974,11 @@ const normasJson = JSON.stringify(normasView);
     :global(.norma-card-title) {
       margin: 0;
       font-size: 0.94rem;
-      font-weight: 700;
-      line-height: 1.4;
+      font-weight: 600;
+      line-height: 1.45;
       color: var(--text-primary);
       display: -webkit-box;
-      -webkit-line-clamp: 4;
+      -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
       overflow-wrap: anywhere;
@@ -1942,52 +1988,49 @@ const normasJson = JSON.stringify(normasView);
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 6px 10px;
-      font-size: 0.74rem;
-      color: var(--text-secondary);
+      gap: 4px 8px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      min-width: 0;
     }
 
     :global(.norma-card-meta-item) {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       min-width: 0;
     }
 
-    :global(.norma-card-desc-chip) {
-      background: var(--badge-amber-bg);
-      border: 1px solid var(--brand-gold-border);
-      color: var(--brand-gold-text);
+    :global(.norma-card-meta-sep) {
+      color: var(--border-strong);
       font-weight: 700;
-      padding: 1px 7px;
-      border-radius: 6px;
-      font-size: 0.7rem;
     }
 
-    :global(.norma-card-signatario) {
-      color: var(--text-muted);
-      font-size: 0.72rem;
+    :global(.norma-card-desc-inline) {
+      color: var(--text-secondary);
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
     }
 
     :global(.norma-card-obs) {
-      margin-top: 2px;
-      padding: 6px 9px;
-      border-radius: 8px;
-      background: var(--bg-subtle);
-      border: 1px solid #EEF2F6;
+      margin: 0;
+      padding: 0;
+      border: none;
+      background: transparent;
       font-size: 0.8rem;
       line-height: 1.35;
-      color: var(--text-secondary);
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
+      color: var(--text-muted);
+      white-space: nowrap;
       overflow: hidden;
-      overflow-wrap: anywhere;
+      text-overflow: ellipsis;
     }
 
     :global(.norma-card-footer) {
-      border-top: 1px solid #F1F5F9;
-      padding-top: 10px;
+      border-top: 1px solid var(--border-color);
+      padding-top: 12px;
       margin-top: auto;
       display: flex;
       align-items: center;
@@ -2150,8 +2193,8 @@ const normasJson = JSON.stringify(normasView);
 
     .normas-detail-obs-box {
       background: var(--badge-amber-bg);
-      border: 1px solid #EAE3C8;
-      border-left: 3px solid #B5A160;
+      border: 1px solid var(--brand-gold-border);
+      border-left: 3px solid var(--brand-gold);
       border-radius: 10px;
       padding: 12px 16px;
       display: flex;
@@ -2180,8 +2223,8 @@ const normasJson = JSON.stringify(normasView);
     }
 
     .normas-detail-doc-box.is-has-doc {
-      background: #F0FDF9;
-      border: 1px solid #D1FAE5;
+      background: var(--badge-green-bg);
+      border: 1px solid var(--badge-green-border);
     }
 
     .normas-detail-doc-content {
@@ -2440,6 +2483,39 @@ const normasJson = JSON.stringify(normasView);
       line-height: 1.25;
       white-space: normal;
       overflow-wrap: break-word;
+      background: #F8FAFC;
+      color: #475569;
+      border: 1px solid #DCE4E3;
+    }
+
+    .normas-scroll-box :global(.norma-organ-pill[data-organ-code="csu"]) {
+      background: #F2F7F6;
+      color: #00594E;
+      border-color: #B2CFCB;
+    }
+
+    .normas-scroll-box :global(.norma-organ-pill[data-organ-code="ca"]) {
+      background: #F7F5EE;
+      color: #786832;
+      border-color: #DBD2B0;
+    }
+
+    .normas-scroll-box :global(.norma-organ-pill[data-organ-code="rectoria"]) {
+      background: #E8F2F0;
+      color: #00443B;
+      border-color: #9DC4BE;
+    }
+
+    .normas-scroll-box :global(.norma-organ-pill[data-organ-code="electoral"]) {
+      background: #FAF7ED;
+      color: #786832;
+      border-color: #D5C694;
+    }
+
+    :global(html[data-theme="dark"]) .normas-scroll-box :global(.norma-organ-pill) {
+      background: rgba(13, 122, 107, 0.16) !important;
+      border: 1px solid rgba(45, 212, 191, 0.28) !important;
+      color: #5EEAD4 !important;
     }
 
     .normas-scroll-box :global(.norma-doc-actions) {
@@ -2545,6 +2621,9 @@ const normasJson = JSON.stringify(normasView);
       font-size: 0.72rem;
       font-weight: 800;
       white-space: nowrap;
+      background: #F2F7F6;
+      color: #00594E;
+      border: 1px solid #B2CFCB;
     }
 
     .norma-vig-dot {
@@ -2552,6 +2631,65 @@ const normasJson = JSON.stringify(normasView);
       height: 6px;
       border-radius: 999px;
       flex-shrink: 0;
+      background: #00594E;
+    }
+
+    .norma-vigencia-badge[data-vig-key="no_vigente"] {
+      background: #FEF2F2;
+      color: #B91C1C;
+      border-color: #FECACA;
+    }
+
+    .norma-vigencia-badge[data-vig-key="no_vigente"] .norma-vig-dot {
+      background: #DC2626;
+    }
+
+    .norma-vigencia-badge[data-vig-key="derogado"] {
+      background: #F1F5F9;
+      color: #475569;
+      border-color: #CBD5E1;
+    }
+
+    .norma-vigencia-badge[data-vig-key="derogado"] .norma-vig-dot {
+      background: #64748B;
+    }
+
+    :global(html[data-theme="dark"]) .norma-vigencia-badge,
+    :global(html[data-theme="dark"]) .norma-vigencia-badge[data-vig-key="vigente"] {
+      background: rgba(16, 185, 129, 0.16) !important;
+      border: 1px solid rgba(52, 211, 153, 0.35) !important;
+      color: #6EE7B7 !important;
+    }
+
+    :global(html[data-theme="dark"]) .norma-vigencia-badge .norma-vig-dot,
+    :global(html[data-theme="dark"]) .norma-vigencia-badge[data-vig-key="vigente"] .norma-vig-dot {
+      background: #34D399 !important;
+    }
+
+    :global(html[data-theme="dark"]) .norma-vigencia-badge[data-vig-key="no_vigente"],
+    :global(html[data-theme="dark"]) .norma-vigencia-badge[data-vig-key="derogado"] {
+      background: rgba(239, 68, 68, 0.16) !important;
+      border: 1px solid rgba(248, 113, 113, 0.35) !important;
+      color: #FCA5A5 !important;
+    }
+
+    :global(html[data-theme="dark"]) .norma-vigencia-badge[data-vig-key="no_vigente"] .norma-vig-dot,
+    :global(html[data-theme="dark"]) .norma-vigencia-badge[data-vig-key="derogado"] .norma-vig-dot {
+      background: #F87171 !important;
+    }
+
+    :global(html[data-theme="high-contrast"]) .norma-vigencia-badge,
+    :global(html[data-theme="high-contrast"]) .norma-vigencia-badge[data-vig-key="vigente"] {
+      background: var(--badge-green-bg) !important;
+      border-color: var(--badge-green-border) !important;
+      color: var(--badge-green-text) !important;
+    }
+
+    :global(html[data-theme="high-contrast"]) .norma-vigencia-badge[data-vig-key="no_vigente"],
+    :global(html[data-theme="high-contrast"]) .norma-vigencia-badge[data-vig-key="derogado"] {
+      background: var(--badge-red-bg) !important;
+      border-color: var(--badge-red-border) !important;
+      color: var(--badge-red-text) !important;
     }
 
     .btn-norma-download {
@@ -2613,14 +2751,16 @@ const normasJson = JSON.stringify(normasView);
       box-shadow: 0 0 0 3px rgba(0, 89, 78, 0.12);
     }
 
+    @media (max-width: 1199px) {
+      .normas-cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+    }
+
     @media (max-width: 1099px) {
       .normas-kpi-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .normas-cards-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 14px;
       }
     }
 
@@ -2792,10 +2932,14 @@ const normasJson = JSON.stringify(normasView);
       }
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 767px) {
       .normas-cards-grid {
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: 1fr;
+        gap: 14px;
       }
+    }
+
+    @media (max-width: 640px) {
 
       #norma-detail-modal {
         padding: 12px !important;
