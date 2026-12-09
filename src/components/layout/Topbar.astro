@@ -1,5 +1,7 @@
 ---
 // src/components/layout/Topbar.astro
+import AccessibilityMenu from '@components/AccessibilityMenu.astro';
+
 interface Props {
   title?: string;
   activeNav?: string;
@@ -110,6 +112,8 @@ const mobileDateStr = `${dayPadded} ${MONTHS_SHORT[monthIdx]}`;
       </a>
     </nav>
 
+    <AccessibilityMenu variant="topbar" popoverId="topbar-a11y-popover" />
+
     <div class="date-badge topbar-date-pill" id="topbar-date-badge" title={fullDateTitle}>
       <span class="date-badge-icon" aria-hidden="true">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
@@ -133,6 +137,11 @@ const mobileDateStr = `${dayPadded} ${MONTHS_SHORT[monthIdx]}`;
     min-height: 60px;
     padding: 10px 28px;
     gap: 16px;
+    overflow: visible !important;
+  }
+
+  header.topbar.topbar-promax > .topbar-actions {
+    overflow: visible !important;
   }
 
   .topbar-left-wrap {
@@ -322,6 +331,13 @@ const mobileDateStr = `${dayPadded} ${MONTHS_SHORT[monthIdx]}`;
     }
   }
 
+  @media (max-width: 1120px) {
+    .topbar-breadcrumb-root,
+    .topbar-context-sep {
+      display: none;
+    }
+  }
+
   @media (max-width: 1099px) {
     .topbar-live-pill {
       display: none !important;
@@ -435,14 +451,18 @@ const mobileDateStr = `${dayPadded} ${MONTHS_SHORT[monthIdx]}`;
     }
 
     #btn-mobile-menu-toggle.btn-hamburger {
-      width: 38px;
-      height: 38px;
-      min-width: 38px;
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+    }
+
+    .topbar-left-wrap {
+      gap: 6px;
     }
 
     .topbar-mobile-brand {
-      padding: 4px 7px;
-      font-size: 0.68rem;
+      padding: 4px 6px;
+      font-size: 11px;
       letter-spacing: 0.02em;
     }
 
@@ -452,7 +472,28 @@ const mobileDateStr = `${dayPadded} ${MONTHS_SHORT[monthIdx]}`;
     }
 
     header.topbar.topbar-promax > .topbar-actions {
-      gap: 6px !important;
+      gap: 5px !important;
+    }
+
+    .topbar-quick-btn {
+      width: 34px;
+      height: 34px;
+      min-height: 34px;
+    }
+
+    header.topbar.topbar-promax .topbar-date-pill {
+      padding: 3px 8px 3px 3px !important;
+      gap: 5px !important;
+      min-height: 34px;
+    }
+
+    .date-badge-icon {
+      width: 22px;
+      height: 22px;
+    }
+
+    .date-main {
+      font-size: 11.5px;
     }
   }
 </style>

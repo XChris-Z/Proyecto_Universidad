@@ -159,17 +159,17 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
     <!-- Contenedor Maestro Blanco Anti-Saturación de Fondo Halftone -->
     <div class="module-board-card">
       <!-- Cabecera Sobria y Ejecutiva (Bento Pro Max) -->
-      <div class="audit-header-card" style="background: #F8FAFB; border: 1px solid #E2E8F0; border-top: 4px solid #00594E; border-radius: 16px; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; width: 100%; box-sizing: border-box;">
+      <div class="audit-header-card" style="background: var(--bg-subtle); border: 1px solid var(--border-color); border-top: 4px solid #00594E; border-radius: 16px; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; width: 100%; box-sizing: border-box;">
         <div style="min-width: 0; flex: 1;">
           <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-            <h1 style="font-size: 1.55rem; font-weight: 800; color: #111827; margin: 0; letter-spacing: -0.01em;">
+            <h1 style="font-size: 1.55rem; font-weight: 800; color: var(--text-primary); margin: 0; letter-spacing: -0.01em;">
               Registro de Auditoría y Trazabilidad
             </h1>
-            <span style="font-size: 0.72rem; font-weight: 800; background: #F2F7F6; color: #00594E; border: 1px solid #B2CFCB; padding: 3px 10px; border-radius: 999px;">
+            <span style="font-size: 0.72rem; font-weight: 800; background: var(--bg-subtle); color: var(--brand-primary-text); border: 1px solid var(--brand-primary-border); padding: 3px 10px; border-radius: 999px;">
               Trazabilidad Oficial
             </span>
           </div>
-          <p style="font-size: 0.86rem; color: #52606D; margin: 6px 0 0 0;">
+          <p style="font-size: 0.86rem; color: var(--text-muted); margin: 6px 0 0 0;">
             Historial cronológico de acciones, radicaciones y despachos del
             sistema.
           </p>
@@ -180,7 +180,7 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
             class="btn btn-secondary"
             id="btn-verify-audit-chain"
             title="Verificar que ningún registro del log haya sido manipulado o adulterado"
-            style="border: 1.5px solid #B2CFCB; color: #00594E; background: #FFFFFF; font-weight: 750; font-size: 0.82rem; border-radius: 10px; padding: 9px 16px; cursor: pointer;"
+            style="border: 1.5px solid var(--brand-primary-border); color: var(--brand-primary-text); background: var(--bg-surface); font-weight: 750; font-size: 0.82rem; border-radius: 10px; padding: 9px 16px; cursor: pointer;"
           >
             <svg
               width="16"
@@ -220,22 +220,22 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
       <!-- Resumen Operativo Real (3 KPIs Integrados en Fondo #F8FAFB / Borde #E2E8F0) -->
       <div class="auditoria-kpi-row">
         <!-- KPI 1: Total de Eventos Registrados -->
-        <div style="background: #F8FAFB; border: 1px solid #E2E8F0; border-radius: 14px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.02);">
+        <div style="background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 14px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.02);">
           <div>
-            <span style="font-size: 0.72rem; text-transform: uppercase; font-weight: 800; color: #52606D; letter-spacing: 0.5px; display: block;">
+            <span style="font-size: 0.72rem; text-transform: uppercase; font-weight: 800; color: var(--text-muted); letter-spacing: 0.5px; display: block;">
               Total de Eventos Registrados
             </span>
             <div
-              style="font-size: 1.9rem; font-weight: 800; color: #00594E; margin-top: 4px; line-height: 1;"
+              style="font-size: 1.9rem; font-weight: 800; color: var(--brand-primary-text); margin-top: 4px; line-height: 1;"
               id="audit-kpi-total"
             >
               {totalLogs}
             </div>
-            <span style="font-size: 0.74rem; font-weight: 600; color: #00594E; margin-top: 6px; display: inline-block;">
+            <span style="font-size: 0.74rem; font-weight: 600; color: var(--brand-primary-text); margin-top: 6px; display: inline-block;">
               Bitácora cronológica activa
             </span>
           </div>
-          <div style="width: 44px; height: 44px; border-radius: 12px; background: #FFFFFF; border: 1.5px solid #B2CFCB; display: flex; align-items: center; justify-content: center; color: #00594E; flex-shrink: 0;">
+          <div style="width: 44px; height: 44px; border-radius: 12px; background: var(--bg-surface); border: 1.5px solid var(--brand-primary-border); display: flex; align-items: center; justify-content: center; color: var(--brand-primary-text); flex-shrink: 0;">
             <svg
               width="22"
               height="22"
@@ -254,22 +254,22 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
         </div>
 
         <!-- KPI 2: Radicaciones y Aportes -->
-        <div style="background: #F8FAFB; border: 1px solid #E2E8F0; border-radius: 14px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.02);">
+        <div style="background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 14px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.02);">
           <div>
-            <span style="font-size: 0.72rem; text-transform: uppercase; font-weight: 800; color: #52606D; letter-spacing: 0.5px; display: block;">
+            <span style="font-size: 0.72rem; text-transform: uppercase; font-weight: 800; color: var(--text-muted); letter-spacing: 0.5px; display: block;">
               Radicaciones y Aportes
             </span>
             <div
-              style="font-size: 1.9rem; font-weight: 800; color: #00594E; margin-top: 4px; line-height: 1;"
+              style="font-size: 1.9rem; font-weight: 800; color: var(--brand-primary-text); margin-top: 4px; line-height: 1;"
               id="audit-kpi-radicaciones"
             >
               {totalRadicaciones}
             </div>
-            <span style="font-size: 0.74rem; font-weight: 600; color: #00594E; margin-top: 6px; display: inline-block;">
+            <span style="font-size: 0.74rem; font-weight: 600; color: var(--brand-primary-text); margin-top: 6px; display: inline-block;">
               Archivos y anexos incorporados
             </span>
           </div>
-          <div style="width: 44px; height: 44px; border-radius: 12px; background: #FFFFFF; border: 1.5px solid #B2CFCB; display: flex; align-items: center; justify-content: center; color: #00594E; flex-shrink: 0;">
+          <div style="width: 44px; height: 44px; border-radius: 12px; background: var(--bg-surface); border: 1.5px solid var(--brand-primary-border); display: flex; align-items: center; justify-content: center; color: var(--brand-primary-text); flex-shrink: 0;">
             <svg
               width="22"
               height="22"
@@ -286,22 +286,22 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
         </div>
 
         <!-- KPI 3: Cierres y Validaciones de Aportes -->
-        <div style="background: #F8FAFB; border: 1px solid #E2E8F0; border-radius: 14px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.02);">
+        <div style="background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 14px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.02);">
           <div>
-            <span style="font-size: 0.72rem; text-transform: uppercase; font-weight: 800; color: #786832; letter-spacing: 0.5px; display: block;">
+            <span style="font-size: 0.72rem; text-transform: uppercase; font-weight: 800; color: var(--brand-gold-text); letter-spacing: 0.5px; display: block;">
               CIERRES Y VALIDACIONES DE APORTES
             </span>
             <div
-              style="font-size: 1.9rem; font-weight: 800; color: #786832; margin-top: 4px; line-height: 1;"
+              style="font-size: 1.9rem; font-weight: 800; color: var(--brand-gold-text); margin-top: 4px; line-height: 1;"
               id="audit-kpi-cierres"
             >
               {totalCierresYValidaciones}
             </div>
-            <span style="font-size: 0.74rem; font-weight: 600; color: #786832; margin-top: 6px; display: inline-block;">
+            <span style="font-size: 0.74rem; font-weight: 600; color: var(--brand-gold-text); margin-top: 6px; display: inline-block;">
               Aportes dictaminados y expedientes cerrados
             </span>
           </div>
-          <div style="width: 44px; height: 44px; border-radius: 12px; background: #FFFFFF; border: 1.5px solid #DBD2B0; display: flex; align-items: center; justify-content: center; color: #786832; flex-shrink: 0;">
+          <div style="width: 44px; height: 44px; border-radius: 12px; background: var(--bg-surface); border: 1.5px solid var(--brand-gold-border); display: flex; align-items: center; justify-content: center; color: var(--brand-gold-text); flex-shrink: 0;">
             <svg
               width="22"
               height="22"
@@ -318,16 +318,16 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
       </div>
 
       <!-- Barra de Filtros y Búsqueda de Logs -->
-      <div class="audit-filter-bar" style="background: #F8FAFB; border: 1px solid #E2E8F0; border-radius: 14px; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+      <div class="audit-filter-bar" style="background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 14px; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
         <div class="audit-search-box" style="position: relative; flex: 1; max-width: 440px; min-width: 240px;">
           <input
             type="text"
             id="audit-search-input"
             placeholder="Buscar por radicado, usuario, acción o hash..."
             class="form-input"
-            style="padding-left: 38px; border-radius: 10px; border: 1.5px solid #DCE4E3; font-size: 0.85rem; height: 42px; width: 100%; box-sizing: border-box;"
+            style="padding-left: 38px; border-radius: 10px; border: 1.5px solid var(--border-color); font-size: 0.85rem; height: 42px; width: 100%; box-sizing: border-box;"
           />
-          <div style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #64748B; display: flex; align-items: center; pointer-events: none;">
+          <div style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); display: flex; align-items: center; pointer-events: none;">
             <svg
               width="17"
               height="17"
@@ -346,13 +346,13 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
           <div class="audit-filter-item" style="display: flex; align-items: center; gap: 6px;">
             <label
               for="audit-filter-user"
-              style="font-size: 0.76rem; font-weight: 700; color: #52606D;"
+              style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted);"
             >
               Funcionario:
             </label>
             <select
               id="audit-filter-user"
-              style="padding: 7px 12px; border-radius: 8px; border: 1.5px solid #DCE4E3; font-size: 0.78rem; background: #FFFFFF; color: #111827; font-weight: 600; max-width: 200px;"
+              style="padding: 7px 12px; border-radius: 8px; border: 1.5px solid var(--border-color); font-size: 0.78rem; background: var(--bg-surface); color: var(--text-primary); font-weight: 600; max-width: 200px;"
             >
               <option value="ALL">Todos los Usuarios</option>
               {registeredUsers.map((u: any) => (
@@ -366,13 +366,13 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
           <div class="audit-filter-item" style="display: flex; align-items: center; gap: 6px;">
             <label
               for="audit-filter-action"
-              style="font-size: 0.76rem; font-weight: 700; color: #52606D;"
+              style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted);"
             >
               Acción:
             </label>
             <select
               id="audit-filter-action"
-              style="padding: 7px 12px; border-radius: 8px; border: 1.5px solid #DCE4E3; font-size: 0.78rem; background: #FFFFFF; color: #111827; font-weight: 600;"
+              style="padding: 7px 12px; border-radius: 8px; border: 1.5px solid var(--border-color); font-size: 0.78rem; background: var(--bg-surface); color: var(--text-primary); font-weight: 600;"
             >
               <option value="ALL">Todas las Acciones</option>
               <option value="SUBIDA_ARCHIVO">Subida y Radicación</option>
@@ -388,13 +388,13 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
           <div class="audit-filter-item" style="display: flex; align-items: center; gap: 6px;">
             <label
               for="audit-filter-severity"
-              style="font-size: 0.76rem; font-weight: 700; color: #52606D;"
+              style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted);"
             >
               Criticidad:
             </label>
             <select
               id="audit-filter-severity"
-              style="padding: 7px 12px; border-radius: 8px; border: 1.5px solid #DCE4E3; font-size: 0.78rem; background: #FFFFFF; color: #111827; font-weight: 600;"
+              style="padding: 7px 12px; border-radius: 8px; border: 1.5px solid var(--border-color); font-size: 0.78rem; background: var(--bg-surface); color: var(--text-primary); font-weight: 600;"
             >
               <option value="ALL">Todas</option>
               <option value="CRITICAL">Crítico</option>
@@ -408,7 +408,7 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
             class="btn btn-ghost btn-sm"
             id="btn-reset-audit-filters"
             title="Restablecer filtros"
-            style="font-size: 0.76rem; font-weight: 700; color: #52606D; border: 1px solid #DCE4E3; border-radius: 8px; padding: 6px 12px; cursor: pointer; background: #FFFFFF;"
+            style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted); border: 1px solid var(--border-color); border-radius: 8px; padding: 6px 12px; cursor: pointer; background: var(--bg-surface);"
           >
             Limpiar
           </button>
@@ -418,12 +418,12 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
       <!-- Tabla Ejecutiva de Trazabilidad y Logs -->
       <div
         class="auditoria-table-card"
-        style="border: 1px solid #E2E8F0; border-radius: 14px; overflow: visible; background: #FFFFFF;"
+        style="border: 1px solid var(--border-color); border-radius: 14px; overflow: visible; background: var(--bg-surface);"
       >
         <div class="auditoria-table-wrapper pro-scroll-container audit-log-container audit-table-wrapper">
           <table class="auditoria-table doc-table audit-table">
             <thead>
-              <tr style="background: #F8FAFC; border-bottom: 2px solid #DCE4E3; text-align: left; color: #52606D; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.5px;">
+              <tr style="background: var(--bg-subtle); border-bottom: 2px solid var(--border-color); text-align: left; color: var(--text-muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.5px;">
                 <th style="padding: 13px 18px; width: 16%;">Fecha y Hora</th>
                 <th style="padding: 13px 18px; width: 20%;">
                   Funcionario Responsable
@@ -536,13 +536,13 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
                         <div style="min-width: 0; overflow-wrap: break-word; word-wrap: break-word;">
                           <div
                             class="audit-user-name"
-                            style="font-weight: 750; color: #111827; font-size: 0.84rem; line-height: 1.25;"
+                            style="font-weight: 750; color: var(--text-primary); font-size: 0.84rem; line-height: 1.25;"
                           >
                             {cleanActor.name}
                           </div>
                           <div
                             class="audit-user-role"
-                            style="font-size: 0.72rem; color: #52606D; margin-top: 2px; font-weight: 600;"
+                            style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; font-weight: 600;"
                           >
                             {cleanActor.role}
                           </div>
@@ -564,12 +564,12 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
                             <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 4px;">
                               <span class="auditoria-ref-code">{radText}</span>
                               {isDeleted && (
-                                <span style="display: inline-block; font-size: 0.68rem; font-weight: 750; background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; padding: 1px 6px; border-radius: 4px; margin-left: 6px; vertical-align: middle;">
+                                <span style="display: inline-block; font-size: 0.68rem; font-weight: 750; background: var(--badge-red-bg); color: var(--badge-red-text); border: 1px solid #FCA5A5; padding: 1px 6px; border-radius: 4px; margin-left: 6px; vertical-align: middle;">
                                   Expediente eliminado
                                 </span>
                               )}
                             </div>
-                            <div style="font-size: 0.74rem; color: #64748B; margin-top: 2px;">
+                            <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">
                               {entityStr}
                             </div>
                           </>
@@ -580,7 +580,7 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
                                 {displayRef.toUpperCase()}
                               </span>
                             </div>
-                            <div style="font-size: 0.74rem; color: #64748B; margin-top: 2px;">
+                            <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">
                               {entityStr}
                             </div>
                           </>
@@ -588,7 +588,7 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
                         {cleanDetails && (
                           <div
                             class="audit-details-text auditoria-detalle-texto"
-                            style="font-size: 0.76rem; color: #52606D; margin-top: 5px; line-height: 1.45; white-space: normal; overflow-wrap: anywhere; word-break: break-word; min-width: 0;"
+                            style="font-size: 0.76rem; color: var(--text-muted); margin-top: 5px; line-height: 1.45; white-space: normal; overflow-wrap: anywhere; word-break: break-word; min-width: 0;"
                           >
                             {cleanDetails}
                           </div>
@@ -621,10 +621,10 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
             <line x1="11" y1="8" x2="11" y2="8" />
           </svg>
-          <h4 style="font-size: 1.05rem; font-weight: 800; color: #111827; margin: 0 0 6px 0;">
+          <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--text-primary); margin: 0 0 6px 0;">
             No hay registros de auditoría disponibles
           </h4>
-          <p style="font-size: 0.84rem; color: #52606D; margin: 0; max-width: 500px; margin: 0 auto;">
+          <p style="font-size: 0.84rem; color: var(--text-muted); margin: 0; max-width: 500px; margin: 0 auto;">
             Cualquier radicación, consulta, despacho o modificación se
             registrará automáticamente en tiempo real en la bitácora oficial.
           </p>
@@ -642,13 +642,13 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
   >
     <div
       class="modal-card"
-      style="background: #ffffff; width: 100%; max-width: 620px; border-radius: 16px; box-shadow: 0 20px 45px rgba(0,0,0,0.2); overflow: hidden; border-top: 4px solid #00594E;"
+      style="background: var(--bg-surface); width: 100%; max-width: 620px; border-radius: 16px; box-shadow: 0 20px 45px rgba(0,0,0,0.2); overflow: hidden; border-top: 4px solid #00594E;"
     >
       <div
         class="modal-header"
-        style="padding: 20px 24px; border-bottom: 1.5px solid #DCE4E3; display: flex; justify-content: space-between; align-items: center;"
+        style="padding: 20px 24px; border-bottom: 1.5px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;"
       >
-        <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: #00594E; display: flex; align-items: center; gap: 8px;">
+        <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--brand-primary-text); display: flex; align-items: center; gap: 8px;">
           <svg
             width="22"
             height="22"
@@ -665,7 +665,7 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
         <button
           class="btn-close-modal"
           id="btn-close-audit-verify-modal"
-          style="background: none; border: none; font-size: 1.4rem; color: #64748B; cursor: pointer; line-height: 1;"
+          style="background: none; border: none; font-size: 1.4rem; color: var(--text-muted); cursor: pointer; line-height: 1;"
         >
           &times;
         </button>
@@ -679,7 +679,7 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
       </div>
       <div
         class="modal-footer"
-        style="padding: 16px 24px; background: #F8FAFC; border-top: 1.5px solid #DCE4E3; display: flex; justify-content: flex-end;"
+        style="padding: 16px 24px; background: var(--bg-subtle); border-top: 1.5px solid var(--border-color); display: flex; justify-content: flex-end;"
       >
         <button
           type="button"
@@ -716,8 +716,8 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
   }
 
   .auditoria-table-card {
-    background: #ffffff;
-    border: 1.5px solid #dce4e3;
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
     border-radius: 14px;
     overflow: visible;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
@@ -736,7 +736,7 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
     border: none;
     border-radius: 0;
     box-shadow: none;
-    background: #ffffff;
+    background: var(--bg-surface);
   }
 
   .auditoria-table-card .audit-table,
@@ -750,10 +750,10 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
   .auditoria-table-card .audit-table thead th,
   .auditoria-table thead th {
     padding: 13px 16px;
-    background: #f2f7f6;
-    border-bottom: 2px solid #dce4e3;
+    background: var(--bg-subtle);
+    border-bottom: 2px solid var(--border-color);
     text-align: left;
-    color: #52606d;
+    color: var(--text-muted);
     font-size: 0.74rem;
     font-weight: 800;
     text-transform: uppercase;
@@ -761,7 +761,7 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
     position: sticky;
     top: 0;
     z-index: 10;
-    box-shadow: 0 1px 0 #dce4e3;
+    box-shadow: 0 1px 0 var(--border-color);
     overflow-wrap: break-word;
     word-wrap: break-word;
   }
@@ -770,7 +770,7 @@ const totalCierresYValidaciones = dbLogs.filter((l) => {
   .auditoria-table tbody td {
     padding: 14px 16px;
     vertical-align: top;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--border-color);
     overflow-wrap: break-word;
     word-wrap: break-word;
   }

@@ -104,10 +104,10 @@ function formatConvenioCode(numero?: string | null): string {
     <div class="module-board-header">
       <div style="min-width: 0; flex: 1;">
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-          <h1 style="font-size: 1.55rem; font-weight: 800; color: #111827; margin: 0; letter-spacing: -0.01em;">Relacionamiento Institucional y Convenios</h1>
-          <span style="font-size: 0.72rem; font-weight: 800; background: #F2F7F6; color: #00594E; border: 1px solid #B2CFCB; padding: 3px 10px; border-radius: 999px;">Alianzas Estratégicas</span>
+          <h1 style="font-size: 1.55rem; font-weight: 800; color: var(--text-primary); margin: 0; letter-spacing: -0.01em;">Relacionamiento Institucional y Convenios</h1>
+          <span style="font-size: 0.72rem; font-weight: 800; background: var(--bg-subtle); color: var(--brand-primary-text); border: 1px solid var(--brand-primary-border); padding: 3px 10px; border-radius: 999px;">Alianzas Estratégicas</span>
         </div>
-        <p style="font-size: 0.86rem; color: #52606D; margin: 6px 0 0 0;">
+        <p style="font-size: 0.86rem; color: var(--text-muted); margin: 6px 0 0 0;">
           Convenios con entes gubernamentales, cooperación nacional e internacional de la Universidad Internacional del Trópico Americano.
         </p>
       </div>
@@ -146,23 +146,23 @@ function formatConvenioCode(numero?: string | null): string {
       </button>
       <button class="module-tab-btn" data-ctab="gubernamental" style="padding: 10px 18px; border-radius: 10px; font-size: 0.82rem; font-weight: 750; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease;">
         <span>Entes Gubernamentales</span>
-        <span class="tab-count" id="conv-count-gob" style="background: #B2CFCB; color: #00594E; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;">{gobCount}</span>
+        <span class="tab-count" id="conv-count-gob" style="background: #B2CFCB; color: var(--brand-primary-text); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;">{gobCount}</span>
       </button>
       <button class="module-tab-btn" data-ctab="internacional" style="padding: 10px 18px; border-radius: 10px; font-size: 0.82rem; font-weight: 750; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease;">
         <span>Cooperación Internacional</span>
-        <span class="tab-count" id="conv-count-int" style="background: #DBD2B0; color: #786832; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;">{intCount}</span>
+        <span class="tab-count" id="conv-count-int" style="background: #DBD2B0; color: var(--brand-gold-text); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;">{intCount}</span>
       </button>
       <button class="module-tab-btn" data-ctab="nacional" style="padding: 10px 18px; border-radius: 10px; font-size: 0.82rem; font-weight: 750; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease;">
         <span>Cooperación Nacional</span>
-        <span class="tab-count" id="conv-count-nal" style="background: #E2E8F0; color: #475569; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;">{nalCount}</span>
+        <span class="tab-count" id="conv-count-nal" style="background: #E2E8F0; color: var(--text-secondary); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;">{nalCount}</span>
       </button>
     </div>
 
     <!-- Buscador en tiempo real de Convenios -->
     <div class="search-bar-wrapper filter-bar" style="padding: 12px 18px;">
       <div style="position: relative; width: 100%;">
-        <input type="text" id="convenios-search-input" placeholder="Buscar convenio por número (Ej: CONV-2026), entidad, supervisor u objeto..." class="form-input" style="padding-left: 38px; border-radius: 10px; border: 1.5px solid #DCE4E3; font-size: 0.85rem; height: 42px; width: 100%; box-sizing: border-box; background: #FFFFFF;" />
-        <div style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #64748B; display: flex; align-items: center; pointer-events: none;">
+        <input type="text" id="convenios-search-input" placeholder="Buscar convenio por número (Ej: CONV-2026), entidad, supervisor u objeto..." class="form-input" style="padding-left: 38px; border-radius: 10px; border: 1.5px solid var(--border-color); font-size: 0.85rem; height: 42px; width: 100%; box-sizing: border-box; background: var(--bg-surface);" />
+        <div style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); display: flex; align-items: center; pointer-events: none;">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
         </div>
       </div>
@@ -238,10 +238,10 @@ function formatConvenioCode(numero?: string | null): string {
               );
             })
           ) : (
-            <div style="grid-column: 1 / -1; text-align: center; padding: 48px 16px; color: #64748B; background: #F8FAFC; border-radius: 12px; border: 1px dashed #DCE4E3;">
+            <div style="grid-column: 1 / -1; text-align: center; padding: 48px 16px; color: var(--text-muted); background: var(--bg-subtle); border-radius: 12px; border: 1px dashed var(--border-color);">
               <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#00594E" stroke-width="1.8" style="margin-bottom: 8px; display: inline-block;"><path d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
-              <div style="font-weight: 800; color: #111827; font-size: 1rem;">No hay convenios registrados actualmente</div>
-              <p style="font-size: 0.85rem; margin-top: 4px; color: #52606D;">Utilice el botón superior para registrar y formalizar un nuevo convenio institucional.</p>
+              <div style="font-weight: 800; color: var(--text-primary); font-size: 1rem;">No hay convenios registrados actualmente</div>
+              <p style="font-size: 0.85rem; margin-top: 4px; color: var(--text-muted);">Utilice el botón superior para registrar y formalizar un nuevo convenio institucional.</p>
             </div>
           )}
         </div>
@@ -251,59 +251,59 @@ function formatConvenioCode(numero?: string | null): string {
 
   <!-- Modal: Registrar Nuevo Convenio Institucional -->
   <div class="modal-backdrop" id="new-convenio-modal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 1000; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(2px);">
-    <div class="modal-card" style="background: #ffffff; width: 100%; max-width: 640px; border-radius: 16px; box-shadow: 0 20px 45px rgba(0,0,0,0.2); overflow: hidden; border-top: 4px solid #00594E;">
-      <div class="modal-header" style="background: #F2F7F6; border-bottom: 1.5px solid #DCE4E3; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center;">
-        <h3 style="font-size: 1.15rem; font-weight: 800; color: #00594E; margin: 0; display: flex; align-items: center; gap: 8px;">
+    <div class="modal-card" style="background: var(--bg-surface); width: 100%; max-width: 640px; border-radius: 16px; box-shadow: 0 20px 45px rgba(0,0,0,0.2); overflow: hidden; border-top: 4px solid #00594E;">
+      <div class="modal-header" style="background: var(--bg-subtle); border-bottom: 1.5px solid var(--border-color); padding: 18px 24px; display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--brand-primary-text); margin: 0; display: flex; align-items: center; gap: 8px;">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
           <span>Registrar Nuevo Convenio Institucional</span>
         </h3>
-        <button class="btn-close-modal" id="btn-close-new-conv-modal" style="background: transparent; border: none; font-size: 1.5rem; color: #64748B; cursor: pointer; line-height: 1;">&times;</button>
+        <button class="btn-close-modal" id="btn-close-new-conv-modal" style="background: transparent; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; line-height: 1;">&times;</button>
       </div>
       <form id="new-convenio-form" style="padding: 24px; display: flex; flex-direction: column; gap: 14px;">
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
-            <label style="font-size: 0.74rem; font-weight: 750; color: #52606D; text-transform: uppercase;">Tipo de Cooperación *</label>
-            <select class="form-select" id="select-conv-tipo" style="border-radius: 8px; border: 1.5px solid #DCE4E3; padding: 8px 12px; font-size: 0.82rem; width: 100%; box-sizing: border-box;" required>
+            <label style="font-size: 0.74rem; font-weight: 750; color: var(--text-muted); text-transform: uppercase;">Tipo de Cooperación *</label>
+            <select class="form-select" id="select-conv-tipo" style="border-radius: 8px; border: 1.5px solid var(--border-color); padding: 8px 12px; font-size: 0.82rem; width: 100%; box-sizing: border-box;" required>
               <option value="gubernamental">Ente Gubernamental (Gobernación / Alcaldía / Min)</option>
               <option value="internacional">Cooperación Internacional</option>
               <option value="nacional">Cooperación Nacional</option>
             </select>
           </div>
           <div class="form-group">
-            <label style="font-size: 0.74rem; font-weight: 750; color: #52606D; text-transform: uppercase;">Número de Convenio *</label>
-            <input type="text" class="form-input" id="input-conv-numero" placeholder="Ej: CONV-GOB-2026-009" style="border-radius: 8px; border: 1.5px solid #DCE4E3; padding: 8px 12px; font-size: 0.82rem; width: 100%; box-sizing: border-box;" required>
+            <label style="font-size: 0.74rem; font-weight: 750; color: var(--text-muted); text-transform: uppercase;">Número de Convenio *</label>
+            <input type="text" class="form-input" id="input-conv-numero" placeholder="Ej: CONV-GOB-2026-009" style="border-radius: 8px; border: 1.5px solid var(--border-color); padding: 8px 12px; font-size: 0.82rem; width: 100%; box-sizing: border-box;" required>
           </div>
         </div>
         <div class="form-group">
-          <label style="font-size: 0.74rem; font-weight: 750; color: #52606D; text-transform: uppercase;">Entidad o Institución Aliada *</label>
-          <input type="text" class="form-input" id="input-conv-entidad" placeholder="Ej: Gobernación de Casanare o Universidad Nacional Autónoma de México" style="border-radius: 8px; border: 1.5px solid #DCE4E3; padding: 8px 12px; font-size: 0.82rem; width: 100%; box-sizing: border-box;" required>
+          <label style="font-size: 0.74rem; font-weight: 750; color: var(--text-muted); text-transform: uppercase;">Entidad o Institución Aliada *</label>
+          <input type="text" class="form-input" id="input-conv-entidad" placeholder="Ej: Gobernación de Casanare o Universidad Nacional Autónoma de México" style="border-radius: 8px; border: 1.5px solid var(--border-color); padding: 8px 12px; font-size: 0.82rem; width: 100%; box-sizing: border-box;" required>
         </div>
         <div class="form-group">
-          <label style="font-size: 0.74rem; font-weight: 750; color: #52606D; text-transform: uppercase;">Objeto del Convenio *</label>
-          <textarea class="form-textarea" id="input-conv-objeto" rows="2" placeholder="Describa el objetivo de la cooperación institucional..." style="border-radius: 8px; border: 1.5px solid #DCE4E3; padding: 8px 12px; font-size: 0.82rem; width: 100%; box-sizing: border-box;" required></textarea>
+          <label style="font-size: 0.74rem; font-weight: 750; color: var(--text-muted); text-transform: uppercase;">Objeto del Convenio *</label>
+          <textarea class="form-textarea" id="input-conv-objeto" rows="2" placeholder="Describa el objetivo de la cooperación institucional..." style="border-radius: 8px; border: 1.5px solid var(--border-color); padding: 8px 12px; font-size: 0.82rem; width: 100%; box-sizing: border-box;" required></textarea>
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
-            <label style="font-size: 0.74rem; font-weight: 750; color: #52606D; text-transform: uppercase;">Fecha de Inicio *</label>
-            <input type="date" class="form-input" id="input-conv-inicio" style="border-radius: 8px; border: 1.5px solid #DCE4E3; padding: 8px 12px; font-size: 0.82rem; width: 100%; box-sizing: border-box;" required>
+            <label style="font-size: 0.74rem; font-weight: 750; color: var(--text-muted); text-transform: uppercase;">Fecha de Inicio *</label>
+            <input type="date" class="form-input" id="input-conv-inicio" style="border-radius: 8px; border: 1.5px solid var(--border-color); padding: 8px 12px; font-size: 0.82rem; width: 100%; box-sizing: border-box;" required>
           </div>
           <div class="form-group">
-            <label style="font-size: 0.74rem; font-weight: 750; color: #52606D; text-transform: uppercase;">Fecha de Terminación *</label>
-            <input type="date" class="form-input" id="input-conv-fin" style="border-radius: 8px; border: 1.5px solid #DCE4E3; padding: 8px 12px; font-size: 0.82rem; width: 100%; box-sizing: border-box;" required>
+            <label style="font-size: 0.74rem; font-weight: 750; color: var(--text-muted); text-transform: uppercase;">Fecha de Terminación *</label>
+            <input type="date" class="form-input" id="input-conv-fin" style="border-radius: 8px; border: 1.5px solid var(--border-color); padding: 8px 12px; font-size: 0.82rem; width: 100%; box-sizing: border-box;" required>
           </div>
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
-            <label style="font-size: 0.74rem; font-weight: 750; color: #52606D; text-transform: uppercase;">Supervisor Interno Unitrópico</label>
-            <input type="text" class="form-input" id="input-conv-supervisor" placeholder="Ej: Vicerrectoría de Investigación" style="border-radius: 8px; border: 1.5px solid #DCE4E3; padding: 8px 12px; font-size: 0.82rem; width: 100%; box-sizing: border-box;">
+            <label style="font-size: 0.74rem; font-weight: 750; color: var(--text-muted); text-transform: uppercase;">Supervisor Interno Unitrópico</label>
+            <input type="text" class="form-input" id="input-conv-supervisor" placeholder="Ej: Vicerrectoría de Investigación" style="border-radius: 8px; border: 1.5px solid var(--border-color); padding: 8px 12px; font-size: 0.82rem; width: 100%; box-sizing: border-box;">
           </div>
           <div class="form-group">
-            <label style="font-size: 0.74rem; font-weight: 750; color: #52606D; text-transform: uppercase;">Aporte / Cuantía Estimada</label>
-            <input type="text" class="form-input" id="input-conv-cuantia" placeholder="Ej: $2.400.000.000 COP o Sin cuantía" style="border-radius: 8px; border: 1.5px solid #DCE4E3; padding: 8px 12px; font-size: 0.82rem; width: 100%; box-sizing: border-box;">
+            <label style="font-size: 0.74rem; font-weight: 750; color: var(--text-muted); text-transform: uppercase;">Aporte / Cuantía Estimada</label>
+            <input type="text" class="form-input" id="input-conv-cuantia" placeholder="Ej: $2.400.000.000 COP o Sin cuantía" style="border-radius: 8px; border: 1.5px solid var(--border-color); padding: 8px 12px; font-size: 0.82rem; width: 100%; box-sizing: border-box;">
           </div>
         </div>
-        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; padding-top: 14px; border-top: 1px solid #DCE4E3;">
-          <button type="button" class="btn btn-ghost" id="btn-cancel-new-conv" style="border: 1.5px solid #DCE4E3; color: #52606D; background: #ffffff; font-weight: 700; border-radius: 8px; padding: 8px 16px; cursor: pointer;">Cancelar</button>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--border-color);">
+          <button type="button" class="btn btn-ghost" id="btn-cancel-new-conv" style="border: 1.5px solid var(--border-color); color: var(--text-muted); background: var(--bg-surface); font-weight: 700; border-radius: 8px; padding: 8px 16px; cursor: pointer;">Cancelar</button>
           <button type="submit" class="btn btn-primary" id="btn-submit-convenio" style="background: #00594E; border: none; color: #ffffff; font-weight: 800; border-radius: 8px; padding: 9px 20px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,89,78,0.25);">Guardar Convenio</button>
         </div>
       </form>
@@ -323,7 +323,7 @@ function formatConvenioCode(numero?: string | null): string {
             <p class="excel-import-sub">Compatible con Plantilla_Maestra_Importacion_Unitropico.xlsx, .xls o .csv</p>
           </div>
         </div>
-        <button type="button" class="btn-close-modal" data-excel-close aria-label="Cerrar modal" style="background: none; border: none; cursor: pointer; color: #64748B;">
+        <button type="button" class="btn-close-modal" data-excel-close aria-label="Cerrar modal" style="background: none; border: none; cursor: pointer; color: var(--text-muted);">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
@@ -377,8 +377,8 @@ function formatConvenioCode(numero?: string | null): string {
   }
 
   .relacionamiento-container :global(.convenio-card) {
-    background: #ffffff;
-    border: 1.5px solid #DCE4E3;
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
     border-radius: 14px;
     padding: 18px;
     display: flex;
@@ -419,9 +419,9 @@ function formatConvenioCode(numero?: string | null): string {
     font-weight: 800;
     padding: 3px 10px;
     border-radius: 999px;
-    background: #F2F7F6;
-    color: #00594E;
-    border: 1px solid #B2CFCB;
+    background: var(--bg-subtle);
+    color: var(--brand-primary-text);
+    border: 1px solid var(--brand-primary-border);
     white-space: nowrap;
     flex-shrink: 0;
   }
@@ -433,18 +433,18 @@ function formatConvenioCode(numero?: string | null): string {
   }
 
   .relacionamiento-container :global(.convenio-type-badge.nacional) {
-    background: #F7F5EE;
-    color: #786832;
-    border-color: #DBD2B0;
+    background: var(--badge-amber-bg);
+    color: var(--brand-gold-text);
+    border-color: var(--brand-gold-border);
   }
 
   .relacionamiento-container :global(.convenio-code-chip) {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 0.76rem;
     font-weight: 800;
-    background: #F8FAFC;
-    color: #00594E;
-    border: 1px solid #DCE4E3;
+    background: var(--bg-subtle);
+    color: var(--brand-primary-text);
+    border: 1px solid var(--border-color);
     padding: 3px 9px;
     border-radius: 6px;
     white-space: nowrap;
@@ -454,7 +454,7 @@ function formatConvenioCode(numero?: string | null): string {
   .relacionamiento-container :global(.convenio-entity-title) {
     font-size: 1.05rem;
     font-weight: 700;
-    color: #0F172A;
+    color: var(--text-primary);
     margin: 0 0 6px 0;
     line-height: 1.35;
     overflow-wrap: break-word;
@@ -462,7 +462,7 @@ function formatConvenioCode(numero?: string | null): string {
   }
 
   .relacionamiento-container :global(.convenio-objeto-desc) {
-    color: #475569;
+    color: var(--text-secondary);
     font-size: 0.85rem;
     line-height: 1.5;
     margin: 0 0 14px 0;
@@ -471,8 +471,8 @@ function formatConvenioCode(numero?: string | null): string {
   }
 
   .relacionamiento-container :global(.convenio-meta-box) {
-    background: #F8FAFB;
-    border: 1px solid #E2E8F0;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
     border-radius: 10px;
     padding: 12px;
     display: flex;
@@ -489,26 +489,26 @@ function formatConvenioCode(numero?: string | null): string {
   }
 
   .relacionamiento-container :global(.convenio-meta-label) {
-    color: #64748B;
+    color: var(--text-muted);
     font-weight: 500;
     white-space: nowrap;
     flex-shrink: 0;
   }
 
   .relacionamiento-container :global(.convenio-meta-value) {
-    color: #0F172A;
+    color: var(--text-primary);
     text-align: right;
     min-width: 0;
   }
 
   .relacionamiento-container :global(.convenio-vigencia-val) {
     font-weight: 700;
-    color: #111827;
+    color: var(--text-primary);
     white-space: nowrap;
   }
 
   .relacionamiento-container :global(.convenio-cuantia-val) {
-    color: #00594E;
+    color: var(--brand-primary-text);
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -516,13 +516,13 @@ function formatConvenioCode(numero?: string | null): string {
 
   .relacionamiento-container :global(.convenio-supervisor-val) {
     font-weight: 600;
-    color: #1E293B;
+    color: var(--text-primary);
     overflow-wrap: break-word;
     word-break: normal;
   }
 
   .relacionamiento-container :global(.convenio-card-footer) {
-    border-top: 1px solid #EEF2F5;
+    border-top: 1px solid var(--border-color);
     padding-top: 12px;
     display: flex;
     justify-content: space-between;
@@ -536,8 +536,8 @@ function formatConvenioCode(numero?: string | null): string {
     font-size: 0.72rem;
     font-weight: 800;
     background: #DCFCE7;
-    color: #00594E;
-    border: 1px solid #B2CFCB;
+    color: var(--brand-primary-text);
+    border: 1px solid var(--brand-primary-border);
     padding: 4px 10px;
     border-radius: 999px;
     white-space: nowrap;
@@ -555,9 +555,9 @@ function formatConvenioCode(numero?: string | null): string {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    border: 1px solid #DCE4E3;
-    background: #FFFFFF;
-    color: #00594E;
+    border: 1px solid var(--border-color);
+    background: var(--bg-surface);
+    color: var(--brand-primary-text);
     font-weight: 750;
     font-size: 0.78rem;
     border-radius: 8px;
@@ -569,7 +569,7 @@ function formatConvenioCode(numero?: string | null): string {
   }
 
   .relacionamiento-container :global(.btn-convenio-minuta:hover) {
-    background: #F2F7F6;
+    background: var(--bg-subtle);
     border-color: #00594E;
   }
 
@@ -716,8 +716,8 @@ function formatConvenioCode(numero?: string | null): string {
   /* Botón discreto y modal de importación Excel */
   .btn-excel-import-subtle {
     background: transparent;
-    border: 1px solid #E2E8F0;
-    color: #64748B;
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
     padding: 6px 10px;
     border-radius: 8px;
     font-family: inherit;
@@ -732,9 +732,9 @@ function formatConvenioCode(numero?: string | null): string {
   }
 
   .btn-excel-import-subtle:hover {
-    background: #F8FAFC;
-    border-color: #CBD5E1;
-    color: #0F172A;
+    background: var(--bg-subtle);
+    border-color: var(--border-strong);
+    color: var(--text-primary);
   }
 
   :global(.excel-mode-pill) {
@@ -747,21 +747,21 @@ function formatConvenioCode(numero?: string | null): string {
   }
 
   :global(.excel-mode-pill.is-plantilla) {
-    background: #ECFDF5;
-    color: #00594E;
-    border: 1px solid #A7F3D0;
+    background: var(--badge-green-bg);
+    color: var(--brand-primary-text);
+    border: 1px solid var(--brand-primary-border);
   }
 
   :global(.excel-mode-pill.is-crudo) {
-    background: #F7F5EE;
-    color: #786832;
-    border: 1px solid #DBD2B0;
+    background: var(--badge-amber-bg);
+    color: var(--brand-gold-text);
+    border: 1px solid var(--brand-gold-border);
   }
 
   :global(.excel-stat-pill.is-warn) {
-    background: #FFFBEB;
-    color: #B45309;
-    border: 1px solid #FDE68A;
+    background: var(--badge-amber-bg);
+    color: var(--brand-gold-text);
+    border: 1px solid var(--brand-gold-border);
   }
 
   :global(.excel-import-backdrop) {
@@ -779,7 +779,7 @@ function formatConvenioCode(numero?: string | null): string {
     max-width: 680px !important;
     width: 94vw !important;
     max-height: 90dvh;
-    background: #ffffff;
+    background: var(--bg-surface);
     border-radius: 16px;
     overflow: hidden;
     display: flex;
@@ -794,8 +794,8 @@ function formatConvenioCode(numero?: string | null): string {
     justify-content: space-between;
     gap: 12px;
     padding: 15px 20px;
-    background: #F2F7F6;
-    border-bottom: 1px solid #DCE4E3;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border-color);
     flex-shrink: 0;
   }
 
@@ -822,13 +822,13 @@ function formatConvenioCode(numero?: string | null): string {
     margin: 0;
     font-size: 0.98rem;
     font-weight: 800;
-    color: #111827;
+    color: var(--text-primary);
   }
 
   :global(.excel-import-sub) {
     margin: 2px 0 0 0;
     font-size: 0.72rem;
-    color: #52606D;
+    color: var(--text-muted);
   }
 
   :global(.excel-import-body) {
@@ -845,7 +845,7 @@ function formatConvenioCode(numero?: string | null): string {
     border-radius: 12px;
     padding: 18px 16px;
     text-align: center;
-    background: #F8FAFC;
+    background: var(--bg-subtle);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -855,7 +855,7 @@ function formatConvenioCode(numero?: string | null): string {
 
   :global(.excel-dropzone.is-dragover) {
     border-color: #00594E;
-    background: #F0F7F5;
+    background: var(--bg-hover);
   }
 
   :global(.excel-dropzone-text) {
@@ -863,18 +863,18 @@ function formatConvenioCode(numero?: string | null): string {
     flex-direction: column;
     gap: 2px;
     font-size: 0.82rem;
-    color: #0F172A;
+    color: var(--text-primary);
   }
 
   :global(.excel-dropzone-text span) {
     font-size: 0.73rem;
-    color: #64748B;
+    color: var(--text-muted);
   }
 
   :global(.excel-browse-btn) {
     border: 1px solid #00594E;
-    background: #FFFFFF;
-    color: #00594E;
+    background: var(--bg-surface);
+    color: var(--brand-primary-text);
     font-weight: 700;
     font-size: 0.76rem;
     border-radius: 8px;
@@ -883,13 +883,13 @@ function formatConvenioCode(numero?: string | null): string {
   }
 
   :global(.excel-browse-btn:hover) {
-    background: #F2F7F6;
+    background: var(--bg-subtle);
   }
 
   :global(.excel-file-name) {
     font-size: 0.76rem;
     font-weight: 700;
-    color: #00594E;
+    color: var(--brand-primary-text);
   }
 
   :global(.excel-sheet-bar) {
@@ -900,8 +900,8 @@ function formatConvenioCode(numero?: string | null): string {
     gap: 8px;
     padding: 8px 12px;
     border-radius: 9px;
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
     font-size: 0.75rem;
   }
 
@@ -910,23 +910,23 @@ function formatConvenioCode(numero?: string | null): string {
     align-items: center;
     gap: 6px;
     font-weight: 700;
-    color: #334155;
+    color: var(--text-secondary);
   }
 
   :global(.excel-sheet-select) {
-    border: 1px solid #CBD5E1;
+    border: 1px solid var(--border-strong);
     border-radius: 6px;
     padding: 3px 8px;
     font-size: 0.75rem;
     font-weight: 600;
-    background: #FFFFFF;
-    color: #0F172A;
+    background: var(--bg-surface);
+    color: var(--text-primary);
   }
 
   :global(.excel-header-badge) {
     font-size: 0.72rem;
     font-weight: 600;
-    color: #00594E;
+    color: var(--brand-primary-text);
   }
 
   :global(.excel-summary-bar) {
@@ -946,30 +946,30 @@ function formatConvenioCode(numero?: string | null): string {
   }
 
   :global(.excel-stat-pill.is-neutral) {
-    background: #F1F5F9;
-    color: #334155;
-    border: 1px solid #CBD5E1;
+    background: var(--bg-hover);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-strong);
   }
 
   :global(.excel-stat-pill.is-valid) {
-    background: #ECFDF5;
-    color: #00594E;
-    border: 1px solid #A7F3D0;
+    background: var(--badge-green-bg);
+    color: var(--brand-primary-text);
+    border: 1px solid var(--brand-primary-border);
   }
 
   :global(.excel-stat-pill.is-invalid),
   :global(.excel-stat-pill.is-error) {
-    background: #FEF2F2;
-    color: #B91C1C;
-    border: 1px solid #FECACA;
+    background: var(--badge-red-bg);
+    color: var(--badge-red-text);
+    border: 1px solid var(--badge-red-border);
   }
 
   :global(.excel-preview-scroll) {
     max-height: 220px;
     overflow: auto;
-    border: 1px solid #E2E8F0;
+    border: 1px solid var(--border-color);
     border-radius: 10px;
-    background: #FFFFFF;
+    background: var(--bg-surface);
   }
 
   :global(.excel-preview-table) {
@@ -982,19 +982,19 @@ function formatConvenioCode(numero?: string | null): string {
   :global(.excel-preview-table thead th) {
     position: sticky;
     top: 0;
-    background: #F2F7F6;
-    color: #00594E;
+    background: var(--bg-subtle);
+    color: var(--brand-primary-text);
     font-weight: 800;
     text-align: left;
     padding: 7px 9px;
-    border-bottom: 1px solid #CBD5E1;
+    border-bottom: 1px solid var(--border-strong);
     white-space: nowrap;
   }
 
   :global(.excel-preview-table tbody td) {
     padding: 6px 9px;
     border-bottom: 1px solid #F1F5F9;
-    color: #1E293B;
+    color: var(--text-primary);
     max-width: 170px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1007,7 +1007,7 @@ function formatConvenioCode(numero?: string | null): string {
 
   :global(.excel-col-num) {
     font-weight: 700;
-    color: #64748B;
+    color: var(--text-muted);
     width: 44px;
   }
 
@@ -1020,20 +1020,20 @@ function formatConvenioCode(numero?: string | null): string {
   }
 
   :global(.excel-row-badge.is-ok) {
-    background: #ECFDF5;
-    color: #047857;
-    border: 1px solid #A7F3D0;
+    background: var(--badge-green-bg);
+    color: var(--badge-green-text);
+    border: 1px solid var(--brand-primary-border);
   }
 
   :global(.excel-row-badge.is-err) {
-    background: #FEE2E2;
-    color: #B91C1C;
+    background: var(--badge-red-bg);
+    color: var(--badge-red-text);
     border: 1px solid #FCA5A5;
   }
 
   :global(.excel-preview-footnote) {
     font-size: 0.71rem;
-    color: #64748B;
+    color: var(--text-muted);
     margin-top: 5px;
     text-align: right;
   }
@@ -1042,19 +1042,19 @@ function formatConvenioCode(numero?: string | null): string {
     padding: 18px;
     text-align: center;
     font-size: 0.78rem;
-    color: #64748B;
-    background: #F8FAFC;
-    border: 1px dashed #CBD5E1;
+    color: var(--text-muted);
+    background: var(--bg-subtle);
+    border: 1px dashed var(--border-strong);
     border-radius: 10px;
   }
 
   :global(.excel-errors-box) {
-    background: #FFFBEB;
-    border: 1px solid #FDE68A;
+    background: var(--badge-amber-bg);
+    border: 1px solid var(--brand-gold-border);
     border-radius: 10px;
     padding: 10px 12px;
     font-size: 0.73rem;
-    color: #92400E;
+    color: var(--brand-gold-text);
   }
 
   :global(.excel-errors-title) {
@@ -1080,8 +1080,8 @@ function formatConvenioCode(numero?: string | null): string {
     justify-content: flex-end;
     gap: 10px;
     padding: 13px 20px;
-    border-top: 1px solid #DCE4E3;
-    background: #FFFFFF;
+    border-top: 1px solid var(--border-color);
+    background: var(--bg-surface);
     flex-shrink: 0;
   }
 

@@ -454,7 +454,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
                   )}
                 </div>
                 <span class="archivos-chart-caption">
-                  <strong style="color: #00594E;">{respondedCount}</strong> respondida{respondedCount === 1 ? '' : 's'} &middot; <strong style="color: #00594E;">{safeCount}</strong> al día &middot; <strong style="color: #786832;">{warnCount}</strong> por vencer &middot; <strong style="color: #DC2626;">{criticalCount}</strong> crítico
+                  <strong style="color: var(--brand-primary-text);">{respondedCount}</strong> respondida{respondedCount === 1 ? '' : 's'} &middot; <strong style="color: var(--brand-primary-text);">{safeCount}</strong> al día &middot; <strong style="color: var(--brand-gold-text);">{warnCount}</strong> por vencer &middot; <strong style="color: var(--badge-red-text);">{criticalCount}</strong> crítico
                 </span>
               </div>
             )}
@@ -683,7 +683,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
             );
           })
         ) : (
-          <div style="grid-column: 1 / -1; text-align: center; padding: 60px 20px; background: #ffffff; border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+          <div style="grid-column: 1 / -1; text-align: center; padding: 60px 20px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md);">
             <div style="width: 56px; height: 56px; border-radius: 50%; background: var(--verde-suave-bg); color: var(--verde-principal); display: flex; align-items: center; justify-content: center; margin: 0 auto 14px auto;">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
             </div>
@@ -697,12 +697,12 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
           </div>
         )}
 
-        <div id="drive-search-empty-state" style="display: none; grid-column: 1 / -1; text-align: center; padding: 42px 20px; background: #FFFFFF; border: 1px dashed #DCE4E3; border-radius: 14px;">
-          <div style="width: 44px; height: 44px; border-radius: 12px; background: #F2F7F6; border: 1px solid #B2CFCB; color: #00594E; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+        <div id="drive-search-empty-state" style="display: none; grid-column: 1 / -1; text-align: center; padding: 42px 20px; background: var(--bg-surface); border: 1px dashed var(--border-color); border-radius: 14px;">
+          <div style="width: 44px; height: 44px; border-radius: 12px; background: var(--bg-subtle); border: 1px solid var(--brand-primary-border); color: var(--brand-primary-text); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px;">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           </div>
-          <div style="font-size: 0.96rem; font-weight: 800; color: #111827; margin-bottom: 4px;">No se encontraron carpetas coincidentes</div>
-          <div style="font-size: 0.8rem; color: #64748B;">Ajuste el término de búsqueda o cambie la pestaña de estado SLA.</div>
+          <div style="font-size: 0.96rem; font-weight: 800; color: var(--text-primary); margin-bottom: 4px;">No se encontraron carpetas coincidentes</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">Ajuste el término de búsqueda o cambie la pestaña de estado SLA.</div>
         </div>
       </div>
 
@@ -711,14 +711,14 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
         <div class="table-responsive pro-scroll-container table-scroll-wrapper" style="max-height: 540px; overflow-y: auto; overflow-x: auto; border-radius: 12px;">
           <table class="doc-table">
             <thead style="position: sticky; top: 0; z-index: 10;">
-              <tr style="background: #F2F7F6; border-bottom: 2px solid #DCE4E3;">
-                <th style="position: sticky; top: 0; z-index: 10; background: #F2F7F6; box-shadow: 0 1px 0 #DCE4E3;">Carpeta / Expediente</th>
-                <th style="position: sticky; top: 0; z-index: 10; background: #F2F7F6; box-shadow: 0 1px 0 #DCE4E3;">Radicado</th>
-                <th style="position: sticky; top: 0; z-index: 10; background: #F2F7F6; box-shadow: 0 1px 0 #DCE4E3;">Fechas (Radicado - Límite)</th>
-                <th style="min-width: 170px; position: sticky; top: 0; z-index: 10; background: #F2F7F6; box-shadow: 0 1px 0 #DCE4E3;">Plazo General (SLA)</th>
-                <th style="position: sticky; top: 0; z-index: 10; background: #F2F7F6; box-shadow: 0 1px 0 #DCE4E3;">Oficinas Responsables</th>
-                <th style="position: sticky; top: 0; z-index: 10; background: #F2F7F6; box-shadow: 0 1px 0 #DCE4E3;">Estado</th>
-                <th style="text-align: right; position: sticky; top: 0; z-index: 10; background: #F2F7F6; box-shadow: 0 1px 0 #DCE4E3;">Acciones</th>
+              <tr style="background: var(--bg-subtle); border-bottom: 2px solid var(--border-color);">
+                <th style="position: sticky; top: 0; z-index: 10; background: var(--bg-subtle); box-shadow: 0 1px 0 var(--border-color);">Carpeta / Expediente</th>
+                <th style="position: sticky; top: 0; z-index: 10; background: var(--bg-subtle); box-shadow: 0 1px 0 var(--border-color);">Radicado</th>
+                <th style="position: sticky; top: 0; z-index: 10; background: var(--bg-subtle); box-shadow: 0 1px 0 var(--border-color);">Fechas (Radicado - Límite)</th>
+                <th style="min-width: 170px; position: sticky; top: 0; z-index: 10; background: var(--bg-subtle); box-shadow: 0 1px 0 var(--border-color);">Plazo General (SLA)</th>
+                <th style="position: sticky; top: 0; z-index: 10; background: var(--bg-subtle); box-shadow: 0 1px 0 var(--border-color);">Oficinas Responsables</th>
+                <th style="position: sticky; top: 0; z-index: 10; background: var(--bg-subtle); box-shadow: 0 1px 0 var(--border-color);">Estado</th>
+                <th style="text-align: right; position: sticky; top: 0; z-index: 10; background: var(--bg-subtle); box-shadow: 0 1px 0 var(--border-color);">Acciones</th>
               </tr>
             </thead>
             <tbody id="documents-table-body">
@@ -734,17 +734,17 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
                   <tr class="doc-row" id={`row-folder-${doc.id}`} data-id={doc.id} data-radicado={doc.numero_radicado} data-pin={doc.pin_acceso || '849201'} data-asunto={doc.asunto} data-solicitante={doc.solicitante_nombre} data-status={isResponded ? 'responded' : 'pending'} data-sla={filterSla}>
                     <td style="vertical-align: middle; min-width: 260px;">
                       <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
-                        <div class="doc-icon-badge" style="width: 38px; height: 38px; flex-shrink: 0; background: #F2F7F6; color: #00594E; border: 1.5px solid #B2CFCB; display: flex; align-items: center; justify-content: center; border-radius: 10px;">
+                        <div class="doc-icon-badge" style="width: 38px; height: 38px; flex-shrink: 0; background: var(--bg-subtle); color: var(--brand-primary-text); border: 1.5px solid var(--brand-primary-border); display: flex; align-items: center; justify-content: center; border-radius: 10px;">
                           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00594E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
                         </div>
                         <div style="min-width: 0; flex: 1;">
-                          <div style="font-weight: 750; font-size: 0.88rem; color: #111827; line-height: 1.3; margin-bottom: 3px;" title={doc.asunto}>{doc.asunto}</div>
-                          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.74rem; color: #64748B;">
+                          <div style="font-weight: 750; font-size: 0.88rem; color: var(--text-primary); line-height: 1.3; margin-bottom: 3px;" title={doc.asunto}>{doc.asunto}</div>
+                          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.74rem; color: var(--text-muted);">
                             <span>{(doc.solicitante_tipo === 'Docente' ? 'Profesor' : doc.solicitante_tipo) || 'Peticionario'} &bull; {doc.solicitante_nombre}</span>
                             {anexoPrincipal && (
                               <span
                                 title={anexoPrincipal.nombre_archivo}
-                                style="display: inline-flex; align-items: center; gap: 4px; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: #F2F7F6; color: #00594E; border: 1px solid #B2CFCB; border-radius: 6px; padding: 1px 7px; font-weight: 600; font-size: 0.70rem;"
+                                style="display: inline-flex; align-items: center; gap: 4px; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--bg-subtle); color: var(--brand-primary-text); border: 1px solid var(--brand-primary-border); border-radius: 6px; padding: 1px 7px; font-weight: 600; font-size: 0.70rem;"
                               >
                                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink: 0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                                 <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{anexoPrincipal.nombre_archivo}</span>
@@ -756,40 +756,40 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
                     </td>
                     <td style="vertical-align: middle; white-space: nowrap;">
                       <span class="radicado-chip">{doc.numero_radicado}</span>
-                      <div style="margin-top: 4px; display: inline-flex; align-items: center; gap: 4px; background: #F7F5EE; border: 1px solid #DBD2B0; padding: 2px 6px; border-radius: 5px;">
-                        <span style="font-family: monospace; font-size: 0.68rem; font-weight: 800; color: #786832;">PIN {doc.pin_acceso || '849201'}</span>
+                      <div style="margin-top: 4px; display: inline-flex; align-items: center; gap: 4px; background: var(--badge-amber-bg); border: 1px solid var(--brand-gold-border); padding: 2px 6px; border-radius: 5px;">
+                        <span style="font-family: monospace; font-size: 0.68rem; font-weight: 800; color: var(--brand-gold-text);">PIN {doc.pin_acceso || '849201'}</span>
                         <button 
                           type="button" 
                           class="btn-copy-pin"
                           data-pin={doc.pin_acceso || '849201'}
                           title="Copiar PIN de 6 dígitos" 
-                          style="border: none; background: transparent; cursor: pointer; color: #786832; padding: 0; display: inline-flex; align-items: center;"
+                          style="border: none; background: transparent; cursor: pointer; color: var(--brand-gold-text); padding: 0; display: inline-flex; align-items: center;"
                         >
                           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                         </button>
                       </div>
                     </td>
                     <td style="font-size: 0.8rem; vertical-align: middle; white-space: nowrap;">
-                      <div style="color: #111827;">Rad: <strong>{doc.fecha_radicacion || '--'}</strong></div>
-                      <div style="color: #64748B; font-size: 0.74rem;">Límite: {doc.fecha_limite_entrega}</div>
+                      <div style="color: var(--text-primary);">Rad: <strong>{doc.fecha_radicacion || '--'}</strong></div>
+                      <div style="color: var(--text-muted); font-size: 0.74rem;">Límite: {doc.fecha_limite_entrega}</div>
                     </td>
                     <td style="vertical-align: middle; min-width: 110px;">
                       <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.72rem; margin-bottom: 3px;">
                         <span style={`font-weight: 800; color: ${prog.color};`}>{prog.percentage}%</span>
-                        <span style="color: #64748B; font-size: 0.68rem;">{prog.daysRemaining} días</span>
+                        <span style="color: var(--text-muted); font-size: 0.68rem;">{prog.daysRemaining} días</span>
                       </div>
                       <div style="width: 100%; height: 5px; background: #E2E8F0; border-radius: 9999px; overflow: hidden;">
                         <div style={`width: ${prog.percentage}%; height: 100%; background: ${prog.color}; border-radius: 9999px;`}></div>
                       </div>
                     </td>
                     <td style="vertical-align: middle; white-space: nowrap;">
-                      <span style="font-size: 0.78rem; font-weight: 700; color: #111827;">
+                      <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-primary);">
                         {responsables.length} asignadas
                       </span>
-                      <div style="font-size: 0.70rem; color: #786832;">Límite: {doc.fecha_limite_responsable}</div>
+                      <div style="font-size: 0.70rem; color: var(--brand-gold-text);">Límite: {doc.fecha_limite_responsable}</div>
                     </td>
                     <td style="vertical-align: middle; white-space: nowrap;">
-                      <span class="row-status-pill" style={`display: inline-flex; align-items: center; gap: 5px; white-space: nowrap !important; font-size: 0.72rem; font-weight: 750; padding: 4px 10px; border-radius: 999px; border: 1px solid ${isResponded ? '#B2CFCB' : '#DBD2B0'}; ${isResponded ? 'background: #F2F7F6; color: #00594E;' : 'background: #F7F5EE; color: #786832;'}`}>
+                      <span class="row-status-pill" style={`display: inline-flex; align-items: center; gap: 5px; white-space: nowrap !important; font-size: 0.72rem; font-weight: 750; padding: 4px 10px; border-radius: 999px; border: 1px solid ${isResponded ? '#B2CFCB' : '#DBD2B0'}; ${isResponded ? 'background: var(--bg-subtle); color: var(--brand-primary-text);' : 'background: var(--badge-amber-bg); color: var(--brand-gold-text);'}`}>
                         <span style={`width: 6px; height: 6px; border-radius: 50%; background: ${isResponded ? '#00594E' : '#B5A160'}; flex-shrink: 0;`}></span>
                         <span>{isResponded ? 'Expediente Completo' : 'En Trámite'}</span>
                       </span>
@@ -815,7 +815,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
                           data-responsable={doc.fecha_limite_responsable ? String(doc.fecha_limite_responsable).slice(0, 10) : ''}
                           data-estado={doc.estado || 'en_tramite'}
                           title="Editar Expediente"
-                          style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid #DBD2B0; background: #F7F5EE; color: #786832; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;"
+                          style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--brand-gold-border); background: var(--badge-amber-bg); color: var(--brand-gold-text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;"
                         >
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                         </button>
@@ -826,7 +826,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
                           data-id={doc.id} 
                           data-radicado={doc.numero_radicado}
                           title="Eliminar Expediente"
-                          style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid #FECACA; background: #FEF2F2; color: #DC2626; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;"
+                          style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--badge-red-border); background: var(--badge-red-bg); color: var(--badge-red-text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;"
                         >
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
                         </button>
@@ -854,7 +854,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
 
   <!-- Modal: Editar Expediente / Carpeta (Sincronizado) -->
   <div class="modal-backdrop" id="modal-edit-peticion" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 2000; align-items: center; justify-content: center; padding: 16px;">
-    <div class="modal-card" style="background: #ffffff; width: 100%; max-width: 680px; border-radius: var(--radius-md); box-shadow: 0 20px 45px rgba(0,0,0,0.2); overflow: hidden; max-height: 90vh; display: flex; flex-direction: column;">
+    <div class="modal-card" style="background: var(--bg-surface); width: 100%; max-width: 680px; border-radius: var(--radius-md); box-shadow: 0 20px 45px rgba(0,0,0,0.2); overflow: hidden; max-height: 90vh; display: flex; flex-direction: column;">
       
       <div style="background: var(--verde-principal); color: #ffffff; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
         <div style="display: flex; align-items: center; gap: 10px;">
@@ -873,7 +873,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
         <input type="hidden" id="edit-pet-id" />
 
         <!-- Banner de Errores dentro del Modal -->
-        <div id="edit-pet-error-banner" style="display: none; background: #FEF2F2; border: 1.5px solid #FECACA; border-radius: 8px; padding: 10px 14px; color: #991B1B; font-size: 0.82rem; font-weight: 600;"></div>
+        <div id="edit-pet-error-banner" style="display: none; background: var(--badge-red-bg); border: 1.5px solid var(--badge-red-border); border-radius: 8px; padding: 10px 14px; color: var(--badge-red-text); font-size: 0.82rem; font-weight: 600;"></div>
 
         <!-- 1. Identificación y Carpeta Raíz -->
         <div class="form-group">
@@ -882,7 +882,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
             <span style="font-size: 0.7rem; color: var(--verde-principal); font-weight: 700;">Drive Sync</span>
           </label>
           <input type="text" id="edit-pet-radicado" required class="form-input" placeholder="RAD-2026-XXXXX o radicado externo" style="font-size: 0.92rem; font-weight: 700; font-family: monospace; letter-spacing: 0.02em;" />
-          <div style="font-size: 0.72rem; color: #64748B; margin-top: 4px; font-style: italic;">
+          <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; font-style: italic;">
             Si modifica el radicado y la carpeta ya está en Google Drive, se renombrará automáticamente.
           </div>
         </div>
@@ -973,7 +973,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
         </div>
 
         <!-- Aviso si plazo_oficinas > fecha_limite -->
-        <div id="edit-pet-date-warning" style="display: none; background: #FFFBEB; border: 1.5px solid #FDE68A; border-radius: 8px; padding: 8px 12px; color: #92400E; font-size: 0.78rem; font-weight: 700;">
+        <div id="edit-pet-date-warning" style="display: none; background: var(--badge-amber-bg); border: 1.5px solid var(--brand-gold-border); border-radius: 8px; padding: 8px 12px; color: var(--brand-gold-text); font-size: 0.78rem; font-weight: 700;">
           El plazo otorgado a las oficinas no puede ser posterior a la fecha límite general de cierre.
         </div>
 
@@ -987,7 +987,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
 
   <!-- Modal: Crear Subcarpeta y Asignar Dependencias desde Expediente -->
   <div class="modal-backdrop" id="modal-crear-subcarpeta" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 2000; align-items: center; justify-content: center; padding: 16px;">
-    <div class="modal-card" style="background: #ffffff; width: 100%; max-width: 660px; border-radius: var(--radius-md); box-shadow: var(--shadow-md); overflow: hidden; max-height: 90vh; display: flex; flex-direction: column;">
+    <div class="modal-card" style="background: var(--bg-surface); width: 100%; max-width: 660px; border-radius: var(--radius-md); box-shadow: var(--shadow-md); overflow: hidden; max-height: 90vh; display: flex; flex-direction: column;">
       <div style="background: var(--verde-principal); color: #ffffff; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center;">
         <h3 style="font-size: 1.1rem; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
@@ -1099,7 +1099,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
 
   <!-- Modal: Registrar Prórroga Auditada -->
   <div class="modal-backdrop" id="modal-prorroga" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 2100; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(4px);">
-    <div class="modal-card" style="width: 100%; max-width: 560px; background: #FFFFFF; border-radius: 14px; box-shadow: 0 24px 54px rgba(15, 23, 42, 0.22); overflow: hidden; display: flex; flex-direction: column; border: 1.5px solid #B5A160;">
+    <div class="modal-card" style="width: 100%; max-width: 560px; background: var(--bg-surface); border-radius: 14px; box-shadow: 0 24px 54px rgba(15, 23, 42, 0.22); overflow: hidden; display: flex; flex-direction: column; border: 1.5px solid #B5A160;">
       <div style="background: #00594E; padding: 15px 22px; display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #B5A160; color: #FFFFFF;">
         <div style="display: flex; align-items: center; gap: 10px;">
           <div style="width: 34px; height: 34px; border-radius: 8px; background: rgba(181, 161, 96, 0.2); display: flex; align-items: center; justify-content: center; border: 1px solid #B5A160;">
@@ -1115,28 +1115,28 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
 
       <form id="form-prorroga" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 14px;">
         <input type="hidden" id="prorroga-peticion-id" />
-        <div style="background: #F2F7F6; border: 1px solid #B2CFCB; border-radius: 8px; padding: 10px 14px; font-size: 0.80rem; color: #00594E; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+        <div style="background: var(--bg-subtle); border: 1px solid var(--brand-primary-border); border-radius: 8px; padding: 10px 14px; font-size: 0.80rem; color: var(--brand-primary-text); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
           <span>Radicado: <strong id="prorroga-disp-radicado" style="font-family: monospace;">RAD-2026</strong></span>
-          <span id="prorroga-disp-actual" style="font-size: 0.74rem; font-weight: 700; color: #475569;">Plazo actual: --</span>
+          <span id="prorroga-disp-actual" style="font-size: 0.74rem; font-weight: 700; color: var(--text-secondary);">Plazo actual: --</span>
         </div>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
-            <label for="prorroga-nueva-entrega" style="font-size: 0.74rem; font-weight: 800; color: #334155; text-transform: uppercase;">Nueva Fecha Límite General *</label>
+            <label for="prorroga-nueva-entrega" style="font-size: 0.74rem; font-weight: 800; color: var(--text-secondary); text-transform: uppercase;">Nueva Fecha Límite General *</label>
             <input type="date" id="prorroga-nueva-entrega" required class="form-input" />
           </div>
           <div class="form-group">
-            <label for="prorroga-nueva-resp" style="font-size: 0.74rem; font-weight: 800; color: #786832; text-transform: uppercase;">Nuevo Límite Dependencias</label>
+            <label for="prorroga-nueva-resp" style="font-size: 0.74rem; font-weight: 800; color: var(--brand-gold-text); text-transform: uppercase;">Nuevo Límite Dependencias</label>
             <input type="date" id="prorroga-nueva-resp" class="form-input" />
           </div>
         </div>
 
         <div class="form-group">
-          <label for="prorroga-motivo" style="font-size: 0.74rem; font-weight: 800; color: #334155; text-transform: uppercase;">Motivo / Justificación de Prórroga *</label>
+          <label for="prorroga-motivo" style="font-size: 0.74rem; font-weight: 800; color: var(--text-secondary); text-transform: uppercase;">Motivo / Justificación de Prórroga *</label>
           <textarea id="prorroga-motivo" rows="3" required class="form-input" placeholder="Ej. Ampliación aprobada mediante memorando de Secretaría General por complejidad de soportes..." style="font-size: 0.84rem; resize: vertical;"></textarea>
         </div>
 
-        <div style="display: flex; justify-content: flex-end; gap: 10px; padding-top: 8px; border-top: 1px solid #E2E8F0;">
+        <div style="display: flex; justify-content: flex-end; gap: 10px; padding-top: 8px; border-top: 1px solid var(--border-color);">
           <button type="button" id="btn-cancel-prorroga-modal" class="btn btn-secondary">Cancelar</button>
           <button type="submit" id="btn-submit-prorroga" style="padding: 9px 18px; border-radius: 8px; border: 1.5px solid #B5A160; background: #00594E; color: #FFFFFF; font-size: 0.82rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
             <span id="btn-submit-prorroga-text">Guardar Prórroga Auditada</span>
@@ -1149,21 +1149,21 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
   <!-- BANNER FLOTANTE / TOAST PRO MAX DE ÉXITO GOOGLE DRIVE -->
   <div 
     id="drive-success-toast" 
-    style="display: none; position: fixed; bottom: 24px; right: 24px; z-index: 2500; max-width: 440px; width: calc(100% - 48px); background: #FFFFFF; border: 1.5px solid #00594E; border-top: 5px solid #00594E; border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 89, 78, 0.18); padding: 18px 20px;"
+    style="display: none; position: fixed; bottom: 24px; right: 24px; z-index: 2500; max-width: 440px; width: calc(100% - 48px); background: var(--bg-surface); border: 1.5px solid #00594E; border-top: 5px solid #00594E; border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 89, 78, 0.18); padding: 18px 20px;"
   >
     <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px;">
       <div style="display: flex; align-items: center; gap: 10px;">
-        <div style="width: 36px; height: 36px; border-radius: 8px; background: #E6EFEF; color: #00594E; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid #B2CFCB;">
+        <div style="width: 36px; height: 36px; border-radius: 8px; background: #E6EFEF; color: var(--brand-primary-text); display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--brand-primary-border);">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00594E" stroke-width="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><polyline points="9 11 12 14 22 4"/></svg>
         </div>
         <div>
-          <h4 style="margin: 0; font-size: 0.95rem; font-weight: 800; color: #0f172a;">Expediente Respaldado en Drive</h4>
-          <span style="font-size: 0.74rem; color: #786832; font-weight: 700;">Árbol de carpetas generado sin comprimir</span>
+          <h4 style="margin: 0; font-size: 0.95rem; font-weight: 800; color: var(--text-primary);">Expediente Respaldado en Drive</h4>
+          <span style="font-size: 0.74rem; color: var(--brand-gold-text); font-weight: 700;">Árbol de carpetas generado sin comprimir</span>
         </div>
       </div>
-      <button type="button" id="btn-close-drive-toast" style="background: transparent; border: none; font-size: 1.3rem; line-height: 1; color: #64748B; cursor: pointer; padding: 2px 6px;">&times;</button>
+      <button type="button" id="btn-close-drive-toast" style="background: transparent; border: none; font-size: 1.3rem; line-height: 1; color: var(--text-muted); cursor: pointer; padding: 2px 6px;">&times;</button>
     </div>
-    <p id="drive-toast-message" style="margin: 0 0 14px 0; font-size: 0.82rem; color: #334155; line-height: 1.45;">
+    <p id="drive-toast-message" style="margin: 0 0 14px 0; font-size: 0.82rem; color: var(--text-secondary); line-height: 1.45;">
       Se ha creado la estructura completa con el documento radicado y los anexos organizados por subcarpeta.
     </p>
     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
@@ -1180,7 +1180,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       <button 
         type="button" 
         id="btn-drive-copy-link" 
-        style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: #F7F5EE; color: #786832; border: 1px solid #DBD2B0; font-weight: 700; font-size: 0.80rem; border-radius: 8px; cursor: pointer; transition: all 0.2s;"
+        style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: var(--badge-amber-bg); color: var(--brand-gold-text); border: 1px solid var(--brand-gold-border); font-weight: 700; font-size: 0.80rem; border-radius: 8px; cursor: pointer; transition: all 0.2s;"
       >
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
         <span id="btn-drive-copy-text">Copiar Enlace</span>
@@ -1200,7 +1200,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       gap: 14px !important;
       padding: 14px 18px !important;
       margin-bottom: 10px !important;
-      background: #F2F7F6;
+      background: var(--bg-subtle);
       border: 1.5px solid #00594E;
       border-radius: 12px !important;
       cursor: pointer !important;
@@ -1214,7 +1214,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     .responder-file-card.selected,
     .modal-file-item:has(input[type="checkbox"]:checked),
     .responder-file-card:has(input[type="checkbox"]:checked) {
-      background: #F2F7F6 !important;
+      background: var(--bg-subtle) !important;
       border-color: #00594E !important;
       box-shadow: 0 2px 6px rgba(0, 89, 78, 0.05) !important;
       opacity: 1 !important;
@@ -1222,8 +1222,8 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
 
     .modal-file-item:not(.selected):not(:has(input[type="checkbox"]:checked)),
     .responder-file-card:not(.selected):not(:has(input[type="checkbox"]:checked)) {
-      background: #FFFFFF !important;
-      border-color: #DCE4E3 !important;
+      background: var(--bg-surface) !important;
+      border-color: var(--border-color) !important;
       box-shadow: none !important;
       opacity: 0.75 !important;
     }
@@ -1288,7 +1288,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     /* ESTADO VERDE: YA ENTREGÓ SU APORTE */
     .dep-status-pill.is-delivered {
       background-color: #E6F4EA !important;
-      color: #00594E !important;
+      color: var(--brand-primary-text) !important;
       border: 1px solid #86EFAC !important;
     }
     .dep-status-pill.is-delivered .dep-status-dot {
@@ -1298,8 +1298,8 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
 
     /* ESTADO ROJO: NO HA ENTREGADO (PENDIENTE) */
     .dep-status-pill.is-pending {
-      background-color: #FEF2F2 !important;
-      color: #B91C1C !important;
+      background-color: var(--badge-red-bg) !important;
+      color: var(--badge-red-text) !important;
       border: 1px solid #FCA5A5 !important;
     }
     .dep-status-pill.is-pending .dep-status-dot {
@@ -1331,14 +1331,14 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
 
     .composer-clean-input {
       flex: 1;
-      border: 1.5px solid #DCE4E3;
+      border: 1.5px solid var(--border-color);
       border-radius: 8px;
       padding: 7px 12px;
       font-size: 0.82rem;
-      color: #111827;
+      color: var(--text-primary);
       font-weight: 600;
       outline: none;
-      background: #FFFFFF;
+      background: var(--bg-surface);
       font-family: inherit;
       transition: all 0.2s ease;
     }
@@ -1350,17 +1350,17 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
 
     .composer-clean-textarea {
       width: 100%;
-      border: 1.5px solid #DCE4E3;
+      border: 1.5px solid var(--border-color);
       border-radius: 10px;
       padding: 13px 15px;
       font-size: 0.86rem;
       line-height: 1.6;
-      color: #111827;
+      color: var(--text-primary);
       resize: vertical;
       box-sizing: border-box;
       outline: none;
       font-family: inherit;
-      background: #FFFFFF;
+      background: var(--bg-surface);
       transition: all 0.2s ease;
     }
 
@@ -1371,8 +1371,8 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
 
     /* Bloque 2 de Adjuntos: Anexos de Dependencias Opcionales con Checkboxes */
     .composer-anexos-bento {
-      background: #FFFFFF;
-      border: 1px solid #DCE4E3;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
       border-radius: 12px;
       padding: 12px 14px;
       margin-top: 10px;
@@ -1398,7 +1398,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     .composer-anexos-title {
       font-size: 0.8rem;
       font-weight: 700;
-      color: #111827;
+      color: var(--text-primary);
       letter-spacing: -0.01em;
     }
 
@@ -1409,9 +1409,9 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       border-radius: 999px;
       font-size: 0.7rem;
       font-weight: 750;
-      background: #F7F5EE;
-      color: #786832;
-      border: 1px solid #DBD2B0;
+      background: var(--badge-amber-bg);
+      color: var(--brand-gold-text);
+      border: 1px solid var(--brand-gold-border);
     }
 
     .composer-anexos-actions {
@@ -1421,9 +1421,9 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     }
 
     .btn-anexos-quick {
-      background: #F2F7F6;
-      border: 1px solid #B2CFCB;
-      color: #00594E;
+      background: var(--bg-subtle);
+      border: 1px solid var(--brand-primary-border);
+      color: var(--brand-primary-text);
       font-size: 0.73rem;
       font-weight: 600;
       padding: 3px 10px;
@@ -1438,14 +1438,14 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     }
 
     .btn-anexos-quick.muted {
-      background: #F8FAFC;
-      border-color: #DCE4E3;
-      color: #475569;
+      background: var(--bg-subtle);
+      border-color: var(--border-color);
+      color: var(--text-secondary);
     }
 
     .btn-anexos-quick.muted:hover {
-      background: #F1F5F9;
-      color: #111827;
+      background: var(--bg-hover);
+      color: var(--text-primary);
     }
 
     .composer-anexos-scroll-list {
@@ -1464,8 +1464,8 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       gap: 10px;
       padding: 8px 12px;
       border-radius: 9px;
-      border: 1px solid #DCE4E3;
-      background: #F8FAFC;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
       cursor: pointer;
       transition: all 0.18s ease;
       user-select: none;
@@ -1473,12 +1473,12 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
 
     .pro-anexo-check-item:hover {
       border-color: #94B8B3;
-      background: #F2F7F6;
+      background: var(--bg-subtle);
     }
 
     .pro-anexo-check-item:has(input:checked) {
       border-color: #00594E;
-      background: #F2F7F6;
+      background: var(--bg-subtle);
       box-shadow: 0 2px 6px rgba(0, 89, 78, 0.06);
     }
 
@@ -1501,8 +1501,8 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
 
     .pro-anexo-sub-badge {
       background: #E6EFEF;
-      color: #00594E;
-      border: 1px solid #B2CFCB;
+      color: var(--brand-primary-text);
+      border: 1px solid var(--brand-primary-border);
       font-size: 0.7rem;
       font-weight: 700;
       padding: 2px 8px;
@@ -1512,7 +1512,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     }
 
     .pro-anexo-filename {
-      color: #111827;
+      color: var(--text-primary);
       font-size: 0.82rem;
       font-weight: 600;
       overflow: hidden;
@@ -1521,7 +1521,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     }
 
     .pro-anexo-size {
-      color: #64748B;
+      color: var(--text-muted);
       font-size: 0.74rem;
       font-weight: 600;
       white-space: nowrap;
@@ -1532,9 +1532,9 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       text-align: center;
       padding: 14px 12px;
       font-size: 0.78rem;
-      color: #64748B;
-      background: #F8FAFC;
-      border: 1px dashed #DCE4E3;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-color);
       border-radius: 8px;
     }
   </style>
@@ -1547,7 +1547,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       padding: 0 0 16px 0;
       background: transparent;
       border: none;
-      border-bottom: 1px solid #EEF2F5;
+      border-bottom: 1px solid var(--border-color);
       border-radius: 0;
       box-shadow: none;
       display: flex;
@@ -1567,9 +1567,9 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       width: 44px;
       height: 44px;
       border-radius: 12px;
-      background: #F2F7F6;
-      border: 1px solid #B2CFCB;
-      color: #00594E;
+      background: var(--bg-subtle);
+      border: 1px solid var(--brand-primary-border);
+      color: var(--brand-primary-text);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1586,23 +1586,23 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     .archivos-header-title {
       font-weight: 800;
       font-size: 1.02rem;
-      color: #111827;
+      color: var(--text-primary);
       letter-spacing: -0.02em;
     }
 
     .archivos-total-pill {
       font-size: 0.70rem;
       font-weight: 800;
-      color: #786832;
-      background: #F7F5EE;
-      border: 1px solid #DBD2B0;
+      color: var(--brand-gold-text);
+      background: var(--badge-amber-bg);
+      border: 1px solid var(--brand-gold-border);
       padding: 2px 9px;
       border-radius: 999px;
     }
 
     .archivos-header-subtitle {
       font-size: 0.76rem;
-      color: #64748B;
+      color: var(--text-muted);
       margin-top: 2px;
     }
 
@@ -1636,7 +1636,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
 
     .archivos-chart-caption {
       font-size: 0.71rem;
-      color: #475569;
+      color: var(--text-secondary);
       font-weight: 600;
     }
 
@@ -1664,14 +1664,14 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       height: 38px;
       font-size: 0.83rem;
       border-radius: 10px;
-      border: 1px solid #DCE4E3;
-      background: #F8FAFC;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
       box-sizing: border-box;
       transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
     }
 
     .archivos-search-input:focus {
-      background: #FFFFFF;
+      background: var(--bg-surface);
       border-color: #00594E;
       box-shadow: 0 0 0 3px rgba(0, 89, 78, 0.1);
     }
@@ -1680,7 +1680,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       position: absolute;
       left: 11px;
       top: 11px;
-      color: #64748B;
+      color: var(--text-muted);
       pointer-events: none;
     }
 
@@ -1694,8 +1694,8 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
 
     .archivos-view-toggle {
       display: flex;
-      background: #F8FAFC;
-      border: 1px solid #DCE4E3;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
       border-radius: 10px;
       padding: 3px;
       gap: 2px;
@@ -1708,9 +1708,9 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       height: 38px;
       padding: 0 13px;
       border-radius: 10px;
-      border: 1px solid #B2CFCB;
-      background: #F2F7F6;
-      color: #00594E;
+      border: 1px solid var(--brand-primary-border);
+      background: var(--bg-subtle);
+      color: var(--brand-primary-text);
       font-size: 0.8rem;
       font-weight: 700;
       white-space: nowrap;
@@ -1749,8 +1749,8 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       flex-wrap: wrap;
       width: 100%;
       padding: 10px 14px;
-      background: #F8FAFB;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
       border-radius: 14px;
       box-sizing: border-box;
     }
@@ -1803,8 +1803,8 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     }
 
     :global(.drive-folder-card) {
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
       border-radius: 16px;
       padding: 0;
       height: 100%;
@@ -1825,8 +1825,8 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
 
     /* ZONA 1: Cabecera Dividida (Estilo Propuesta C) */
     :global(.folder-card-head) {
-      background: #F8FAFC;
-      border-bottom: 1px solid #EEF2F5;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-color);
       padding: 12px 14px;
       display: flex;
       align-items: center;
@@ -1846,8 +1846,8 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       width: 30px;
       height: 30px;
       border-radius: 8px;
-      background: #ECFDF5;
-      color: #00594E;
+      background: var(--badge-green-bg);
+      color: var(--brand-primary-text);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1858,7 +1858,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
       font-size: 0.78rem;
       font-weight: 700;
-      color: #00594E;
+      color: var(--brand-primary-text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1899,15 +1899,15 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       margin-bottom: 7px;
       padding: 2px 8px;
       border-radius: 6px;
-      background: #F1F5F9;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-hover);
+      border: 1px solid var(--border-color);
       font-size: 0.71rem;
-      color: #334155;
+      color: var(--text-secondary);
       max-width: 100%;
     }
 
     :global(.folder-ext-rad-label) {
-      color: #64748B;
+      color: var(--text-muted);
       font-weight: 500;
       white-space: nowrap;
     }
@@ -1915,7 +1915,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     :global(.folder-ext-rad-code) {
       font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
       font-weight: 700;
-      color: #0F172A;
+      color: var(--text-primary);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -1924,7 +1924,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     :global(.folder-title) {
       font-size: 0.92rem;
       font-weight: 700;
-      color: #0F172A;
+      color: var(--text-primary);
       letter-spacing: -0.01em;
       margin: 0;
       line-height: 1.32;
@@ -1936,7 +1936,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
 
     :global(.folder-requester) {
       font-size: 0.78rem;
-      color: #64748B;
+      color: var(--text-muted);
       margin-top: 4px;
       white-space: nowrap;
       overflow: hidden;
@@ -1945,7 +1945,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
 
     :global(.folder-reg-date) {
       font-size: 0.74rem;
-      color: #475569;
+      color: var(--text-secondary);
       margin-top: 8px;
       display: inline-flex;
       align-items: center;
@@ -1962,10 +1962,10 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     }
 
     :global(.sla-chart-card) {
-      background: #F8FAFC;
+      background: var(--bg-subtle);
       padding: 9px 11px;
       border-radius: 10px;
-      border: 1px solid #E2E8F0;
+      border: 1px solid var(--border-color);
       margin-bottom: 10px;
     }
 
@@ -1978,7 +1978,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     }
 
     :global(.sla-chart-label) {
-      color: #475569;
+      color: var(--text-secondary);
       font-size: 0.74rem;
       font-weight: 600;
       white-space: nowrap;
@@ -2014,7 +2014,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       width: 100%;
       box-sizing: border-box;
       padding: 7px 10px;
-      background: #FFFDF7;
+      background: var(--badge-amber-bg);
       border: 1px solid rgba(181, 161, 96, 0.35);
       border-radius: 10px;
       overflow: hidden;
@@ -2034,7 +2034,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       gap: 4px;
       font-size: 0.73rem;
       font-weight: 700;
-      color: #786832;
+      color: var(--brand-gold-text);
       white-space: nowrap;
       flex-shrink: 0;
     }
@@ -2043,8 +2043,8 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
       font-size: 0.78rem;
       font-weight: 800;
-      color: #00594E;
-      background: #FFFFFF;
+      color: var(--brand-primary-text);
+      background: var(--bg-surface);
       border: 1px solid rgba(0, 89, 78, 0.22);
       padding: 2px 7px;
       border-radius: 6px;
@@ -2059,9 +2059,9 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       justify-content: center;
       gap: 5px;
       padding: 4px 8px;
-      background: #FFFFFF;
-      color: #111827;
-      border: 1px solid #CBD5E1;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
       border-radius: 7px;
       font-size: 0.74rem;
       font-weight: 600;
@@ -2123,7 +2123,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
 
     :global(.folder-card-actions .btn-folder-download) {
       border: 1px solid var(--border-color);
-      background: #ffffff;
+      background: var(--bg-surface);
       color: var(--text-muted);
     }
 
@@ -2134,9 +2134,9 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     }
 
     :global(.folder-card-actions .btn-delete-pet) {
-      border: 1px solid #FECACA;
-      background: #FEF2F2;
-      color: #DC2626;
+      border: 1px solid var(--badge-red-border);
+      background: var(--badge-red-bg);
+      color: var(--badge-red-text);
     }
 
     .view-toggle-btn {
@@ -2148,14 +2148,14 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       font-weight: 700;
       border: none;
       background: transparent;
-      color: #64748B;
+      color: var(--text-muted);
       cursor: pointer;
       border-radius: 7px;
       transition: all 0.15s ease;
     }
     .view-toggle-btn.active {
-      background: #FFFFFF;
-      color: #00594E;
+      background: var(--bg-surface);
+      color: var(--brand-primary-text);
       box-shadow: 0 1px 3px rgba(0, 89, 78, 0.12);
     }
     .btn-icon-action:hover {
@@ -2166,7 +2166,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       border: 1px solid var(--border-color);
       border-radius: var(--radius-sm);
       overflow: hidden;
-      background: #ffffff;
+      background: var(--bg-surface);
       transition: border-color 0.15s ease;
     }
     .subfolder-box:hover {
@@ -2177,7 +2177,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
        MODAL: DESPACHO DE RESPUESTA OFICIAL AL SOLICITANTE (UI/UX PRO MAX SOBRIO)
        ========================================================================== */
     .responder-modal-card {
-      background: #ffffff;
+      background: var(--bg-surface);
       width: 100%;
       max-width: 860px;
       border-radius: 14px;
@@ -2186,13 +2186,13 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       max-height: 92vh;
       display: flex;
       flex-direction: column;
-      border: 1px solid #DCE4E3;
+      border: 1px solid var(--border-color);
       border-top: 4px solid #00594E;
     }
 
     .responder-modal-header {
-      background: #ffffff;
-      border-bottom: 1px solid #DCE4E3;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
       padding: 16px 24px;
       display: flex;
       justify-content: space-between;
@@ -2209,12 +2209,12 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       width: 42px;
       height: 42px;
       border-radius: 10px;
-      background: #F2F7F6;
-      border: 1px solid #B2CFCB;
+      background: var(--bg-subtle);
+      border: 1px solid var(--brand-primary-border);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #00594E;
+      color: var(--brand-primary-text);
       flex-shrink: 0;
     }
 
@@ -2231,14 +2231,14 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     .header-main-title {
       font-size: 1.18rem;
       font-weight: 800;
-      color: #111827;
+      color: var(--text-primary);
       margin: 0;
       letter-spacing: -0.01em;
     }
 
     .btn-close-responder-clean {
-      background: #F8FAFC;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
       width: 34px;
       height: 34px;
       border-radius: 8px;
@@ -2246,16 +2246,16 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       align-items: center;
       justify-content: center;
       font-size: 1.4rem;
-      color: #64748B;
+      color: var(--text-muted);
       cursor: pointer;
       line-height: 1;
       transition: all 0.2s ease;
     }
 
     .btn-close-responder-clean:hover {
-      background: #FEE2E2;
-      color: #DC2626;
-      border-color: #FECACA;
+      background: var(--badge-red-bg);
+      color: var(--badge-red-text);
+      border-color: var(--badge-red-border);
     }
 
     .responder-modal-body {
@@ -2282,7 +2282,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       margin: 0;
       font-size: 0.82rem;
       font-weight: 800;
-      color: #111827;
+      color: var(--text-primary);
       letter-spacing: 0.02em;
       text-transform: uppercase;
     }
@@ -2302,8 +2302,8 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     }
 
     .responder-meta-card {
-      background: #F2F7F6;
-      border: 1px solid #DCE4E3;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
       border-radius: 10px;
       padding: 12px 16px;
     }
@@ -2311,14 +2311,14 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     .meta-label {
       font-size: 0.68rem;
       font-weight: 750;
-      color: #52606D;
+      color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.03em;
     }
 
     .meta-sublabel {
       font-size: 0.68rem;
-      color: #52606D;
+      color: var(--text-muted);
       font-weight: 600;
       display: block;
     }
@@ -2326,14 +2326,14 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     .meta-radicado-val {
       font-size: 0.90rem;
       font-weight: 800;
-      color: #00594E;
+      color: var(--brand-primary-text);
       font-family: monospace;
       margin-top: 3px;
     }
 
     .meta-asunto-val {
       font-size: 0.80rem;
-      color: #1E293B;
+      color: var(--text-primary);
       font-weight: 600;
       margin-top: 2px;
       white-space: nowrap;
@@ -2344,7 +2344,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     .meta-solicitante-val {
       font-size: 0.86rem;
       font-weight: 750;
-      color: #111827;
+      color: var(--text-primary);
       margin-top: 3px;
     }
 
@@ -2355,10 +2355,10 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       font-size: 0.82rem;
       margin-top: 3px;
       font-weight: 600;
-      background: #FFFFFF;
-      border: 1px solid #CBD5E1;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
       border-radius: 6px;
-      color: #111827;
+      color: var(--text-primary);
       outline: none;
       transition: all 0.2s ease;
     }
@@ -2370,7 +2370,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
 
     .responder-vigencia-pill {
       background: #FBF9F5;
-      border: 1px solid #DBD2B0;
+      border: 1px solid var(--brand-gold-border);
       border-left: 4px solid #B5A160;
       border-radius: 8px;
       padding: 11px 14px;
@@ -2394,9 +2394,9 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       padding: 5px 12px;
       font-size: 0.76rem;
       font-weight: 600;
-      color: #00594E;
-      background: #F2F7F6;
-      border: 1px solid #B2CFCB;
+      color: var(--brand-primary-text);
+      background: var(--bg-subtle);
+      border: 1px solid var(--brand-primary-border);
       border-radius: 8px;
       text-decoration: none;
       cursor: pointer;
@@ -2411,7 +2411,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     .responder-hint-text {
       margin: 0;
       font-size: 0.78rem;
-      color: #52606D;
+      color: var(--text-muted);
       line-height: 1.4;
     }
 
@@ -2432,8 +2432,8 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       justify-content: space-between;
       gap: 14px;
       padding: 12px 16px;
-      background: #FFFFFF;
-      border: 1.5px solid #DCE4E3;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-color);
       border-radius: 12px;
       margin-bottom: 0;
       cursor: pointer;
@@ -2444,7 +2444,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     }
 
     .responder-file-card:hover {
-      border-color: #B2CFCB;
+      border-color: var(--brand-primary-border);
       background: #FAFDFC;
       box-shadow: 0 2px 8px rgba(0, 89, 78, 0.05);
     }
@@ -2452,7 +2452,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     .responder-file-card.selected,
     .responder-file-card:has(input[type="checkbox"]:checked) {
       border-color: #00594E !important;
-      background: #F2F7F6 !important;
+      background: var(--bg-subtle) !important;
       box-shadow: 0 2px 10px rgba(0, 89, 78, 0.08);
     }
 
@@ -2487,7 +2487,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       height: 36px;
       border-radius: 8px;
       background: #E6EFEF;
-      color: #00594E;
+      color: var(--brand-primary-text);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -2501,7 +2501,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     }
 
     .responder-file-name {
-      color: #111827;
+      color: var(--text-primary);
       font-weight: 600;
       font-size: 0.88rem;
       white-space: nowrap;
@@ -2511,9 +2511,9 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     }
 
     .subfolder-chip {
-      background: #F7F5EE;
-      color: #786832;
-      border: 1px solid #DBD2B0;
+      background: var(--badge-amber-bg);
+      color: var(--brand-gold-text);
+      border: 1px solid var(--brand-gold-border);
       padding: 2px 10px;
       border-radius: 999px;
       font-size: 0.74rem;
@@ -2525,14 +2525,14 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
 
     .file-size-text {
       font-size: 0.74rem;
-      color: #52606D;
+      color: var(--text-muted);
       font-weight: 500;
       white-space: nowrap;
     }
 
     .responder-redaccion-bento {
-      background: #F8FAFC;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
       border-radius: 14px;
       padding: 20px;
       display: flex;
@@ -2549,7 +2549,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     .responder-field-label {
       font-size: 0.74rem;
       font-weight: 750;
-      color: #1E293B;
+      color: var(--text-primary);
       text-transform: uppercase;
       letter-spacing: 0.03em;
     }
@@ -2557,12 +2557,12 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     .responder-input-text {
       width: 100%;
       box-sizing: border-box;
-      background: #FFFFFF;
-      border: 1px solid #CBD5E1;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
       border-radius: 10px;
       padding: 11px 14px;
       font-size: 0.90rem;
-      color: #111827;
+      color: var(--text-primary);
       font-weight: 600;
       font-family: inherit;
       outline: none;
@@ -2578,14 +2578,14 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       min-height: 150px;
       width: 100%;
       box-sizing: border-box;
-      background: #FFFFFF;
-      border: 1px solid #CBD5E1;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
       border-left: 4px solid #00594E;
       border-radius: 10px;
       padding: 14px 16px;
       font-size: 0.92rem;
       line-height: 1.65;
-      color: #111827;
+      color: var(--text-primary);
       font-family: inherit;
       resize: vertical;
       outline: none;
@@ -2603,14 +2603,14 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       align-items: center;
       gap: 12px;
       margin-top: 4px;
-      border-top: 1px solid #DCE4E3;
+      border-top: 1px solid var(--border-color);
       padding-top: 16px;
     }
 
     .btn-responder-cancel {
-      background: #FFFFFF;
-      color: #52606D;
-      border: 1px solid #CBD5E1;
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border-strong);
       padding: 10px 18px;
       border-radius: 8px;
       font-weight: 700;
@@ -2620,8 +2620,8 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     }
 
     .btn-responder-cancel:hover {
-      background: #F1F5F9;
-      color: #111827;
+      background: var(--bg-hover);
+      color: var(--text-primary);
     }
 
     .btn-responder-submit {
@@ -2667,9 +2667,9 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     .rechazar-modal-card {
       max-width: 540px !important;
       width: 94vw !important;
-      background: #FFFFFF;
+      background: var(--bg-surface);
       border-radius: 18px;
-      border: 1px solid #E2E8F0;
+      border: 1px solid var(--border-color);
       box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.25);
       overflow: hidden;
       display: flex;
@@ -2678,8 +2678,8 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
 
     .rechazar-modal-header {
       padding: 18px 22px;
-      background: #FFFFFF;
-      border-bottom: 1px solid #EEF2F5;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
@@ -2697,9 +2697,9 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       width: 38px;
       height: 38px;
       border-radius: 10px;
-      background: #FEF8E7;
+      background: var(--badge-amber-bg);
       border: 1px solid rgba(181, 161, 96, 0.35);
-      color: #8A6D1B;
+      color: var(--brand-gold-text);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -2714,14 +2714,14 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       margin: 0;
       font-size: 1.05rem;
       font-weight: 700;
-      color: #0F172A;
+      color: var(--text-primary);
       line-height: 1.3;
     }
 
     .rechazar-modal-subtitle {
       margin: 3px 0 0;
       font-size: 0.78rem;
-      color: #64748B;
+      color: var(--text-muted);
       line-height: 1.35;
     }
 
@@ -2731,7 +2731,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       border-radius: 9999px;
       border: none;
       background: transparent;
-      color: #64748B;
+      color: var(--text-muted);
       font-size: 1.45rem;
       line-height: 1;
       display: inline-flex;
@@ -2743,8 +2743,8 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     }
 
     .rechazar-modal-close:hover {
-      background: #F1F5F9;
-      color: #0F172A;
+      background: var(--bg-hover);
+      color: var(--text-primary);
     }
 
     .rechazar-modal-form {
@@ -2761,8 +2761,8 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     }
 
     .rechazar-context-card {
-      background: #F8FAFC;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
       border-radius: 12px;
       padding: 12px 14px;
       display: flex;
@@ -2781,19 +2781,19 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       font-size: 0.7rem;
       font-weight: 700;
       letter-spacing: 0.04em;
-      color: #64748B;
+      color: var(--text-muted);
       text-transform: uppercase;
     }
 
     .rechazar-context-value {
       font-size: 0.84rem;
       font-weight: 600;
-      color: #0F172A;
+      color: var(--text-primary);
       line-height: 1.35;
     }
 
     .rechazar-context-sub {
-      color: #475569;
+      color: var(--text-secondary);
       font-weight: 500;
     }
 
@@ -2803,15 +2803,15 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       gap: 6px;
       padding: 5px 9px;
       border-radius: 8px;
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
       max-width: 100%;
     }
 
     .rechazar-file-name {
       font-size: 0.80rem;
       font-weight: 600;
-      color: #0F172A;
+      color: var(--text-primary);
       overflow-wrap: anywhere;
       line-height: 1.35;
     }
@@ -2825,7 +2825,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     .rechazar-field-label {
       font-size: 0.75rem;
       font-weight: 700;
-      color: #334155;
+      color: var(--text-secondary);
       letter-spacing: 0.03em;
       text-transform: uppercase;
     }
@@ -2835,11 +2835,11 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
       min-height: 112px;
       padding: 12px 14px;
       border-radius: 11px;
-      border: 1.5px solid #CBD5E1;
-      background: #FFFFFF;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-surface);
       font-size: 0.88rem;
       line-height: 1.5;
-      color: #1E293B;
+      color: var(--text-primary);
       resize: vertical;
       box-sizing: border-box;
       outline: none;
@@ -2853,8 +2853,8 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
 
     .rechazar-modal-footer {
       padding: 14px 22px;
-      border-top: 1px solid #EEF2F5;
-      background: #F8FAFC;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-subtle);
       display: flex;
       align-items: center;
       justify-content: flex-end;
@@ -2862,9 +2862,9 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     }
 
     .rechazar-btn-cancel {
-      background: #FFFFFF;
-      border: 1px solid #CBD5E1;
-      color: #475569;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
       padding: 9px 16px;
       border-radius: 10px;
       font-size: 0.84rem;
@@ -2874,14 +2874,14 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     }
 
     .rechazar-btn-cancel:hover {
-      background: #F1F5F9;
-      color: #0F172A;
+      background: var(--bg-hover);
+      color: var(--text-primary);
     }
 
     .rechazar-btn-submit {
-      background: #FFFFFF;
-      border: 1.5px solid #CBD5E1;
-      color: #1E293B;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      color: var(--text-primary);
       padding: 9px 18px;
       border-radius: 10px;
       font-size: 0.84rem;
@@ -2905,9 +2905,9 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
     .rechazar-btn-submit:disabled {
       opacity: 0.65;
       cursor: not-allowed;
-      background: #F1F5F9;
-      color: #64748B;
-      border-color: #CBD5E1;
+      background: var(--bg-hover);
+      color: var(--text-muted);
+      border-color: var(--border-strong);
       box-shadow: none;
     }
 
@@ -3085,7 +3085,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
         width: 100% !important;
         justify-content: flex-start !important;
         padding-top: 6px;
-        border-top: 1px dashed #E2E8F0;
+        border-top: 1px dashed var(--border-color);
       }
 
       :global(#explorer-folder-view .aporte-file-actions > *) {
@@ -3736,7 +3736,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
 
         explorerFolder.innerHTML = `
           <!-- CABECERA DE NAVEGACIÓN Y BREADCRUMB DEDICADO -->
-          <div class="card" style="padding: 16px 22px; background: #ffffff; border: 1px solid var(--border-color); border-radius: var(--radius-md); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+          <div class="card" style="padding: 16px 22px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
             
             <!-- Botón Volver y Ruta -->
             <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
@@ -3841,7 +3841,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
                 data-prioridad="${escapeHtml(peticion.prioridad || 'Media')}"
                 data-entrega="${escapeHtml(peticion.fecha_limite_entrega || '')}"
                 data-estado="${escapeHtml(peticion.estado || 'en_tramite')}"
-                style="background: #FDF8EE; color: #854D0E; border-color: #FDE68A;"
+                style="background: #FDF8EE; color: #854D0E; border-color: var(--brand-gold-border);"
                 title="Editar metadatos del radicado"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
@@ -3851,12 +3851,12 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
           </div>
 
           <!-- RESUMEN DEL RADICADO Y METADATOS -->
-          <div class="card" style="padding: 24px; background: #ffffff; border: 1px solid var(--border-color); border-radius: var(--radius-md); border-left: 5px solid var(--verde-principal); display: flex; flex-direction: column; gap: 16px;">
+          <div class="card" style="padding: 24px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); border-left: 5px solid var(--verde-principal); display: flex; flex-direction: column; gap: 16px;">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px;">
               <div>
                 <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;">
                   <span class="radicado-chip" style="font-size: 1.05rem; padding: 4px 12px;">${escapeHtml(peticion.numero_radicado)}</span>
-                  <span style="font-size: 0.74rem; font-weight: 800; padding: 4px 10px; border-radius: 4px; border: 1px solid ${isRespondidaFolder ? '#B2CFCB' : '#DBD2B0'}; ${isRespondidaFolder ? 'background: #E6EFEF; color: #00594E;' : 'background: #F7F5EE; color: #786832;'}">
+                  <span style="font-size: 0.74rem; font-weight: 800; padding: 4px 10px; border-radius: 4px; border: 1px solid ${isRespondidaFolder ? '#B2CFCB' : '#DBD2B0'}; ${isRespondidaFolder ? 'background: #E6EFEF; color: var(--brand-primary-text);' : 'background: var(--badge-amber-bg); color: var(--brand-gold-text);'}">
                     ${isRespondidaFolder ? 'Expediente Completo' : 'En Trámite'}
                   </span>
                   ${(() => {
@@ -3865,7 +3865,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
                     const lastPr = prorrogasList[prorrogasList.length - 1];
                     return `
                       <span
-                        style="font-size: 0.74rem; font-weight: 800; background: #F7F5EE; color: #786832; border: 1px solid #B5A160; padding: 4px 10px; border-radius: 4px; display: inline-flex; align-items: center; gap: 5px;"
+                        style="font-size: 0.74rem; font-weight: 800; background: var(--badge-amber-bg); color: var(--brand-gold-text); border: 1px solid #B5A160; padding: 4px 10px; border-radius: 4px; display: inline-flex; align-items: center; gap: 5px;"
                         title="${escapeHtml(lastPr?.motivo || 'Prórroga registrada en auditoría')}"
                       >
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
@@ -3880,7 +3880,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
                     if (respuestaMeta?.expediente_completo || isRespondidaFolder) {
                       if (fechaCierre && !respuestaMeta?.pin) {
                         return `
-                          <span style="font-size: 0.74rem; font-weight: 750; background: #F2F7F6; color: #00594E; border: 1px solid #B2CFCB; padding: 4px 10px; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px;">
+                          <span style="font-size: 0.74rem; font-weight: 750; background: var(--bg-subtle); color: var(--brand-primary-text); border: 1px solid var(--brand-primary-border); padding: 4px 10px; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px;">
                             <span>Cierre Interno Oficial (${escapeHtml(safeFormatDate(fechaCierre))})</span>
                           </span>
                         `;
@@ -3902,35 +3902,35 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
                   <span style="font-size: 0.74rem; font-weight: 700; color: var(--dorado-oscuro); background: var(--dorado-suave-bg); border: 1px solid var(--dorado-borde); padding: 4px 10px; border-radius: 4px;">
                     Prioridad: ${escapeHtml(peticion.prioridad || 'Media')}
                   </span>
-                  <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.74rem; font-weight: 700; color: #786832; background: #F7F5EE; border: 1px solid #DBD2B0; padding: 4px 10px; border-radius: 4px;">
+                  <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.74rem; font-weight: 700; color: var(--brand-gold-text); background: var(--badge-amber-bg); border: 1px solid var(--brand-gold-border); padding: 4px 10px; border-radius: 4px;">
                     <span>PIN Acceso:</span>
-                    <strong style="font-family: monospace; letter-spacing: 0.05em; color: #00594E;">${escapeHtml(peticion.pin_acceso || '849201')}</strong>
-                    <button type="button" class="btn-copy-pin" data-pin="${escapeHtml(peticion.pin_acceso || '849201')}" title="Copiar PIN de 6 dígitos" style="border: none; background: transparent; cursor: pointer; color: #786832; display: inline-flex; align-items: center; padding: 0 2px;">
+                    <strong style="font-family: monospace; letter-spacing: 0.05em; color: var(--brand-primary-text);">${escapeHtml(peticion.pin_acceso || '849201')}</strong>
+                    <button type="button" class="btn-copy-pin" data-pin="${escapeHtml(peticion.pin_acceso || '849201')}" title="Copiar PIN de 6 dígitos" style="border: none; background: transparent; cursor: pointer; color: var(--brand-gold-text); display: inline-flex; align-items: center; padding: 0 2px;">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                     </button>
                   </span>
                 </div>
                 <h2 style="font-size: 1.35rem; font-weight: 800; color: var(--text-main); margin: 0 0 8px 0; line-height: 1.35; overflow-wrap: anywhere; word-break: break-word;">${escapeHtml(peticion.asunto)}</h2>
-                <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; font-size: 0.82rem; color: #64748b; line-height: 1.5; margin-top: 4px; min-width: 0;">
+                <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; margin-top: 4px; min-width: 0;">
                   <span style="display: inline-flex; align-items: center; gap: 5px; min-width: 0;">
-                    <strong style="color: #334155;">Solicitante:</strong>
-                    <span style="color: #0f172a; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; display: inline-block;" title="${escapeHtml(peticion.solicitante_nombre)}">${escapeHtml(peticion.solicitante_nombre)}</span>
-                    <span style="font-size: 0.72rem; color: #64748b; background: #f1f5f9; padding: 1px 6px; border-radius: 4px;">${escapeHtml(peticion.solicitante_tipo === 'Docente' ? 'Profesor' : (peticion.solicitante_tipo || 'Ciudadano'))}</span>
+                    <strong style="color: var(--text-secondary);">Solicitante:</strong>
+                    <span style="color: var(--text-primary); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; display: inline-block;" title="${escapeHtml(peticion.solicitante_nombre)}">${escapeHtml(peticion.solicitante_nombre)}</span>
+                    <span style="font-size: 0.72rem; color: var(--text-muted); background: var(--bg-hover); padding: 1px 6px; border-radius: 4px;">${escapeHtml(peticion.solicitante_tipo === 'Docente' ? 'Profesor' : (peticion.solicitante_tipo || 'Ciudadano'))}</span>
                   </span>
                   <span style="color: #cbd5e1;">&bull;</span>
                   <span style="display: inline-flex; align-items: center; gap: 5px; min-width: 0;">
-                    <strong style="color: #334155;">Correo:</strong>
-                    <span style="color: #475569; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 240px; display: inline-block;" title="${escapeHtml(peticion.solicitante_email || 'Sin correo registrado')}">${escapeHtml(peticion.solicitante_email || 'Sin correo registrado')}</span>
+                    <strong style="color: var(--text-secondary);">Correo:</strong>
+                    <span style="color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 240px; display: inline-block;" title="${escapeHtml(peticion.solicitante_email || 'Sin correo registrado')}">${escapeHtml(peticion.solicitante_email || 'Sin correo registrado')}</span>
                   </span>
                   <span style="color: #cbd5e1;">&bull;</span>
                   <span style="display: inline-flex; align-items: center; gap: 5px;">
-                    <strong style="color: #334155;">Categoría:</strong>
-                    <span style="color: #475569;">${escapeHtml(peticion.categoria || 'Petición General')}</span>
+                    <strong style="color: var(--text-secondary);">Categoría:</strong>
+                    <span style="color: var(--text-secondary);">${escapeHtml(peticion.categoria || 'Petición General')}</span>
                   </span>
                   <span style="color: #cbd5e1;">&bull;</span>
                   <span style="display: inline-flex; align-items: center; gap: 5px;">
-                    <strong style="color: #334155;">Radicado:</strong>
-                    <span style="color: #475569;">${escapeHtml(peticion.fecha_radicacion || 'Reciente')}</span>
+                    <strong style="color: var(--text-secondary);">Radicado:</strong>
+                    <span style="color: var(--text-secondary);">${escapeHtml(peticion.fecha_radicacion || 'Reciente')}</span>
                   </span>
                 </div>
               </div>
@@ -3960,33 +3960,33 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
               const latestAutor = String(latest?.autorizado_por || 'Usuario autorizado').trim();
               const latestFecha = latest?.fecha_registro ? safeFormatDate(latest.fecha_registro) : '';
               return `
-                <div style="background: #FFFDF7; border: 1px solid #E5D9B6; border-left: 4px solid #B5A160; border-radius: 10px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px;">
+                <div style="background: var(--badge-amber-bg); border: 1px solid #E5D9B6; border-left: 4px solid #B5A160; border-radius: 10px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px;">
                   <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
-                    <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; color: #786832;">
+                    <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; color: var(--brand-gold-text);">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                       <span>Motivo de Prórroga (${prorrogasList.length})</span>
                     </span>
-                    <span style="font-size: 0.72rem; color: #64748B; font-weight: 600;">
-                      Autorizada por <strong style="color: #334155;">${escapeHtml(latestAutor)}</strong>${latestFecha ? ` &bull; ${escapeHtml(latestFecha)}` : ''}
+                    <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">
+                      Autorizada por <strong style="color: var(--text-secondary);">${escapeHtml(latestAutor)}</strong>${latestFecha ? ` &bull; ${escapeHtml(latestFecha)}` : ''}
                     </span>
                   </div>
-                  <div style="font-size: 0.85rem; color: #1E293B; line-height: 1.5; font-weight: 500; overflow-wrap: anywhere;">
+                  <div style="font-size: 0.85rem; color: var(--text-primary); line-height: 1.5; font-weight: 500; overflow-wrap: anywhere;">
                     ${escapeHtml(latestMotivo)}
                   </div>
-                  <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.74rem; color: #475569;">
-                    <span>Límite general: <strong style="font-family: monospace; color: #0F172A;">${escapeHtml(latest?.fecha_anterior_entrega || '--')}</strong> &rarr; <strong style="font-family: monospace; color: #00594E;">${escapeHtml(latest?.fecha_nueva_entrega || '--')}</strong></span>
-                    ${latest?.fecha_nueva_responsable ? `<span>Límite dependencias: <strong style="font-family: monospace; color: #0F172A;">${escapeHtml(latest?.fecha_anterior_responsable || '--')}</strong> &rarr; <strong style="font-family: monospace; color: #786832;">${escapeHtml(latest.fecha_nueva_responsable)}</strong></span>` : ''}
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.74rem; color: var(--text-secondary);">
+                    <span>Límite general: <strong style="font-family: monospace; color: var(--text-primary);">${escapeHtml(latest?.fecha_anterior_entrega || '--')}</strong> &rarr; <strong style="font-family: monospace; color: var(--brand-primary-text);">${escapeHtml(latest?.fecha_nueva_entrega || '--')}</strong></span>
+                    ${latest?.fecha_nueva_responsable ? `<span>Límite dependencias: <strong style="font-family: monospace; color: var(--text-primary);">${escapeHtml(latest?.fecha_anterior_responsable || '--')}</strong> &rarr; <strong style="font-family: monospace; color: var(--brand-gold-text);">${escapeHtml(latest.fecha_nueva_responsable)}</strong></span>` : ''}
                   </div>
                   ${ordered.length > 1 ? `
-                    <details style="margin-top: 2px; font-size: 0.76rem; color: #475569;">
-                      <summary style="cursor: pointer; font-weight: 700; color: #786832;">Ver historial completo (${ordered.length - 1} prórroga${ordered.length - 1 === 1 ? '' : 's'} anterior${ordered.length - 1 === 1 ? '' : 'es'})</summary>
+                    <details style="margin-top: 2px; font-size: 0.76rem; color: var(--text-secondary);">
+                      <summary style="cursor: pointer; font-weight: 700; color: var(--brand-gold-text);">Ver historial completo (${ordered.length - 1} prórroga${ordered.length - 1 === 1 ? '' : 's'} anterior${ordered.length - 1 === 1 ? '' : 'es'})</summary>
                       <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px; padding-left: 10px; border-left: 2px solid #E5D9B6;">
                         ${ordered.slice(1).map((pr: any) => `
                           <div style="line-height: 1.4;">
-                            <strong style="color: #334155;">${escapeHtml(pr?.fecha_registro ? safeFormatDate(pr.fecha_registro) : 'Registro previo')}</strong>
+                            <strong style="color: var(--text-secondary);">${escapeHtml(pr?.fecha_registro ? safeFormatDate(pr.fecha_registro) : 'Registro previo')}</strong>
                             (${escapeHtml(pr?.autorizado_por || 'Usuario')}):
                             <span>${escapeHtml(pr?.motivo || 'Sin motivo registrado')}</span>
-                            <span style="color: #64748B;">(${escapeHtml(pr?.fecha_anterior_entrega || '--')} &rarr; ${escapeHtml(pr?.fecha_nueva_entrega || '--')})</span>
+                            <span style="color: var(--text-muted);">(${escapeHtml(pr?.fecha_anterior_entrega || '--')} &rarr; ${escapeHtml(pr?.fecha_nueva_entrega || '--')})</span>
                           </div>
                         `).join('')}
                       </div>
@@ -4005,7 +4005,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
                 : inferSubcarpetas(peticion)
             );
             return `
-          <div class="card" style="padding: 20px; background: #ffffff; border: 1px solid rgba(15, 23, 42, 0.08); border-radius: var(--radius-md); box-shadow: 0 2px 10px rgba(0,0,0,0.02);">
+          <div class="card" style="padding: 20px; background: var(--bg-surface); border: 1px solid rgba(15, 23, 42, 0.08); border-radius: var(--radius-md); box-shadow: 0 2px 10px rgba(0,0,0,0.02);">
             
             <!-- Barra Superior: A la izquierda Píldoras de Filtro, a la derecha Botón Crear Carpeta y Asignaciones -->
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #E6EFEF; flex-wrap: wrap; gap: 12px;">
@@ -4018,7 +4018,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
                 ${subcarpetas.map((s: any) => {
                   const cleanSubTitle = String(s.nombre || '').replace(/^subcarpeta\s+/i, '').trim();
                   return `
-                  <button type="button" class="btn-sub-filter-tab" data-filter-sub="${escapeHtml(cleanSubTitle)}" style="display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; font-size: 0.76rem; font-weight: 700; border-radius: 6px; border: 1px solid #CBD5E1; background: #F8FAFC; color: #334155; cursor: pointer; transition: all 0.2s ease;">
+                  <button type="button" class="btn-sub-filter-tab" data-filter-sub="${escapeHtml(cleanSubTitle)}" style="display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; font-size: 0.76rem; font-weight: 700; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg-subtle); color: var(--text-secondary); cursor: pointer; transition: all 0.2s ease;">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
                     <span>${escapeHtml(cleanSubTitle)}</span>
                   </button>
@@ -4037,7 +4037,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                   <span>Crear Carpeta y Asignar Dependencias</span>
                 </button>
-                <span style="font-size: 0.74rem; font-weight: 750; color: #00594E; background: #F2F7F6; padding: 5px 10px; border-radius: 6px; border: 1px solid #B2CFCB;">
+                <span style="font-size: 0.74rem; font-weight: 750; color: var(--brand-primary-text); background: var(--bg-subtle); padding: 5px 10px; border-radius: 6px; border: 1px solid var(--brand-primary-border);">
                   ${responsables.length} asignacion${responsables.length === 1 ? '' : 'es'}
                 </span>
               </div>
@@ -4046,17 +4046,17 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
             <!-- ELEMENTOS HIJOS DIRECTOS DEL EXPEDIENTE (MISMO NIVEL JERÁRQUICO) -->
             <div style="display: flex; flex-direction: column; gap: 12px;">
               <!-- ÍTEM 1: DOCUMENTO ORIGINAL DE LA PETICIÓN (ARCHIVO BASE DESATURADO) -->
-              <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-left: 4px solid #B5A160; border-radius: 10px; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);">
+              <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-left: 4px solid #B5A160; border-radius: 10px; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);">
                 <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
-                  <div style="width: 36px; height: 36px; border-radius: 8px; background: #F7F5EE; border: 1px solid #DBD2B0; color: #786832; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.74rem; flex-shrink: 0;">
+                  <div style="width: 36px; height: 36px; border-radius: 8px; background: var(--badge-amber-bg); border: 1px solid var(--brand-gold-border); color: var(--brand-gold-text); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.74rem; flex-shrink: 0;">
                     PDF
                   </div>
                   <div style="min-width: 0;">
                     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                      <strong style="color: #0f172a; font-size: 0.90rem; font-weight: 700; word-break: break-all;">${anexoPrincipal ? escapeHtml(anexoPrincipal.nombre_archivo) : 'Documento Inicial no adjunto'}</strong>
-                      <span style="font-size: 0.68rem; font-weight: 750; color: #786832; background: #F7F5EE; padding: 2px 8px; border-radius: 4px; border: 1px solid #DBD2B0;">Documento Base Radicado</span>
+                      <strong style="color: var(--text-primary); font-size: 0.90rem; font-weight: 700; word-break: break-all;">${anexoPrincipal ? escapeHtml(anexoPrincipal.nombre_archivo) : 'Documento Inicial no adjunto'}</strong>
+                      <span style="font-size: 0.68rem; font-weight: 750; color: var(--brand-gold-text); background: var(--badge-amber-bg); padding: 2px 8px; border-radius: 4px; border: 1px solid var(--brand-gold-border);">Documento Base Radicado</span>
                     </div>
-                    <div style="font-size: 0.74rem; color: #64748b; margin-top: 2px;">
+                    <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">
                       ${anexoPrincipal ? `Tamaño: <strong>${formatFileSize(anexoPrincipal.tamano_bytes)}</strong> &bull; Subido: ${safeFormatDate(anexoPrincipal.created_at)}` : 'Sin archivo físico adjunto'}
                     </div>
                   </div>
@@ -4069,9 +4069,9 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
                       target="_blank" 
                       rel="noopener noreferrer" 
                       class="btn btn-sm" 
-                      style="height: 32px; padding: 0 12px; font-size: 0.78rem; font-weight: 600; border-radius: 7px; display: inline-flex; align-items: center; gap: 6px; background: #FFFFFF; color: #00594E; border: 1px solid #00594E; text-decoration: none; transition: all 0.2s ease;"
-                      onmouseover="this.style.background='#F2F7F6';"
-                      onmouseout="this.style.background='#FFFFFF';"
+                      style="height: 32px; padding: 0 12px; font-size: 0.78rem; font-weight: 600; border-radius: 7px; display: inline-flex; align-items: center; gap: 6px; background: var(--bg-surface); color: var(--brand-primary-text); border: 1px solid #00594E; text-decoration: none; transition: all 0.2s ease;"
+                      onmouseover="this.style.background='var(--brand-primary-soft)';"
+                      onmouseout="this.style.background='var(--bg-surface)';"
                     >
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                       <span>Descargar</span>
@@ -4081,21 +4081,21 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
               </div>
 
               <!-- ÍTEM 2: RESPUESTA AL SOLICITANTE (UNA SOLA TARJETA HORIZONTAL LIMPIA, SIN CAJAS ANIDADAS NI EMOJIS) -->
-              <div class="respuesta-final-card" style="background: #FFFFFF; border: 1px solid #DCE4E3; border-left: 4px solid #00594E; border-radius: 10px; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);">
+              <div class="respuesta-final-card" style="background: var(--bg-surface); border: 1px solid var(--border-color); border-left: 4px solid #00594E; border-radius: 10px; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);">
                 ${anexoRespuestaFinal ? `
                   <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
-                    <div style="width: 36px; height: 36px; border-radius: 8px; background: #F2F7F6; color: #00594E; border: 1px solid #B2CFCB; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                    <div style="width: 36px; height: 36px; border-radius: 8px; background: var(--bg-subtle); color: var(--brand-primary-text); border: 1px solid var(--brand-primary-border); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                     </div>
                     <div style="min-width: 0;">
                       <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                        <span style="font-size: 0.72rem; font-weight: 800; color: #00594E; text-transform: uppercase; letter-spacing: 0.3px;">Respuesta al Solicitante</span>
-                        <span style="background: #E6EFEF; color: #00594E; font-size: 0.70rem; font-weight: 750; padding: 2px 8px; border-radius: 4px; border: 1px solid #B2CFCB;">Oficio Final Firmado</span>
+                        <span style="font-size: 0.72rem; font-weight: 800; color: var(--brand-primary-text); text-transform: uppercase; letter-spacing: 0.3px;">Respuesta al Solicitante</span>
+                        <span style="background: #E6EFEF; color: var(--brand-primary-text); font-size: 0.70rem; font-weight: 750; padding: 2px 8px; border-radius: 4px; border: 1px solid var(--brand-primary-border);">Oficio Final Firmado</span>
                       </div>
-                      <div style="color: #111827; font-weight: 700; font-size: 0.90rem; word-break: break-all; margin-top: 2px;">
+                      <div style="color: var(--text-primary); font-weight: 700; font-size: 0.90rem; word-break: break-all; margin-top: 2px;">
                         ${escapeHtml(anexoRespuestaFinal.nombre_archivo)}
                       </div>
-                      <div style="font-size: 0.76rem; color: #64748B; margin-top: 2px;">
+                      <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 2px;">
                         Repositorio interno del oficio final firmado &bull; Tamaño: ${formatFileSize(anexoRespuestaFinal.tamano_bytes)} &bull; Subido: ${safeFormatDate(anexoRespuestaFinal.created_at)}
                       </div>
                     </div>
@@ -4118,9 +4118,9 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
                       class="btn-cambiar-respuesta-final" 
                       data-peticion-id="${escapeHtml(peticion.id)}" 
                       data-radicado="${escapeHtml(peticion.numero_radicado)}"
-                      style="height: 32px; padding: 0 12px; font-size: 0.78rem; font-weight: 600; border-radius: 7px; display: inline-flex; align-items: center; gap: 6px; background: #F8FAFC; color: #334155; border: 1px solid #CBD5E1; cursor: pointer; transition: all 0.2s ease;"
-                      onmouseover="this.style.background='#F2F7F6'; this.style.borderColor='#00594E';"
-                      onmouseout="this.style.background='#F8FAFC'; this.style.borderColor='#CBD5E1';"
+                      style="height: 32px; padding: 0 12px; font-size: 0.78rem; font-weight: 600; border-radius: 7px; display: inline-flex; align-items: center; gap: 6px; background: var(--bg-subtle); color: var(--text-secondary); border: 1px solid var(--border-strong); cursor: pointer; transition: all 0.2s ease;"
+                      onmouseover="this.style.background='var(--brand-primary-soft)'; this.style.borderColor='var(--brand-primary)';"
+                      onmouseout="this.style.background='var(--bg-subtle)'; this.style.borderColor='var(--border-strong)';"
                     >
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                       <span>Cambiar</span>
@@ -4128,17 +4128,17 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
                   </div>
                 ` : `
                   <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
-                    <div style="width: 36px; height: 36px; border-radius: 8px; background: #F2F7F6; color: #00594E; border: 1px solid #B2CFCB; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                    <div style="width: 36px; height: 36px; border-radius: 8px; background: var(--bg-subtle); color: var(--brand-primary-text); border: 1px solid var(--brand-primary-border); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                     </div>
                     <div style="min-width: 0;">
-                      <div style="font-size: 0.72rem; font-weight: 800; color: #00594E; text-transform: uppercase; letter-spacing: 0.3px;">
+                      <div style="font-size: 0.72rem; font-weight: 800; color: var(--brand-primary-text); text-transform: uppercase; letter-spacing: 0.3px;">
                         Respuesta al Solicitante
                       </div>
-                      <div style="color: #64748B; font-weight: 600; font-size: 0.88rem; margin-top: 2px;">
+                      <div style="color: var(--text-muted); font-weight: 600; font-size: 0.88rem; margin-top: 2px;">
                         Repositorio interno del oficio final firmado
                       </div>
-                      <div style="font-size: 0.74rem; color: #94A3B8; margin-top: 2px;">
+                      <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">
                         Cargue aquí el oficio definitivo firmado para archivo y custodia institucional.
                       </div>
                     </div>
@@ -4286,30 +4286,30 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
                     ` : '';
 
                     subcarpetaBlocks.push(`
-                      <div class="subfolder-bento-card" data-sub-name="${escapeHtml(subDisplayTitle)}" data-collapsed="false" style="border: 1px solid #DCE4E3; border-left: 3px solid #00594E; border-radius: 10px; overflow: hidden; background: #ffffff; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.02); transition: opacity 0.25s ease, transform 0.25s ease;">
+                      <div class="subfolder-bento-card" data-sub-name="${escapeHtml(subDisplayTitle)}" data-collapsed="false" style="border: 1px solid var(--border-color); border-left: 3px solid #00594E; border-radius: 10px; overflow: hidden; background: var(--bg-surface); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.02); transition: opacity 0.25s ease, transform 0.25s ease;">
                         <!-- Nivel 1: Encabezado Clickeable de la Subcarpeta (Acordeón Pro Max Suavizado) -->
-                        <div class="subcarpeta-header" data-sub-id="${escapeHtml(sub.id)}" style="background: #ffffff; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; cursor: pointer; user-select: none; transition: background 0.2s ease;" onmouseover="this.style.background='#F8FAF9';" onmouseout="this.style.background='#ffffff';">
+                        <div class="subcarpeta-header" data-sub-id="${escapeHtml(sub.id)}" style="background: var(--bg-surface); padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; cursor: pointer; user-select: none; transition: background 0.2s ease;" onmouseover="this.style.background='#F8FAF9';" onmouseout="this.style.background='#ffffff';">
                           <div style="display: flex; align-items: center; gap: 10px;">
-                            <div style="width: 32px; height: 32px; border-radius: 6px; background: #F2F7F6; border: 1px solid #B2CFCB; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <div style="width: 32px; height: 32px; border-radius: 6px; background: var(--bg-subtle); border: 1px solid var(--brand-primary-border); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00594E" stroke-width="1.75"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
                             </div>
                             <div>
                               <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                <strong style="font-size: 0.92rem; color: #0f172a; font-weight: 800;">${escapeHtml(subDisplayTitle)}</strong>
+                                <strong style="font-size: 0.92rem; color: var(--text-primary); font-weight: 800;">${escapeHtml(subDisplayTitle)}</strong>
                                 ${depsPillsHtml}
                               </div>
                               ${sub.descripcion ? `
-                                <div style="font-size: 0.74rem; color: #334155; margin-top: 4px; background: #F8FAF9; padding: 5px 10px; border-radius: 5px; border-left: 2.5px solid #00594E; border: 1px solid rgba(15, 23, 42, 0.05);">
-                                  <strong style="color: #00594E; font-size: 0.68rem; text-transform: uppercase;">Requerimiento / Instrucción:</strong> ${escapeHtml(sub.descripcion)}
+                                <div style="font-size: 0.74rem; color: var(--text-secondary); margin-top: 4px; background: #F8FAF9; padding: 5px 10px; border-radius: 5px; border-left: 2.5px solid #00594E; border: 1px solid rgba(15, 23, 42, 0.05);">
+                                  <strong style="color: var(--brand-primary-text); font-size: 0.68rem; text-transform: uppercase;">Requerimiento / Instrucción:</strong> ${escapeHtml(sub.descripcion)}
                                 </div>
                               ` : ''}
                             </div>
                           </div>
                           <div style="display: flex; align-items: center; gap: 10px;">
-                            <span class="subfolder-delivered-badge" style="font-size: 0.74rem; font-weight: 750; padding: 4px 10px; border-radius: 6px; border: 1px solid; ${allDeliveredInSub ? 'background: #E6EFEF; color: #00594E; border-color: #B2CFCB;' : 'background: #F7F5EE; color: #786832; border-color: #DBD2B0;'}">
+                            <span class="subfolder-delivered-badge" style="font-size: 0.74rem; font-weight: 750; padding: 4px 10px; border-radius: 6px; border: 1px solid; ${allDeliveredInSub ? 'background: #E6EFEF; color: var(--brand-primary-text); border-color: var(--brand-primary-border);' : 'background: var(--badge-amber-bg); color: var(--brand-gold-text); border-color: var(--brand-gold-border);'}">
                               ${deliveredCount} de ${subResps.length} Aportes entregados
                             </span>
-                            <div class="subcarpeta-chevron" style="width: 28px; height: 28px; border-radius: 6px; background: #ffffff; border: 1px solid rgba(15, 23, 42, 0.1); display: flex; align-items: center; justify-content: center; transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);">
+                            <div class="subcarpeta-chevron" style="width: 28px; height: 28px; border-radius: 6px; background: var(--bg-surface); border: 1px solid rgba(15, 23, 42, 0.1); display: flex; align-items: center; justify-content: center; transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);">
                               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
                             </div>
                           </div>
@@ -4318,7 +4318,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
                         <!-- Nivel 2: Contenedor Acordeón Suave con CSS Grid -->
                         <div class="subcarpeta-body-wrapper" style="display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease; opacity: 1;">
                           <div class="subcarpeta-body-content" style="overflow: hidden;">
-                            <div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; background: #ffffff; border-top: 1px solid rgba(15, 23, 42, 0.06);">
+                            <div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; background: var(--bg-surface); border-top: 1px solid rgba(15, 23, 42, 0.06);">
                               ${subResps.length > 0 ? subResps.map((r) => {
                                 const ofiNombre = Array.isArray(r.oficinas) ? (r.oficinas[0]?.nombre || 'Oficina Responsable') : (r.oficinas?.nombre || 'Oficina Responsable');
                                 const ofiCodigo = Array.isArray(r.oficinas) ? (r.oficinas[0]?.codigo || '') : (r.oficinas?.codigo || '');
@@ -4357,20 +4357,20 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
                                 const anyApprovedInResp = hasRealFiles && ofiAnexos.some((a) => approvedIds.has(String(a.id)));
 
                                 return `
-                                  <div style="background: #f8fafc; border: 1px solid rgba(15, 23, 42, 0.07); border-radius: 8px; padding: 14px 16px;">
+                                  <div style="background: var(--bg-subtle); border: 1px solid rgba(15, 23, 42, 0.07); border-radius: 8px; padding: 14px 16px;">
                                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
                                       <div style="display: flex; align-items: center; gap: 8px;">
-                                        <strong style="font-size: 0.88rem; color: #0f172a; font-weight: 750;">Aporte de: ${escapeHtml(ofiNombre)}</strong>
-                                        ${ofiCodigo ? `<span style="font-size: 0.70rem; color: #64748b;">(${escapeHtml(ofiCodigo)})</span>` : ''}
+                                        <strong style="font-size: 0.88rem; color: var(--text-primary); font-weight: 750;">Aporte de: ${escapeHtml(ofiNombre)}</strong>
+                                        ${ofiCodigo ? `<span style="font-size: 0.70rem; color: var(--text-muted);">(${escapeHtml(ofiCodigo)})</span>` : ''}
                                       </div>
                                       <div style="display: flex; align-items: center; gap: 6px;">
-                                        <span style="font-family: monospace; font-size: 0.74rem; font-weight: 800; color: #00594E; background: #ffffff; padding: 2px 7px; border-radius: 4px; border: 1px solid #B2CFCB;" title="Código Único de Acceso">${escapeHtml(r.codigo_acceso || 'UPQ')}</span>
+                                        <span style="font-family: monospace; font-size: 0.74rem; font-weight: 800; color: var(--brand-primary-text); background: var(--bg-surface); padding: 2px 7px; border-radius: 4px; border: 1px solid var(--brand-primary-border);" title="Código Único de Acceso">${escapeHtml(r.codigo_acceso || 'UPQ')}</span>
                                         <span style="font-size: 0.70rem; font-weight: 800; padding: 2px 8px; border-radius: 4px; border: 1px solid; ${
                                           rejectionInfo && !hasRealFiles
-                                            ? 'background: #FEF2F2; color: #DC2626; border-color: #FECACA;'
+                                            ? 'background: var(--badge-red-bg); color: var(--badge-red-text); border-color: var(--badge-red-border);'
                                             : isDelivered
-                                              ? 'background: #E6EFEF; color: #00594E; border-color: #B2CFCB;'
-                                              : 'background: #F7F5EE; color: #786832; border-color: #DBD2B0;'
+                                              ? 'background: #E6EFEF; color: var(--brand-primary-text); border-color: var(--brand-primary-border);'
+                                              : 'background: var(--badge-amber-bg); color: var(--brand-gold-text); border-color: var(--brand-gold-border);'
                                         }">
                                           ${rejectionInfo && !hasRealFiles ? 'Pendiente / Devuelto' : (anyApprovedInResp ? 'Entregado y Aprobado' : (isDelivered ? 'Entregado' : 'Pendiente de aporte'))}
                                         </span>
@@ -4379,26 +4379,26 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
 
                                     ${ofiAnexos.length > 0 ? `
                                       <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px;">
-                                        <div style="font-size: 0.70rem; font-weight: 750; color: #475569; text-transform: uppercase; letter-spacing: 0.3px;">Documentos aportados en esta subcarpeta:</div>
+                                        <div style="font-size: 0.70rem; font-weight: 750; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.3px;">Documentos aportados en esta subcarpeta:</div>
                                         ${ofiAnexos.map((oa) => {
                                           const cleanOaName = (oa.nombre_archivo || 'anexo.pdf').replace(/^\[[^\]]+\]\s*/, '');
                                           const isApproved = approvedIds.has(String(oa.id));
                                           return `
-                                          <div class="aporte-file-row" style="background: #ffffff; border: 1px solid ${isApproved ? '#B2CFCB' : 'rgba(15, 23, 42, 0.08)'}; border-radius: 6px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; gap: 10px; flex-wrap: wrap;">
+                                          <div class="aporte-file-row" style="background: var(--bg-surface); border: 1px solid ${isApproved ? '#B2CFCB' : 'rgba(15, 23, 42, 0.08)'}; border-radius: 6px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; gap: 10px; flex-wrap: wrap;">
                                             <div style="display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1;">
                                               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00594E" stroke-width="1.75" style="flex-shrink: 0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                                               <div style="min-width: 0;">
                                                 <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                                                  <strong style="color: #0f172a; word-break: break-all;">[Aporte de: ${escapeHtml(ofiNombre)}] - ${escapeHtml(cleanOaName)}</strong>
-                                                  <span style="font-size: 0.66rem; font-weight: 750; color: #00594E; background: #E6EFEF; padding: 1px 6px; border-radius: 3px; border: 1px solid #B2CFCB;">${escapeHtml(subDisplayTitle)}</span>
+                                                  <strong style="color: var(--text-primary); word-break: break-all;">[Aporte de: ${escapeHtml(ofiNombre)}] - ${escapeHtml(cleanOaName)}</strong>
+                                                  <span style="font-size: 0.66rem; font-weight: 750; color: var(--brand-primary-text); background: #E6EFEF; padding: 1px 6px; border-radius: 3px; border: 1px solid var(--brand-primary-border);">${escapeHtml(subDisplayTitle)}</span>
                                                   ${isApproved ? `
-                                                    <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 0.66rem; font-weight: 800; color: #00594E; background: #E6EFEF; padding: 1px 7px; border-radius: 999px; border: 1px solid #00594E;">
+                                                    <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 0.66rem; font-weight: 800; color: var(--brand-primary-text); background: #E6EFEF; padding: 1px 7px; border-radius: 999px; border: 1px solid #00594E;">
                                                       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
                                                       <span>Aprobado</span>
                                                     </span>
                                                   ` : ''}
                                                 </div>
-                                                <div style="font-size: 0.68rem; color: #64748b; margin-top: 2px;">
+                                                <div style="font-size: 0.68rem; color: var(--text-muted); margin-top: 2px;">
                                                   ${formatFileSize(oa.tamano_bytes)}${oa.created_at ? ` • Subido el ${new Date(oa.created_at).toLocaleDateString('es-CO')}` : ''}
                                                 </div>
                                               </div>
@@ -4415,7 +4415,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
                                                   data-file-name="${escapeHtml(cleanOaName)}"
                                                   data-ofi-nombre="${escapeHtml(ofiNombre)}"
                                                   title="Aprobar soporte documental"
-                                                  style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; font-size: 0.72rem; font-weight: 750; border-radius: 6px; background: #E6EFEF; color: #00594E; border: 1px solid #00594E; cursor: pointer; transition: all 0.2s ease;"
+                                                  style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; font-size: 0.72rem; font-weight: 750; border-radius: 6px; background: #E6EFEF; color: var(--brand-primary-text); border: 1px solid #00594E; cursor: pointer; transition: all 0.2s ease;"
                                                 >
                                                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
                                                   <span>Aprobar</span>
@@ -4431,7 +4431,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
                                                 data-file-name="${escapeHtml(cleanOaName)}"
                                                 data-ofi-nombre="${escapeHtml(ofiNombre)}"
                                                 title="Rechazar / devolver soporte y notificar a la dependencia"
-                                                style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; font-size: 0.72rem; font-weight: 750; border-radius: 6px; background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; cursor: pointer; transition: all 0.2s ease;"
+                                                style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; font-size: 0.72rem; font-weight: 750; border-radius: 6px; background: var(--badge-red-bg); color: var(--badge-red-text); border: 1px solid var(--badge-red-border); cursor: pointer; transition: all 0.2s ease;"
                                               >
                                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                                                 <span>Rechazar</span>
@@ -4441,9 +4441,9 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
                                                 download="${escapeHtml(oa.nombre_archivo)}" 
                                                 onclick="event.stopPropagation()" 
                                                 class="btn-download-discreet" 
-                                                style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; font-size: 0.74rem; font-weight: 600; border-radius: 6px; background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; text-decoration: none; transition: all 0.2s ease;"
-                                                onmouseover="this.style.borderColor='#00594E'; this.style.color='#00594E'; this.style.background='#ffffff';"
-                                                onmouseout="this.style.borderColor='#cbd5e1'; this.style.color='#334155'; this.style.background='#f8fafc';"
+                                                style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; font-size: 0.74rem; font-weight: 600; border-radius: 6px; background: var(--bg-subtle); color: var(--text-secondary); border: 1px solid var(--border-strong); text-decoration: none; transition: all 0.2s ease;"
+                                                onmouseover="this.style.borderColor='var(--brand-primary)'; this.style.color='var(--brand-primary-text)'; this.style.background='var(--bg-surface)';"
+                                                onmouseout="this.style.borderColor='var(--border-strong)'; this.style.color='var(--text-secondary)'; this.style.background='var(--bg-subtle)';"
                                                 title="Descargar archivo"
                                               >
                                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -4456,24 +4456,24 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
                                       </div>
                                     ` : `
                                       ${rejectionInfo ? `
-                                        <div style="margin-top: 8px; padding: 9px 12px; background: #FEF2F2; border: 1px solid #FECACA; border-left: 3.5px solid #DC2626; border-radius: 6px; font-size: 0.76rem; color: #7F1D1D;">
-                                          <strong style="color: #DC2626; text-transform: uppercase; font-size: 0.68rem;">Devolución previa solicitada:</strong>
+                                        <div style="margin-top: 8px; padding: 9px 12px; background: var(--badge-red-bg); border: 1px solid var(--badge-red-border); border-left: 3.5px solid #DC2626; border-radius: 6px; font-size: 0.76rem; color: #7F1D1D;">
+                                          <strong style="color: var(--badge-red-text); text-transform: uppercase; font-size: 0.68rem;">Devolución previa solicitada:</strong>
                                           <span>${escapeHtml(rejectionInfo.motivo)}</span>
                                         </div>
                                       ` : ''}
-                                      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding: 10px 12px; background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 6px;">
-                                        <span style="font-size: 0.76rem; color: #64748b; font-style: italic;">Pendiente de entrega (${rejectionInfo ? 'esperando corrección de la dependencia' : 'sin archivos cargados aún'})</span>
-                                        <button type="button" class="btn btn-secondary btn-sm btn-subir-soporte-manual" onclick="event.stopPropagation()" data-resp-id="${escapeHtml(r.id)}" data-dependencia-id="${escapeHtml(String(ofiId || ''))}" data-codigo-acceso="${escapeHtml(String(r.codigo_acceso || ''))}" data-subfolder-path="${escapeHtml(String(r.storage_subfolder_path || ''))}" data-sub-id="${escapeHtml(sub.id)}" data-sub-nombre="${escapeHtml(sub.nombre)}" data-ofi-nombre="${escapeHtml(ofiNombre)}" style="font-size: 0.72rem; padding: 4px 10px; font-weight: 750; border: 1px solid #00594E; color: #00594E; background: #E6EFEF;">
+                                      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding: 10px 12px; background: var(--bg-surface); border: 1px dashed var(--border-strong); border-radius: 6px;">
+                                        <span style="font-size: 0.76rem; color: var(--text-muted); font-style: italic;">Pendiente de entrega (${rejectionInfo ? 'esperando corrección de la dependencia' : 'sin archivos cargados aún'})</span>
+                                        <button type="button" class="btn btn-secondary btn-sm btn-subir-soporte-manual" onclick="event.stopPropagation()" data-resp-id="${escapeHtml(r.id)}" data-dependencia-id="${escapeHtml(String(ofiId || ''))}" data-codigo-acceso="${escapeHtml(String(r.codigo_acceso || ''))}" data-subfolder-path="${escapeHtml(String(r.storage_subfolder_path || ''))}" data-sub-id="${escapeHtml(sub.id)}" data-sub-nombre="${escapeHtml(sub.nombre)}" data-ofi-nombre="${escapeHtml(ofiNombre)}" style="font-size: 0.72rem; padding: 4px 10px; font-weight: 750; border: 1px solid #00594E; color: var(--brand-primary-text); background: #E6EFEF;">
                                           Subir soporte manualmente
                                         </button>
                                       </div>
                                     `}
 
                                     ${showAporteObs ? `
-                                      <div style="margin-top: 10px; background: #ffffff; border: 1px solid rgba(15, 23, 42, 0.08); border-left: 3px solid #B5A160; border-radius: 6px; padding: 10px 14px; font-size: 0.78rem; color: #334155;">
+                                      <div style="margin-top: 10px; background: var(--bg-surface); border: 1px solid rgba(15, 23, 42, 0.08); border-left: 3px solid #B5A160; border-radius: 6px; padding: 10px 14px; font-size: 0.78rem; color: var(--text-secondary);">
                                         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 3px;">
-                                          <strong style="color: #786832; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.3px;">Observación del Aporte:</strong>
-                                          ${r.fecha_entrega ? `<span style="font-size: 0.68rem; color: #64748b;">${new Date(r.fecha_entrega).toLocaleDateString('es-CO')}</span>` : ''}
+                                          <strong style="color: var(--brand-gold-text); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.3px;">Observación del Aporte:</strong>
+                                          ${r.fecha_entrega ? `<span style="font-size: 0.68rem; color: var(--text-muted);">${new Date(r.fecha_entrega).toLocaleDateString('es-CO')}</span>` : ''}
                                         </div>
                                         <div style="line-height: 1.45;">"${escapeHtml(cleanObs)}"</div>
                                       </div>
@@ -4481,7 +4481,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
                                   </div>
                                 `;
                               }).join('') : `
-                                <div style="font-size: 0.78rem; color: #64748b; font-style: italic;">
+                                <div style="font-size: 0.78rem; color: var(--text-muted); font-style: italic;">
                                   No hay dependencias asignadas en esta subcarpeta.
                                 </div>
                               `}
@@ -4495,7 +4495,7 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
 
                 if (subcarpetaBlocks.length === 0) {
                   return `
-                    <div style="text-align: center; padding: 24px; color: #64748b; font-size: 0.82rem;">
+                    <div style="text-align: center; padding: 24px; color: var(--text-muted); font-size: 0.82rem;">
                       No se han asignado subcarpetas ni dependencias a este expediente. Utilice el botón "Crear Subcarpeta" para estructurarlo.
                     </div>
                   `;
@@ -4519,14 +4519,14 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
 
             document.querySelectorAll('.btn-sub-filter-tab').forEach((b) => {
               b.classList.remove('active');
-              (b as HTMLElement).style.background = '#f8fafc';
-              (b as HTMLElement).style.color = '#334155';
-              (b as HTMLElement).style.borderColor = '#cbd5e1';
+              (b as HTMLElement).style.background = '';
+              (b as HTMLElement).style.color = '';
+              (b as HTMLElement).style.borderColor = '';
             });
             btn.classList.add('active');
-            btn.style.background = '#00594E';
-            btn.style.color = '#ffffff';
-            btn.style.borderColor = '#00594E';
+            btn.style.background = '';
+            btn.style.color = '';
+            btn.style.borderColor = '';
 
             const cards = document.querySelectorAll('.subfolder-bento-card');
             cards.forEach((card) => {
@@ -5304,13 +5304,13 @@ const peticionesBase64 = Buffer.from(peticionesJson, 'utf-8').toString('base64')
         ofisContainer.innerHTML = archivosOficinasCatalog.map((ofi: any) => {
           const isTest = (ofi.codigo || '').toUpperCase().includes('PRUEBA') || (ofi.nombre || '').toLowerCase().includes('prueba');
           return `
-            <label style="display: flex; align-items: flex-start; gap: 8px; padding: 6px 8px; background: #ffffff; border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer; font-size: 0.78rem;">
+            <label style="display: flex; align-items: flex-start; gap: 8px; padding: 6px 8px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer; font-size: 0.78rem;">
               <input type="checkbox" name="subcarpeta_modal_ofi" value="${ofi.id}" style="accent-color: var(--verde-principal); margin-top: 2px;" />
               <div style="flex: 1; min-width: 0;">
                 <div style="font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                   ${ofi.nombre}
                 </div>
-                ${isTest ? `<span style="font-size: 0.60rem; color: #b45309; font-weight: 800;">PRUEBA</span>` : ''}
+                ${isTest ? `<span style="font-size: 0.60rem; color: var(--brand-gold-text); font-weight: 800;">PRUEBA</span>` : ''}
               </div>
             </label>
           `;

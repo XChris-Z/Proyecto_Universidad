@@ -30,7 +30,7 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
     <div class="module-board-header">
       <div style="min-width: 0; flex: 1;">
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-          <span style="width: 34px; height: 34px; border-radius: 10px; background: #ECFDF5; color: #00594E; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid #B2CFCB;" aria-hidden="true">
+          <span style="width: 34px; height: 34px; border-radius: 10px; background: var(--badge-green-bg); color: var(--brand-primary-text); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--brand-primary-border);" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
               <path d="M14 13l-7.5 7.5a2.12 2.12 0 0 1-3-3L11 10"/>
               <path d="m16 16 6-6"/>
@@ -39,10 +39,10 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
               <path d="m21 11-8-8"/>
             </svg>
           </span>
-          <h1 style="font-size: 1.55rem; font-weight: 800; color: #111827; margin: 0; letter-spacing: -0.01em;">Fase de Juzgamiento y Régimen Disciplinario</h1>
-          <span style="font-size: 0.72rem; font-weight: 800; background: #F2F7F6; color: #00594E; border: 1px solid #B2CFCB; padding: 3px 10px; border-radius: 999px;">Control Interno Disciplinario</span>
+          <h1 style="font-size: 1.55rem; font-weight: 800; color: var(--text-primary); margin: 0; letter-spacing: -0.01em;">Fase de Juzgamiento y Régimen Disciplinario</h1>
+          <span style="font-size: 0.72rem; font-weight: 800; background: var(--bg-subtle); color: var(--brand-primary-text); border: 1px solid var(--brand-primary-border); padding: 3px 10px; border-radius: 999px;">Control Interno Disciplinario</span>
         </div>
-        <p style="font-size: 0.86rem; color: #52606D; margin: 6px 0 0 0;">
+        <p style="font-size: 0.86rem; color: var(--text-muted); margin: 6px 0 0 0;">
           Control Interno Disciplinario institucional: instrucción procesal, pliego de cargos, autos y apelaciones en segunda instancia ante el Consejo Superior Universitario y Rectoría.
         </p>
       </div>
@@ -63,19 +63,19 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
       </button>
       <button class="module-tab-btn" data-jstage="autos" style="padding: 10px 18px; border-radius: 10px; font-size: 0.82rem; font-weight: 750; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease;">
         <span>Autos Procesales</span>
-        <span class="tab-count" id="juzg-count-autos" style="background: #B2CFCB; color: #00594E; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;">{autosCount}</span>
+        <span class="tab-count" id="juzg-count-autos" style="background: #B2CFCB; color: var(--brand-primary-text); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;">{autosCount}</span>
       </button>
       <button class="module-tab-btn" data-jstage="apelaciones" style="padding: 10px 18px; border-radius: 10px; font-size: 0.82rem; font-weight: 750; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease;">
         <span>Apelaciones en Segunda Instancia</span>
-        <span class="tab-count" id="juzg-count-apelaciones" style="background: #DBD2B0; color: #786832; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;">{apelCount}</span>
+        <span class="tab-count" id="juzg-count-apelaciones" style="background: #DBD2B0; color: var(--brand-gold-text); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;">{apelCount}</span>
       </button>
     </div>
 
     <!-- Buscador en tiempo real de Juzgamiento -->
     <div class="search-bar-wrapper filter-bar" style="padding: 12px 18px;">
       <div style="position: relative; width: 100%;">
-        <input type="text" id="juzgamiento-search-input" placeholder="Buscar proceso por radicado (Ej: JUZ-2026), implicado, cargo o etapa..." class="form-input" style="padding-left: 38px; border-radius: 10px; border: 1.5px solid #DCE4E3; font-size: 0.85rem; height: 42px; width: 100%; box-sizing: border-box; background: #FFFFFF;" />
-        <div style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #64748B; display: flex; align-items: center; pointer-events: none;">
+        <input type="text" id="juzgamiento-search-input" placeholder="Buscar proceso por radicado (Ej: JUZ-2026), implicado, cargo o etapa..." class="form-input" style="padding-left: 38px; border-radius: 10px; border: 1.5px solid var(--border-color); font-size: 0.85rem; height: 42px; width: 100%; box-sizing: border-box; background: var(--bg-surface);" />
+        <div style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); display: flex; align-items: center; pointer-events: none;">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
         </div>
       </div>
@@ -106,35 +106,35 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
 
   <!-- Modal: Radicar Auto / Apelación Oficial -->
   <div class="modal-backdrop" id="new-juzgamiento-modal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 1000; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(2px);">
-    <div class="modal-card" style="background: #ffffff; width: 100%; max-width: 640px; border-radius: 16px; box-shadow: 0 20px 45px rgba(0,0,0,0.2); overflow: hidden; border-top: 4px solid #00594E;">
-      <div class="modal-header" style="background: #F2F7F6; border-bottom: 1.5px solid #DCE4E3; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center;">
-        <h3 style="font-size: 1.15rem; font-weight: 800; color: #00594E; margin: 0; display: flex; align-items: center; gap: 8px;">
+    <div class="modal-card" style="background: var(--bg-surface); width: 100%; max-width: 640px; border-radius: 16px; box-shadow: 0 20px 45px rgba(0,0,0,0.2); overflow: hidden; border-top: 4px solid #00594E;">
+      <div class="modal-header" style="background: var(--bg-subtle); border-bottom: 1.5px solid var(--border-color); padding: 18px 24px; display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--brand-primary-text); margin: 0; display: flex; align-items: center; gap: 8px;">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M14 13l-7.5 7.5a2.12 2.12 0 0 1-3-3L11 10"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/></svg>
           <span>Radicar Auto / Pieza Procesal Disciplinaria</span>
         </h3>
-        <button type="button" class="btn-close-modal" id="btn-close-new-juzg-modal" style="background: transparent; border: none; font-size: 1.5rem; color: #64748B; cursor: pointer; line-height: 1;">&times;</button>
+        <button type="button" class="btn-close-modal" id="btn-close-new-juzg-modal" style="background: transparent; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; line-height: 1;">&times;</button>
       </div>
 
       <form id="form-new-juzgamiento" style="padding: 24px; display: flex; flex-direction: column; gap: 14px;">
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
-            <label style="font-size: 0.74rem; font-weight: 750; color: #52606D; text-transform: uppercase;">Radicado del Expediente *</label>
-            <input type="text" id="new-juzg-radicado" class="form-input" placeholder="Ej: EXP-DISC-2026-005" style="border-radius: 8px; border: 1.5px solid #DCE4E3; padding: 8px 12px; font-size: 0.82rem;" required />
+            <label style="font-size: 0.74rem; font-weight: 750; color: var(--text-muted); text-transform: uppercase;">Radicado del Expediente *</label>
+            <input type="text" id="new-juzg-radicado" class="form-input" placeholder="Ej: EXP-DISC-2026-005" style="border-radius: 8px; border: 1.5px solid var(--border-color); padding: 8px 12px; font-size: 0.82rem;" required />
           </div>
           <div class="form-group">
-            <label style="font-size: 0.74rem; font-weight: 750; color: #52606D; text-transform: uppercase;">Funcionario / Implicado *</label>
-            <input type="text" id="new-juzg-implicado" class="form-input" placeholder="Nombre completo del investigado" style="border-radius: 8px; border: 1.5px solid #DCE4E3; padding: 8px 12px; font-size: 0.82rem;" required />
+            <label style="font-size: 0.74rem; font-weight: 750; color: var(--text-muted); text-transform: uppercase;">Funcionario / Implicado *</label>
+            <input type="text" id="new-juzg-implicado" class="form-input" placeholder="Nombre completo del investigado" style="border-radius: 8px; border: 1.5px solid var(--border-color); padding: 8px 12px; font-size: 0.82rem;" required />
           </div>
         </div>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
-            <label style="font-size: 0.74rem; font-weight: 750; color: #52606D; text-transform: uppercase;">Cargo o Dependencia</label>
-            <input type="text" id="new-juzg-cargo" class="form-input" placeholder="Ej: Profesor Ocasional / Auxiliar" style="border-radius: 8px; border: 1.5px solid #DCE4E3; padding: 8px 12px; font-size: 0.82rem;" />
+            <label style="font-size: 0.74rem; font-weight: 750; color: var(--text-muted); text-transform: uppercase;">Cargo o Dependencia</label>
+            <input type="text" id="new-juzg-cargo" class="form-input" placeholder="Ej: Profesor Ocasional / Auxiliar" style="border-radius: 8px; border: 1.5px solid var(--border-color); padding: 8px 12px; font-size: 0.82rem;" />
           </div>
           <div class="form-group">
-            <label style="font-size: 0.74rem; font-weight: 750; color: #52606D; text-transform: uppercase;">Tipo de Acto / Auto *</label>
-            <select id="new-juzg-tipo" class="form-input" style="cursor: pointer; border-radius: 8px; border: 1.5px solid #DCE4E3; padding: 8px 12px; font-size: 0.82rem;" required>
+            <label style="font-size: 0.74rem; font-weight: 750; color: var(--text-muted); text-transform: uppercase;">Tipo de Acto / Auto *</label>
+            <select id="new-juzg-tipo" class="form-input" style="cursor: pointer; border-radius: 8px; border: 1.5px solid var(--border-color); padding: 8px 12px; font-size: 0.82rem;" required>
               <option value="Auto de Apertura de Indagación Previa">Auto de Apertura de Indagación Previa</option>
               <option value="Auto de Formulación de Cargos">Auto de Formulación de Cargos</option>
               <option value="Auto de Decreto de Pruebas Periciales">Auto de Decreto de Pruebas Periciales</option>
@@ -147,8 +147,8 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
-            <label style="font-size: 0.74rem; font-weight: 750; color: #52606D; text-transform: uppercase;">Etapa Procesal *</label>
-            <select id="new-juzg-etapa" class="form-input" style="cursor: pointer; border-radius: 8px; border: 1.5px solid #DCE4E3; padding: 8px 12px; font-size: 0.82rem;" required>
+            <label style="font-size: 0.74rem; font-weight: 750; color: var(--text-muted); text-transform: uppercase;">Etapa Procesal *</label>
+            <select id="new-juzg-etapa" class="form-input" style="cursor: pointer; border-radius: 8px; border: 1.5px solid var(--border-color); padding: 8px 12px; font-size: 0.82rem;" required>
               <option value="Indagación Previa">1. Indagación Previa</option>
               <option value="Pliego de Cargos">2. Pliego de Cargos</option>
               <option value="Etapa Probatoria">3. Etapa Probatoria</option>
@@ -157,14 +157,14 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
             </select>
           </div>
           <div class="form-group">
-            <label style="font-size: 0.74rem; font-weight: 750; color: #52606D; text-transform: uppercase;">Fecha de Notificación</label>
-            <input type="date" id="new-juzg-fecha" class="form-input" style="border-radius: 8px; border: 1.5px solid #DCE4E3; padding: 8px 12px; font-size: 0.82rem;" required />
+            <label style="font-size: 0.74rem; font-weight: 750; color: var(--text-muted); text-transform: uppercase;">Fecha de Notificación</label>
+            <input type="date" id="new-juzg-fecha" class="form-input" style="border-radius: 8px; border: 1.5px solid var(--border-color); padding: 8px 12px; font-size: 0.82rem;" required />
           </div>
         </div>
 
         <div class="form-group">
-          <label style="font-size: 0.74rem; font-weight: 750; color: #52606D; text-transform: uppercase;">Conducta o Causal Investigada</label>
-          <textarea id="new-juzg-conducta" class="form-input" rows="2" placeholder="Descripción sucinta de los hechos materia de indagación..." style="border-radius: 8px; border: 1.5px solid #DCE4E3; padding: 8px 12px; font-size: 0.82rem;"></textarea>
+          <label style="font-size: 0.74rem; font-weight: 750; color: var(--text-muted); text-transform: uppercase;">Conducta o Causal Investigada</label>
+          <textarea id="new-juzg-conducta" class="form-input" rows="2" placeholder="Descripción sucinta de los hechos materia de indagación..." style="border-radius: 8px; border: 1.5px solid var(--border-color); padding: 8px 12px; font-size: 0.82rem;"></textarea>
         </div>
 
         <!-- Documento Soporte Opcional -->
@@ -200,8 +200,8 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
           </div>
         </div>
 
-        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; padding-top: 14px; border-top: 1px solid #DCE4E3;">
-          <button type="button" class="btn btn-secondary" id="btn-cancel-new-juzg" style="border: 1.5px solid #DCE4E3; color: #52606D; background: #ffffff; font-weight: 700; border-radius: 8px; padding: 8px 16px; cursor: pointer;">Cancelar</button>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--border-color);">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-new-juzg" style="border: 1.5px solid var(--border-color); color: var(--text-muted); background: var(--bg-surface); font-weight: 700; border-radius: 8px; padding: 8px 16px; cursor: pointer;">Cancelar</button>
           <button type="submit" class="btn btn-primary" id="btn-submit-juzg" style="background: #00594E; border: none; color: #ffffff; font-weight: 800; border-radius: 8px; padding: 9px 20px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,89,78,0.25);">
             Incorporar Expediente
           </button>
@@ -309,15 +309,15 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
     position: sticky;
     top: 0;
     z-index: 10;
-    background: #F2F7F6;
-    border-bottom: 2px solid #DCE4E3;
-    box-shadow: 0 1px 0 #DCE4E3;
+    background: var(--bg-subtle);
+    border-bottom: 2px solid var(--border-color);
+    box-shadow: 0 1px 0 var(--border-color);
     text-align: left;
     font-size: 0.70rem !important;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #52606D;
+    color: var(--text-muted);
     white-space: normal !important;
     line-height: 1.25;
     vertical-align: middle;
@@ -325,7 +325,7 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
   }
 
   .juzgamiento-board :global(.juzg-table tbody tr) {
-    border-bottom: 1px solid #E2E8F0;
+    border-bottom: 1px solid var(--border-color);
     font-size: 0.84rem;
   }
 
@@ -345,13 +345,13 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
   .juzgamiento-board :global(.juzg-implicado-name) {
     font-weight: 750;
     font-size: 0.86rem;
-    color: #111827;
+    color: var(--text-primary);
     line-height: 1.3;
   }
 
   .juzgamiento-board :global(.juzg-implicado-cargo) {
     font-size: 0.74rem;
-    color: #52606D;
+    color: var(--text-muted);
     margin-top: 2px;
     line-height: 1.3;
   }
@@ -361,12 +361,12 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
     margin-top: 4px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 0.72rem;
-    color: #00594E;
+    color: var(--brand-primary-text);
     font-weight: 800;
-    background: #F2F7F6;
+    background: var(--bg-subtle);
     padding: 2px 6px;
     border-radius: 4px;
-    border: 1px solid #B2CFCB;
+    border: 1px solid var(--brand-primary-border);
     max-width: 100%;
     overflow-wrap: anywhere;
   }
@@ -388,49 +388,49 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
   }
 
   .juzgamiento-board :global(.juzg-badge-acto) {
-    background: #F2F7F6;
-    color: #00594E;
-    border: 1px solid #B2CFCB;
+    background: var(--bg-subtle);
+    color: var(--brand-primary-text);
+    border: 1px solid var(--brand-primary-border);
   }
 
   .juzgamiento-board :global(.juzg-badge-urgent) {
-    background: #FEF2F2;
-    color: #DC2626;
-    border: 1px solid #FECACA;
+    background: var(--badge-red-bg);
+    color: var(--badge-red-text);
+    border: 1px solid var(--badge-red-border);
     font-weight: 700;
   }
 
   .juzgamiento-board :global(.juzg-badge-ok) {
-    background: #F7F5EE;
-    color: #786832;
-    border: 1px solid #DBD2B0;
+    background: var(--badge-amber-bg);
+    color: var(--brand-gold-text);
+    border: 1px solid var(--brand-gold-border);
     font-weight: 700;
   }
 
   .juzgamiento-board :global(.juzg-conducta-text) {
     font-size: 0.80rem;
-    color: #52606D;
+    color: var(--text-muted);
     line-height: 1.45;
   }
 
   .juzgamiento-board :global(.juzg-etapa-title) {
     font-size: 0.80rem;
     font-weight: 700;
-    color: #111827;
+    color: var(--text-primary);
     line-height: 1.3;
   }
 
   .juzgamiento-board :global(.juzg-instancia-sub) {
     font-size: 0.72rem;
     font-weight: 700;
-    color: #00594E;
+    color: var(--brand-primary-text);
     margin-top: 3px;
     line-height: 1.3;
   }
 
   .juzgamiento-board :global(.juzg-fecha-text) {
     font-size: 0.78rem;
-    color: #64748B;
+    color: var(--text-muted);
     white-space: nowrap;
   }
 
@@ -441,8 +441,8 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
     padding: 6px 12px;
     border-radius: 9px;
     border: 1px solid rgba(0, 89, 78, 0.25);
-    background: #F0F7F5;
-    color: #00594E;
+    background: var(--bg-hover);
+    color: var(--brand-primary-text);
     font-weight: 600;
     font-size: 0.78rem;
     white-space: nowrap;
@@ -473,7 +473,7 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
   .juzg-upload-label {
     font-size: 0.74rem;
     font-weight: 800;
-    color: #52606D;
+    color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.03em;
   }
@@ -481,8 +481,8 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
   .juzg-optional-tag {
     font-size: 0.68rem;
     font-weight: 750;
-    color: #00594E;
-    background: #F0F7F5;
+    color: var(--brand-primary-text);
+    background: var(--bg-hover);
     border: 1px solid rgba(0, 89, 78, 0.2);
     padding: 2px 8px;
     border-radius: 999px;
@@ -497,14 +497,14 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
     border: 1.5px dashed rgba(0, 89, 78, 0.35);
     border-radius: 12px;
     padding: 14px;
-    background: #F8FAFC;
+    background: var(--bg-subtle);
     transition: border-color 0.16s ease, background 0.16s ease;
   }
 
   .juzg-upload-dropbox:hover,
   :global(.juzg-upload-dropbox.drag-over) {
     border-color: #00594E;
-    background: #F0F7F5;
+    background: var(--bg-hover);
   }
 
   .juzg-upload-info {
@@ -518,19 +518,19 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
   .juzg-upload-title {
     font-size: 0.79rem;
     font-weight: 700;
-    color: #0F172A;
+    color: var(--text-primary);
   }
 
   .juzg-upload-sub {
     font-size: 0.70rem;
-    color: #64748B;
+    color: var(--text-muted);
     margin-top: 2px;
   }
 
   .juzg-browse-btn {
     border: 1.5px solid #00594E;
-    color: #00594E;
-    background: #FFFFFF;
+    color: var(--brand-primary-text);
+    background: var(--bg-surface);
     font-weight: 700;
     font-size: 0.76rem;
     border-radius: 8px;
@@ -553,7 +553,7 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
     padding: 8px 12px;
     border: 1px solid rgba(0, 89, 78, 0.25);
     border-radius: 10px;
-    background: #FFFFFF;
+    background: var(--bg-surface);
   }
 
   .juzg-file-preview-meta {
@@ -567,7 +567,7 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
   .juzg-file-name {
     font-size: 0.78rem;
     font-weight: 700;
-    color: #0F172A;
+    color: var(--text-primary);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -576,8 +576,8 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
   .juzg-file-size {
     font-size: 0.68rem;
     font-weight: 750;
-    color: #00594E;
-    background: #F0F7F5;
+    color: var(--brand-primary-text);
+    background: var(--bg-hover);
     padding: 2px 8px;
     border-radius: 999px;
     white-space: nowrap;
@@ -586,7 +586,7 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
   .juzg-file-clear {
     background: transparent;
     border: none;
-    color: #DC2626;
+    color: var(--badge-red-text);
     font-size: 1.15rem;
     font-weight: 800;
     line-height: 1;
@@ -596,12 +596,12 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
   }
 
   .juzg-file-clear:hover {
-    background: #FEF2F2;
+    background: var(--badge-red-bg);
   }
 
   /* Modal Ficha del Expediente */
   .juzg-detail-card {
-    background: #FFFFFF;
+    background: var(--bg-surface);
     width: 100%;
     max-width: 640px;
     border-radius: 18px;
@@ -614,8 +614,8 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
   }
 
   .juzg-detail-header {
-    background: #F2F7F6;
-    border-bottom: 1.5px solid #DCE4E3;
+    background: var(--bg-subtle);
+    border-bottom: 1.5px solid var(--border-color);
     padding: 18px 24px;
     display: flex;
     justify-content: space-between;
@@ -640,9 +640,9 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 0.72rem;
     font-weight: 800;
-    color: #00594E;
-    background: #FFFFFF;
-    border: 1px solid #B2CFCB;
+    color: var(--brand-primary-text);
+    background: var(--bg-surface);
+    border: 1px solid var(--brand-primary-border);
     padding: 3px 9px;
     border-radius: 999px;
   }
@@ -652,22 +652,22 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
     font-weight: 800;
     padding: 3px 9px;
     border-radius: 999px;
-    background: #F7F5EE;
-    color: #786832;
-    border: 1px solid #DBD2B0;
+    background: var(--badge-amber-bg);
+    color: var(--brand-gold-text);
+    border: 1px solid var(--brand-gold-border);
   }
 
   :global(.juzg-detail-term-badge.is-urgent) {
-    background: #FEF2F2;
-    color: #DC2626;
-    border-color: #FECACA;
+    background: var(--badge-red-bg);
+    color: var(--badge-red-text);
+    border-color: var(--badge-red-border);
   }
 
   .juzg-detail-title {
     margin: 0;
     font-size: 1.2rem;
     font-weight: 800;
-    color: #0F172A;
+    color: var(--text-primary);
     line-height: 1.25;
   }
 
@@ -675,14 +675,14 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
     margin-top: 3px;
     font-size: 0.80rem;
     font-weight: 600;
-    color: #52606D;
+    color: var(--text-muted);
   }
 
   .juzg-detail-close {
     background: transparent;
     border: none;
     font-size: 1.55rem;
-    color: #64748B;
+    color: var(--text-muted);
     cursor: pointer;
     line-height: 1;
     padding: 2px 6px;
@@ -691,7 +691,7 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
 
   .juzg-detail-close:hover {
     background: rgba(15, 23, 42, 0.06);
-    color: #0F172A;
+    color: var(--text-primary);
   }
 
   .juzg-detail-body {
@@ -713,15 +713,15 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #52606D;
+    color: var(--text-muted);
   }
 
   .juzg-info-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px 16px;
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
     border-radius: 12px;
     padding: 14px 16px;
   }
@@ -736,27 +736,27 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
   .juzg-info-label {
     font-size: 0.70rem;
     font-weight: 700;
-    color: #64748B;
+    color: var(--text-muted);
     text-transform: uppercase;
   }
 
   .juzg-info-value {
     font-size: 0.84rem;
     font-weight: 700;
-    color: #0F172A;
+    color: var(--text-primary);
     line-height: 1.35;
     overflow-wrap: break-word;
   }
 
   .juzg-conducta-box {
     background: #FBFDFC;
-    border: 1px solid #E2E8F0;
+    border: 1px solid var(--border-color);
     border-left: 4px solid #B5A160;
     border-radius: 10px;
     padding: 12px 15px;
     font-size: 0.85rem;
     line-height: 1.55;
-    color: #1E293B;
+    color: var(--text-primary);
     white-space: pre-wrap;
     overflow-wrap: break-word;
   }
@@ -768,9 +768,9 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
     gap: 12px;
     flex-wrap: wrap;
     padding: 12px 14px;
-    border: 1px solid #B2CFCB;
+    border: 1px solid var(--brand-primary-border);
     border-radius: 12px;
-    background: #F0F7F5;
+    background: var(--bg-hover);
   }
 
   :global(.juzg-doc-filled-main) {
@@ -785,9 +785,9 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
     width: 36px;
     height: 36px;
     border-radius: 9px;
-    background: #FFFFFF;
-    border: 1px solid #B2CFCB;
-    color: #00594E;
+    background: var(--bg-surface);
+    border: 1px solid var(--brand-primary-border);
+    color: var(--brand-primary-text);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -802,7 +802,7 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
   :global(.juzg-doc-filename) {
     font-size: 0.83rem;
     font-weight: 750;
-    color: #0F172A;
+    color: var(--text-primary);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -810,7 +810,7 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
 
   :global(.juzg-doc-filesize) {
     font-size: 0.72rem;
-    color: #52606D;
+    color: var(--text-muted);
     margin-top: 2px;
   }
 
@@ -845,9 +845,9 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
   }
 
   :global(.juzg-doc-btn-dl) {
-    background: #FFFFFF;
-    color: #00594E;
-    border-color: #B2CFCB;
+    background: var(--bg-surface);
+    color: var(--brand-primary-text);
+    border-color: var(--brand-primary-border);
   }
 
   :global(.juzg-doc-btn-dl:hover) {
@@ -857,7 +857,7 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
   :global(.juzg-doc-replace-link) {
     background: transparent;
     border: none;
-    color: #52606D;
+    color: var(--text-muted);
     font-size: 0.73rem;
     font-weight: 600;
     text-decoration: underline;
@@ -867,7 +867,7 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
   }
 
   :global(.juzg-doc-replace-link:hover) {
-    color: #00594E;
+    color: var(--brand-primary-text);
   }
 
   :global(.juzg-doc-empty-box) {
@@ -877,9 +877,9 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
     gap: 12px;
     flex-wrap: wrap;
     padding: 13px 15px;
-    border: 1.5px dashed #CBD5E1;
+    border: 1.5px dashed var(--border-strong);
     border-radius: 12px;
-    background: #F8FAFC;
+    background: var(--bg-subtle);
   }
 
   :global(.juzg-doc-empty-text) {
@@ -888,7 +888,7 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
     gap: 8px;
     font-size: 0.80rem;
     font-weight: 600;
-    color: #64748B;
+    color: var(--text-muted);
   }
 
   :global(.juzg-doc-attach-btn) {
@@ -898,8 +898,8 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
     padding: 7px 13px;
     border-radius: 9px;
     border: 1px solid rgba(0, 89, 78, 0.3);
-    background: #F0F7F5;
-    color: #00594E;
+    background: var(--bg-hover);
+    color: var(--brand-primary-text);
     font-size: 0.76rem;
     font-weight: 700;
     cursor: pointer;
@@ -913,8 +913,8 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
 
   .juzg-detail-footer {
     padding: 14px 24px;
-    background: #F8FAFC;
-    border-top: 1px solid #E2E8F0;
+    background: var(--bg-subtle);
+    border-top: 1px solid var(--border-color);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -927,9 +927,9 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
     gap: 6px;
     padding: 8px 14px;
     border-radius: 9px;
-    border: 1px solid #FECACA;
-    background: #FEF2F2;
-    color: #DC2626;
+    border: 1px solid var(--badge-red-border);
+    background: var(--badge-red-bg);
+    color: var(--badge-red-text);
     font-size: 0.78rem;
     font-weight: 700;
     cursor: pointer;
@@ -945,9 +945,9 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
   .juzg-btn-close-proc {
     padding: 8px 18px;
     border-radius: 9px;
-    border: 1.5px solid #DCE4E3;
-    background: #FFFFFF;
-    color: #334155;
+    border: 1.5px solid var(--border-color);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
     font-size: 0.82rem;
     font-weight: 700;
     cursor: pointer;
@@ -955,7 +955,7 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
   }
 
   .juzg-btn-close-proc:hover {
-    background: #F1F5F9;
+    background: var(--bg-hover);
   }
 
   @media (max-width: 1024px) {

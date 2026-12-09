@@ -113,7 +113,7 @@ import AppLayout from '@layouts/AppLayout.astro';
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00594E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                 </div>
                 <div style="min-width: 0; flex: 1;">
-                  <div style="font-size: 0.66rem; font-weight: 800; color: #786832; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px;">Archivo Cargado</div>
+                  <div style="font-size: 0.66rem; font-weight: 800; color: var(--brand-gold-text); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px;">Archivo Cargado</div>
                   <strong class="subir-file-name" id="selected-file-name">archivo.pdf</strong>
                   <div class="subir-file-meta">
                     <span class="subir-meta-pill">Tamaño: <strong id="selected-file-size">0 KB</strong></span>
@@ -142,7 +142,7 @@ import AppLayout from '@layouts/AppLayout.astro';
           <!-- CAMPO DE RADICADO EXTERNO CON AUTODETECCIÓN INTELIGENTE -->
           <div class="subir-radicado-field-container">
             <div class="subir-radicado-label-row">
-              <label for="numero-radicado" class="form-label" style="margin-bottom: 0; font-weight: 750; color: #1E293B; font-size: 0.80rem; letter-spacing: 0.02em;">
+              <label for="numero-radicado" class="form-label" style="margin-bottom: 0; font-weight: 750; color: var(--text-primary); font-size: 0.80rem; letter-spacing: 0.02em;">
                 NÚMERO DE RADICADO / NOMBRE DE CARPETA RAÍZ
               </label>
               <span id="badge-radicado-status" class="radicado-status-badge is-auto">
@@ -375,7 +375,7 @@ import AppLayout from '@layouts/AppLayout.astro';
 
   <!-- Modal de Éxito / Radicado Generado -->
     <div class="modal-backdrop" id="modal-radicado-success" style="display: none; position: fixed; inset: 0; background: rgba(17, 24, 39, 0.55); z-index: 1000; align-items: center; justify-content: center; padding: 16px;">
-      <div class="modal-card" style="background: #FFFFFF; width: 100%; max-width: 620px; border-radius: 16px; border: 1px solid #DCE4E3; box-shadow: 0 20px 50px rgba(0, 89, 78, 0.22); overflow: hidden;">
+      <div class="modal-card" style="background: var(--bg-surface); width: 100%; max-width: 620px; border-radius: 16px; border: 1px solid var(--border-color); box-shadow: 0 20px 50px rgba(0, 89, 78, 0.22); overflow: hidden;">
         <div style="background: #00594E; color: #FFFFFF; padding: 24px; text-align: center;">
           <div style="width: 50px; height: 50px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(181, 161, 96, 0.65); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px auto;">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8"><polyline points="20 6 9 17 4 12"/></svg>
@@ -387,31 +387,31 @@ import AppLayout from '@layouts/AppLayout.astro';
         </div>
 
         <div style="padding: 22px 24px; display: flex; flex-direction: column; gap: 16px;">
-          <div style="background: #F8FAFC; border: 1px solid #DCE4E3; border-radius: 12px; padding: 14px 16px; font-size: 0.82rem; display: flex; flex-direction: column; gap: 7px;">
+          <div style="background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 12px; padding: 14px 16px; font-size: 0.82rem; display: flex; flex-direction: column; gap: 7px;">
             <div style="display: flex; justify-content: space-between; gap: 10px;">
-              <span style="color: #64748B;">Fecha Límite de Entrega:</span>
-              <strong style="color: #111827;" id="modal-fecha-entrega">--</strong>
+              <span style="color: var(--text-muted);">Fecha Límite de Entrega:</span>
+              <strong style="color: var(--text-primary);" id="modal-fecha-entrega">--</strong>
             </div>
             <div style="display: flex; justify-content: space-between; gap: 10px;">
-              <span style="color: #64748B;">Límite para Oficinas Responsables:</span>
-              <strong style="color: #00594E;" id="modal-fecha-responsable">--</strong>
+              <span style="color: var(--text-muted);">Límite para Oficinas Responsables:</span>
+              <strong style="color: var(--brand-primary-text);" id="modal-fecha-responsable">--</strong>
             </div>
             <div style="display: flex; justify-content: space-between; gap: 10px;">
-              <span style="color: #64748B;">Documento Original Guardado:</span>
-              <strong style="color: #111827;" id="modal-doc-name">Ninguno</strong>
+              <span style="color: var(--text-muted);">Documento Original Guardado:</span>
+              <strong style="color: var(--text-primary);" id="modal-doc-name">Ninguno</strong>
             </div>
             <div style="display: flex; justify-content: space-between; gap: 10px;">
-              <span style="color: #64748B;">PIN de Seguridad (6 Dígitos):</span>
-              <strong style="color: #786832; font-family: 'JetBrains Mono', ui-monospace, monospace; letter-spacing: 2px; background: #F7F5EE; border: 1px solid #DBD2B0; padding: 1px 8px; border-radius: 6px;" id="modal-pin-acceso">--</strong>
+              <span style="color: var(--text-muted);">PIN de Seguridad (6 Dígitos):</span>
+              <strong style="color: var(--brand-gold-text); font-family: 'JetBrains Mono', ui-monospace, monospace; letter-spacing: 2px; background: var(--badge-amber-bg); border: 1px solid var(--brand-gold-border); padding: 1px 8px; border-radius: 6px;" id="modal-pin-acceso">--</strong>
             </div>
             <div style="display: flex; justify-content: space-between; gap: 10px;">
-              <span style="color: #64748B;">Estructura de Carpeta:</span>
-              <code id="modal-storage-path" style="font-size: 0.78rem; color: #00594E;">peticiones/RAD-.../</code>
+              <span style="color: var(--text-muted);">Estructura de Carpeta:</span>
+              <code id="modal-storage-path" style="font-size: 0.78rem; color: var(--brand-primary-text);">peticiones/RAD-.../</code>
             </div>
           </div>
 
           <div>
-            <div style="font-size: 0.82rem; font-weight: 800; color: #111827; margin-bottom: 8px;">
+            <div style="font-size: 0.82rem; font-weight: 800; color: var(--text-primary); margin-bottom: 8px;">
               Oficinas Notificadas vía Correo Formal con Código Único Temporal:
             </div>
             <div id="modal-responsables-list" class="pro-scroll-container" style="display: flex; flex-direction: column; gap: 8px; max-height: 180px; overflow-y: auto;">
@@ -437,8 +437,8 @@ import AppLayout from '@layouts/AppLayout.astro';
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
           </div>
           <div>
-            <h4 id="numeral-modal-title" style="margin: 0; font-size: 1rem; font-weight: 800; color: #00594E;">Generar Subcarpetas</h4>
-            <p style="margin: 2px 0 0; font-size: 0.76rem; color: #475569;">Cree múltiples subcarpetas en serie (ej. 1A, 1B, 1C o 2B, 3C) con rangos o literales.</p>
+            <h4 id="numeral-modal-title" style="margin: 0; font-size: 1rem; font-weight: 800; color: var(--brand-primary-text);">Generar Subcarpetas</h4>
+            <p style="margin: 2px 0 0; font-size: 0.76rem; color: var(--text-secondary);">Cree múltiples subcarpetas en serie (ej. 1A, 1B, 1C o 2B, 3C) con rangos o literales.</p>
           </div>
         </div>
         <button type="button" id="btn-close-numeral-builder" class="numeral-builder-close-btn" title="Cerrar constructor" aria-label="Cerrar">&times;</button>
@@ -481,13 +481,13 @@ import AppLayout from '@layouts/AppLayout.astro';
         <!-- Caja de Previsualización en Tiempo Real -->
         <div class="numeral-preview-box">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-            <span style="font-size: 0.73rem; font-weight: 800; text-transform: uppercase; color: #00594E;">Vista Previa en Tiempo Real:</span>
-            <span id="numeral-preview-count" style="font-size: 0.72rem; font-weight: 750; color: #786832; background: #F7F5EE; border: 1px solid #DBD2B0; padding: 2px 8px; border-radius: 999px;">0 subcarpetas a generar</span>
+            <span style="font-size: 0.73rem; font-weight: 800; text-transform: uppercase; color: var(--brand-primary-text);">Vista Previa en Tiempo Real:</span>
+            <span id="numeral-preview-count" style="font-size: 0.72rem; font-weight: 750; color: var(--brand-gold-text); background: var(--badge-amber-bg); border: 1px solid var(--brand-gold-border); padding: 2px 8px; border-radius: 999px;">0 subcarpetas a generar</span>
           </div>
           <div id="numeral-preview-chips" class="numeral-preview-chips">
             <!-- Chips generados en vivo -->
           </div>
-          <div id="numeral-builder-warning" style="display: none; margin-top: 8px; padding: 6px 12px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA;"></div>
+          <div id="numeral-builder-warning" style="display: none; margin-top: 8px; padding: 6px 12px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; background: var(--badge-red-bg); color: var(--badge-red-text); border: 1px solid var(--badge-red-border);"></div>
         </div>
       </div>
 
@@ -567,7 +567,7 @@ import AppLayout from '@layouts/AppLayout.astro';
     .subir-hero-bento {
       background: transparent;
       border: none;
-      border-bottom: 1px solid #EEF2F5;
+      border-bottom: 1px solid var(--border-color);
       border-radius: 0;
       padding: 0 0 16px 0;
       display: flex;
@@ -591,9 +591,9 @@ import AppLayout from '@layouts/AppLayout.astro';
       font-size: 0.7rem;
       font-weight: 800;
       letter-spacing: 0.06em;
-      color: #786832;
-      background: #F7F5EE;
-      border: 1px solid #DBD2B0;
+      color: var(--brand-gold-text);
+      background: var(--badge-amber-bg);
+      border: 1px solid var(--brand-gold-border);
       padding: 4px 10px;
       border-radius: 999px;
       margin-bottom: 8px;
@@ -603,14 +603,14 @@ import AppLayout from '@layouts/AppLayout.astro';
       margin: 0;
       font-size: 1.32rem;
       font-weight: 800;
-      color: #111827;
+      color: var(--text-primary);
       letter-spacing: -0.02em;
     }
 
     .subir-hero-subtitle {
       margin: 4px 0 0 0;
       font-size: 0.84rem;
-      color: #475569;
+      color: var(--text-secondary);
       max-width: 680px;
       line-height: 1.45;
     }
@@ -619,9 +619,9 @@ import AppLayout from '@layouts/AppLayout.astro';
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: #F2F7F6;
-      color: #00594E;
-      border: 1px solid #B2CFCB;
+      background: var(--bg-subtle);
+      color: var(--brand-primary-text);
+      border: 1px solid var(--brand-primary-border);
       padding: 8px 14px;
       border-radius: 10px;
       font-size: 0.8rem;
@@ -641,7 +641,7 @@ import AppLayout from '@layouts/AppLayout.astro';
        BLOQUE 1: REDISEÑO DE PRIORIDAD Y BARRA DE RESUMEN SLA
        ========================================================================== */
     .subir-sla-chart-card {
-      background-color: #F8FAFB !important;
+      background-color: var(--bg-subtle) !important;
       border: 1px solid rgba(0, 89, 78, 0.12) !important;
       border-radius: 16px !important;
       padding: 14px 18px !important;
@@ -674,18 +674,18 @@ import AppLayout from '@layouts/AppLayout.astro';
       font-weight: 750;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: #64748B;
+      color: var(--text-muted);
     }
 
     .subir-sla-metric-value {
       font-size: 0.92rem;
       font-weight: 800;
-      color: #111827;
+      color: var(--text-primary);
       font-variant-numeric: tabular-nums;
     }
 
-    .subir-sla-metric-value.verde { color: #00594E; }
-    .subir-sla-metric-value.dorado { color: #786832; }
+    .subir-sla-metric-value.verde { color: var(--brand-primary-text); }
+    .subir-sla-metric-value.dorado { color: var(--brand-gold-text); }
 
     /* Badge Semántico de Alto Contraste con punto indicador e ícono */
     .subir-sla-priority-badge {
@@ -711,30 +711,30 @@ import AppLayout from '@layouts/AppLayout.astro';
     }
 
     .prio-badge-baja {
-      background: #F1F5F9 !important;
-      color: #475569 !important;
-      border-color: #CBD5E1 !important;
+      background: var(--bg-hover) !important;
+      color: var(--text-secondary) !important;
+      border-color: var(--border-strong) !important;
     }
     .prio-badge-baja .prio-pulse-dot { background: #64748B; }
 
     .prio-badge-media {
-      background: #ECFDF5 !important;
-      color: #00594E !important;
-      border-color: #A7F3D0 !important;
+      background: var(--badge-green-bg) !important;
+      color: var(--brand-primary-text) !important;
+      border-color: var(--brand-primary-border) !important;
     }
     .prio-badge-media .prio-pulse-dot { background: #00594E; }
 
     .prio-badge-alta {
-      background: #FEF3C7 !important;
-      color: #B45309 !important;
+      background: var(--badge-amber-bg) !important;
+      color: var(--brand-gold-text) !important;
       border-color: #FCD34D !important;
     }
     .prio-badge-alta .prio-pulse-dot { background: #D97706; }
 
     .prio-badge-urgente {
-      background: #FEF2F2 !important;
-      color: #B91C1C !important;
-      border-color: #FECACA !important;
+      background: var(--badge-red-bg) !important;
+      color: var(--badge-red-text) !important;
+      border-color: var(--badge-red-border) !important;
     }
     .prio-badge-urgente .prio-pulse-dot {
       background: #DC2626;
@@ -791,7 +791,7 @@ import AppLayout from '@layouts/AppLayout.astro';
       flex-wrap: wrap;
       gap: 10px;
       font-size: 0.73rem;
-      color: #475569;
+      color: var(--text-secondary);
       min-height: 20px;
       align-items: center;
     }
@@ -800,7 +800,7 @@ import AppLayout from '@layouts/AppLayout.astro';
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      color: #64748B;
+      color: var(--text-muted);
       font-size: 0.73rem;
       font-weight: 500;
       font-style: italic;
@@ -817,10 +817,10 @@ import AppLayout from '@layouts/AppLayout.astro';
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      background: #F1F5F9;
+      background: var(--bg-hover);
       padding: 4px;
       border-radius: 12px;
-      border: 1px solid #CBD5E1;
+      border: 1px solid var(--border-strong);
     }
 
     .prio-btn {
@@ -834,14 +834,14 @@ import AppLayout from '@layouts/AppLayout.astro';
       background: transparent;
       font-size: 0.80rem;
       font-weight: 700;
-      color: #64748B;
+      color: var(--text-muted);
       cursor: pointer;
       transition: all 0.16s ease;
       user-select: none;
     }
     .prio-btn:hover:not(.active) {
-      background: #FFFFFF;
-      color: #1E293B;
+      background: var(--bg-surface);
+      color: var(--text-primary);
       box-shadow: 0 1px 3px rgba(0,0,0,0.05);
     }
 
@@ -857,26 +857,26 @@ import AppLayout from '@layouts/AppLayout.astro';
     .prio-dot.urgente { background: #EF4444; }
 
     .prio-btn.active.prio-btn-baja {
-      background: #FFFFFF;
-      color: #334155;
+      background: var(--bg-surface);
+      color: var(--text-secondary);
       border-color: #94A3B8;
       box-shadow: 0 2px 6px rgba(0,0,0,0.08);
     }
     .prio-btn.active.prio-btn-media {
-      background: #ECFDF5;
-      color: #00594E;
+      background: var(--badge-green-bg);
+      color: var(--brand-primary-text);
       border-color: #00594E;
       box-shadow: 0 2px 6px rgba(0, 89, 78, 0.12);
     }
     .prio-btn.active.prio-btn-alta {
-      background: #FEF3C7;
-      color: #B45309;
+      background: var(--badge-amber-bg);
+      color: var(--brand-gold-text);
       border-color: #D97706;
       box-shadow: 0 2px 6px rgba(217, 119, 6, 0.15);
     }
     .prio-btn.active.prio-btn-urgente {
-      background: #FEF2F2;
-      color: #B91C1C;
+      background: var(--badge-red-bg);
+      color: var(--badge-red-text);
       border-color: #DC2626;
       box-shadow: 0 2px 6px rgba(220, 38, 38, 0.15);
     }
@@ -892,8 +892,8 @@ import AppLayout from '@layouts/AppLayout.astro';
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
-      background: #F8FAFB;
-      border: 1px dashed #CBD5E1;
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
       padding: 7px 12px;
       border-radius: 10px;
       margin-bottom: 12px;
@@ -901,7 +901,7 @@ import AppLayout from '@layouts/AppLayout.astro';
     .quick-deadline-label {
       font-size: 0.70rem;
       font-weight: 800;
-      color: #00594E;
+      color: var(--brand-primary-text);
       text-transform: uppercase;
       letter-spacing: 0.03em;
       display: inline-flex;
@@ -915,13 +915,13 @@ import AppLayout from '@layouts/AppLayout.astro';
       flex-wrap: wrap;
     }
     .quick-chip {
-      background: #FFFFFF;
-      border: 1px solid #CBD5E1;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
       border-radius: 999px;
       padding: 3px 10px;
       font-size: 0.72rem;
       font-weight: 700;
-      color: #334155;
+      color: var(--text-secondary);
       cursor: pointer;
       transition: all 0.15s ease;
       white-space: nowrap;
@@ -935,14 +935,14 @@ import AppLayout from '@layouts/AppLayout.astro';
     }
 
     .fechas-error-alert {
-      background: #FEF2F2;
-      border: 1px solid #FECACA;
+      background: var(--badge-red-bg);
+      border: 1px solid var(--badge-red-border);
       border-left: 4px solid #DC2626;
       border-radius: 8px;
       padding: 8px 12px;
       font-size: 0.75rem;
       font-weight: 700;
-      color: #991B1B;
+      color: var(--badge-red-text);
       display: flex;
       align-items: center;
       gap: 8px;
@@ -967,13 +967,13 @@ import AppLayout from '@layouts/AppLayout.astro';
 
     .fecha-box-oficinas {
       background: #F4F9F8;
-      border: 1px solid #B2CFCB;
+      border: 1px solid var(--brand-primary-border);
       border-left: 4px solid #00594E;
     }
 
     .fecha-box-general {
       background: #FBF9F2;
-      border: 1px solid #DBD2B0;
+      border: 1px solid var(--brand-gold-border);
       border-left: 4px solid #B5A160;
     }
 
@@ -990,7 +990,7 @@ import AppLayout from '@layouts/AppLayout.astro';
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: #0F172A;
+      color: var(--text-primary);
       margin: 0;
     }
 
@@ -1004,22 +1004,22 @@ import AppLayout from '@layouts/AppLayout.astro';
     }
     .fecha-badge-dias.verde {
       background: #E6EFEF;
-      color: #00594E;
-      border-color: #B2CFCB;
+      color: var(--brand-primary-text);
+      border-color: var(--brand-primary-border);
     }
     .fecha-badge-dias.dorado {
-      background: #F7F5EE;
-      color: #786832;
-      border-color: #DBD2B0;
+      background: var(--badge-amber-bg);
+      color: var(--brand-gold-text);
+      border-color: var(--brand-gold-border);
     }
 
     .fecha-date-input {
       height: 42px;
       border-radius: 10px;
       font-weight: 600;
-      color: #0F172A;
-      background: #FFFFFF;
-      border: 1px solid #CBD5E1;
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
       padding: 0 12px;
       font-size: 0.88rem;
       outline: none;
@@ -1041,8 +1041,8 @@ import AppLayout from '@layouts/AppLayout.astro';
       display: block;
       line-height: 1.35;
     }
-    .fecha-hint-text.verde { color: #00594E; }
-    .fecha-hint-text.dorado { color: #786832; }
+    .fecha-hint-text.verde { color: var(--brand-primary-text); }
+    .fecha-hint-text.dorado { color: var(--brand-gold-text); }
 
     /* ==========================================================================
        BLOQUE 3: SUGERENCIAS RÁPIDAS EN NOMBRE DE SUBCARPETA
@@ -1057,7 +1057,7 @@ import AppLayout from '@layouts/AppLayout.astro';
     .sub-sug-label {
       font-size: 0.68rem;
       font-weight: 700;
-      color: #64748B;
+      color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.03em;
     }
@@ -1068,20 +1068,20 @@ import AppLayout from '@layouts/AppLayout.astro';
       flex-wrap: wrap;
     }
     .sub-sug-chip {
-      background: #FFFFFF;
-      border: 1px solid #DCE4E3;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
       border-radius: 999px;
       padding: 2px 8px;
       font-size: 0.69rem;
       font-weight: 600;
-      color: #334155;
+      color: var(--text-secondary);
       cursor: pointer;
       transition: all 0.14s ease;
     }
     .sub-sug-chip:hover {
-      background: #F2F7F6;
+      background: var(--bg-subtle);
       border-color: #00594E;
-      color: #00594E;
+      color: var(--brand-primary-text);
     }
 
     .subir-legend-dot {
@@ -1107,8 +1107,8 @@ import AppLayout from '@layouts/AppLayout.astro';
     }
 
     .subir-bento-card {
-      background: #FFFFFF;
-      border: 1px solid #DCE4E3;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
       border-radius: 16px;
       padding: 20px 22px;
       display: flex;
@@ -1147,33 +1147,33 @@ import AppLayout from '@layouts/AppLayout.astro';
     }
 
     .subir-card-icon.verde {
-      background: #F2F7F6;
-      color: #00594E;
-      border: 1px solid #B2CFCB;
+      background: var(--bg-subtle);
+      color: var(--brand-primary-text);
+      border: 1px solid var(--brand-primary-border);
     }
 
     .subir-card-icon.dorado {
-      background: #F7F5EE;
-      color: #786832;
-      border: 1px solid #DBD2B0;
+      background: var(--badge-amber-bg);
+      color: var(--brand-gold-text);
+      border: 1px solid var(--brand-gold-border);
     }
 
     .subir-card-title {
       font-size: 1.02rem;
       font-weight: 800;
-      color: #111827;
+      color: var(--text-primary);
       margin: 0;
       letter-spacing: -0.015em;
     }
 
     .subir-card-subtitle {
       font-size: 0.76rem;
-      color: #64748B;
+      color: var(--text-muted);
       margin: 2px 0 0 0;
     }
 
     .subir-dropzone {
-      border: 2px dashed #B2CFCB;
+      border: 2px dashed var(--brand-primary-border);
       background: linear-gradient(180deg, #F2F7F6 0%, #FBF9F5 100%);
       border-radius: 14px;
       padding: 28px 18px;
@@ -1196,9 +1196,9 @@ import AppLayout from '@layouts/AppLayout.astro';
       width: 48px;
       height: 48px;
       border-radius: 12px;
-      background: #FFFFFF;
-      border: 1px solid #B2CFCB;
-      color: #00594E;
+      background: var(--bg-surface);
+      border: 1px solid var(--brand-primary-border);
+      color: var(--brand-primary-text);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1209,19 +1209,19 @@ import AppLayout from '@layouts/AppLayout.astro';
     .subir-dropzone-title {
       font-weight: 800;
       font-size: 0.92rem;
-      color: #00594E;
+      color: var(--brand-primary-text);
     }
 
     .subir-dropzone-subtitle {
       font-size: 0.75rem;
-      color: #475569;
+      color: var(--text-secondary);
       margin-top: 5px;
     }
 
     .subir-file-preview {
       margin-top: 8px;
-      background: #FFFFFF;
-      border: 1.5px solid #B2CFCB;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--brand-primary-border);
       border-radius: 14px;
       padding: 16px;
       display: flex;
@@ -1251,9 +1251,9 @@ import AppLayout from '@layouts/AppLayout.astro';
       width: 48px;
       height: 48px;
       border-radius: 12px;
-      background: #F2F7F6;
-      border: 1.5px solid #B2CFCB;
-      color: #00594E;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--brand-primary-border);
+      color: var(--brand-primary-text);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1262,7 +1262,7 @@ import AppLayout from '@layouts/AppLayout.astro';
 
     .subir-file-name {
       display: block;
-      color: #111827;
+      color: var(--text-primary);
       font-size: 0.90rem;
       font-weight: 800;
       word-break: break-word;
@@ -1275,7 +1275,7 @@ import AppLayout from '@layouts/AppLayout.astro';
       flex-wrap: wrap;
       gap: 6px;
       font-size: 0.72rem;
-      color: #475569;
+      color: var(--text-secondary);
       margin-top: 6px;
     }
 
@@ -1283,15 +1283,15 @@ import AppLayout from '@layouts/AppLayout.astro';
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      background: #F8FAFC;
-      border: 1px solid #DCE4E3;
-      color: #475569;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
       padding: 2px 8px;
       border-radius: 999px;
       font-size: 0.70rem;
     }
     .subir-meta-pill strong {
-      color: #111827;
+      color: var(--text-primary);
       font-weight: 800;
     }
 
@@ -1299,9 +1299,9 @@ import AppLayout from '@layouts/AppLayout.astro';
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      background: #F2F7F6;
-      color: #00594E;
-      border: 1px solid #B2CFCB;
+      background: var(--bg-subtle);
+      color: var(--brand-primary-text);
+      border: 1px solid var(--brand-primary-border);
       padding: 2px 9px;
       border-radius: 999px;
       font-weight: 800;
@@ -1316,9 +1316,9 @@ import AppLayout from '@layouts/AppLayout.astro';
     }
 
     .subir-btn-change-file {
-      background: #F2F7F6;
-      border: 1px solid #B2CFCB;
-      color: #00594E;
+      background: var(--bg-subtle);
+      border: 1px solid var(--brand-primary-border);
+      color: var(--brand-primary-text);
       border-radius: 8px;
       padding: 7px 12px;
       font-size: 0.75rem;
@@ -1334,9 +1334,9 @@ import AppLayout from '@layouts/AppLayout.astro';
     }
 
     .subir-btn-remove-file {
-      background: #FEF2F2;
-      border: 1px solid #FECACA;
-      color: #DC2626;
+      background: var(--badge-red-bg);
+      border: 1px solid var(--badge-red-border);
+      color: var(--badge-red-text);
       border-radius: 8px;
       padding: 7px 12px;
       font-size: 0.75rem;
@@ -1397,14 +1397,14 @@ import AppLayout from '@layouts/AppLayout.astro';
     }
 
     .radicado-status-badge.is-auto {
-      background: #F1F5F9;
-      color: #64748B;
-      border: 1px solid #CBD5E1;
+      background: var(--bg-hover);
+      color: var(--text-muted);
+      border: 1px solid var(--border-strong);
     }
 
     .radicado-status-badge.is-detected {
       background: #E4F0EE;
-      color: #00594E;
+      color: var(--brand-primary-text);
       border: 1px solid rgba(0, 89, 78, 0.3);
     }
 
@@ -1426,7 +1426,7 @@ import AppLayout from '@layouts/AppLayout.astro';
       padding-right: 215px;
       font-family: monospace;
       font-weight: 600;
-      color: #0F172A;
+      color: var(--text-primary);
     }
 
     .subir-btn-clear-radicado {
@@ -1434,9 +1434,9 @@ import AppLayout from '@layouts/AppLayout.astro';
       right: 6px;
       top: 50%;
       transform: translateY(-50%);
-      background: #F8FAFC;
-      border: 1px solid #CBD5E1;
-      color: #475569;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
       border-radius: 6px;
       padding: 4px 9px;
       font-size: 0.72rem;
@@ -1451,15 +1451,15 @@ import AppLayout from '@layouts/AppLayout.astro';
 
     .subir-btn-clear-radicado:hover {
       background: #E2E8F0;
-      color: #0F172A;
+      color: var(--text-primary);
       border-color: #94A3B8;
     }
 
     .radicado-notice-msg {
       font-size: 0.75rem;
-      color: #64748B;
-      background: #F8FAFC;
-      border: 1px solid #E2E8F0;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
       border-radius: 6px;
       padding: 6px 10px;
       line-height: 1.4;
@@ -1469,8 +1469,8 @@ import AppLayout from '@layouts/AppLayout.astro';
     .radicado-feedback-error {
       font-size: 0.76rem;
       font-weight: 650;
-      color: #DC2626;
-      background: #FEF2F2;
+      color: var(--badge-red-text);
+      background: var(--badge-red-bg);
       border: 1px solid #FCA5A5;
       border-radius: 8px;
       padding: 7px 12px;
@@ -1482,15 +1482,15 @@ import AppLayout from '@layouts/AppLayout.astro';
       display: block;
       font-size: 0.74rem;
       font-weight: 800;
-      color: #475569;
+      color: var(--text-secondary);
       text-transform: uppercase;
       letter-spacing: 0.03em;
       margin-bottom: 6px;
     }
 
     .subir-deadline-callout {
-      background: #F7F5EE;
-      border: 1px solid #DBD2B0;
+      background: var(--badge-amber-bg);
+      border: 1px solid var(--brand-gold-border);
       border-radius: 12px;
       padding: 14px 16px;
       display: flex;
@@ -1502,20 +1502,20 @@ import AppLayout from '@layouts/AppLayout.astro';
       font-size: 0.7rem;
       font-weight: 800;
       text-transform: uppercase;
-      color: #786832;
+      color: var(--brand-gold-text);
       letter-spacing: 0.05em;
     }
 
     .subir-deadline-value {
       font-size: 1.15rem;
       font-weight: 800;
-      color: #00594E;
+      color: var(--brand-primary-text);
       font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
     }
 
     .subir-deadline-note {
       font-size: 0.72rem;
-      color: #475569;
+      color: var(--text-secondary);
       line-height: 1.4;
     }
 
@@ -1523,9 +1523,9 @@ import AppLayout from '@layouts/AppLayout.astro';
       font-size: 0.74rem;
       font-family: 'JetBrains Mono', ui-monospace, monospace;
       font-weight: 800;
-      color: #00594E;
-      background: #F2F7F6;
-      border: 1px solid #B2CFCB;
+      color: var(--brand-primary-text);
+      background: var(--bg-subtle);
+      border: 1px solid var(--brand-primary-border);
       padding: 4px 10px;
       border-radius: 8px;
     }
@@ -1533,9 +1533,9 @@ import AppLayout from '@layouts/AppLayout.astro';
     .subir-count-chip {
       font-size: 0.74rem;
       font-weight: 800;
-      color: #786832;
-      background: #F7F5EE;
-      border: 1px solid #DBD2B0;
+      color: var(--brand-gold-text);
+      background: var(--badge-amber-bg);
+      border: 1px solid var(--brand-gold-border);
       padding: 4px 10px;
       border-radius: 8px;
     }
@@ -1543,7 +1543,7 @@ import AppLayout from '@layouts/AppLayout.astro';
     .subir-subcarpetas-footer {
       margin-top: 18px;
       padding-top: 16px;
-      border-top: 1px dashed #DCE4E3;
+      border-top: 1px dashed var(--border-color);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -1557,9 +1557,9 @@ import AppLayout from '@layouts/AppLayout.astro';
       gap: 7px;
       font-size: 0.8rem;
       font-weight: 700;
-      border: 1px solid #B2CFCB;
-      color: #00594E;
-      background: #F2F7F6;
+      border: 1px solid var(--brand-primary-border);
+      color: var(--brand-primary-text);
+      background: var(--bg-subtle);
       border-radius: 10px;
       padding: 9px 15px;
       cursor: pointer;
@@ -1706,12 +1706,12 @@ import AppLayout from '@layouts/AppLayout.astro';
     .form-input {
       width: 100%;
       padding: 10px 14px;
-      border: 1px solid #DCE4E3;
+      border: 1px solid var(--border-color);
       border-radius: 10px;
-      background: #FFFFFF;
+      background: var(--bg-surface);
       font-family: inherit;
       font-size: 0.85rem;
-      color: #111827;
+      color: var(--text-primary);
       transition: border-color 0.18s ease, box-shadow 0.18s ease;
       box-sizing: border-box;
     }
@@ -1722,15 +1722,15 @@ import AppLayout from '@layouts/AppLayout.astro';
     }
     .oficina-card-label:hover {
       border-color: #00594E !important;
-      background: #F2F7F6 !important;
+      background: var(--bg-subtle) !important;
     }
     .oficina-card-label.selected {
       border-color: #00594E !important;
-      background: #F2F7F6 !important;
+      background: var(--bg-subtle) !important;
     }
     .oficina-card-label.is-test-office.selected {
       border-color: #786832 !important;
-      background: #F7F5EE !important;
+      background: var(--badge-amber-bg) !important;
     }
 
     /* =========================================================================
@@ -1741,9 +1741,9 @@ import AppLayout from '@layouts/AppLayout.astro';
       align-items: center;
       gap: 7px;
       padding: 6px 13px;
-      background: #F2F7F6;
-      color: #00594E;
-      border: 1.5px solid #B2CFCB;
+      background: var(--bg-subtle);
+      color: var(--brand-primary-text);
+      border: 1.5px solid var(--brand-primary-border);
       border-radius: 8px;
       font-size: 0.76rem;
       font-weight: 750;
@@ -1762,9 +1762,9 @@ import AppLayout from '@layouts/AppLayout.astro';
       align-items: center;
       gap: 7px;
       padding: 9px 15px;
-      background: #F7F5EE;
-      color: #786832;
-      border: 1.5px solid #DBD2B0;
+      background: var(--badge-amber-bg);
+      color: var(--brand-gold-text);
+      border: 1.5px solid var(--brand-gold-border);
       border-radius: 9px;
       font-size: 0.80rem;
       font-weight: 750;
@@ -1802,9 +1802,9 @@ import AppLayout from '@layouts/AppLayout.astro';
       width: min(860px, 95vw);
       max-width: 860px;
       max-height: 88vh;
-      background: #FFFFFF;
+      background: var(--bg-surface);
       border-radius: 18px;
-      border: 1px solid #E2E8F0;
+      border: 1px solid var(--border-color);
       border-top: 4px solid #00594E;
       display: flex;
       flex-direction: column;
@@ -1817,9 +1817,9 @@ import AppLayout from '@layouts/AppLayout.astro';
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid #EEF2F5;
+      border-bottom: 1px solid var(--border-color);
       padding: 18px 22px;
-      background: #F8FAFC;
+      background: var(--bg-subtle);
     }
     .numeral-builder-body {
       flex: 1 1 auto;
@@ -1834,9 +1834,9 @@ import AppLayout from '@layouts/AppLayout.astro';
       width: 36px;
       height: 36px;
       border-radius: 9px;
-      background: #F2F7F6;
-      border: 1px solid #B2CFCB;
-      color: #00594E;
+      background: var(--bg-subtle);
+      border: 1px solid var(--brand-primary-border);
+      color: var(--brand-primary-text);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1846,7 +1846,7 @@ import AppLayout from '@layouts/AppLayout.astro';
       background: transparent;
       border: none;
       font-size: 1.5rem;
-      color: #64748B;
+      color: var(--text-muted);
       cursor: pointer;
       line-height: 1;
       padding: 2px 6px;
@@ -1854,8 +1854,8 @@ import AppLayout from '@layouts/AppLayout.astro';
       transition: color 0.15s, background 0.15s;
     }
     .numeral-builder-close-btn:hover {
-      color: #DC2626;
-      background: #FEE2E2;
+      color: var(--badge-red-text);
+      background: var(--badge-red-bg);
     }
     .numeral-builder-format-row {
       flex-shrink: 0;
@@ -1871,7 +1871,7 @@ import AppLayout from '@layouts/AppLayout.astro';
     .numeral-field-label {
       font-size: 0.74rem;
       font-weight: 750;
-      color: #00594E;
+      color: var(--brand-primary-text);
       text-transform: uppercase;
       letter-spacing: 0.03em;
     }
@@ -1895,8 +1895,8 @@ import AppLayout from '@layouts/AppLayout.astro';
     }
     :global(.numeral-row-card) {
       flex-shrink: 0;
-      background: #F8FAFC;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
       border-radius: 10px;
       padding: 12px 14px;
       display: grid;
@@ -1945,15 +1945,15 @@ import AppLayout from '@layouts/AppLayout.astro';
       }
     }
     :global(.numeral-row-card:hover) {
-      border-color: #CBD5E1;
+      border-color: var(--border-strong);
     }
     .btn-add-numeral-row {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       padding: 7px 14px;
-      background: #F2F7F6;
-      color: #00594E;
+      background: var(--bg-subtle);
+      color: var(--brand-primary-text);
       border: 1px dashed #00594E;
       border-radius: 8px;
       font-size: 0.76rem;
@@ -1970,9 +1970,9 @@ import AppLayout from '@layouts/AppLayout.astro';
       width: 32px;
       height: 32px;
       border-radius: 8px;
-      border: 1px solid #FECACA;
-      background: #FEF2F2;
-      color: #DC2626;
+      border: 1px solid var(--badge-red-border);
+      background: var(--badge-red-bg);
+      color: var(--badge-red-text);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1988,14 +1988,14 @@ import AppLayout from '@layouts/AppLayout.astro';
     :global(.numeral-row-delete-btn:disabled) {
       opacity: 0.35;
       cursor: not-allowed;
-      border-color: #E2E8F0;
-      background: #F1F5F9;
-      color: #94A3B8;
+      border-color: var(--border-color);
+      background: var(--bg-hover);
+      color: var(--text-muted);
     }
     .numeral-preview-box {
       flex-shrink: 0;
-      background: #F7F5EE;
-      border: 1.5px solid #DBD2B0;
+      background: var(--badge-amber-bg);
+      border: 1.5px solid var(--brand-gold-border);
       border-radius: 10px;
       padding: 12px 14px;
       display: flex;
@@ -2014,9 +2014,9 @@ import AppLayout from '@layouts/AppLayout.astro';
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: #FFFFFF;
-      color: #00594E;
-      border: 1px solid #B2CFCB;
+      background: var(--bg-surface);
+      color: var(--brand-primary-text);
+      border: 1px solid var(--brand-primary-border);
       padding: 3px 9px;
       border-radius: 6px;
       font-size: 0.76rem;
@@ -2028,7 +2028,7 @@ import AppLayout from '@layouts/AppLayout.astro';
       font-family: inherit;
       font-size: 0.70rem;
       font-weight: 500;
-      color: #64748B;
+      color: var(--text-muted);
       max-width: 140px;
       white-space: nowrap;
       overflow: hidden;
@@ -2036,9 +2036,9 @@ import AppLayout from '@layouts/AppLayout.astro';
     }
     :global(.subcarpeta-toggle-btn) {
       height: 32px;
-      background: #F0F7F5;
+      background: var(--bg-hover);
       border: 1px solid rgba(0, 89, 78, 0.22);
-      color: #00594E;
+      color: var(--brand-primary-text);
       border-radius: 8px;
       padding: 0 12px;
       font-size: 0.74rem;
@@ -2055,9 +2055,9 @@ import AppLayout from '@layouts/AppLayout.astro';
     }
     :global(.btn-remove-subcarpeta) {
       height: 32px;
-      background: #FFFFFF;
-      border: 1px solid #DCE4E3;
-      color: #475569;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
       border-radius: 8px;
       padding: 0 12px;
       font-size: 0.74rem;
@@ -2069,35 +2069,35 @@ import AppLayout from '@layouts/AppLayout.astro';
       transition: all 0.16s ease;
     }
     :global(.btn-remove-subcarpeta:hover) {
-      background: #FEE2E2;
-      color: #DC2626;
-      border-color: #FECACA;
+      background: var(--badge-red-bg);
+      color: var(--badge-red-text);
+      border-color: var(--badge-red-border);
     }
     .numeral-builder-actions {
       flex-shrink: 0;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-top: 1px solid #EEF2F5;
+      border-top: 1px solid var(--border-color);
       padding: 14px 22px;
-      background: #F8FAFC;
+      background: var(--bg-subtle);
       flex-wrap: wrap;
       gap: 12px;
     }
     .btn-numeral-cancel {
       padding: 8px 16px;
       border-radius: 8px;
-      border: 1px solid #DCE4E3;
-      background: #FFFFFF;
-      color: #475569;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
       font-size: 0.80rem;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.16s ease;
     }
     .btn-numeral-cancel:hover {
-      background: #F1F5F9;
-      color: #1E293B;
+      background: var(--bg-hover);
+      color: var(--text-primary);
     }
     .btn-numeral-generate {
       display: inline-flex;
@@ -2126,9 +2126,9 @@ import AppLayout from '@layouts/AppLayout.astro';
       transform: none;
     }
     .btn-toggle-sub-collapse {
-      background: #FFFFFF;
-      border: 1px solid #DCE4E3;
-      color: #475569;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
       border-radius: 8px;
       padding: 4px 9px;
       font-size: 0.72rem;
@@ -2140,26 +2140,26 @@ import AppLayout from '@layouts/AppLayout.astro';
       transition: all 0.16s ease;
     }
     .btn-toggle-sub-collapse:hover {
-      background: #F2F7F6;
-      color: #00594E;
-      border-color: #B2CFCB;
+      background: var(--bg-subtle);
+      color: var(--brand-primary-text);
+      border-color: var(--brand-primary-border);
     }
     .sub-collapse-summary {
       display: flex;
       align-items: center;
       gap: 8px;
       padding: 8px 12px;
-      background: #F8FAFC;
-      border: 1px dashed #CBD5E1;
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
       border-radius: 8px;
       font-size: 0.78rem;
-      color: #475569;
+      color: var(--text-secondary);
     }
 
     /* Tarjeta limpia y caja de dependencias asignadas en subcarpeta */
     :global(.subcarpeta-card) {
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
       border-top: 3px solid #00594E;
       border-radius: 14px;
       padding: 18px;
@@ -2175,8 +2175,8 @@ import AppLayout from '@layouts/AppLayout.astro';
       flex-direction: column;
       gap: 10px;
       margin-top: 4px;
-      background: #F8FAFC;
-      border: 1px dashed #CBD5E1;
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
       border-radius: 11px;
       padding: 12px 14px;
     }
@@ -2194,8 +2194,8 @@ import AppLayout from '@layouts/AppLayout.astro';
       padding: 7px 14px;
       border-radius: 9px;
       border: 1.5px solid #00594E;
-      background: #FFFFFF;
-      color: #00594E;
+      background: var(--bg-surface);
+      color: var(--brand-primary-text);
       font-size: 0.78rem;
       font-weight: 750;
       cursor: pointer;
@@ -2218,8 +2218,8 @@ import AppLayout from '@layouts/AppLayout.astro';
       padding: 6px 10px;
       border-radius: 9px;
       border: 1px solid rgba(0, 89, 78, 0.22);
-      background: #ECFDF5;
-      color: #00594E;
+      background: var(--badge-green-bg);
+      color: var(--brand-primary-text);
       font-size: 0.78rem;
       font-weight: 600;
       white-space: normal;
@@ -2229,7 +2229,7 @@ import AppLayout from '@layouts/AppLayout.astro';
     :global(.btn-remove-assigned-dep) {
       background: transparent;
       border: none;
-      color: #00594E;
+      color: var(--brand-primary-text);
       font-size: 1.05rem;
       font-weight: 800;
       line-height: 1;
@@ -2240,13 +2240,13 @@ import AppLayout from '@layouts/AppLayout.astro';
       opacity: 0.75;
     }
     :global(.btn-remove-assigned-dep:hover) {
-      background: #FEE2E2;
-      color: #DC2626;
+      background: var(--badge-red-bg);
+      color: var(--badge-red-text);
       opacity: 1;
     }
     :global(.sub-assigned-empty) {
       padding: 6px 2px;
-      color: #64748B;
+      color: var(--text-muted);
       font-size: 0.77rem;
     }
 
@@ -2262,12 +2262,12 @@ import AppLayout from '@layouts/AppLayout.astro';
       backdrop-filter: blur(3px);
     }
     .dep-modal-card {
-      background: #FFFFFF;
+      background: var(--bg-surface);
       width: 94vw;
       max-width: 680px;
       max-height: 86vh;
       border-radius: 18px;
-      border: 1px solid #DCE4E3;
+      border: 1px solid var(--border-color);
       border-top: 4px solid #00594E;
       box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
       display: flex;
@@ -2277,8 +2277,8 @@ import AppLayout from '@layouts/AppLayout.astro';
     .dep-modal-header {
       flex-shrink: 0;
       padding: 16px 20px;
-      background: #F2F7F6;
-      border-bottom: 1px solid #DCE4E3;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-color);
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
@@ -2288,33 +2288,33 @@ import AppLayout from '@layouts/AppLayout.astro';
       margin: 0;
       font-size: 1.05rem;
       font-weight: 800;
-      color: #00594E;
+      color: var(--brand-primary-text);
     }
     .dep-modal-subtitle {
       margin: 3px 0 0;
       font-size: 0.78rem;
       font-weight: 600;
-      color: #52606D;
+      color: var(--text-muted);
     }
     .dep-modal-close {
       background: transparent;
       border: none;
       font-size: 1.55rem;
       line-height: 1;
-      color: #64748B;
+      color: var(--text-muted);
       cursor: pointer;
       padding: 2px 6px;
       border-radius: 8px;
     }
     .dep-modal-close:hover {
       background: rgba(15, 23, 42, 0.06);
-      color: #0F172A;
+      color: var(--text-primary);
     }
     .dep-modal-search-bar {
       flex-shrink: 0;
       padding: 12px 20px;
-      background: #FFFFFF;
-      border-bottom: 1px solid #E2E8F0;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
     }
     .dep-search-input-wrap {
       position: relative;
@@ -2324,7 +2324,7 @@ import AppLayout from '@layouts/AppLayout.astro';
     .dep-search-icon {
       position: absolute;
       left: 12px;
-      color: #64748B;
+      color: var(--text-muted);
       pointer-events: none;
     }
     .dep-search-input {
@@ -2332,17 +2332,17 @@ import AppLayout from '@layouts/AppLayout.astro';
       height: 40px;
       padding: 0 36px 0 36px;
       border-radius: 10px;
-      border: 1.5px solid #CBD5E1;
+      border: 1.5px solid var(--border-strong);
       font-size: 0.84rem;
-      color: #0F172A;
-      background: #F8FAFC;
+      color: var(--text-primary);
+      background: var(--bg-subtle);
       box-sizing: border-box;
       outline: none;
       transition: border-color 0.16s ease, background 0.16s ease;
     }
     .dep-search-input:focus {
       border-color: #00594E;
-      background: #FFFFFF;
+      background: var(--bg-surface);
     }
     .dep-search-clear {
       position: absolute;
@@ -2352,7 +2352,7 @@ import AppLayout from '@layouts/AppLayout.astro';
       border-radius: 6px;
       border: none;
       background: transparent;
-      color: #64748B;
+      color: var(--text-muted);
       font-size: 0.82rem;
       font-weight: 800;
       cursor: pointer;
@@ -2362,7 +2362,7 @@ import AppLayout from '@layouts/AppLayout.astro';
     }
     .dep-search-clear:hover {
       background: #E2E8F0;
-      color: #0F172A;
+      color: var(--text-primary);
     }
     .dep-tree-body {
       flex: 1 1 auto;
@@ -2372,20 +2372,20 @@ import AppLayout from '@layouts/AppLayout.astro';
       display: flex;
       flex-direction: column;
       gap: 10px;
-      background: #F8FAFC;
+      background: var(--bg-subtle);
     }
 
     :global(.dep-macro-group) {
       flex-shrink: 0;
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
       border-radius: 12px;
       overflow: hidden;
     }
     :global(.dep-macro-header) {
       width: 100%;
       border: none;
-      background: #FFFFFF;
+      background: var(--bg-surface);
       padding: 12px 14px;
       display: flex;
       align-items: center;
@@ -2396,7 +2396,7 @@ import AppLayout from '@layouts/AppLayout.astro';
       transition: background 0.14s ease;
     }
     :global(.dep-macro-header:hover) {
-      background: #F8FAFC;
+      background: var(--bg-subtle);
     }
     :global(.dep-macro-left) {
       display: flex;
@@ -2409,7 +2409,7 @@ import AppLayout from '@layouts/AppLayout.astro';
     :global(.dep-chevron) {
       width: 16px;
       height: 16px;
-      color: #00594E;
+      color: var(--brand-primary-text);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -2422,7 +2422,7 @@ import AppLayout from '@layouts/AppLayout.astro';
     :global(.dep-macro-title) {
       font-size: 0.88rem;
       font-weight: 800;
-      color: #0F172A;
+      color: var(--text-primary);
       line-height: 1.25;
     }
     :global(.dep-macro-right) {
@@ -2434,8 +2434,8 @@ import AppLayout from '@layouts/AppLayout.astro';
     :global(.dep-count-chip) {
       font-size: 0.69rem;
       font-weight: 650;
-      color: #64748B;
-      background: #F1F5F9;
+      color: var(--text-muted);
+      background: var(--bg-hover);
       padding: 2px 8px;
       border-radius: 999px;
       white-space: nowrap;
@@ -2443,9 +2443,9 @@ import AppLayout from '@layouts/AppLayout.astro';
     :global(.dep-temporal-badge) {
       font-size: 0.66rem;
       font-weight: 800;
-      color: #B45309;
-      background: #FEF3C7;
-      border: 1px solid #FDE68A;
+      color: var(--brand-gold-text);
+      background: var(--badge-amber-bg);
+      border: 1px solid var(--brand-gold-border);
       padding: 1px 7px;
       border-radius: 999px;
       white-space: nowrap;
@@ -2470,7 +2470,7 @@ import AppLayout from '@layouts/AppLayout.astro';
     :global(.dep-subgroup-wrap) {
       margin-left: 10px;
       padding-left: 12px;
-      border-left: 2px solid #CBD5E1;
+      border-left: 2px solid var(--border-strong);
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -2478,8 +2478,8 @@ import AppLayout from '@layouts/AppLayout.astro';
     }
     :global(.dep-subgroup-header) {
       width: 100%;
-      border: 1px solid #E2E8F0;
-      background: #F8FAFC;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
       border-radius: 9px;
       padding: 8px 11px;
       display: flex;
@@ -2491,12 +2491,12 @@ import AppLayout from '@layouts/AppLayout.astro';
       transition: background 0.14s ease;
     }
     :global(.dep-subgroup-header:hover) {
-      background: #ECFDF5;
+      background: var(--badge-green-bg);
     }
     :global(.dep-subgroup-title) {
       font-size: 0.80rem;
       font-weight: 750;
-      color: #1E293B;
+      color: var(--text-primary);
       line-height: 1.25;
     }
     :global(.dep-subgroup-items) {
@@ -2512,8 +2512,8 @@ import AppLayout from '@layouts/AppLayout.astro';
       gap: 10px;
       padding: 8px 10px;
       border-radius: 8px;
-      border: 1px solid #E2E8F0;
-      background: #FFFFFF;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
       cursor: pointer;
       transition: all 0.14s ease;
     }
@@ -2523,11 +2523,11 @@ import AppLayout from '@layouts/AppLayout.astro';
     }
     :global(.dep-tree-item.is-selected) {
       border-color: rgba(0, 89, 78, 0.35);
-      background: #ECFDF5;
+      background: var(--badge-green-bg);
     }
     :global(.dep-tree-item.is-disabled) {
-      background: #FFFDF7;
-      border-color: #FDE68A;
+      background: var(--badge-amber-bg);
+      border-color: var(--brand-gold-border);
       cursor: default;
     }
     :global(.dep-item-left) {
@@ -2543,7 +2543,7 @@ import AppLayout from '@layouts/AppLayout.astro';
       margin-top: 1px;
       border-radius: 5px;
       border: 1.5px solid #94A3B8;
-      background: #FFFFFF;
+      background: var(--bg-surface);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -2556,14 +2556,14 @@ import AppLayout from '@layouts/AppLayout.astro';
       color: #FFFFFF;
     }
     :global(.dep-tree-item.is-disabled .dep-custom-checkbox) {
-      background: #F1F5F9;
-      border-color: #CBD5E1;
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
       opacity: 0.7;
     }
     :global(.dep-item-name) {
       font-size: 0.83rem;
       font-weight: 600;
-      color: #0F172A;
+      color: var(--text-primary);
       white-space: normal;
       overflow-wrap: break-word;
       line-height: 1.3;
@@ -2571,12 +2571,12 @@ import AppLayout from '@layouts/AppLayout.astro';
       flex: 1;
     }
     :global(.dep-tree-item.is-selected .dep-item-name) {
-      color: #00594E;
+      color: var(--brand-primary-text);
       font-weight: 700;
     }
     :global(.dep-search-highlight) {
       background: #FEF08A;
-      color: #0F172A;
+      color: var(--text-primary);
       padding: 0 2px;
       border-radius: 3px;
     }
@@ -2589,9 +2589,9 @@ import AppLayout from '@layouts/AppLayout.astro';
     :global(.dep-missing-badge) {
       font-size: 0.69rem;
       font-weight: 750;
-      color: #B45309;
-      background: #FEF3C7;
-      border: 1px solid #FDE68A;
+      color: var(--brand-gold-text);
+      background: var(--badge-amber-bg);
+      border: 1px solid var(--brand-gold-border);
       padding: 2px 8px;
       border-radius: 999px;
       white-space: nowrap;
@@ -2600,8 +2600,8 @@ import AppLayout from '@layouts/AppLayout.astro';
       padding: 5px 10px;
       border-radius: 7px;
       border: 1px solid #00594E;
-      background: #FFFFFF;
-      color: #00594E;
+      background: var(--bg-surface);
+      color: var(--brand-primary-text);
       font-size: 0.72rem;
       font-weight: 750;
       cursor: pointer;
@@ -2617,8 +2617,8 @@ import AppLayout from '@layouts/AppLayout.astro';
       margin-bottom: 4px;
       padding: 11px 12px;
       border-radius: 9px;
-      background: #F8FAFC;
-      border: 1px solid #CBD5E1;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -2635,10 +2635,10 @@ import AppLayout from '@layouts/AppLayout.astro';
       height: 35px;
       padding: 0 10px;
       border-radius: 8px;
-      border: 1.5px solid #CBD5E1;
+      border: 1.5px solid var(--border-strong);
       font-size: 0.80rem;
-      background: #FFFFFF;
-      color: #0F172A;
+      background: var(--bg-surface);
+      color: var(--text-primary);
       outline: none;
     }
     :global(.dep-inline-email-input:focus) {
@@ -2646,15 +2646,15 @@ import AppLayout from '@layouts/AppLayout.astro';
     }
     :global(.dep-inline-email-warn) {
       font-size: 0.71rem;
-      color: #92400E;
+      color: var(--brand-gold-text);
       font-weight: 600;
     }
     :global(.btn-inline-email-cancel) {
       padding: 6px 11px;
       border-radius: 7px;
-      border: 1px solid #CBD5E1;
-      background: #FFFFFF;
-      color: #475569;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
       font-size: 0.74rem;
       font-weight: 700;
       cursor: pointer;
@@ -2676,18 +2676,18 @@ import AppLayout from '@layouts/AppLayout.astro';
     :global(.dep-tree-empty) {
       text-align: center;
       padding: 32px 16px;
-      color: #64748B;
+      color: var(--text-muted);
       font-size: 0.84rem;
-      background: #FFFFFF;
-      border: 1px dashed #CBD5E1;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
       border-radius: 12px;
     }
 
     .dep-modal-footer {
       flex-shrink: 0;
       padding: 13px 20px;
-      background: #FFFFFF;
-      border-top: 1px solid #E2E8F0;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -2697,7 +2697,7 @@ import AppLayout from '@layouts/AppLayout.astro';
     .dep-modal-selected-count {
       font-size: 0.80rem;
       font-weight: 800;
-      color: #00594E;
+      color: var(--brand-primary-text);
     }
     .dep-modal-footer-actions {
       display: flex;
@@ -2708,15 +2708,15 @@ import AppLayout from '@layouts/AppLayout.astro';
     .dep-btn-secondary {
       padding: 8px 14px;
       border-radius: 9px;
-      border: 1px solid #CBD5E1;
-      background: #FFFFFF;
-      color: #475569;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
     }
     .dep-btn-secondary:hover {
-      background: #F1F5F9;
+      background: var(--bg-hover);
     }
     .dep-btn-primary {
       padding: 8px 18px;
@@ -2956,7 +2956,7 @@ import AppLayout from '@layouts/AppLayout.astro';
           if (noticeRadicado && extraction.radicado && extraction.radicado !== inputRadicado.value.trim()) {
             noticeRadicado.innerHTML = `
               El archivo adjunto sugiere el radicado <strong>${escapeHtml(extraction.radicado)}</strong>.
-              <a href="#" id="link-apply-detected-rad" style="color: #00594E; font-weight: 750; text-decoration: underline; margin-left: 6px;">¿Usar nombre del nuevo archivo?</a>
+              <a href="#" id="link-apply-detected-rad" style="color: var(--brand-primary-text); font-weight: 750; text-decoration: underline; margin-left: 6px;">¿Usar nombre del nuevo archivo?</a>
             `;
             noticeRadicado.style.display = 'block';
 
@@ -3344,11 +3344,11 @@ import AppLayout from '@layouts/AppLayout.astro';
             <!-- Cabecera de la subcarpeta -->
             <div class="subcarpeta-card-header" data-sub-uid="${sub.uid}" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: ${isCollapsed ? 'none' : '1px solid #E2E8F0'}; padding-bottom: ${isCollapsed ? '0' : '10px'}; cursor: pointer; user-select: none;">
               <div style="display: flex; align-items: center; gap: 9px; flex-wrap: wrap; min-width: 0;">
-                <span style="width: 28px; height: 28px; border-radius: 8px; background: #ECFDF5; border: 1px solid rgba(0, 89, 78, 0.22); color: #00594E; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <span style="width: 28px; height: 28px; border-radius: 8px; background: var(--badge-green-bg); border: 1px solid rgba(0, 89, 78, 0.22); color: var(--brand-primary-text); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2z"/></svg>
                 </span>
-                <strong style="font-size: 0.94rem; color: #0F172A;">Subcarpeta #${idx + 1}</strong>
-                ${sub.nombre ? `<span style="font-size: 0.80rem; font-weight: 800; color: #00594E; background: #ECFDF5; border: 1px solid rgba(0, 89, 78, 0.22); padding: 2px 8px; border-radius: 6px; font-family: 'JetBrains Mono', ui-monospace, monospace;">${escapeHtmlText(sub.nombre)}</span>` : ''}
+                <strong style="font-size: 0.94rem; color: var(--text-primary);">Subcarpeta #${idx + 1}</strong>
+                ${sub.nombre ? `<span style="font-size: 0.80rem; font-weight: 800; color: var(--brand-primary-text); background: var(--badge-green-bg); border: 1px solid rgba(0, 89, 78, 0.22); padding: 2px 8px; border-radius: 6px; font-family: 'JetBrains Mono', ui-monospace, monospace;">${escapeHtmlText(sub.nombre)}</span>` : ''}
                 <span style="font-size: 0.72rem; font-weight: 700; color: ${selectedCount > 0 ? '#00594E' : '#64748B'}; background: ${selectedCount > 0 ? '#ECFDF5' : '#F1F5F9'}; border: 1px solid ${selectedCount > 0 ? 'rgba(0, 89, 78, 0.22)' : '#E2E8F0'}; padding: 2px 9px; border-radius: 999px;">
                   ${selectedCount} dependencia${selectedCount === 1 ? '' : 's'}
                 </span>
@@ -3373,8 +3373,8 @@ import AppLayout from '@layouts/AppLayout.astro';
 
             ${isCollapsed ? (
               selectedCount > 0 ? `
-                <div style="font-size: 0.74rem; color: #475569; margin-top: 4px; padding-left: 37px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                  <strong style="color: #00594E;">Dependencias asignadas:</strong> ${escapeHtmlText(
+                <div style="font-size: 0.74rem; color: var(--text-secondary); margin-top: 4px; padding-left: 37px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                  <strong style="color: var(--brand-primary-text);">Dependencias asignadas:</strong> ${escapeHtmlText(
                     sub.selectedOffices.map((idStr) => getDepByIdStr(idStr)?.nombre || idStr).join(', ')
                   )}
                 </div>
@@ -3393,7 +3393,7 @@ import AppLayout from '@layouts/AppLayout.astro';
                     value="${escapeHtmlAttr(sub.nombre)}" 
                     placeholder="Ej: 1A, 1B, Punto 2 o nombre libre de la subcarpeta" 
                     required 
-                    style="font-size: 0.84rem; font-weight: 700; background: #ffffff;"
+                    style="font-size: 0.84rem; font-weight: 700; background: var(--bg-surface);"
                   />
                 </div>
 
@@ -3406,7 +3406,7 @@ import AppLayout from '@layouts/AppLayout.astro';
                     data-sub-uid="${sub.uid}" 
                     rows="2" 
                     placeholder="Especifique los certificados, actas o documentos que las dependencias deben aportar aquí..." 
-                    style="font-size: 0.82rem; resize: vertical; background: #ffffff;"
+                    style="font-size: 0.82rem; resize: vertical; background: var(--bg-surface);"
                   >${escapeHtmlText(sub.descripcion)}</textarea>
 
                   <!-- Sugerencias rápidas de requerimientos -->
@@ -4088,7 +4088,7 @@ import AppLayout from '@layouts/AppLayout.astro';
           <div class="numeral-row-card" data-row-id="${row.id}">
             <!-- 1. Numeral -->
             <div>
-              <label style="font-size: 0.68rem; font-weight: 750; color: #00594E; text-transform: uppercase; display: block; margin-bottom: 3px;">Numeral</label>
+              <label style="font-size: 0.68rem; font-weight: 750; color: var(--brand-primary-text); text-transform: uppercase; display: block; margin-bottom: 3px;">Numeral</label>
               <input 
                 type="text" 
                 class="form-input numeral-row-num" 
@@ -4096,14 +4096,14 @@ import AppLayout from '@layouts/AppLayout.astro';
                 value="${escapeHtmlAttr(row.numeral)}" 
                 placeholder="Ej. 1" 
                 required 
-                style="font-size: 0.85rem; font-weight: 800; font-family: monospace; text-align: center; padding: 6px 8px; background: #FFFFFF;"
+                style="font-size: 0.85rem; font-weight: 800; font-family: monospace; text-align: center; padding: 6px 8px; background: var(--bg-surface);"
               />
             </div>
 
             <!-- 2. Modo -->
             <div>
-              <label style="font-size: 0.68rem; font-weight: 750; color: #475569; text-transform: uppercase; display: block; margin-bottom: 3px;">Modo de Generación</label>
-              <select class="form-select numeral-row-mode" data-row-id="${row.id}" data-native-select="true" style="font-size: 0.80rem; font-weight: 700; padding: 6px 10px; background: #FFFFFF;">
+              <label style="font-size: 0.68rem; font-weight: 750; color: var(--text-secondary); text-transform: uppercase; display: block; margin-bottom: 3px;">Modo de Generación</label>
+              <select class="form-select numeral-row-mode" data-row-id="${row.id}" data-native-select="true" style="font-size: 0.80rem; font-weight: 700; padding: 6px 10px; background: var(--bg-surface);">
                 <option value="rango" ${row.mode === 'rango' ? 'selected' : ''}>Rango (Desde-Hasta)</option>
                 <option value="especificos" ${row.mode === 'especificos' ? 'selected' : ''}>Literales (ej. A, C, E)</option>
                 <option value="solo_numeral" ${row.mode === 'solo_numeral' ? 'selected' : ''}>Solo Numeral (sin letra)</option>
@@ -4113,42 +4113,42 @@ import AppLayout from '@layouts/AppLayout.astro';
             <!-- 3. Controles según modo -->
             <div>
               ${row.mode === 'rango' ? `
-                <label style="font-size: 0.68rem; font-weight: 750; color: #475569; text-transform: uppercase; display: block; margin-bottom: 3px;">Rango de Letras</label>
+                <label style="font-size: 0.68rem; font-weight: 750; color: var(--text-secondary); text-transform: uppercase; display: block; margin-bottom: 3px;">Rango de Letras</label>
                 <div style="display: flex; align-items: center; gap: 6px;">
-                  <select class="form-select numeral-row-desde" data-row-id="${row.id}" data-native-select="true" style="font-size: 0.82rem; font-weight: 800; padding: 6px 6px; text-align: center; background: #FFFFFF; font-family: monospace;">
+                  <select class="form-select numeral-row-desde" data-row-id="${row.id}" data-native-select="true" style="font-size: 0.82rem; font-weight: 800; padding: 6px 6px; text-align: center; background: var(--bg-surface); font-family: monospace;">
                     ${optionsDesde}
                   </select>
-                  <span style="font-size: 0.76rem; font-weight: 800; color: #64748B;">a</span>
-                  <select class="form-select numeral-row-hasta" data-row-id="${row.id}" data-native-select="true" style="font-size: 0.82rem; font-weight: 800; padding: 6px 6px; text-align: center; background: #FFFFFF; font-family: monospace;">
+                  <span style="font-size: 0.76rem; font-weight: 800; color: var(--text-muted);">a</span>
+                  <select class="form-select numeral-row-hasta" data-row-id="${row.id}" data-native-select="true" style="font-size: 0.82rem; font-weight: 800; padding: 6px 6px; text-align: center; background: var(--bg-surface); font-family: monospace;">
                     ${optionsHasta}
                   </select>
                 </div>
               ` : row.mode === 'especificos' ? `
-                <label style="font-size: 0.68rem; font-weight: 750; color: #475569; text-transform: uppercase; display: block; margin-bottom: 3px;">Letras (comas/espacios)</label>
+                <label style="font-size: 0.68rem; font-weight: 750; color: var(--text-secondary); text-transform: uppercase; display: block; margin-bottom: 3px;">Letras (comas/espacios)</label>
                 <input 
                   type="text" 
                   class="form-input numeral-row-spec" 
                   data-row-id="${row.id}" 
                   value="${escapeHtmlAttr(row.especificos)}" 
                   placeholder="Ej. A, B, D, F" 
-                  style="font-size: 0.82rem; font-weight: 700; padding: 6px 10px; background: #FFFFFF; font-family: monospace;"
+                  style="font-size: 0.82rem; font-weight: 700; padding: 6px 10px; background: var(--bg-surface); font-family: monospace;"
                 />
               ` : `
-                <label style="font-size: 0.68rem; font-weight: 750; color: #94A3B8; text-transform: uppercase; display: block; margin-bottom: 3px;">Letras</label>
-                <div style="font-size: 0.75rem; color: #64748B; font-style: italic; padding: 7px 0;">Solo número (ej. "${row.numeral || '1'}")</div>
+                <label style="font-size: 0.68rem; font-weight: 750; color: var(--text-muted); text-transform: uppercase; display: block; margin-bottom: 3px;">Letras</label>
+                <div style="font-size: 0.75rem; color: var(--text-muted); font-style: italic; padding: 7px 0;">Solo número (ej. "${row.numeral || '1'}")</div>
               `}
             </div>
 
             <!-- 4. Etiqueta opcional -->
             <div>
-              <label style="font-size: 0.68rem; font-weight: 750; color: #475569; text-transform: uppercase; display: block; margin-bottom: 3px;">Etiqueta Opcional</label>
+              <label style="font-size: 0.68rem; font-weight: 750; color: var(--text-secondary); text-transform: uppercase; display: block; margin-bottom: 3px;">Etiqueta Opcional</label>
               <input 
                 type="text" 
                 class="form-input numeral-row-tag" 
                 data-row-id="${row.id}" 
                 value="${escapeHtmlAttr(row.etiqueta)}" 
                 placeholder="Ej. Soportes, Concepto" 
-                style="font-size: 0.80rem; padding: 6px 10px; background: #FFFFFF;"
+                style="font-size: 0.80rem; padding: 6px 10px; background: var(--bg-surface);"
               />
             </div>
 
@@ -4354,7 +4354,7 @@ import AppLayout from '@layouts/AppLayout.astro';
       }
 
       if (items.length === 0) {
-        numeralPreviewChips.innerHTML = '<span style="font-size: 0.74rem; color: #94A3B8; font-style: italic;">Complete los campos para previsualizar los nombres de las subcarpetas.</span>';
+        numeralPreviewChips.innerHTML = '<span style="font-size: 0.74rem; color: var(--text-muted); font-style: italic;">Complete los campos para previsualizar los nombres de las subcarpetas.</span>';
         return;
       }
 
@@ -4807,16 +4807,16 @@ import AppLayout from '@layouts/AppLayout.astro';
           if (listContainer && Array.isArray(data.responsables)) {
             listContainer.innerHTML = data.responsables.map((r: any) => {
               const notifyStatus = r.notified
-                ? `<div style="font-size: 0.65rem; color: #00594E; margin-top: 2px; font-weight: 700;">Notificado vía Correo</div>`
-                : `<div style="font-size: 0.65rem; color: #64748B; margin-top: 2px;">Código Asignado</div>`;
+                ? `<div style="font-size: 0.65rem; color: var(--brand-primary-text); margin-top: 2px; font-weight: 700;">Notificado vía Correo</div>`
+                : `<div style="font-size: 0.65rem; color: var(--text-muted); margin-top: 2px;">Código Asignado</div>`;
 
               return `
-                <div style="background: #F8FAFC; border: 1px solid #DCE4E3; padding: 8px 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem;">
+                <div style="background: var(--bg-subtle); border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem;">
                   <div>
-                    <strong style="color: #111827;">${escapeHtmlText(r.oficina_nombre || '')}</strong>
+                    <strong style="color: var(--text-primary);">${escapeHtmlText(r.oficina_nombre || '')}</strong>
                   </div>
                   <div style="text-align: right;">
-                    <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 800; color: #00594E; background: #F2F7F6; padding: 3px 8px; border-radius: 6px; border: 1px solid #B2CFCB;">${escapeHtmlText(r.codigo_acceso || '')}</span>
+                    <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 800; color: var(--brand-primary-text); background: var(--bg-subtle); padding: 3px 8px; border-radius: 6px; border: 1px solid var(--brand-primary-border);">${escapeHtmlText(r.codigo_acceso || '')}</span>
                     ${notifyStatus}
                   </div>
                 </div>

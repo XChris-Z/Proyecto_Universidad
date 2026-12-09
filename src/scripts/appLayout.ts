@@ -166,7 +166,7 @@ export function initAppLayout() {
         div.className = 'modal-backdrop';
         div.style.cssText = 'display: none; z-index: 100000;';
         div.innerHTML = `
-          <div class="modal-card" style="max-width: 440px; border-radius: 16px; border-top: 5px solid var(--verde-principal); box-shadow: 0 20px 40px rgba(0,0,0,0.2); text-align: center; padding: 28px 24px; background: #ffffff;">
+          <div class="modal-card" style="max-width: 440px; border-radius: 16px; border-top: 5px solid var(--verde-principal); box-shadow: 0 20px 40px rgba(0,0,0,0.2); text-align: center; padding: 28px 24px; background: var(--bg-surface);">
             <div id="sgd-dialog-icon-wrap" style="width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px auto; background: var(--verde-suave-bg); color: var(--verde-principal);">
               <svg id="sgd-dialog-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
@@ -509,10 +509,10 @@ export function initAppLayout() {
           display: flex;
           align-items: center;
           gap: 10px;
-          background: #F7F5EE;
-          border: 1px solid #DBD2B0;
+          background: var(--badge-amber-bg);
+          border: 1px solid var(--brand-gold-border);
           border-left: 4px solid #B5A160;
-          color: #786832;
+          color: var(--brand-gold-text);
           padding: 10px 14px;
           border-radius: 10px;
           font-size: 0.80rem;

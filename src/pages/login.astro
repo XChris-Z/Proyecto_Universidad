@@ -2,10 +2,12 @@
 // src/pages/login.astro
 // Pantalla de Autenticación Institucional Oficial — Seguimiento de Peticiones · Unitrópico
 import AuthLayout from "@layouts/AuthLayout.astro";
+import AccessibilityMenu from "@components/AccessibilityMenu.astro";
 ---
 
 <AuthLayout title="Acceso al Sistema — Seguimiento de Peticiones · Unitrópico">
   <div class="login-promax-wrapper">
+    <AccessibilityMenu variant="floating" popoverId="login-a11y-popover" />
     <!-- =====================================================================
          PANEL IZQUIERDO: IDENTIDAD INSTITUCIONAL LIMPIA Y CENTRADA
          ===================================================================== -->
@@ -305,7 +307,7 @@ import AuthLayout from "@layouts/AuthLayout.astro";
     display: flex;
     overflow-x: clip;
     box-sizing: border-box;
-    background: #F8FAFC;
+    background: var(--bg-subtle);
     font-family:
       "Montserrat",
       system-ui,
@@ -454,7 +456,7 @@ import AuthLayout from "@layouts/AuthLayout.astro";
   }
 
   .panel-textura-comic {
-    background-color: #F4F7F6 !important;
+    background-color: var(--bg-subtle) !important;
     /* Patrón SVG de puntos offset (Halftone clásico) */
     background-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%2300594E' fill-opacity='0.08' fill-rule='evenodd'%3E%3Ccircle cx='2' cy='2' r='1.8'/%3E%3Ccircle cx='10' cy='10' r='1.8'/%3E%3C/g%3E%3C/svg%3E") !important;
     position: relative;
@@ -502,7 +504,7 @@ import AuthLayout from "@layouts/AuthLayout.astro";
   /* Tarjeta Ejecutiva con Elevación Multicapa y Sombra Halftone Fuerte */
   .login-card-promax {
     width: 100%;
-    background: #FFFFFF;
+    background: var(--bg-surface);
     border-radius: 20px;
     border: 1px solid rgba(0, 89, 78, 0.05);
     box-shadow: 0 25px 50px -12px rgba(0, 89, 78, 0.15), 0 0 0 1px rgba(0, 89, 78, 0.05);
@@ -522,9 +524,9 @@ import AuthLayout from "@layouts/AuthLayout.astro";
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    background: #F2F7F6;
-    border: 1px solid #B2CFCB;
-    color: #00594E;
+    background: var(--bg-subtle);
+    border: 1px solid var(--brand-primary-border);
+    color: var(--brand-primary-text);
     font-size: 0.72rem;
     font-weight: 750;
     padding: 3px 10px;
@@ -542,14 +544,14 @@ import AuthLayout from "@layouts/AuthLayout.astro";
   .form-main-title {
     font-size: 1.65rem;
     font-weight: 800;
-    color: #111827;
+    color: var(--text-primary);
     letter-spacing: -0.02em;
     margin: 0 0 6px 0;
   }
 
   .form-main-subtitle {
     font-size: 0.84rem;
-    color: #475569;
+    color: var(--text-secondary);
     line-height: 1.5;
     margin: 0;
   }
@@ -560,10 +562,10 @@ import AuthLayout from "@layouts/AuthLayout.astro";
     align-items: center;
     gap: 10px;
     padding: 12px 14px;
-    background: #fef2f2;
-    border: 1px solid #fecaca;
+    background: var(--badge-red-bg);
+    border: 1px solid var(--badge-red-border);
     border-radius: 10px;
-    color: #991b1b;
+    color: var(--badge-red-text);
     font-size: 0.82rem;
     font-weight: 600;
     margin-bottom: 20px;
@@ -571,7 +573,7 @@ import AuthLayout from "@layouts/AuthLayout.astro";
 
   .alert-icon {
     flex-shrink: 0;
-    color: #dc2626;
+    color: var(--badge-red-text);
   }
 
   /* Inputs */
@@ -596,7 +598,7 @@ import AuthLayout from "@layouts/AuthLayout.astro";
   .form-label-promax {
     font-size: 0.78rem;
     font-weight: 700;
-    color: #111827;
+    color: var(--text-primary);
     letter-spacing: -0.01em;
   }
 
@@ -609,7 +611,7 @@ import AuthLayout from "@layouts/AuthLayout.astro";
   .input-icon-promax {
     position: absolute;
     left: 14px;
-    color: #64748B;
+    color: var(--text-muted);
     pointer-events: none;
     transition: color 0.2s ease;
   }
@@ -617,12 +619,12 @@ import AuthLayout from "@layouts/AuthLayout.astro";
   .form-input-promax {
     width: 100%;
     padding: 12px 16px 12px 42px;
-    background: #F8FAFC;
-    border: 1.5px solid #DCE4E3;
+    background: var(--bg-subtle);
+    border: 1.5px solid var(--border-color);
     border-radius: 10px;
     font-size: 0.88rem;
     font-weight: 550;
-    color: #111827;
+    color: var(--text-primary);
     font-family: inherit;
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     box-sizing: border-box;
@@ -636,25 +638,25 @@ import AuthLayout from "@layouts/AuthLayout.astro";
   input:-webkit-autofill,
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus {
-    -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
-    -webkit-text-fill-color: #0f172a;
+    -webkit-box-shadow: 0 0 0 1000px var(--bg-input) inset;
+    -webkit-text-fill-color: var(--text-primary);
     transition: background-color 5000s ease-in-out 0s;
   }
 
   .form-input-promax::placeholder {
-    color: #64748B;
+    color: var(--text-muted);
     font-weight: 450;
   }
 
   .form-input-promax:focus {
-    background: #FFFFFF;
+    background: var(--bg-surface);
     border-color: #00594E;
     box-shadow: 0 0 0 3px rgba(0, 89, 78, 0.12);
     outline: none;
   }
 
   .input-container-promax:focus-within .input-icon-promax {
-    color: #00594E;
+    color: var(--brand-primary-text);
   }
 
   .btn-toggle-eye-promax {
@@ -666,15 +668,15 @@ import AuthLayout from "@layouts/AuthLayout.astro";
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #64748B;
+    color: var(--text-muted);
     cursor: pointer;
     border-radius: 6px;
     transition: all 0.15s ease;
   }
 
   .btn-toggle-eye-promax:hover {
-    color: #00594E;
-    background: #F2F7F6;
+    color: var(--brand-primary-text);
+    background: var(--bg-subtle);
   }
 
   /* Opciones */
@@ -690,7 +692,7 @@ import AuthLayout from "@layouts/AuthLayout.astro";
     display: flex;
     align-items: center;
     gap: 8px;
-    color: #475569;
+    color: var(--text-secondary);
     font-weight: 600;
     cursor: pointer;
     user-select: none;
@@ -759,7 +761,7 @@ import AuthLayout from "@layouts/AuthLayout.astro";
     display: flex;
     align-items: center;
     margin: 24px 0 16px 0;
-    color: #64748B;
+    color: var(--text-muted);
     font-size: 0.7rem;
     font-weight: 750;
     text-transform: uppercase;
@@ -795,23 +797,23 @@ import AuthLayout from "@layouts/AuthLayout.astro";
     padding: 12px 16px;
     width: 100%;
     box-sizing: border-box;
-    background: #F8FAFC;
-    border: 1px solid #DCE4E3;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
     border-radius: 12px;
     text-decoration: none;
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    color: #111827;
+    color: var(--text-primary);
   }
 
   .sec-portal-item:hover {
-    background: #F2F7F6;
+    background: var(--bg-subtle);
     border-color: #00594E;
     transform: translateY(-1px);
     box-shadow: 0 6px 16px -4px rgba(0, 89, 78, 0.1);
   }
 
   .sec-portal-item.citizen:hover {
-    background: #F7F5EE;
+    background: var(--badge-amber-bg);
     border-color: #B5A160;
     box-shadow: 0 6px 16px -4px rgba(181, 161, 96, 0.15);
   }
@@ -827,15 +829,15 @@ import AuthLayout from "@layouts/AuthLayout.astro";
   }
 
   .sec-portal-icon.citizen {
-    background: #F7F5EE;
-    color: #786832;
-    border: 1px solid #DBD2B0;
+    background: var(--badge-amber-bg);
+    color: var(--brand-gold-text);
+    border: 1px solid var(--brand-gold-border);
   }
 
   .sec-portal-icon.office {
-    background: #F2F7F6;
-    color: #00594E;
-    border: 1px solid #B2CFCB;
+    background: var(--bg-subtle);
+    color: var(--brand-primary-text);
+    border: 1px solid var(--brand-primary-border);
   }
 
   .sec-portal-info {
@@ -852,28 +854,28 @@ import AuthLayout from "@layouts/AuthLayout.astro";
     letter-spacing: 0.04em;
   }
 
-  .sec-portal-badge.citizen { color: #786832; }
-  .sec-portal-badge.office { color: #00594E; }
+  .sec-portal-badge.citizen { color: var(--brand-gold-text); }
+  .sec-portal-badge.office { color: var(--brand-primary-text); }
 
   .sec-portal-title {
     font-size: 0.84rem;
     font-weight: 700;
-    color: #111827;
+    color: var(--text-primary);
   }
 
   .sec-arrow {
-    color: #64748B;
+    color: var(--text-muted);
     transition: transform 0.2s ease, color 0.2s ease;
     flex-shrink: 0;
   }
 
   .sec-portal-item:hover .sec-arrow {
     transform: translateX(3px);
-    color: #00594E;
+    color: var(--brand-primary-text);
   }
 
   .sec-portal-item.citizen:hover .sec-arrow {
-    color: #786832;
+    color: var(--brand-gold-text);
   }
 
   /* ==========================================================================
@@ -929,7 +931,7 @@ import AuthLayout from "@layouts/AuthLayout.astro";
 
   @media (max-width: 767px) {
     .login-form-panel {
-      padding: 14px 16px 20px 16px;
+      padding: 58px 16px 20px 16px;
       min-height: 100dvh;
     }
 

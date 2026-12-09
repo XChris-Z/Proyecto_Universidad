@@ -311,7 +311,7 @@ export function initNormas() {
       yearTabsContainer.innerHTML = '';
       const labelSpan = document.createElement('span');
       labelSpan.style.cssText =
-        'font-size: 0.74rem; font-weight: 700; color: #64748B; text-transform: uppercase; margin-right: 2px;';
+        'font-size: 0.74rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-right: 2px;';
       labelSpan.textContent = 'Año:';
       yearTabsContainer.appendChild(labelSpan);
 

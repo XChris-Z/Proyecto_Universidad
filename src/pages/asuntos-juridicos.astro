@@ -50,7 +50,7 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
     <header class="juridicos-hero-header">
       <div style="min-width: 0; flex: 1;">
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-          <span style="width: 34px; height: 34px; border-radius: 10px; background: #ECFDF5; color: #00594E; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid #B2CFCB;" aria-hidden="true">
+          <span style="width: 34px; height: 34px; border-radius: 10px; background: var(--badge-green-bg); color: var(--brand-primary-text); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--brand-primary-border);" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
               <path d="M12 3v18"/>
               <path d="M7 21h10"/>
@@ -59,17 +59,17 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
               <path d="m16 16 3-9 3 9c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/>
             </svg>
           </span>
-          <h1 style="font-size: 1.5rem; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.015em;">
+          <h1 style="font-size: 1.5rem; font-weight: 800; color: var(--text-primary); margin: 0; letter-spacing: -0.015em;">
             Asuntos Jurídicos
           </h1>
-          <span style="font-size: 0.71rem; font-weight: 800; background: #F2F7F6; color: #00594E; border: 1px solid #B2CFCB; padding: 3px 10px; border-radius: 999px;">
+          <span style="font-size: 0.71rem; font-weight: 800; background: var(--bg-subtle); color: var(--brand-primary-text); border: 1px solid var(--brand-primary-border); padding: 3px 10px; border-radius: 999px;">
             Oficina Asesora Jurídica
           </span>
-          <span style="font-size: 0.71rem; font-weight: 700; background: #F7F5EE; color: #786832; border: 1px solid #DBD2B0; padding: 3px 10px; border-radius: 999px;">
+          <span style="font-size: 0.71rem; font-weight: 700; background: var(--badge-amber-bg); color: var(--brand-gold-text); border: 1px solid var(--brand-gold-border); padding: 3px 10px; border-radius: 999px;">
             Búsqueda Profunda Indexada
           </span>
         </div>
-        <p style="font-size: 0.84rem; color: #52606D; margin: 5px 0 0 0;">
+        <p style="font-size: 0.84rem; color: var(--text-muted); margin: 5px 0 0 0;">
           Explorador documental jerárquico de conceptos internos, conceptos externos, litigios judiciales y auditorías de entes de control.
         </p>
       </div>
@@ -188,8 +188,8 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
         <section id="search-results-panel" style="display: none;">
           <div class="results-header-bar">
             <div style="min-width: 0; flex: 1;">
-              <strong id="results-count-label" style="font-size: 0.94rem; color: #0F172A;">0 coincidencias</strong>
-              <span id="results-query-label" style="font-size: 0.82rem; color: #475569; margin-left: 6px;"></span>
+              <strong id="results-count-label" style="font-size: 0.94rem; color: var(--text-primary);">0 coincidencias</strong>
+              <span id="results-query-label" style="font-size: 0.82rem; color: var(--text-secondary); margin-left: 6px;"></span>
             </div>
             <button type="button" id="btn-clear-search" class="btn-clear-search-pill">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -285,31 +285,31 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
 
   <!-- MODAL 1: Nueva Subcarpeta -->
   <div class="modal-backdrop" id="modal-new-folder" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 1000; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(2px);">
-    <div class="modal-card" style="background: #ffffff; width: 100%; max-width: 520px; border-radius: 16px; box-shadow: 0 20px 45px rgba(0,0,0,0.2); overflow: hidden; border-top: 4px solid #00594E;">
-      <div class="modal-header" style="background: #F2F7F6; border-bottom: 1.5px solid #DCE4E3; padding: 16px 22px; display: flex; justify-content: space-between; align-items: center;">
-        <h3 style="font-size: 1.05rem; font-weight: 800; color: #00594E; margin: 0; display: flex; align-items: center; gap: 8px;">
+    <div class="modal-card" style="background: var(--bg-surface); width: 100%; max-width: 520px; border-radius: 16px; box-shadow: 0 20px 45px rgba(0,0,0,0.2); overflow: hidden; border-top: 4px solid #00594E;">
+      <div class="modal-header" style="background: var(--bg-subtle); border-bottom: 1.5px solid var(--border-color); padding: 16px 22px; display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--brand-primary-text); margin: 0; display: flex; align-items: center; gap: 8px;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
           <span>Nueva Subcarpeta</span>
         </h3>
-        <button type="button" class="btn-close-modal" id="btn-close-new-folder" style="background: none; border: none; cursor: pointer; color: #64748B;">
+        <button type="button" class="btn-close-modal" id="btn-close-new-folder" style="background: none; border: none; cursor: pointer; color: var(--text-muted);">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
       <div class="modal-body" style="padding: 22px;">
         <form id="form-new-folder">
           <div class="form-group" style="margin-bottom: 14px;">
-            <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: #0F172A; text-transform: uppercase; margin-bottom: 4px; display: block;">Nombre de la Subcarpeta *</label>
-            <input type="text" id="folder-input-nombre" class="form-input" placeholder="Ej: Contratación 2025, Tutelas en Trámite, Auditoría Contraloría..." required style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid #DCE4E3; font-size: 0.85rem;" />
+            <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; margin-bottom: 4px; display: block;">Nombre de la Subcarpeta *</label>
+            <input type="text" id="folder-input-nombre" class="form-input" placeholder="Ej: Contratación 2025, Tutelas en Trámite, Auditoría Contraloría..." required style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid var(--border-color); font-size: 0.85rem;" />
           </div>
 
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
             <div>
-              <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: #0F172A; text-transform: uppercase; margin-bottom: 4px; display: block;">Tema Jurídico (Opcional)</label>
-              <input type="text" id="folder-input-tema" class="form-input" placeholder="Ej: Contratación, Laboral..." style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid #DCE4E3; font-size: 0.85rem;" />
+              <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; margin-bottom: 4px; display: block;">Tema Jurídico (Opcional)</label>
+              <input type="text" id="folder-input-tema" class="form-input" placeholder="Ej: Contratación, Laboral..." style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid var(--border-color); font-size: 0.85rem;" />
             </div>
             <div>
-              <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: #0F172A; text-transform: uppercase; margin-bottom: 4px; display: block;">Año (Opcional)</label>
-              <select id="folder-input-anio" class="form-input" style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid #DCE4E3; font-size: 0.85rem;">
+              <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; margin-bottom: 4px; display: block;">Año (Opcional)</label>
+              <select id="folder-input-anio" class="form-input" style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid var(--border-color); font-size: 0.85rem;">
                 <option value="">Sin año específico</option>
                 {yearsList.map((y) => (
                   <option value={y}>{y}</option>
@@ -319,11 +319,11 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
           </div>
 
           <div class="form-group" style="margin-bottom: 16px;">
-            <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: #0F172A; text-transform: uppercase; margin-bottom: 4px; display: block;">Descripción o Notas</label>
-            <textarea id="folder-input-desc" class="form-input" rows="2" placeholder="Detalles de los expedientes o asuntos alojados aquí..." style="width: 100%; border-radius: 8px; border: 1.5px solid #DCE4E3; font-size: 0.82rem; padding: 6px;"></textarea>
+            <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; margin-bottom: 4px; display: block;">Descripción o Notas</label>
+            <textarea id="folder-input-desc" class="form-input" rows="2" placeholder="Detalles de los expedientes o asuntos alojados aquí..." style="width: 100%; border-radius: 8px; border: 1.5px solid var(--border-color); font-size: 0.82rem; padding: 6px;"></textarea>
           </div>
 
-          <div style="display: flex; justify-content: flex-end; gap: 10px; padding-top: 14px; border-top: 1px solid #DCE4E3;">
+          <div style="display: flex; justify-content: flex-end; gap: 10px; padding-top: 14px; border-top: 1px solid var(--border-color);">
             <button type="button" class="btn btn-ghost" id="btn-cancel-new-folder">Cancelar</button>
             <button type="submit" class="btn btn-primary" id="btn-submit-new-folder" style="background: #00594E; border-color: #00594E; color: #FFFFFF; font-weight: 700;">Crear Subcarpeta</button>
           </div>
@@ -334,69 +334,69 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
 
   <!-- MODAL 2: Subir Archivo con Extracción Automática -->
   <div class="modal-backdrop" id="modal-upload-doc" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 1000; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(2px);">
-    <div class="modal-card" style="background: #ffffff; width: 100%; max-width: 620px; border-radius: 16px; box-shadow: 0 20px 45px rgba(0,0,0,0.2); overflow: hidden; border-top: 4px solid #00594E;">
-      <div class="modal-header" style="background: #F2F7F6; border-bottom: 1.5px solid #DCE4E3; padding: 16px 22px; display: flex; justify-content: space-between; align-items: center;">
-        <h3 style="font-size: 1.05rem; font-weight: 800; color: #00594E; margin: 0; display: flex; align-items: center; gap: 8px;">
+    <div class="modal-card" style="background: var(--bg-surface); width: 100%; max-width: 620px; border-radius: 16px; box-shadow: 0 20px 45px rgba(0,0,0,0.2); overflow: hidden; border-top: 4px solid #00594E;">
+      <div class="modal-header" style="background: var(--bg-subtle); border-bottom: 1.5px solid var(--border-color); padding: 16px 22px; display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--brand-primary-text); margin: 0; display: flex; align-items: center; gap: 8px;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           <span>Subir Archivo e Indexar Contenido</span>
         </h3>
-        <button type="button" class="btn-close-modal" id="btn-close-upload-doc" style="background: none; border: none; cursor: pointer; color: #64748B;">
+        <button type="button" class="btn-close-modal" id="btn-close-upload-doc" style="background: none; border: none; cursor: pointer; color: var(--text-muted);">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
       <div class="modal-body" style="padding: 22px; max-height: calc(85vh - 120px); overflow-y: auto;">
         <form id="form-upload-doc" novalidate>
           <!-- Alerta de error clara dentro del modal -->
-          <div id="doc-upload-error-banner" role="alert" style="display: none; align-items: flex-start; gap: 10px; background: #FEF2F2; border: 1.5px solid #FECACA; border-left: 4px solid #DC2626; border-radius: 10px; padding: 11px 14px; color: #991B1B; font-size: 0.80rem; font-weight: 600; margin-bottom: 14px; line-height: 1.4;">
+          <div id="doc-upload-error-banner" role="alert" style="display: none; align-items: flex-start; gap: 10px; background: var(--badge-red-bg); border: 1.5px solid var(--badge-red-border); border-left: 4px solid #DC2626; border-radius: 10px; padding: 11px 14px; color: var(--badge-red-text); font-size: 0.80rem; font-weight: 600; margin-bottom: 14px; line-height: 1.4;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" style="flex-shrink: 0; margin-top: 1px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
             <span id="doc-upload-error-text" style="flex: 1;"></span>
           </div>
 
           <!-- Dropzone para Archivo -->
-          <div style="border: 2px dashed #00594E; border-radius: 10px; padding: 18px; text-align: center; background: #F0F7F5; margin-bottom: 16px;">
+          <div style="border: 2px dashed #00594E; border-radius: 10px; padding: 18px; text-align: center; background: var(--bg-hover); margin-bottom: 16px;">
             <input type="file" id="doc-file-input" accept=".pdf,.docx,.txt,.csv" style="display: none;" />
-            <button type="button" id="btn-browse-doc-file" class="btn btn-secondary btn-sm" style="background: #FFFFFF; border: 1.5px solid #00594E; color: #00594E; font-weight: 700; padding: 6px 14px; border-radius: 8px; cursor: pointer;">
+            <button type="button" id="btn-browse-doc-file" class="btn btn-secondary btn-sm" style="background: var(--bg-surface); border: 1.5px solid #00594E; color: var(--brand-primary-text); font-weight: 700; padding: 6px 14px; border-radius: 8px; cursor: pointer;">
               Seleccionar Documento (PDF, DOCX, TXT)
             </button>
-            <div id="doc-file-label" style="font-size: 0.78rem; font-weight: 700; color: #00594E; margin-top: 8px;">
+            <div id="doc-file-label" style="font-size: 0.78rem; font-weight: 700; color: var(--brand-primary-text); margin-top: 8px;">
               Ningún archivo seleccionado *
             </div>
-            <div style="font-size: 0.70rem; color: #64748B; margin-top: 4px;">
+            <div style="font-size: 0.70rem; color: var(--text-muted); margin-top: 4px;">
               El texto plano será extraído e indexado automáticamente para búsqueda profunda.
             </div>
           </div>
 
           <div class="form-group" style="margin-bottom: 12px;">
-            <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: #0F172A; text-transform: uppercase; margin-bottom: 4px; display: block;">Título del Documento *</label>
-            <input type="text" id="doc-input-titulo" class="form-input" placeholder="Se autollenará con el nombre del archivo o edítelo aquí..." required style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid #DCE4E3; font-size: 0.85rem;" />
+            <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; margin-bottom: 4px; display: block;">Título del Documento *</label>
+            <input type="text" id="doc-input-titulo" class="form-input" placeholder="Se autollenará con el nombre del archivo o edítelo aquí..." required style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid var(--border-color); font-size: 0.85rem;" />
           </div>
 
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
             <div>
-              <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: #0F172A; text-transform: uppercase; margin-bottom: 4px; display: block;">Año del Documento *</label>
-              <select id="doc-input-anio" class="form-input" required style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid #DCE4E3; font-size: 0.85rem;">
+              <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; margin-bottom: 4px; display: block;">Año del Documento *</label>
+              <select id="doc-input-anio" class="form-input" required style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid var(--border-color); font-size: 0.85rem;">
                 {yearsList.map((y) => (
                   <option value={y}>{y}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: #0F172A; text-transform: uppercase; margin-bottom: 4px; display: block;">Tema Jurídico</label>
-              <input type="text" id="doc-input-tema" class="form-input" placeholder="Ej: Contratación, Tutelas..." style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid #DCE4E3; font-size: 0.85rem;" />
+              <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; margin-bottom: 4px; display: block;">Tema Jurídico</label>
+              <input type="text" id="doc-input-tema" class="form-input" placeholder="Ej: Contratación, Tutelas..." style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid var(--border-color); font-size: 0.85rem;" />
             </div>
           </div>
 
           <div class="form-group" style="margin-bottom: 12px;">
-            <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: #0F172A; text-transform: uppercase; margin-bottom: 4px; display: block;">Palabras Clave / Radicado / Número de Proceso</label>
-            <input type="text" id="doc-input-palabras" class="form-input" placeholder="Ej: EXP-2025-084, Tribunal Administrativo de Casanare, Juzgado 1..." style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid #DCE4E3; font-size: 0.85rem;" />
+            <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; margin-bottom: 4px; display: block;">Palabras Clave / Radicado / Número de Proceso</label>
+            <input type="text" id="doc-input-palabras" class="form-input" placeholder="Ej: EXP-2025-084, Tribunal Administrativo de Casanare, Juzgado 1..." style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid var(--border-color); font-size: 0.85rem;" />
           </div>
 
           <div class="form-group" style="margin-bottom: 16px;">
-            <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: #0F172A; text-transform: uppercase; margin-bottom: 4px; display: block;">Descripción o Resumen</label>
-            <textarea id="doc-input-desc" class="form-input" rows="2" placeholder="Resumen del pronunciamiento, sentencia o informe..." style="width: 100%; border-radius: 8px; border: 1.5px solid #DCE4E3; font-size: 0.82rem; padding: 6px;"></textarea>
+            <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; margin-bottom: 4px; display: block;">Descripción o Resumen</label>
+            <textarea id="doc-input-desc" class="form-input" rows="2" placeholder="Resumen del pronunciamiento, sentencia o informe..." style="width: 100%; border-radius: 8px; border: 1.5px solid var(--border-color); font-size: 0.82rem; padding: 6px;"></textarea>
           </div>
 
-          <div style="display: flex; justify-content: flex-end; gap: 10px; padding-top: 14px; border-top: 1px solid #DCE4E3;">
+          <div style="display: flex; justify-content: flex-end; gap: 10px; padding-top: 14px; border-top: 1px solid var(--border-color);">
             <button type="button" class="btn btn-ghost" id="btn-cancel-upload-doc">Cancelar</button>
             <button type="submit" class="btn btn-primary" id="btn-submit-upload-doc" style="background: #00594E; border-color: #00594E; color: #FFFFFF; font-weight: 700;">Subir e Indexar</button>
           </div>
@@ -415,7 +415,7 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
 
     .juridicos-hero-header {
       padding-bottom: 14px;
-      border-bottom: 1px solid #EEF2F5;
+      border-bottom: 1px solid var(--border-color);
     }
 
     /* BLOQUE 1: Barra Superior Unificada */
@@ -423,8 +423,8 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       display: flex;
       flex-direction: column;
       gap: 10px;
-      background: #F8FAFB;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
       border-radius: 14px;
       padding: 12px 14px;
     }
@@ -447,7 +447,7 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       left: 13px;
       top: 50%;
       transform: translateY(-50%);
-      color: #00594E;
+      color: var(--brand-primary-text);
       display: flex;
       align-items: center;
       pointer-events: none;
@@ -458,10 +458,10 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       height: 42px;
       padding: 0 38px 0 40px;
       border-radius: 10px;
-      border: 1px solid #CBD5E1 !important;
+      border: 1px solid var(--border-strong) !important;
       font-size: 0.85rem;
-      background: #FFFFFF;
-      color: #0F172A;
+      background: var(--bg-surface);
+      color: var(--text-primary);
       box-sizing: border-box;
       transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
@@ -481,8 +481,8 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       height: 24px;
       border-radius: 999px;
       border: none;
-      background: #EEF2F5;
-      color: #475569;
+      background: var(--bg-hover);
+      color: var(--text-secondary);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -492,15 +492,15 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
 
     .search-quick-clear:hover {
       background: #DCE4E3;
-      color: #0F172A;
+      color: var(--text-primary);
     }
 
     .search-scope-toggle,
     .view-mode-toggle {
-      background: #EEF2F5 !important;
+      background: var(--bg-hover) !important;
       padding: 3px !important;
       border-radius: 10px !important;
-      border: 1px solid #E2E8F0 !important;
+      border: 1px solid var(--border-color) !important;
       display: inline-flex !important;
       gap: 2px !important;
       align-items: center !important;
@@ -517,7 +517,7 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       padding: 6px 12px;
       font-size: 0.74rem;
       font-weight: 700;
-      color: #475569;
+      color: var(--text-secondary);
       background: transparent;
       border-radius: 7px;
       cursor: pointer;
@@ -527,8 +527,8 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
 
     .scope-btn:hover:not(.active),
     .mode-btn:hover:not(.active) {
-      background: #FFFFFF;
-      color: #00594E;
+      background: var(--bg-surface);
+      color: var(--brand-primary-text);
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
 
@@ -563,7 +563,7 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
     .compact-filter-label {
       font-size: 0.72rem;
       font-weight: 800;
-      color: #64748B;
+      color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.03em;
       white-space: nowrap;
@@ -585,8 +585,8 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       font-size: 0.78rem !important;
       font-weight: 600 !important;
       padding: 4px 10px !important;
-      border: 1px solid #DCE4E3 !important;
-      background: #FFFFFF !important;
+      border: 1px solid var(--border-color) !important;
+      background: var(--bg-surface) !important;
     }
 
     /* Botón toggle móvil */
@@ -602,9 +602,9 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       gap: 8px;
       padding: 10px 14px;
       border-radius: 10px;
-      border: 1px solid #CBD5E1;
-      background: #F8FAFB;
-      color: #00594E;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--brand-primary-text);
       font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
@@ -628,8 +628,8 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
 
     /* Panel Izquierdo: Árbol Jerárquico */
     .juridico-tree-panel {
-      background: #F8FAFB;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
       border-radius: 14px;
       padding: 14px;
       position: sticky;
@@ -644,14 +644,14 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       align-items: center;
       padding-bottom: 10px;
       margin-bottom: 10px;
-      border-bottom: 1px solid #E2E8F0;
+      border-bottom: 1px solid var(--border-color);
     }
 
     .tree-panel-title {
       font-size: 0.70rem;
       font-weight: 800;
       letter-spacing: 0.06em;
-      color: #475569;
+      color: var(--text-secondary);
       text-transform: uppercase;
     }
 
@@ -663,14 +663,14 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: #64748B;
+      color: var(--text-muted);
       cursor: pointer;
       transition: background-color 0.15s ease, color 0.15s ease;
     }
 
     .tree-header-btn:hover {
       background: #E2E8F0;
-      color: #00594E;
+      color: var(--brand-primary-text);
     }
 
     .juridico-tree-root {
@@ -700,12 +700,12 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
     }
 
     :global(.tree-node-row:hover) {
-      background: #EEF2F5;
+      background: var(--bg-hover);
     }
 
     :global(.tree-node-row.is-active) {
       background: #E6F2EF !important;
-      color: #00594E !important;
+      color: var(--brand-primary-text) !important;
       border-left-color: #00594E !important;
       font-weight: 700;
     }
@@ -718,7 +718,7 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: #64748B;
+      color: var(--text-muted);
       flex-shrink: 0;
       cursor: pointer;
       transition: transform 0.15s ease, background-color 0.15s ease;
@@ -726,7 +726,7 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
 
     :global(.tree-chevron-btn:hover) {
       background: rgba(0, 89, 78, 0.1);
-      color: #00594E;
+      color: var(--brand-primary-text);
     }
 
     :global(.tree-chevron-spacer) {
@@ -739,7 +739,7 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: #00594E;
+      color: var(--brand-primary-text);
       flex-shrink: 0;
     }
 
@@ -748,18 +748,18 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
     }
 
     :global(.tree-node-icon.dorado) {
-      color: #786832;
+      color: var(--brand-gold-text);
     }
 
     :global(.tree-node-icon.slate) {
-      color: #475569;
+      color: var(--text-secondary);
     }
 
     :global(.tree-node-label) {
       flex: 1;
       min-width: 0;
       font-size: 0.80rem;
-      color: #1E293B;
+      color: var(--text-primary);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -767,16 +767,16 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
     }
 
     :global(.tree-node-row.is-active .tree-node-label) {
-      color: #00594E;
+      color: var(--brand-primary-text);
       font-weight: 800;
     }
 
     :global(.tree-node-count) {
       font-size: 0.69rem;
       font-weight: 700;
-      color: #64748B;
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
+      color: var(--text-muted);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
       padding: 1px 6px;
       border-radius: 999px;
       flex-shrink: 0;
@@ -784,13 +784,13 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
     }
 
     :global(.tree-node-row.is-active .tree-node-count) {
-      background: #FFFFFF;
-      color: #00594E;
-      border-color: #B2CFCB;
+      background: var(--bg-surface);
+      color: var(--brand-primary-text);
+      border-color: var(--brand-primary-border);
     }
 
     :global(.tree-children-list) {
-      border-left: 1.5px solid #CBD5E1;
+      border-left: 1.5px solid var(--border-strong);
       margin-left: 14px;
       padding-left: 10px;
       display: flex;
@@ -809,8 +809,8 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
     }
 
     .workspace-location-header {
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
       border-radius: 14px;
       padding: 14px 18px;
       display: flex;
@@ -831,8 +831,8 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       flex-wrap: wrap !important;
       align-items: center !important;
       gap: 4px !important;
-      background-color: #F8FAFB !important;
-      border: 1px solid #E2E8F0 !important;
+      background-color: var(--bg-subtle) !important;
+      border: 1px solid var(--border-color) !important;
       border-radius: 9px !important;
       padding: 4px 8px !important;
       min-height: 32px !important;
@@ -851,7 +851,7 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       font-family: inherit;
       font-size: 0.77rem;
       font-weight: 600;
-      color: #475569;
+      color: var(--text-secondary);
       background-color: transparent;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -859,14 +859,14 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
 
     :global(.juridico-breadcrumbs button:hover:not(.is-current)),
     :global(.breadcrumb-btn:hover:not(.is-current)) {
-      background-color: #E6F0EE !important;
-      color: #00594E !important;
+      background-color: var(--bg-hover) !important;
+      color: var(--brand-primary-text) !important;
     }
 
     :global(.breadcrumb-btn.is-current),
     :global(.breadcrumb-btn.active) {
-      background-color: #FFFFFF !important;
-      color: #00594E !important;
+      background-color: var(--bg-surface) !important;
+      color: var(--brand-primary-text) !important;
       font-weight: 700 !important;
       border: 1px solid rgba(0, 89, 78, 0.18) !important;
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
@@ -874,7 +874,7 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
     }
 
     :global(.breadcrumb-sep) {
-      color: #94A3B8 !important;
+      color: var(--text-muted) !important;
       font-size: 0.82rem !important;
       user-select: none !important;
     }
@@ -886,9 +886,9 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       height: 32px;
       padding: 0 12px;
       border-radius: 8px;
-      border: 1px solid #CBD5E1;
-      background: #FFFFFF;
-      color: #334155;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
       font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
@@ -898,8 +898,8 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
 
     .btn-folder-back:hover {
       border-color: #00594E;
-      color: #00594E;
-      background: #F2F7F6;
+      color: var(--brand-primary-text);
+      background: var(--bg-subtle);
     }
 
     .location-row-title-actions {
@@ -921,7 +921,7 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       margin: 0;
       font-size: 1.15rem;
       font-weight: 800;
-      color: #0F172A;
+      color: var(--text-primary);
       line-height: 1.25;
       word-break: break-word;
     }
@@ -929,9 +929,9 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
     .active-folder-badge {
       font-size: 0.71rem;
       font-weight: 700;
-      color: #00594E;
+      color: var(--brand-primary-text);
       background: #E6F2EF;
-      border: 1px solid #B2CFCB;
+      border: 1px solid var(--brand-primary-border);
       padding: 2px 9px;
       border-radius: 999px;
       white-space: nowrap;
@@ -940,7 +940,7 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
     .active-folder-meta {
       margin: 4px 0 0 0;
       font-size: 0.78rem;
-      color: #64748B;
+      color: var(--text-muted);
       line-height: 1.4;
     }
 
@@ -957,9 +957,9 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       font-size: 0.78rem;
       font-weight: 700;
       border-radius: 9px;
-      background: #FFFFFF;
+      background: var(--bg-surface);
       border: 1.5px solid #00594E;
-      color: #00594E;
+      color: var(--brand-primary-text);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -969,7 +969,7 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
     }
 
     .btn-juridico-secondary:hover {
-      background: #F0F7F5;
+      background: var(--bg-hover);
     }
 
     .btn-juridico-primary {
@@ -1005,14 +1005,14 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       justify-content: space-between;
       align-items: center;
       padding-bottom: 8px;
-      border-bottom: 1px solid #EEF2F5;
+      border-bottom: 1px solid var(--border-color);
       margin-bottom: 12px;
     }
 
     .section-heading-label {
       font-size: 0.74rem;
       font-weight: 800;
-      color: #475569;
+      color: var(--text-secondary);
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
@@ -1025,15 +1025,15 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
     }
 
     .section-count-pill.verde {
-      color: #00594E;
-      background: #F0F7F5;
-      border: 1px solid #B2CFCB;
+      color: var(--brand-primary-text);
+      background: var(--bg-hover);
+      border: 1px solid var(--brand-primary-border);
     }
 
     .section-count-pill.dorado {
-      color: #786832;
-      background: #F7F5EE;
-      border: 1px solid #DBD2B0;
+      color: var(--brand-gold-text);
+      background: var(--badge-amber-bg);
+      border: 1px solid var(--brand-gold-border);
     }
 
     .subfolders-grid {
@@ -1050,8 +1050,8 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
 
     /* Tarjetas de Subcarpeta */
     :global(.folder-card) {
-      background: #FFFFFF !important;
-      border: 1px solid #E2E8F0 !important;
+      background: var(--bg-surface) !important;
+      border: 1px solid var(--border-color) !important;
       border-left: 4px solid #00594E !important;
       border-radius: 11px !important;
       padding: 12px 14px !important;
@@ -1078,7 +1078,7 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: #94A3B8;
+      color: var(--text-muted);
       cursor: pointer;
       flex-shrink: 0;
       opacity: 0.75;
@@ -1088,14 +1088,14 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
     :global(.folder-card:hover .btn-delete-folder),
     :global(.btn-delete-folder:hover) {
       opacity: 1;
-      color: #DC2626;
-      background: #FEF2F2;
+      color: var(--badge-red-text);
+      background: var(--badge-red-bg);
     }
 
     /* Tarjetas de Documento */
     :global(.document-row-card) {
-      background: #FFFFFF !important;
-      border: 1px solid #E2E8F0 !important;
+      background: var(--bg-surface) !important;
+      border: 1px solid var(--border-color) !important;
       border-radius: 12px !important;
       padding: 13px 16px !important;
       display: flex !important;
@@ -1125,9 +1125,9 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
     }
 
     :global(.doc-ext-badge.ext-pdf) {
-      background: #FEF2F2;
-      border: 1px solid #FECACA;
-      color: #DC2626;
+      background: var(--badge-red-bg);
+      border: 1px solid var(--badge-red-border);
+      color: var(--badge-red-text);
     }
 
     :global(.doc-ext-badge.ext-docx) {
@@ -1137,16 +1137,16 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
     }
 
     :global(.doc-ext-badge.ext-txt) {
-      background: #F1F5F9;
-      border: 1px solid #CBD5E1;
-      color: #475569;
+      background: var(--bg-hover);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
     }
 
     :global(.doc-title-main) {
       margin: 0;
       font-size: 0.92rem;
       font-weight: 800;
-      color: #0F172A;
+      color: var(--text-primary);
       line-height: 1.3;
       word-break: break-word;
     }
@@ -1156,15 +1156,15 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       align-items: center;
       gap: 6px;
       font-size: 0.72rem;
-      color: #64748B;
+      color: var(--text-muted);
       margin-top: 4px;
       flex-wrap: wrap;
     }
 
     :global(.doc-chip-year) {
-      background: #F7F5EE;
-      color: #786832;
-      border: 1px solid #DBD2B0;
+      background: var(--badge-amber-bg);
+      color: var(--brand-gold-text);
+      border: 1px solid var(--brand-gold-border);
       padding: 1px 7px;
       border-radius: 5px;
       font-weight: 700;
@@ -1172,9 +1172,9 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
     }
 
     :global(.doc-chip-tema) {
-      background: #F1F5F9;
-      color: #334155;
-      border: 1px solid #CBD5E1;
+      background: var(--bg-hover);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
       padding: 1px 7px;
       border-radius: 5px;
       font-weight: 600;
@@ -1182,10 +1182,10 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
     }
 
     :global(.doc-chip-indexed) {
-      color: #047857;
+      color: var(--badge-green-text);
       font-weight: 700;
-      background: #ECFDF5;
-      border: 1px solid #A7F3D0;
+      background: var(--badge-green-bg);
+      border: 1px solid var(--brand-primary-border);
       padding: 1px 7px;
       border-radius: 5px;
       white-space: nowrap;
@@ -1209,9 +1209,9 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       font-size: 0.74rem;
       font-weight: 700;
       border-radius: 7px;
-      background: #F0F7F5;
+      background: var(--bg-hover);
       border: 1px solid #00594E;
-      color: #00594E;
+      color: var(--brand-primary-text);
       cursor: pointer;
       white-space: nowrap;
       transition: background-color 0.15s ease;
@@ -1232,16 +1232,16 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       font-size: 0.74rem;
       font-weight: 700;
       border-radius: 7px;
-      background: #FFFFFF;
-      border: 1px solid #CBD5E1;
-      color: #334155;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
       cursor: pointer;
       white-space: nowrap;
       transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
     :global(.btn-doc-download:hover) {
-      background: #F8FAFC;
+      background: var(--bg-subtle);
       border-color: #94A3B8;
     }
 
@@ -1254,16 +1254,16 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       width: 30px;
       height: 30px;
       border-radius: 7px;
-      background: #FEF2F2;
-      border: 1px solid #FECACA;
-      color: #DC2626;
+      background: var(--badge-red-bg);
+      border: 1px solid var(--badge-red-border);
+      color: var(--badge-red-text);
       cursor: pointer;
       flex-shrink: 0;
       transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
     :global(.btn-delete-doc:hover) {
-      background: #FEE2E2;
+      background: var(--badge-red-bg);
       border-color: #F87171;
     }
 
@@ -1278,9 +1278,9 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       justify-content: space-between;
       font-size: 0.80rem;
       font-weight: 800;
-      color: #00594E;
-      background: #F2F7F6;
-      border: 1px solid #B2CFCB;
+      color: var(--brand-primary-text);
+      background: var(--bg-subtle);
+      border: 1px solid var(--brand-primary-border);
       border-radius: 8px;
       padding: 7px 12px;
       margin-bottom: 8px;
@@ -1289,8 +1289,8 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
     /* Estado vacío único */
     .juridico-combined-empty {
       margin-top: 16px;
-      background: #F8FAFB;
-      border: 1.5px dashed #CBD5E1;
+      background: var(--bg-subtle);
+      border: 1.5px dashed var(--border-strong);
       border-radius: 14px;
       padding: 36px 20px;
       text-align: center;
@@ -1304,7 +1304,7 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       height: 52px;
       border-radius: 14px;
       background: #E6F2EF;
-      color: #00594E;
+      color: var(--brand-primary-text);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1315,21 +1315,21 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       margin: 0;
       font-size: 0.98rem;
       font-weight: 800;
-      color: #0F172A;
+      color: var(--text-primary);
     }
 
     .empty-combined-desc {
       margin: 5px 0 0 0;
       font-size: 0.80rem;
-      color: #64748B;
+      color: var(--text-muted);
       max-width: 460px;
       line-height: 1.45;
     }
 
     /* BLOQUE 3: Resultados de Búsqueda */
     .results-header-bar {
-      background: #F8FAFB;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
       border-radius: 12px;
       padding: 12px 16px;
       display: flex;
@@ -1345,9 +1345,9 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       gap: 6px;
       padding: 6px 12px;
       border-radius: 8px;
-      border: 1px solid #B2CFCB;
-      background: #FFFFFF;
-      color: #00594E;
+      border: 1px solid var(--brand-primary-border);
+      background: var(--bg-surface);
+      color: var(--brand-primary-text);
       font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
@@ -1371,13 +1371,13 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: #475569;
+      color: var(--text-secondary);
       margin: 4px 0 2px 0;
     }
 
     :global(.result-search-card) {
-      background: #FFFFFF !important;
-      border: 1.5px solid #E2E8F0 !important;
+      background: var(--bg-surface) !important;
+      border: 1.5px solid var(--border-color) !important;
       border-radius: 12px !important;
       padding: 14px 16px !important;
       display: flex !important;
@@ -1401,9 +1401,9 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       max-width: 100%;
       padding: 4px 10px;
       border-radius: 999px;
-      background: #F0F7F5;
-      border: 1px solid #B2CFCB;
-      color: #00594E;
+      background: var(--bg-hover);
+      border: 1px solid var(--brand-primary-border);
+      color: var(--brand-primary-text);
       font-size: 0.73rem;
       font-weight: 700;
       cursor: pointer;
@@ -1415,11 +1415,11 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
     }
 
     :global(.result-snippet-box) {
-      background: #F8FAFB;
+      background: var(--bg-subtle);
       border-radius: 8px;
       padding: 8px 12px;
       font-size: 0.77rem;
-      color: #334155;
+      color: var(--text-secondary);
       line-height: 1.45;
       border-left: 3px solid #B5A160;
       display: -webkit-box;
@@ -1441,10 +1441,10 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       align-items: center !important;
       gap: 12px !important;
       padding: 20px !important;
-      background-color: #F8FAFB !important;
-      border: 1.5px dashed #CBD5E1 !important;
+      background-color: var(--bg-subtle) !important;
+      border: 1.5px dashed var(--border-strong) !important;
       border-radius: 12px !important;
-      color: #64748B !important;
+      color: var(--text-muted) !important;
       font-size: 0.83rem !important;
     }
 
@@ -1453,7 +1453,7 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       height: 36px !important;
       border-radius: 9px !important;
       background-color: #E6F2EF !important;
-      color: #00594E !important;
+      color: var(--brand-primary-text) !important;
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
@@ -1484,7 +1484,7 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       .mobile-tree-current-path {
         font-size: 0.72rem;
         font-weight: 600;
-        color: #64748B;
+        color: var(--text-muted);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1676,7 +1676,7 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
         width: 100%;
         justify-content: flex-start;
         padding-top: 8px;
-        border-top: 1px dashed #E2E8F0;
+        border-top: 1px dashed var(--border-color);
         flex-wrap: wrap;
       }
 
@@ -2093,7 +2093,7 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       if (searchPanel) searchPanel.style.display = 'block';
 
       if (resultsContainer) {
-        resultsContainer.innerHTML = '<div style="text-align: center; padding: 28px; color: #64748B; font-size: 0.85rem;">Buscando en metadatos y contenido indexado...</div>';
+        resultsContainer.innerHTML = '<div style="text-align: center; padding: 28px; color: var(--text-muted); font-size: 0.85rem;">Buscando en metadatos y contenido indexado...</div>';
       }
 
       try {
@@ -2108,14 +2108,14 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
         const data = await res.json();
 
         if (!data.success) {
-          if (resultsContainer) resultsContainer.innerHTML = `<div style="color: #DC2626; padding: 18px;">Error: ${escapeHtml(data.error || 'No se pudo realizar la búsqueda.')}</div>`;
+          if (resultsContainer) resultsContainer.innerHTML = `<div style="color: var(--badge-red-text); padding: 18px;">Error: ${escapeHtml(data.error || 'No se pudo realizar la búsqueda.')}</div>`;
           return;
         }
 
         renderSearchResults(data);
       } catch (err) {
         console.error('Error buscando:', err);
-        if (resultsContainer) resultsContainer.innerHTML = '<div style="color: #DC2626; padding: 18px;">Error de red en la búsqueda profunda.</div>';
+        if (resultsContainer) resultsContainer.innerHTML = '<div style="color: var(--badge-red-text); padding: 18px;">Error de red en la búsqueda profunda.</div>';
       }
     }
 
@@ -2154,8 +2154,8 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
               </div>
               <div>
-                <strong style="display: block; font-weight: 800; font-size: 0.95rem; color: #0F172A;">No se encontraron coincidencias</strong>
-                <span style="font-size: 0.79rem; color: #64748B;">Pruebe con otro término, amplíe a "Todo Jurídico" o limpie los filtros de año/tema.</span>
+                <strong style="display: block; font-weight: 800; font-size: 0.95rem; color: var(--text-primary);">No se encontraron coincidencias</strong>
+                <span style="font-size: 0.79rem; color: var(--text-muted);">Pruebe con otro término, amplíe a "Todo Jurídico" o limpie los filtros de año/tema.</span>
               </div>
             </div>
           `;
@@ -2173,19 +2173,19 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
             <div class="result-search-card" style="border-left: 4px solid #00594E !important;">
               <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
                 <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
-                  <span style="color: #00594E; display: inline-flex; flex-shrink: 0;">
+                  <span style="color: var(--brand-primary-text); display: inline-flex; flex-shrink: 0;">
                     <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2z"/></svg>
                   </span>
                   <div style="min-width: 0;">
-                    <strong style="font-size: 0.94rem; color: #0F172A;">${escapeHtml(c.nombre)}</strong>
-                    <div style="font-size: 0.73rem; color: #64748B; margin-top: 2px;">Ubicación padre: ${escapeHtml(c.breadcrumb)}</div>
+                    <strong style="font-size: 0.94rem; color: var(--text-primary);">${escapeHtml(c.nombre)}</strong>
+                    <div style="font-size: 0.73rem; color: var(--text-muted); margin-top: 2px;">Ubicación padre: ${escapeHtml(c.breadcrumb)}</div>
                   </div>
                 </div>
                 <button type="button" class="result-path-chip btn-jump-folder" data-cat="${escapeHtml(c.categoria_raiz)}" data-id="${escapeHtml(c.id)}">
                   <span>Abrir carpeta &rarr;</span>
                 </button>
               </div>
-              ${c.descripcion ? `<div style="font-size: 0.76rem; color: #475569;">${escapeHtml(c.descripcion)}</div>` : ''}
+              ${c.descripcion ? `<div style="font-size: 0.76rem; color: var(--text-secondary);">${escapeHtml(c.descripcion)}</div>` : ''}
             </div>
           `;
         });
@@ -2278,7 +2278,7 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
                 <span class="doc-chip-year">Año ${escapeHtml(d.anio)}</span>
                 ${d.tema ? `<span class="doc-chip-tema">${escapeHtml(d.tema)}</span>` : ''}
                 <span>${sizeKb} KB</span>
-                ${hasText ? `<span class="doc-chip-indexed">&check; Texto indexado</span>` : `<span style="color: #64748B; font-style: italic;">Sin texto extraíble</span>`}
+                ${hasText ? `<span class="doc-chip-indexed">&check; Texto indexado</span>` : `<span style="color: var(--text-muted); font-style: italic;">Sin texto extraíble</span>`}
               </div>
             </div>
           </div>
@@ -2375,14 +2375,14 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
           return `
             <div class="folder-card" data-folder-id="${escapeHtml(c.id)}">
               <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
-                <span style="color: #00594E; display: flex; align-items: center; flex-shrink: 0;">
+                <span style="color: var(--brand-primary-text); display: flex; align-items: center; flex-shrink: 0;">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2z"/></svg>
                 </span>
                 <div style="min-width: 0; flex: 1;">
-                  <strong style="font-size: 0.86rem; color: #0F172A; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(c.nombre)}">
+                  <strong style="font-size: 0.86rem; color: var(--text-primary); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(c.nombre)}">
                     ${escapeHtml(c.nombre)}
                   </strong>
-                  <div style="font-size: 0.71rem; color: #64748B; margin-top: 2px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap;">
+                  <div style="font-size: 0.71rem; color: var(--text-muted); margin-top: 2px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap;">
                     ${c.anio ? `<span class="doc-chip-year">${escapeHtml(c.anio)}</span>` : ''}
                     <span>${countLabel}</span>
                   </div>
@@ -2761,7 +2761,7 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
 
         const sizeSpan = document.createElement('span');
         sizeSpan.textContent = `${(file.size / 1024).toFixed(1)} KB`;
-        sizeSpan.style.cssText = 'display: inline-block; margin-top: 4px; font-size: 0.71rem; font-weight: 700; color: #475569; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 999px; padding: 1px 9px; white-space: nowrap;';
+        sizeSpan.style.cssText = 'display: inline-block; margin-top: 4px; font-size: 0.71rem; font-weight: 700; color: var(--text-secondary); background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 999px; padding: 1px 9px; white-space: nowrap;';
 
         docFileLabel.appendChild(nameSpan);
         docFileLabel.appendChild(sizeSpan);

@@ -1,6 +1,7 @@
 ---
 // src/layouts/Layout.astro
 import '@styles/global.css';
+import '@styles/themes-a11y.css';
 
 interface Props {
   title?: string;
@@ -15,6 +16,22 @@ const { title = 'Seguimiento de Peticiones · Unitrópico' } = Astro.props;
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{title}</title>
+
+  <!-- Anti-FOUC: Aplicar tema y preferencias de accesibilidad antes del primer pintado -->
+  <script is:inline>
+    (function () {
+      try {
+        var raw = localStorage.getItem('unitropico_a11y_settings');
+        var s = raw ? JSON.parse(raw) : {};
+        var doc = document.documentElement;
+        doc.setAttribute('data-theme', s.theme === 'dark' || s.theme === 'high-contrast' ? s.theme : 'light');
+        doc.setAttribute('data-font-scale', s.fontScale === 'lg' || s.fontScale === 'xl' ? s.fontScale : 'normal');
+        doc.setAttribute('data-readable', s.readable ? 'true' : 'false');
+        doc.setAttribute('data-focus-highlight', s.focusHighlight ? 'true' : 'false');
+        doc.setAttribute('data-reduce-motion', s.reduceMotion ? 'true' : 'false');
+      } catch (e) {}
+    })();
+  </script>
 
   <!-- Favicon Oficial Unitrópico (Escudo a Color Institucional) -->
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png?v=10" />

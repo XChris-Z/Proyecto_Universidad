@@ -248,7 +248,7 @@ export async function initProgramas() {
               data-id="${escapeHtml(p.id)}" 
               role="button" 
               tabindex="0"
-              style="background: #ffffff; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 18px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 1px 3px rgba(0,0,0,0.05);"
+              style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 18px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 1px 3px rgba(0,0,0,0.05);"
               onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 16px -4px rgba(0,0,0,0.1)';"
               onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 1px 3px rgba(0,0,0,0.05)';"
             >
@@ -268,7 +268,7 @@ export async function initProgramas() {
                     `
                         : ''
                     }
-                    <span style="font-size: 0.68rem; font-weight: 700; color: #059669; background: #d1fae5; padding: 2px 8px; border-radius: 4px;">
+                    <span style="font-size: 0.68rem; font-weight: 700; color: var(--badge-green-text); background: var(--badge-green-bg); padding: 2px 8px; border-radius: 4px;">
                       ${escapeHtml(p.estado || 'Activo')}
                     </span>
                   </div>

@@ -1073,7 +1073,7 @@ function renderAgendaView() {
 
   if (events.length === 0) {
     agendaV.innerHTML = `
-      <div style="text-align: center; padding: 60px 20px; background: #fff; border-radius: 16px; border: 1px dashed var(--border-color);">
+      <div style="text-align: center; padding: 60px 20px; background: var(--bg-surface); border-radius: 16px; border: 1px dashed var(--border-color);">
         <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--text-muted); margin-bottom: 12px;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin: 0 0 6px 0;">No hay compromisos ni reportes en la agenda</h4>
         <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0 0 16px 0;">No se encontraron eventos programados para los filtros seleccionados.</p>
@@ -1099,7 +1099,7 @@ function renderAgendaView() {
     const dayEvents = groups[dateStr] || [];
     const groupEl = document.createElement('div');
     groupEl.className = 'gcal-agenda-group';
-    groupEl.style.cssText = 'margin-bottom: 16px; background: #fff; border: 1px solid var(--border-color); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.02);';
+    groupEl.style.cssText = 'margin-bottom: 16px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.02);';
 
     const parts = dateStr.split('-');
     const y = parseInt(parts[0] || '2026', 10);
@@ -1109,7 +1109,7 @@ function renderAgendaView() {
     const formattedHeader = `${WEEKDAY_FULL[dObj.getDay()] || ''}, ${dObj.getDate()} de ${MONTH_NAMES[dObj.getMonth()] || ''} de ${dObj.getFullYear()}`;
 
     let rowsHtml = `
-      <div class="gcal-agenda-date-header" style="background: #f8fafc; padding: 12px 18px; border-bottom: 1px solid var(--border-color); font-weight: 800; font-size: 0.88rem; color: var(--text-main); display: flex; justify-content: space-between; align-items: center;">
+      <div class="gcal-agenda-date-header" style="background: var(--bg-subtle); padding: 12px 18px; border-bottom: 1px solid var(--border-color); font-weight: 800; font-size: 0.88rem; color: var(--text-main); display: flex; justify-content: space-between; align-items: center;">
         <span>${formattedHeader}</span>
         <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700; background: #e2e8f0; padding: 2px 8px; border-radius: 12px;">${dayEvents.length} actividad(es)</span>
       </div>
@@ -1123,7 +1123,7 @@ function renderAgendaView() {
             <div style="width: 10px; height: 10px; border-radius: 50%; background: ${ev.urgencia === 'completed' ? '#00594E' : ev.urgencia === 'danger' ? '#dc2626' : ev.urgencia === 'warning' ? '#f59e0b' : '#10b981'}; flex-shrink: 0; box-shadow: 0 0 6px ${ev.urgencia === 'completed' ? 'rgba(0,89,78,0.45)' : ev.urgencia === 'danger' ? 'rgba(220,38,38,0.5)' : ev.urgencia === 'warning' ? 'rgba(245,158,11,0.5)' : 'rgba(16,185,129,0.5)'};"></div>
             <div>
               <div style="font-weight: 800; color: var(--text-main); font-size: 0.90rem;">
-                <span style="font-family: ui-monospace, monospace; font-size: 0.8rem; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; margin-right: 6px; border: 1px solid #cbd5e1;">${escapeHtml(radCode)}</span>
+                <span style="font-family: ui-monospace, monospace; font-size: 0.8rem; background: var(--bg-hover); padding: 2px 6px; border-radius: 4px; margin-right: 6px; border: 1px solid var(--border-strong);">${escapeHtml(radCode)}</span>
                 ${escapeHtml(ev.titulo)}
               </div>
               <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 3px;">
@@ -1248,7 +1248,7 @@ function openDayModal(dateStr: string, dayEvents: CalendarioEvent[]) {
       let listHtml = '<div style="display: flex; flex-direction: column; gap: 12px;">';
       dayEvents.forEach((ev) => {
         listHtml += `
-          <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: 10px; padding: 14px; border-left: 4px solid ${ev.urgencia === 'completed' ? '#00594E' : ev.urgencia === 'danger' ? '#dc2626' : ev.urgencia === 'warning' ? '#f59e0b' : '#10b981'};">
+          <div style="background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 10px; padding: 14px; border-left: 4px solid ${ev.urgencia === 'completed' ? '#00594E' : ev.urgencia === 'danger' ? '#dc2626' : ev.urgencia === 'warning' ? '#f59e0b' : '#10b981'};">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
               <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-main); margin: 0 0 4px 0;">${escapeHtml(ev.titulo)}</h4>
               <span class="badge ${ev.urgencia === 'danger' ? 'status-critico' : ev.urgencia === 'warning' ? 'status-alerta' : 'status-exito'}" style="font-size: 0.7rem;">

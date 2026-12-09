@@ -37,19 +37,19 @@ const ssrAvatarUrl = currentRbac.avatarUrl || '';
   >
     
     <!-- Encabezado Compacto del Módulo -->
-    <div class="profile-top-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 14px; border-bottom: 1.5px solid #E2E8F0; margin-bottom: 18px;">
+    <div class="profile-top-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 14px; border-bottom: 1.5px solid var(--border-color); margin-bottom: 18px;">
       <div style="display: flex; align-items: center; gap: 10px;">
-        <div style="width: 36px; height: 36px; border-radius: 10px; background: #F2F7F6; border: 1.5px solid #B2CFCB; display: flex; align-items: center; justify-content: center; color: #00594E; flex-shrink: 0;">
+        <div style="width: 36px; height: 36px; border-radius: 10px; background: var(--bg-subtle); border: 1.5px solid var(--brand-primary-border); display: flex; align-items: center; justify-content: center; color: var(--brand-primary-text); flex-shrink: 0;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         </div>
         <div>
-          <h1 style="font-size: 1.25rem; font-weight: 800; color: #111827; margin: 0; line-height: 1.2;">Mi Perfil Institucional</h1>
-          <span style="font-size: 0.74rem; color: #52606D;">Identidad oficial, credenciales y seguridad de acceso en la Plataforma de Seguimiento de Peticiones</span>
+          <h1 style="font-size: 1.25rem; font-weight: 800; color: var(--text-primary); margin: 0; line-height: 1.2;">Mi Perfil Institucional</h1>
+          <span style="font-size: 0.74rem; color: var(--text-muted);">Identidad oficial, credenciales y seguridad de acceso en la Plataforma de Seguimiento de Peticiones</span>
         </div>
       </div>
-      <div style="display: flex; align-items: center; gap: 6px; background: #F0FDF4; border: 1px solid #BBF7D0; padding: 4px 12px; border-radius: 999px;">
+      <div style="display: flex; align-items: center; gap: 6px; background: var(--badge-green-bg); border: 1px solid var(--brand-primary-border); padding: 4px 12px; border-radius: 999px;">
         <span style="width: 7px; height: 7px; border-radius: 50%; background: #16A34A;"></span>
-        <span style="font-size: 0.72rem; font-weight: 750; color: #166534;">Sesión Activa Oficial</span>
+        <span style="font-size: 0.72rem; font-weight: 750; color: var(--badge-green-text);">Sesión Activa Oficial</span>
       </div>
     </div>
 
@@ -60,9 +60,9 @@ const ssrAvatarUrl = currentRbac.avatarUrl || '';
       <div class="profile-card-col profile-card-left">
         
         <!-- Tarjeta de Identidad y Avatar Compacto (64px) -->
-        <div style="display: flex; flex-direction: column; align-items: center; text-align: center; padding-bottom: 14px; border-bottom: 1px solid #E2E8F0;">
+        <div style="display: flex; flex-direction: column; align-items: center; text-align: center; padding-bottom: 14px; border-bottom: 1px solid var(--border-color);">
           <div class="avatar-upload-wrap" style="position: relative; margin-bottom: 10px;">
-            <div class="avatar-preview-box" id="avatar-preview-box" style="width: 64px; height: 64px; border-radius: 50%; background: #E6EFEF; border: 2.5px solid #00594E; box-shadow: 0 2px 8px rgba(0,89,78,0.15); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 800; color: #00594E; overflow: hidden;">
+            <div class="avatar-preview-box" id="avatar-preview-box" style="width: 64px; height: 64px; border-radius: 50%; background: #E6EFEF; border: 2.5px solid #00594E; box-shadow: 0 2px 8px rgba(0,89,78,0.15); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 800; color: var(--brand-primary-text); overflow: hidden;">
               <span id="profile-avatar-initials" style={ssrAvatarUrl ? 'display: none;' : ''}>{ssrInitials}</span>
               <img id="profile-avatar-img" src={ssrAvatarUrl} alt="Avatar" style={`width: 100%; height: 100%; object-fit: cover; ${ssrAvatarUrl ? 'display: block;' : 'display: none;'}`} />
             </div>
@@ -72,9 +72,9 @@ const ssrAvatarUrl = currentRbac.avatarUrl || '';
             <input type="file" id="avatar-file-input" accept="image/png,image/jpeg,image/webp" style="display: none;" />
           </div>
 
-          <h2 id="profile-name-display" style="font-size: 1.05rem; font-weight: 800; color: #111827; margin: 0 0 4px 0; line-height: 1.25;">Cargando perfil...</h2>
-          <span class="role-badge admin" id="profile-role-badge" style="background: #F7F5EE; color: #786832; border: 1px solid #DBD2B0; font-weight: 800; font-size: 0.68rem; padding: 2px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">ADMINISTRADOR</span>
-          <p id="profile-cargo-display" style="font-size: 0.76rem; color: #52606D; margin: 0; font-weight: 500;">
+          <h2 id="profile-name-display" style="font-size: 1.05rem; font-weight: 800; color: var(--text-primary); margin: 0 0 4px 0; line-height: 1.25;">Cargando perfil...</h2>
+          <span class="role-badge admin" id="profile-role-badge" style="background: var(--badge-amber-bg); color: var(--brand-gold-text); border: 1px solid var(--brand-gold-border); font-weight: 800; font-size: 0.68rem; padding: 2px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">ADMINISTRADOR</span>
+          <p id="profile-cargo-display" style="font-size: 0.76rem; color: var(--text-muted); margin: 0; font-weight: 500;">
             Despacho Institucional &bull; Unitrópico
           </p>
         </div>
@@ -83,12 +83,12 @@ const ssrAvatarUrl = currentRbac.avatarUrl || '';
         <div style="display: flex; flex-direction: column; gap: 10px;">
           <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
-              <label style="font-size: 0.68rem; font-weight: 800; color: #52606D; text-transform: uppercase;">Correo Institucional</label>
-              <span style="font-size: 0.62rem; font-weight: 750; color: #DC2626; background: #FEE2E2; padding: 1px 6px; border-radius: 999px;">Inmutable</span>
+              <label style="font-size: 0.68rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Correo Institucional</label>
+              <span style="font-size: 0.62rem; font-weight: 750; color: var(--badge-red-text); background: var(--badge-red-bg); padding: 1px 6px; border-radius: 999px;">Inmutable</span>
             </div>
             <div style="position: relative;">
               <input type="email" id="input-email-locked" class="form-input-compact input-email-locked" value="cargando..." readonly disabled />
-              <div style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #94A3B8; pointer-events: none;">
+              <div style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
               </div>
             </div>
@@ -96,16 +96,16 @@ const ssrAvatarUrl = currentRbac.avatarUrl || '';
 
           <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
-              <label style="font-size: 0.68rem; font-weight: 800; color: #52606D; text-transform: uppercase;">Rol Asignado</label>
-              <span style="font-size: 0.62rem; font-weight: 750; color: #00594E; background: #E6EFEF; padding: 1px 6px; border-radius: 999px;">Protegido</span>
+              <label style="font-size: 0.68rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Rol Asignado</label>
+              <span style="font-size: 0.62rem; font-weight: 750; color: var(--brand-primary-text); background: #E6EFEF; padding: 1px 6px; border-radius: 999px;">Protegido</span>
             </div>
             <input type="text" id="input-role-title" class="form-input-compact" value="Administrador General" readonly disabled />
           </div>
 
           <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
-              <label style="font-size: 0.68rem; font-weight: 800; color: #52606D; text-transform: uppercase;">Dependencia</label>
-              <span style="font-size: 0.62rem; font-weight: 750; color: #786832; background: #F7F5EE; padding: 1px 6px; border-radius: 999px;">Protegido</span>
+              <label style="font-size: 0.68rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Dependencia</label>
+              <span style="font-size: 0.62rem; font-weight: 750; color: var(--brand-gold-text); background: var(--badge-amber-bg); padding: 1px 6px; border-radius: 999px;">Protegido</span>
             </div>
             <input type="text" id="input-dependencia-title" class="form-input-compact" value="Despacho Institucional" readonly disabled />
           </div>
@@ -117,13 +117,13 @@ const ssrAvatarUrl = currentRbac.avatarUrl || '';
       <div class="profile-card-col profile-card-right">
         
         <!-- Bloque 1: Edición de Nombre -->
-        <div style="padding-bottom: 14px; border-bottom: 1px solid #E2E8F0;">
+        <div style="padding-bottom: 14px; border-bottom: 1px solid var(--border-color);">
           <div class="profile-section-head" style="margin-bottom: 10px;">
-            <div class="profile-section-icon" style="width: 28px; height: 28px; border-radius: 7px; background: #E6EFEF; color: #00594E; display: flex; align-items: center; justify-content: center;">
+            <div class="profile-section-icon" style="width: 28px; height: 28px; border-radius: 7px; background: #E6EFEF; color: var(--brand-primary-text); display: flex; align-items: center; justify-content: center;">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
             </div>
             <div class="profile-section-copy">
-              <h3 style="font-size: 0.92rem; font-weight: 800; color: #111827; margin: 0; line-height: 1.25;">Nombre Oficial del Funcionario</h3>
+              <h3 style="font-size: 0.92rem; font-weight: 800; color: var(--text-primary); margin: 0; line-height: 1.25;">Nombre Oficial del Funcionario</h3>
               <span class="profile-section-subtitle">Nombre formal en oficios y radicaciones internas</span>
             </div>
           </div>
@@ -142,11 +142,11 @@ const ssrAvatarUrl = currentRbac.avatarUrl || '';
         <!-- Bloque 2: Cambio de Contraseña -->
         <div style="display: flex; flex-direction: column; gap: 10px;">
           <div class="profile-section-head">
-            <div class="profile-section-icon" style="width: 28px; height: 28px; border-radius: 7px; background: #F7F5EE; color: #786832; display: flex; align-items: center; justify-content: center;">
+            <div class="profile-section-icon" style="width: 28px; height: 28px; border-radius: 7px; background: var(--badge-amber-bg); color: var(--brand-gold-text); display: flex; align-items: center; justify-content: center;">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             </div>
             <div class="profile-section-copy">
-              <h3 style="font-size: 0.92rem; font-weight: 800; color: #111827; margin: 0; line-height: 1.25;">Seguridad y Clave de Acceso</h3>
+              <h3 style="font-size: 0.92rem; font-weight: 800; color: var(--text-primary); margin: 0; line-height: 1.25;">Seguridad y Clave de Acceso</h3>
               <span class="profile-section-subtitle">Actualización protegida de contraseña</span>
             </div>
           </div>
@@ -171,21 +171,21 @@ const ssrAvatarUrl = currentRbac.avatarUrl || '';
             </div>
 
             <!-- Criterios de Seguridad Compactos (2 Columnas) -->
-            <div class="password-policy-box" id="password-policy-box" style="background: #F8FAFB; padding: 8px 12px; border-radius: 8px; border: 1px solid #E2E8F0; font-size: 0.68rem;">
+            <div class="password-policy-box" id="password-policy-box" style="background: var(--bg-subtle); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 0.68rem;">
               <div class="password-policy-grid">
-                <div id="rule-length" style="color: #64748B; display: flex; align-items: center; gap: 5px;">
+                <div id="rule-length" style="color: var(--text-muted); display: flex; align-items: center; gap: 5px;">
                   <span class="policy-dot" style="display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #94A3B8;"></span> Mínimo 8 caracteres
                 </div>
-                <div id="rule-upper" style="color: #64748B; display: flex; align-items: center; gap: 5px;">
+                <div id="rule-upper" style="color: var(--text-muted); display: flex; align-items: center; gap: 5px;">
                   <span class="policy-dot" style="display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #94A3B8;"></span> 1 Mayúscula (A-Z)
                 </div>
-                <div id="rule-lower" style="color: #64748B; display: flex; align-items: center; gap: 5px;">
+                <div id="rule-lower" style="color: var(--text-muted); display: flex; align-items: center; gap: 5px;">
                   <span class="policy-dot" style="display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #94A3B8;"></span> 1 Minúscula (a-z)
                 </div>
-                <div id="rule-number" style="color: #64748B; display: flex; align-items: center; gap: 5px;">
+                <div id="rule-number" style="color: var(--text-muted); display: flex; align-items: center; gap: 5px;">
                   <span class="policy-dot" style="display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #94A3B8;"></span> 1 Número (0-9)
                 </div>
-                <div id="rule-special" class="rule-special-span" style="color: #64748B; display: flex; align-items: center; gap: 5px;">
+                <div id="rule-special" class="rule-special-span" style="color: var(--text-muted); display: flex; align-items: center; gap: 5px;">
                   <span class="policy-dot" style="display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #94A3B8;"></span> 1 Carácter especial (!@#$%^&*...)
                 </div>
               </div>
@@ -227,15 +227,15 @@ const ssrAvatarUrl = currentRbac.avatarUrl || '';
       box-sizing: border-box;
     }
     .profile-card-left {
-      background: #F8FAFB;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
     .profile-card-right {
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -244,12 +244,12 @@ const ssrAvatarUrl = currentRbac.avatarUrl || '';
       width: 100%;
       height: 38px;
       padding: 0 10px;
-      border: 1px solid #CBD5E1;
+      border: 1px solid var(--border-strong);
       border-radius: 8px;
       font-family: inherit;
       font-size: 0.82rem;
-      color: #111827;
-      background: #FFFFFF;
+      color: var(--text-primary);
+      background: var(--bg-surface);
       box-sizing: border-box;
       transition: all 0.15s ease;
     }
@@ -260,10 +260,10 @@ const ssrAvatarUrl = currentRbac.avatarUrl || '';
       box-shadow: 0 0 0 2.5px rgba(0, 89, 78, 0.15) !important;
     }
     .form-input-compact:disabled {
-      background: #F1F5F9;
-      color: #334155;
+      background: var(--bg-hover);
+      color: var(--text-secondary);
       cursor: not-allowed;
-      border-color: #E2E8F0;
+      border-color: var(--border-color);
     }
     .input-email-locked {
       padding-right: 38px;
@@ -286,7 +286,7 @@ const ssrAvatarUrl = currentRbac.avatarUrl || '';
     .profile-section-subtitle {
       display: block;
       font-size: 0.72rem;
-      color: #52606D;
+      color: var(--text-muted);
       line-height: 1.35;
       margin-top: 2px;
     }
@@ -310,7 +310,7 @@ const ssrAvatarUrl = currentRbac.avatarUrl || '';
       display: block;
       font-size: 0.68rem;
       font-weight: 800;
-      color: #52606D;
+      color: var(--text-muted);
       text-transform: uppercase;
       margin-bottom: 4px;
       line-height: 1.3;

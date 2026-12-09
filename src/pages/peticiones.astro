@@ -212,27 +212,27 @@ function getPetSlaTone(bucket: string, responded: boolean) {
     <!-- Cabecera Bento Ejecutiva UI/UX Pro Max con Chart Element -->
     <header class="peticiones-bento-header" aria-label="Resumen Ejecutivo de Peticiones">
     <div style="display: flex; align-items: flex-start; gap: 14px; flex: 1 1 480px; min-width: 0;">
-      <div style="width: 42px; height: 42px; border-radius: 11px; background: #F2F7F6; border: 1px solid #B2CFCB; color: #00594E; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+      <div style="width: 42px; height: 42px; border-radius: 11px; background: var(--bg-subtle); border: 1px solid var(--brand-primary-border); color: var(--brand-primary-text); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
       </div>
       <div style="flex: 1; min-width: 0;">
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-          <h2 style="margin: 0; font-size: 1.05rem; font-weight: 800; color: #111827; letter-spacing: -0.02em;">Control de Peticiones Radicadas</h2>
-          <span id="pcount-bento-total" style="background: #F7F5EE; color: #786832; border: 1px solid #DBD2B0; font-size: 0.72rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; white-space: nowrap;">{totalCount} radicado(s)</span>
+          <h2 style="margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--text-primary); letter-spacing: -0.02em;">Control de Peticiones Radicadas</h2>
+          <span id="pcount-bento-total" style="background: var(--badge-amber-bg); color: var(--brand-gold-text); border: 1px solid var(--brand-gold-border); font-size: 0.72rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; white-space: nowrap;">{totalCount} radicado(s)</span>
         </div>
-        <p style="margin: 3px 0 9px; font-size: 0.8rem; color: #475569; line-height: 1.35;">Seguimiento centralizado de plazos, entregas por dependencia y despacho oficial</p>
-        <div style="height: 8px; width: 100%; max-width: 460px; background: #F1F5F9; border-radius: 999px; overflow: hidden; display: flex; gap: 2px;" role="img" aria-label="Distribución de estado de peticiones">
+        <p style="margin: 3px 0 9px; font-size: 0.8rem; color: var(--text-secondary); line-height: 1.35;">Seguimiento centralizado de plazos, entregas por dependencia y despacho oficial</p>
+        <div style="height: 8px; width: 100%; max-width: 460px; background: var(--bg-hover); border-radius: 999px; overflow: hidden; display: flex; gap: 2px;" role="img" aria-label="Distribución de estado de peticiones">
           <div id="chart-seg-resp" style={`width: ${pctResp}%; background: #00594E; transition: width 0.35s ease;`} title={`Respondidas: ${respondidasCount}`}></div>
           <div id="chart-seg-safe" style={`width: ${pctSafe}%; background: #B5A160; transition: width 0.35s ease;`} title={`En Trámite al día: ${safeCount}`}></div>
           <div id="chart-seg-warn" style={`width: ${pctWarn}%; background: #D97706; transition: width 0.35s ease;`} title={`Próximas a Vencer: ${warnCount}`}></div>
           <div id="chart-seg-crit" style={`width: ${pctCrit}%; background: #DC2626; transition: width 0.35s ease;`} title={`Vencidas: ${criticalCount}`}></div>
         </div>
-        <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 7px; font-size: 0.73rem; color: #475569; font-weight: 600;">
+        <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 7px; font-size: 0.73rem; color: var(--text-secondary); font-weight: 600;">
           <span style="display: inline-flex; align-items: center; gap: 5px;"><span style="width: 7px; height: 7px; border-radius: 50%; background: #00594E;"></span><strong id="bento-num-resp" style="color: #00594E;">{respondidasCount}</strong> respondidas</span>
           <span style="color: #CBD5E1;">·</span>
-          <span style="display: inline-flex; align-items: center; gap: 5px;"><span style="width: 7px; height: 7px; border-radius: 50%; background: #B5A160;"></span><strong id="bento-num-pend" style="color: #786832;">{pendientesCount}</strong> en trámite</span>
+          <span style="display: inline-flex; align-items: center; gap: 5px;"><span style="width: 7px; height: 7px; border-radius: 50%; background: #B5A160;"></span><strong id="bento-num-pend" style="color: var(--brand-gold-text);">{pendientesCount}</strong> en trámite</span>
           <span style="color: #CBD5E1;">·</span>
-          <span style="display: inline-flex; align-items: center; gap: 5px;"><span style="width: 7px; height: 7px; border-radius: 50%; background: #D97706;"></span><strong id="bento-num-warn" style="color: #B45309;">{warnCount}</strong> por vencer</span>
+          <span style="display: inline-flex; align-items: center; gap: 5px;"><span style="width: 7px; height: 7px; border-radius: 50%; background: #D97706;"></span><strong id="bento-num-warn" style="color: var(--brand-gold-text);">{warnCount}</strong> por vencer</span>
           <span style="color: #CBD5E1;">·</span>
           <span style="display: inline-flex; align-items: center; gap: 5px;"><span style="width: 7px; height: 7px; border-radius: 50%; background: #DC2626;"></span><strong id="bento-num-crit" style="color: #DC2626;">{criticalCount}</strong> vencidas</span>
         </div>
@@ -240,10 +240,10 @@ function getPetSlaTone(bucket: string, responded: boolean) {
     </div>
 
     <div class="peticiones-header-actions" style="display: flex; align-items: stretch; gap: 12px; flex-wrap: wrap;">
-      <div class="peticiones-kpi-eficacia" style="background: #F2F7F6; border: 1px solid #B2CFCB; border-radius: 12px; padding: 9px 14px; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; min-width: 152px;">
-        <span style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #00594E;">Tasa de Atención / Eficacia</span>
-        <strong id="bento-eficacia-pct" style="font-size: 1.2rem; font-weight: 800; color: #00594E; line-height: 1.15;">{eficaciaPct}%</strong>
-        <span id="bento-eficacia-sub" style="font-size: 0.69rem; color: #475569; font-weight: 600;">{respondidasCount} de {totalCount} despachadas</span>
+      <div class="peticiones-kpi-eficacia" style="background: var(--bg-subtle); border: 1px solid var(--brand-primary-border); border-radius: 12px; padding: 9px 14px; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; min-width: 152px;">
+        <span style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--brand-primary-text);">Tasa de Atención / Eficacia</span>
+        <strong id="bento-eficacia-pct" style="font-size: 1.2rem; font-weight: 800; color: var(--brand-primary-text); line-height: 1.15;">{eficaciaPct}%</strong>
+        <span id="bento-eficacia-sub" style="font-size: 0.69rem; color: var(--text-secondary); font-weight: 600;">{respondidasCount} de {totalCount} despachadas</span>
       </div>
       <a href="/peticiones/subir" class="btn-bento-cta" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #00594E; border: 1px solid #00594E; color: #FFFFFF; font-weight: 700; font-size: 0.82rem; padding: 10px 16px; border-radius: 10px; box-shadow: 0 4px 12px -2px rgba(0, 89, 78, 0.25); transition: all 0.18s ease; white-space: nowrap;">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
@@ -290,17 +290,17 @@ function getPetSlaTone(bucket: string, responded: boolean) {
   </div>
 
   <!-- Vista Principal: Tabla de Radicados con Semáforo SLA y Acciones Globales -->
-  <div class="card" style="padding: 20px; background: #ffffff; border: 1px solid #DCE4E3; border-radius: var(--radius-md); box-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.05);">
+  <div class="card" style="padding: 20px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.05);">
     <div class="table-responsive pro-scroll-container table-scroll-wrapper" style="max-height: 540px; overflow-y: auto; overflow-x: auto; border-radius: 12px;">
       <table class="doc-table" id="tabla-peticiones" style="width: 100%; border-collapse: collapse;">
         <thead style="position: sticky; top: 0; z-index: 10;">
-          <tr style="border-bottom: 1px solid #DCE4E3; text-align: left; color: #475569; font-size: 0.74rem; text-transform: uppercase;">
-            <th style="padding: 12px 10px; position: sticky; top: 0; z-index: 10; background: #F8FAFC; border-bottom: 1px solid #DCE4E3;">Radicado / Asunto</th>
-            <th style="padding: 12px 10px; position: sticky; top: 0; z-index: 10; background: #F8FAFC; border-bottom: 1px solid #DCE4E3;">Peticionario</th>
-            <th style="padding: 12px 10px; min-width: 190px; position: sticky; top: 0; z-index: 10; background: #F8FAFC; border-bottom: 1px solid #DCE4E3;">Fecha de Expiración</th>
-            <th style="padding: 12px 10px; position: sticky; top: 0; z-index: 10; background: #F8FAFC; border-bottom: 1px solid #DCE4E3;">Límite Oficinas (-5 Días)</th>
-            <th style="padding: 12px 10px; position: sticky; top: 0; z-index: 10; background: #F8FAFC; border-bottom: 1px solid #DCE4E3;">Oficinas Responsables</th>
-            <th style="padding: 12px 10px; text-align: right; position: sticky; top: 0; z-index: 10; background: #F8FAFC; border-bottom: 1px solid #DCE4E3;">Acciones</th>
+          <tr style="border-bottom: 1px solid var(--border-color); text-align: left; color: var(--text-secondary); font-size: 0.74rem; text-transform: uppercase;">
+            <th style="padding: 12px 10px; position: sticky; top: 0; z-index: 10; background: var(--bg-subtle); border-bottom: 1px solid var(--border-color);">Radicado / Asunto</th>
+            <th style="padding: 12px 10px; position: sticky; top: 0; z-index: 10; background: var(--bg-subtle); border-bottom: 1px solid var(--border-color);">Peticionario</th>
+            <th style="padding: 12px 10px; min-width: 190px; position: sticky; top: 0; z-index: 10; background: var(--bg-subtle); border-bottom: 1px solid var(--border-color);">Fecha de Expiración</th>
+            <th style="padding: 12px 10px; position: sticky; top: 0; z-index: 10; background: var(--bg-subtle); border-bottom: 1px solid var(--border-color);">Límite Oficinas (-5 Días)</th>
+            <th style="padding: 12px 10px; position: sticky; top: 0; z-index: 10; background: var(--bg-subtle); border-bottom: 1px solid var(--border-color);">Oficinas Responsables</th>
+            <th style="padding: 12px 10px; text-align: right; position: sticky; top: 0; z-index: 10; background: var(--bg-subtle); border-bottom: 1px solid var(--border-color);">Acciones</th>
           </tr>
         </thead>
         <tbody id="peticiones-table-body">
@@ -319,7 +319,7 @@ function getPetSlaTone(bucket: string, responded: boolean) {
                 : (prog.daysRemaining > 0 ? `${prog.daysRemaining} días restantes` : 'Término expirado');
 
               return (
-                <tr id={`row-pet-${pet.id}`} data-id={pet.id} class="peticion-row" data-estado={pet.estado} data-responded={isResponded ? 'true' : 'false'} data-sla={slaBucket} style="border-bottom: 1px solid #DCE4E3; font-size: 0.84rem;">
+                <tr id={`row-pet-${pet.id}`} data-id={pet.id} class="peticion-row" data-estado={pet.estado} data-responded={isResponded ? 'true' : 'false'} data-sla={slaBucket} style="border-bottom: 1px solid var(--border-color); font-size: 0.84rem;">
                   <td style="padding: 12px 8px;">
                     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                       <a 
@@ -327,58 +327,58 @@ function getPetSlaTone(bucket: string, responded: boolean) {
                         class="btn-abrir-carpeta"
                         data-radicado={pet.numero_radicado}
                         title="Abrir Carpeta de este Radicado en Gestor de Archivos"
-                        style="text-decoration: none; font-family: monospace; font-size: 0.86rem; font-weight: 800; color: #00594E; background: #F2F7F6; padding: 3px 8px; border-radius: 6px; border: 1px solid #B2CFCB; display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s ease;"
+                        style="text-decoration: none; font-family: monospace; font-size: 0.86rem; font-weight: 800; color: var(--brand-primary-text); background: var(--bg-subtle); padding: 3px 8px; border-radius: 6px; border: 1px solid var(--brand-primary-border); display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s ease;"
                       >
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
                         <span>{pet.numero_radicado}</span>
                       </a>
-                      <span style={`font-size: 0.65rem; font-weight: 800; padding: 2px 7px; border-radius: 5px; text-transform: uppercase; border: 1px solid; ${pet.prioridad === 'Alta' ? 'background: #FEF2F2; color: #B91C1C; border-color: #FECACA;' : 'background: #F7F5EE; color: #786832; border-color: #DBD2B0;'}`}>
+                      <span style={`font-size: 0.65rem; font-weight: 800; padding: 2px 7px; border-radius: 5px; text-transform: uppercase; border: 1px solid; ${pet.prioridad === 'Alta' ? 'background: var(--badge-red-bg); color: var(--badge-red-text); border-color: var(--badge-red-border);' : 'background: var(--badge-amber-bg); color: var(--brand-gold-text); border-color: var(--brand-gold-border);'}`}>
                         {pet.prioridad || 'Media'}
                       </span>
-                      <div style="display: inline-flex; align-items: center; gap: 5px; background: #F7F5EE; border: 1px solid #DBD2B0; padding: 2px 7px; border-radius: 5px; white-space: nowrap;" title="PIN Criptográfico de Acceso (6 dígitos)">
-                        <span style="font-size: 0.65rem; font-weight: 700; color: #786832;">PIN:</span>
-                        <span style="font-family: monospace; font-size: 0.72rem; font-weight: 800; color: #00594E;">{pet.pin_acceso || '849201'}</span>
+                      <div style="display: inline-flex; align-items: center; gap: 5px; background: var(--badge-amber-bg); border: 1px solid var(--brand-gold-border); padding: 2px 7px; border-radius: 5px; white-space: nowrap;" title="PIN Criptográfico de Acceso (6 dígitos)">
+                        <span style="font-size: 0.65rem; font-weight: 700; color: var(--brand-gold-text);">PIN:</span>
+                        <span style="font-family: monospace; font-size: 0.72rem; font-weight: 800; color: var(--brand-primary-text);">{pet.pin_acceso || '849201'}</span>
                         <button 
                           type="button" 
                           class="btn-copy-pin"
                           data-pin={pet.pin_acceso || '849201'}
                           title="Copiar PIN" 
-                          style="border: none; background: transparent; cursor: pointer; color: #786832; padding: 0; display: inline-flex; align-items: center;"
+                          style="border: none; background: transparent; cursor: pointer; color: var(--brand-gold-text); padding: 0; display: inline-flex; align-items: center;"
                         >
                           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                         </button>
                       </div>
                     </div>
-                    <div class="pet-asunto-text" style="font-weight: 700; color: #111827; margin-top: 5px;">
+                    <div class="pet-asunto-text" style="font-weight: 700; color: var(--text-primary); margin-top: 5px;">
                       {pet.asunto}
                     </div>
                   </td>
 
                   <td style="padding: 12px 8px;">
-                    <div class="pet-solicitante-text" style="font-weight: 600; color: #111827;">{pet.solicitante_nombre}</div>
-                    <div style="font-size: 0.72rem; color: #64748B;">{pet.solicitante_tipo === 'Docente' ? 'Profesor' : (pet.solicitante_tipo || 'Ciudadano')}</div>
+                    <div class="pet-solicitante-text" style="font-weight: 600; color: var(--text-primary);">{pet.solicitante_nombre}</div>
+                    <div style="font-size: 0.72rem; color: var(--text-muted);">{pet.solicitante_tipo === 'Docente' ? 'Profesor' : (pet.solicitante_tipo || 'Ciudadano')}</div>
                   </td>
 
                   <!-- Columna Chart Element: Fecha de Expiración -->
                   <td style="padding: 12px 8px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 0.76rem; gap: 6px;">
-                      <span class="pet-deadline-entrega" style="font-weight: 700; color: #111827;">{pet.fecha_limite_entrega || 'Por definir'}</span>
+                      <span class="pet-deadline-entrega" style="font-weight: 700; color: var(--text-primary);">{pet.fecha_limite_entrega || 'Por definir'}</span>
                       <span style={`font-weight: 800; font-size: 0.68rem; padding: 2px 7px; border-radius: 5px; border: 1px solid ${slaTone.badgeBorder}; background: ${slaTone.badgeBg}; color: ${slaTone.text}; white-space: nowrap;`}>
                         {slaTone.label}
                       </span>
                     </div>
-                    <div style="width: 100%; height: 7px; background: #F1F5F9; border-radius: 9999px; overflow: hidden; border: 1px solid #DCE4E3;">
+                    <div style="width: 100%; height: 7px; background: var(--bg-hover); border-radius: 9999px; overflow: hidden; border: 1px solid var(--border-color);">
                       <div style={`width: ${barPct}%; height: 100%; background: ${slaTone.bar}; transition: width 0.3s ease; border-radius: 9999px;`}></div>
                     </div>
-                    <div style="font-size: 0.68rem; color: #64748B; margin-top: 3px; display: flex; justify-content: space-between;">
+                    <div style="font-size: 0.68rem; color: var(--text-muted); margin-top: 3px; display: flex; justify-content: space-between;">
                       <span>{isResponded ? 'Completado: 100%' : `Consumido: ${barPct}%`}</span>
-                      <span style={isResponded ? 'color: #00594E; font-weight: 700;' : ''}>{slaMetaText}</span>
+                      <span style={isResponded ? 'color: var(--brand-primary-text); font-weight: 700;' : ''}>{slaMetaText}</span>
                     </div>
                   </td>
 
                   <td style="padding: 12px 8px;">
                     <div class="pet-prorroga-cell" style="display: flex; flex-direction: column; gap: 4px; align-items: flex-start;">
-                      <span class="pet-deadline-responsable" style="color: #786832; font-weight: 800; background: #F7F5EE; padding: 3px 8px; border-radius: 5px; border: 1px solid #DBD2B0; font-family: monospace; font-size: 0.8rem;">
+                      <span class="pet-deadline-responsable" style="color: var(--brand-gold-text); font-weight: 800; background: var(--badge-amber-bg); padding: 3px 8px; border-radius: 5px; border: 1px solid var(--brand-gold-border); font-family: monospace; font-size: 0.8rem;">
                         {pet.fecha_limite_responsable ? String(pet.fecha_limite_responsable).slice(0, 10) : 'Por definir'}
                       </span>
                       <div class="pet-prorroga-wrap" style={rowProrrogas.length > 0 ? 'display: flex; flex-direction: column; gap: 4px; align-items: flex-start;' : 'display: none;'}>
@@ -388,7 +388,7 @@ function getPetSlaTone(bucket: string, responded: boolean) {
                             <>
                               <span
                                 title={lastMotivo}
-                                style="font-size: 0.66rem; font-weight: 800; color: #786832; background: #F7F5EE; border: 1px solid #B5A160; padding: 1px 6px; border-radius: 4px; display: inline-flex; align-items: center; gap: 3px;"
+                                style="font-size: 0.66rem; font-weight: 800; color: var(--brand-gold-text); background: var(--badge-amber-bg); border: 1px solid #B5A160; padding: 1px 6px; border-radius: 4px; display: inline-flex; align-items: center; gap: 3px;"
                               >
                                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                                 <span>+{rowProrrogas.length} Prórroga</span>
@@ -469,22 +469,22 @@ function getPetSlaTone(bucket: string, responded: boolean) {
                         // Paleta estricta Unitrópico: Verde (#00594E) Entregado, Dorado (#B5A160/#786832) Parcial, Rojo (#DC2626) Pendiente
                         let statusText = rejectionInfo ? 'Devuelto' : 'Pendiente';
                         let dotColor = '#DC2626';
-                        let badgeStyle = 'background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA;';
+                        let badgeStyle = 'background: var(--badge-red-bg); color: var(--badge-red-text); border: 1px solid var(--badge-red-border);';
 
                         if (totalSubs > 1) {
                           if (deliveredCount >= totalSubs) {
                             statusText = 'Entregado';
                             dotColor = '#00594E';
-                            badgeStyle = 'background: #E6F4EA; color: #00594E; border: 1px solid #B2CFCB;';
+                            badgeStyle = 'background: #E6F4EA; color: var(--brand-primary-text); border: 1px solid var(--brand-primary-border);';
                           } else if (deliveredCount > 0) {
                             statusText = `Parcial (${deliveredCount}/${totalSubs})`;
                             dotColor = '#B5A160';
-                            badgeStyle = 'background: #F7F5EE; color: #786832; border: 1px solid #B5A160;';
+                            badgeStyle = 'background: var(--badge-amber-bg); color: var(--brand-gold-text); border: 1px solid #B5A160;';
                           }
                         } else if (isEntregado || deliveredCount > 0) {
                           statusText = 'Entregado';
                           dotColor = '#00594E';
-                          badgeStyle = 'background: #E6F4EA; color: #00594E; border: 1px solid #B2CFCB;';
+                          badgeStyle = 'background: #E6F4EA; color: var(--brand-primary-text); border: 1px solid var(--brand-primary-border);';
                         }
 
                         const isPendingInteractive = statusText !== 'Entregado';
@@ -508,7 +508,7 @@ function getPetSlaTone(bucket: string, responded: boolean) {
                               style={`display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 0.73rem; line-height: 1.25; max-width: 100%; cursor: pointer; font-family: inherit; transition: all 0.18s ease; ${badgeStyle}`}
                             >
                               <span style={`width: 7px; height: 7px; border-radius: 50%; background: ${dotColor}; flex-shrink: 0;`}></span>
-                              <span style="font-weight: 700; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{ofiNombre}</span>
+                              <span style="font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{ofiNombre}</span>
                               <span style="font-size: 0.67rem; font-weight: 800; white-space: nowrap; opacity: 0.92;">· {statusText}</span>
                               <svg class="dep-mail-hover-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink: 0; opacity: 0.65; transition: opacity 0.18s ease, transform 0.18s ease;"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
                             </button>
@@ -521,12 +521,12 @@ function getPetSlaTone(bucket: string, responded: boolean) {
                             style={`display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 0.73rem; line-height: 1.25; max-width: 100%; ${cleanObs ? 'cursor: help;' : ''} ${badgeStyle}`}
                           >
                             <span style={`width: 7px; height: 7px; border-radius: 50%; background: ${dotColor}; flex-shrink: 0;`}></span>
-                            <span style="font-weight: 700; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{ofiNombre}</span>
+                            <span style="font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{ofiNombre}</span>
                             <span style="font-size: 0.67rem; font-weight: 800; white-space: nowrap; opacity: 0.92;">· {statusText}</span>
                           </div>
                         );
                       }) : (
-                        <span style="font-size: 0.74rem; color: #64748B; font-style: italic;">Sin dependencias asignadas</span>
+                        <span style="font-size: 0.74rem; color: var(--text-muted); font-style: italic;">Sin dependencias asignadas</span>
                       )}
                     </div>
                   </td>
@@ -544,7 +544,7 @@ function getPetSlaTone(bucket: string, responded: boolean) {
                         data-entrega={pet.fecha_limite_entrega ? String(pet.fecha_limite_entrega).slice(0, 10) : ''}
                         data-responsable={pet.fecha_limite_responsable ? String(pet.fecha_limite_responsable).slice(0, 10) : ''}
                         title="Registrar Prórroga Auditada"
-                        style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid #DBD2B0; background: #F7F5EE; color: #786832; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.18s ease;"
+                        style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--brand-gold-border); background: var(--badge-amber-bg); color: var(--brand-gold-text); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.18s ease;"
                       >
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="14" x2="12" y2="18"/><line x1="10" y1="16" x2="14" y2="16"/></svg>
                       </button>
@@ -555,7 +555,7 @@ function getPetSlaTone(bucket: string, responded: boolean) {
                         class="btn-icon-action btn-action-folder btn-abrir-carpeta" 
                         data-radicado={pet.numero_radicado}
                         title="Abrir Carpeta en Gestor de Archivos"
-                        style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid #B2CFCB; background: #F2F7F6; color: #00594E; text-decoration: none; display: flex; align-items: center; justify-content: center; transition: all 0.18s ease;"
+                        style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--brand-primary-border); background: var(--bg-subtle); color: var(--brand-primary-text); text-decoration: none; display: flex; align-items: center; justify-content: center; transition: all 0.18s ease;"
                       >
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
                       </a>
@@ -576,7 +576,7 @@ function getPetSlaTone(bucket: string, responded: boolean) {
                         data-estado={pet.estado || 'en_tramite'}
                         data-descripcion={separarRespuestaMeta(pet.descripcion || '').textoLimpio}
                         title="Editar Petición"
-                        style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid #DBD2B0; background: #F7F5EE; color: #786832; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.18s ease;"
+                        style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--brand-gold-border); background: var(--badge-amber-bg); color: var(--brand-gold-text); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.18s ease;"
                       >
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                       </button>
@@ -588,7 +588,7 @@ function getPetSlaTone(bucket: string, responded: boolean) {
                         data-id={pet.id} 
                         data-radicado={pet.numero_radicado}
                         title="Eliminar Radicado Definitivamente"
-                        style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid #FECACA; background: #FEF2F2; color: #DC2626; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.18s ease;"
+                        style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--badge-red-border); background: var(--badge-red-bg); color: var(--badge-red-text); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.18s ease;"
                       >
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
                       </button>
@@ -614,7 +614,7 @@ function getPetSlaTone(bucket: string, responded: boolean) {
   <!-- Modal: Editar Petición -->
   <!-- Modal: Editar Expediente / Carpeta (Sincronizado) -->
   <div class="modal-backdrop" id="modal-edit-peticion" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 2000; align-items: center; justify-content: center; padding: 16px;">
-    <div class="modal-card" style="background: #ffffff; width: 100%; max-width: 680px; border-radius: var(--radius-md); box-shadow: 0 20px 45px rgba(0,0,0,0.2); overflow: hidden; max-height: 90vh; display: flex; flex-direction: column;">
+    <div class="modal-card" style="background: var(--bg-surface); width: 100%; max-width: 680px; border-radius: var(--radius-md); box-shadow: 0 20px 45px rgba(0,0,0,0.2); overflow: hidden; max-height: 90vh; display: flex; flex-direction: column;">
       
       <div style="background: var(--verde-principal); color: #ffffff; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
         <div style="display: flex; align-items: center; gap: 10px;">
@@ -633,7 +633,7 @@ function getPetSlaTone(bucket: string, responded: boolean) {
         <input type="hidden" id="edit-pet-id" />
 
         <!-- Banner de Errores dentro del Modal -->
-        <div id="edit-pet-error-banner" style="display: none; background: #FEF2F2; border: 1.5px solid #FECACA; border-radius: 8px; padding: 10px 14px; color: #991B1B; font-size: 0.82rem; font-weight: 600;"></div>
+        <div id="edit-pet-error-banner" style="display: none; background: var(--badge-red-bg); border: 1.5px solid var(--badge-red-border); border-radius: 8px; padding: 10px 14px; color: var(--badge-red-text); font-size: 0.82rem; font-weight: 600;"></div>
 
         <!-- 1. Identificación y Carpeta Raíz -->
         <div class="form-group">
@@ -642,7 +642,7 @@ function getPetSlaTone(bucket: string, responded: boolean) {
             <span style="font-size: 0.7rem; color: var(--verde-principal); font-weight: 700;">Drive Sync</span>
           </label>
           <input type="text" id="edit-pet-radicado" required class="form-input" placeholder="RAD-2026-XXXXX o radicado externo" style="font-size: 0.92rem; font-weight: 700; font-family: monospace; letter-spacing: 0.02em;" />
-          <div style="font-size: 0.72rem; color: #64748B; margin-top: 4px; font-style: italic;">
+          <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; font-style: italic;">
             Si modifica el radicado y la carpeta ya está en Google Drive, se renombrará automáticamente.
           </div>
         </div>
@@ -733,7 +733,7 @@ function getPetSlaTone(bucket: string, responded: boolean) {
         </div>
 
         <!-- Aviso si plazo_oficinas > fecha_limite -->
-        <div id="edit-pet-date-warning" style="display: none; background: #FFFBEB; border: 1.5px solid #FDE68A; border-radius: 8px; padding: 8px 12px; color: #92400E; font-size: 0.78rem; font-weight: 700;">
+        <div id="edit-pet-date-warning" style="display: none; background: var(--badge-amber-bg); border: 1.5px solid var(--brand-gold-border); border-radius: 8px; padding: 8px 12px; color: var(--brand-gold-text); font-size: 0.78rem; font-weight: 700;">
           El plazo otorgado a las oficinas no puede ser posterior a la fecha límite general de cierre.
         </div>
 
@@ -747,7 +747,7 @@ function getPetSlaTone(bucket: string, responded: boolean) {
 
   <!-- Modal: Registrar Prórroga Auditada -->
   <div class="modal-backdrop" id="modal-prorroga" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 2050; align-items: center; justify-content: center; padding: 16px;">
-    <div class="modal-card" style="background: #ffffff; width: 100%; max-width: 560px; border-radius: var(--radius-md); box-shadow: var(--shadow-md); overflow: hidden; border: 1.5px solid #B5A160;">
+    <div class="modal-card" style="background: var(--bg-surface); width: 100%; max-width: 560px; border-radius: var(--radius-md); box-shadow: var(--shadow-md); overflow: hidden; border: 1.5px solid #B5A160;">
       <div style="background: var(--verde-principal); color: #ffffff; padding: 16px 22px; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #B5A160;">
         <div>
           <h3 style="font-size: 1rem; font-weight: 800; margin: 0;">Registrar Prórroga de Plazo</h3>
@@ -757,25 +757,25 @@ function getPetSlaTone(bucket: string, responded: boolean) {
       </div>
       <form id="form-prorroga" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 14px;">
         <input type="hidden" id="prorroga-pet-id" />
-        <div style="background: #F2F7F6; border: 1px solid #B2CFCB; border-radius: 8px; padding: 10px 14px; font-size: 0.80rem; color: #00594E; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+        <div style="background: var(--bg-subtle); border: 1px solid var(--brand-primary-border); border-radius: 8px; padding: 10px 14px; font-size: 0.80rem; color: var(--brand-primary-text); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
           <span>Radicado: <strong id="prorroga-disp-radicado" style="font-family: monospace;">RAD-2026</strong></span>
-          <span id="prorroga-disp-actual" style="font-size: 0.74rem; font-weight: 700; color: #475569;">Plazo actual: --</span>
+          <span id="prorroga-disp-actual" style="font-size: 0.74rem; font-weight: 700; color: var(--text-secondary);">Plazo actual: --</span>
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
-            <label for="prorroga-nueva-entrega" style="font-size: 0.74rem; font-weight: 800; color: #334155; text-transform: uppercase;">Nueva Fecha Límite General *</label>
+            <label for="prorroga-nueva-entrega" style="font-size: 0.74rem; font-weight: 800; color: var(--text-secondary); text-transform: uppercase;">Nueva Fecha Límite General *</label>
             <input type="date" id="prorroga-nueva-entrega" required class="form-input" />
           </div>
           <div class="form-group">
-            <label for="prorroga-nueva-resp" style="font-size: 0.74rem; font-weight: 800; color: #786832; text-transform: uppercase;">Nuevo Límite Dependencias</label>
+            <label for="prorroga-nueva-resp" style="font-size: 0.74rem; font-weight: 800; color: var(--brand-gold-text); text-transform: uppercase;">Nuevo Límite Dependencias</label>
             <input type="date" id="prorroga-nueva-resp" class="form-input" />
           </div>
         </div>
         <div class="form-group">
-          <label for="prorroga-motivo" style="font-size: 0.74rem; font-weight: 800; color: #334155; text-transform: uppercase;">Motivo de la Prórroga *</label>
+          <label for="prorroga-motivo" style="font-size: 0.74rem; font-weight: 800; color: var(--text-secondary); text-transform: uppercase;">Motivo de la Prórroga *</label>
           <textarea id="prorroga-motivo" rows="3" required class="form-input" placeholder="Indique el motivo de la ampliación de plazo..." style="font-size: 0.84rem; resize: vertical;"></textarea>
         </div>
-        <div style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #E2E8F0; padding-top: 12px;">
+        <div style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--border-color); padding-top: 12px;">
           <button type="button" class="btn btn-secondary" id="btn-cancel-prorroga">Cancelar</button>
           <button type="submit" class="btn btn-primary" id="btn-save-prorroga" style="border-bottom: 2px solid #B5A160;">Guardar Prórroga</button>
         </div>
@@ -1291,7 +1291,7 @@ function getPetSlaTone(bucket: string, responded: boolean) {
             wrap.style.gap = '4px';
             wrap.style.alignItems = 'flex-start';
             wrap.innerHTML = `
-              <span title="${safeMotivo}" style="font-size: 0.66rem; font-weight: 800; color: #786832; background: #F7F5EE; border: 1px solid #B5A160; padding: 1px 6px; border-radius: 4px; display: inline-flex; align-items: center; gap: 3px;">
+              <span title="${safeMotivo}" style="font-size: 0.66rem; font-weight: 800; color: var(--brand-gold-text); background: var(--badge-amber-bg); border: 1px solid #B5A160; padding: 1px 6px; border-radius: 4px; display: inline-flex; align-items: center; gap: 3px;">
                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                 <span>+${totalPr} Prórroga</span>
               </span>
@@ -1424,7 +1424,7 @@ function getPetSlaTone(bucket: string, responded: boolean) {
     .peticiones-bento-header {
       background: transparent;
       border: none;
-      border-bottom: 1px solid #EEF2F5;
+      border-bottom: 1px solid var(--border-color);
       border-radius: 0;
       padding: 0 0 16px 0;
       margin-bottom: 0;
@@ -1450,7 +1450,7 @@ function getPetSlaTone(bucket: string, responded: boolean) {
       height: 7px;
     }
     .pro-scroll-container::-webkit-scrollbar-track {
-      background: #F2F7F6;
+      background: var(--bg-subtle);
       border-radius: 999px;
     }
     .pro-scroll-container::-webkit-scrollbar-thumb {
@@ -1465,7 +1465,7 @@ function getPetSlaTone(bucket: string, responded: boolean) {
       transition: background-color 0.18s ease, box-shadow 0.18s ease;
     }
     tr.peticion-row:hover {
-      background-color: #F8FAFC;
+      background-color: var(--bg-subtle);
       box-shadow: inset 3.5px 0 0 #00594E;
     }
     tr.peticion-row.is-crossfade {
@@ -1505,8 +1505,8 @@ function getPetSlaTone(bucket: string, responded: boolean) {
     :global(.pet-prorroga-motivo) {
       font-size: 0.71rem;
       line-height: 1.32;
-      color: #786832;
-      background: #FFFDF7;
+      color: var(--brand-gold-text);
+      background: var(--badge-amber-bg);
       border: 1px solid #EAE3C8;
       border-left: 2.5px solid #B5A160;
       border-radius: 5px;

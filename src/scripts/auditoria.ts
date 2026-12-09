@@ -216,7 +216,7 @@ export async function initAuditoria() {
           (activeList !== null && activeList.length > 0 && !activeList.includes(radText));
 
         const badgeEliminado = isDeleted
-          ? `<span style="display: inline-block; font-size: 0.68rem; font-weight: 750; background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; padding: 1px 6px; border-radius: 4px; margin-left: 6px; vertical-align: middle;">Expediente eliminado</span>`
+          ? `<span style="display: inline-block; font-size: 0.68rem; font-weight: 750; background: var(--badge-red-bg); color: var(--badge-red-text); border: 1px solid #FCA5A5; padding: 1px 6px; border-radius: 4px; margin-left: 6px; vertical-align: middle;">Expediente eliminado</span>`
           : '';
 
         entityHtml = `
@@ -224,7 +224,7 @@ export async function initAuditoria() {
             <span class="auditoria-ref-code">${radText}</span>
             ${badgeEliminado}
           </div>
-          <div style="font-size: 0.74rem; color: #64748B; margin-top: 2px;">${entityStr}</div>
+          <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">${entityStr}</div>
         `;
       } else {
         // Módulos NO expediente (roles, usuarios, miembros, etc.): NUNCA mostrar badge de "Expediente eliminado"
@@ -239,7 +239,7 @@ export async function initAuditoria() {
           <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 4px;">
             <span class="auditoria-ref-code">${displayRef.toUpperCase()}</span>
           </div>
-          <div style="font-size: 0.74rem; color: #64748B; margin-top: 2px;">${entityStr}</div>
+          <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">${entityStr}</div>
         `;
       }
 
@@ -259,8 +259,8 @@ export async function initAuditoria() {
                 ${cleanActor.initials}
               </div>
               <div style="min-width: 0; overflow-wrap: break-word; word-wrap: break-word;">
-                <div class="audit-user-name" style="font-weight: 750; color: #111827; font-size: 0.84rem; line-height: 1.25;">${cleanActor.name}</div>
-                <div class="audit-user-role" style="font-size: 0.72rem; color: #52606D; margin-top: 2px; font-weight: 600;">${cleanActor.role}</div>
+                <div class="audit-user-name" style="font-weight: 750; color: var(--text-primary); font-size: 0.84rem; line-height: 1.25;">${cleanActor.name}</div>
+                <div class="audit-user-role" style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; font-weight: 600;">${cleanActor.role}</div>
               </div>
             </div>
           </td>
@@ -272,7 +272,7 @@ export async function initAuditoria() {
           <td style="vertical-align: top; padding: 14px 18px; width: 39%; white-space: normal; overflow-wrap: anywhere; word-break: break-word;">
             <div class="audit-details-cell" style="display: flex; flex-direction: column; gap: 4px; min-width: 0; white-space: normal; overflow-wrap: anywhere; word-break: break-word;">
               ${entityHtml}
-              <div class="audit-details-text auditoria-detalle-texto" style="line-height: 1.45; color: #334155; font-size: 0.82rem; margin-top: 4px; white-space: normal; overflow-wrap: anywhere; word-break: break-word; min-width: 0;">
+              <div class="audit-details-text auditoria-detalle-texto" style="line-height: 1.45; color: var(--text-secondary); font-size: 0.82rem; margin-top: 4px; white-space: normal; overflow-wrap: anywhere; word-break: break-word; min-width: 0;">
                 ${cleanDetails}
               </div>
             </div>
@@ -364,11 +364,11 @@ export async function initAuditoria() {
         </div>
 
         <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; font-size: 0.8rem; margin: 14px 0;">
-          <div style="background: #F8FAFC; border: 1px solid var(--border-color); padding: 10px 14px; border-radius: 6px;">
+          <div style="background: var(--bg-subtle); border: 1px solid var(--border-color); padding: 10px 14px; border-radius: 6px;">
             <strong style="color: var(--primary);">Cifrado en Reposo:</strong> AES-256-GCM Activo
           </div>
-          <div style="background: #F8FAFC; border: 1px solid var(--border-color); padding: 10px 14px; border-radius: 6px;">
-            <strong style="color: #059669;">Canal en Tránsito:</strong> TLS 1.3 Seguro
+          <div style="background: var(--bg-subtle); border: 1px solid var(--border-color); padding: 10px 14px; border-radius: 6px;">
+            <strong style="color: var(--badge-green-text);">Canal en Tránsito:</strong> TLS 1.3 Seguro
           </div>
         </div>
 

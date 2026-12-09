@@ -38,15 +38,15 @@ function cleanExpedienteTitle(rawTitle: string, radicado: string | null): string
 
 function formatPillStyle(urgencia: string, dias: number): string {
   if (urgencia === 'completed') {
-    return 'background: #F2F7F6; color: #00594E; border: 1px solid #B2CFCB;';
+    return 'background: var(--bg-subtle); color: var(--brand-primary-text); border: 1px solid var(--brand-primary-border);';
   }
   if (urgencia === 'danger' || dias < 0) {
-    return 'background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA;';
+    return 'background: var(--badge-red-bg); color: var(--badge-red-text); border: 1px solid var(--badge-red-border);';
   }
   if (urgencia === 'warning' || dias <= 3) {
-    return 'background: #F7F5EE; color: #786832; border: 1px solid #DBD2B0;';
+    return 'background: var(--badge-amber-bg); color: var(--brand-gold-text); border: 1px solid var(--brand-gold-border);';
   }
-  return 'background: #F2F7F6; color: #00594E; border: 1px solid #B2CFCB;';
+  return 'background: var(--bg-subtle); color: var(--brand-primary-text); border: 1px solid var(--brand-primary-border);';
 }
 
 function formatDaysTag(dias: number): string {
@@ -135,8 +135,8 @@ export async function initDashboard() {
   if (!calRecentList) return;
 
   calRecentList.innerHTML = `
-    <div style="text-align: center; padding: 20px; color: #64748B; font-size: 0.8rem;">
-      <span class="spinner" style="display: inline-block; width: 14px; height: 14px; border: 2px solid #DCE4E3; border-top-color: #00594E; border-radius: 50%; animation: spin 1s linear infinite; margin-right: 6px; vertical-align: middle;"></span>
+    <div style="text-align: center; padding: 20px; color: var(--text-muted); font-size: 0.8rem;">
+      <span class="spinner" style="display: inline-block; width: 14px; height: 14px; border: 2px solid var(--border-color); border-top-color: #00594E; border-radius: 50%; animation: spin 1s linear infinite; margin-right: 6px; vertical-align: middle;"></span>
       Sincronizando vencimientos de expedientes...
     </div>
   `;
@@ -153,8 +153,8 @@ export async function initDashboard() {
 
     if (grouped.length === 0) {
       calRecentList.innerHTML = `
-        <div style="text-align: center; padding: 26px 16px; color: #64748B; font-size: 0.82rem;">
-          <p style="margin: 0 0 6px 0; font-weight: 700; color: #111827;">Sin compromisos inmediatos</p>
+        <div style="text-align: center; padding: 26px 16px; color: var(--text-muted); font-size: 0.82rem;">
+          <p style="margin: 0 0 6px 0; font-weight: 700; color: var(--text-primary);">Sin compromisos inmediatos</p>
           <span style="font-size: 0.78rem;">No hay vencimientos o eventos pendientes en la agenda próxima.</span>
         </div>
       `;
@@ -169,7 +169,7 @@ export async function initDashboard() {
       if (card.completada) {
         const fechaDone = card.cierreGeneral?.fecha || card.limiteOficinas?.fecha || '';
         pillsHtml.push(`
-          <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.73rem; font-weight: 750; padding: 4px 10px; border-radius: 999px; background: #F2F7F6; color: #00594E; border: 1px solid #B2CFCB;">
+          <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.73rem; font-weight: 750; padding: 4px 10px; border-radius: 999px; background: var(--bg-subtle); color: var(--brand-primary-text); border: 1px solid var(--brand-primary-border);">
             <span style="width: 6px; height: 6px; border-radius: 50%; background: #00594E;"></span>
             Expediente Completo${fechaDone ? ` · ${escapeHtml(fechaDone)}` : ''}
           </span>
@@ -194,7 +194,7 @@ export async function initDashboard() {
       const isExternal = card.link.startsWith('http');
       item.innerHTML = `
         <div style="display: flex; align-items: center; gap: 12px; flex: 1; min-width: 240px;">
-          <div style="width: 40px; height: 40px; border-radius: 10px; background: #F2F7F6; border: 1.5px solid #B2CFCB; color: #00594E; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <div style="width: 40px; height: 40px; border-radius: 10px; background: var(--bg-subtle); border: 1.5px solid var(--brand-primary-border); color: var(--brand-primary-text); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
             ${
               card.radicado
                 ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>'
@@ -205,10 +205,10 @@ export async function initDashboard() {
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 3px;">
               ${
                 card.radicado
-                  ? `<span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.72rem; font-weight: 800; color: #00594E; background: #F2F7F6; border: 1px solid #B2CFCB; padding: 1px 8px; border-radius: 6px;">${escapeHtml(card.radicado)}</span>`
-                  : `<span style="font-size: 0.70rem; font-weight: 800; color: #786832; background: #F7F5EE; border: 1px solid #DBD2B0; padding: 1px 8px; border-radius: 6px; text-transform: uppercase;">${escapeHtml(card.fallbackTipo || 'Agenda')}</span>`
+                  ? `<span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.72rem; font-weight: 800; color: var(--brand-primary-text); background: var(--bg-subtle); border: 1px solid var(--brand-primary-border); padding: 1px 8px; border-radius: 6px;">${escapeHtml(card.radicado)}</span>`
+                  : `<span style="font-size: 0.70rem; font-weight: 800; color: var(--brand-gold-text); background: var(--badge-amber-bg); border: 1px solid var(--brand-gold-border); padding: 1px 8px; border-radius: 6px; text-transform: uppercase;">${escapeHtml(card.fallbackTipo || 'Agenda')}</span>`
               }
-              <span style="font-weight: 800; font-size: 0.88rem; color: #111827; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 460px;" title="${escapeHtml(card.titulo)}">
+              <span style="font-weight: 800; font-size: 0.88rem; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 460px;" title="${escapeHtml(card.titulo)}">
                 ${escapeHtml(card.titulo)}
               </span>
             </div>
@@ -231,7 +231,7 @@ export async function initDashboard() {
   } catch (err) {
     console.warn('Error cargando agenda en dashboard:', err);
     calRecentList.innerHTML = `
-      <div style="text-align: center; padding: 20px; color: #64748B; font-size: 0.8rem;">
+      <div style="text-align: center; padding: 20px; color: var(--text-muted); font-size: 0.8rem;">
         No se pudo sincronizar la agenda institucional.
       </div>
     `;

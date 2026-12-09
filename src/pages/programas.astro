@@ -32,10 +32,10 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
     <div class="module-board-header">
       <div style="min-width: 0; flex: 1;">
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-          <h1 style="font-size: 1.55rem; font-weight: 800; color: #111827; margin: 0; letter-spacing: -0.01em;">Gestión Académica y Acreditación Institucional</h1>
-          <span style="font-size: 0.72rem; font-weight: 800; background: #F2F7F6; color: #00594E; border: 1px solid #B2CFCB; padding: 3px 10px; border-radius: 999px;">Acreditación MEN & CNA</span>
+          <h1 style="font-size: 1.55rem; font-weight: 800; color: var(--text-primary); margin: 0; letter-spacing: -0.01em;">Gestión Académica y Acreditación Institucional</h1>
+          <span style="font-size: 0.72rem; font-weight: 800; background: var(--bg-subtle); color: var(--brand-primary-text); border: 1px solid var(--brand-primary-border); padding: 3px 10px; border-radius: 999px;">Acreditación MEN & CNA</span>
         </div>
-        <p style="font-size: 0.86rem; color: #52606D; margin: 6px 0 0 0;">
+        <p style="font-size: 0.86rem; color: var(--text-muted); margin: 6px 0 0 0;">
           Historial de programas, actos administrativos MEN de aprobación y negación, radicados en SACES y acreditación de alta calidad CNA.
         </p>
       </div>
@@ -74,19 +74,19 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
       </button>
       <button class="module-tab-btn" data-ptab="saces" style="padding: 10px 18px; border-radius: 10px; font-size: 0.82rem; font-weight: 750; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease;">
         <span>Procesos Radicados SACES / MEN</span>
-        <span class="tab-count" id="prog-count-saces" style="background: #B2CFCB; color: #00594E; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;">{countSaces}</span>
+        <span class="tab-count" id="prog-count-saces" style="background: #B2CFCB; color: var(--brand-primary-text); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;">{countSaces}</span>
       </button>
       <button class="module-tab-btn" data-ptab="acreditacion" style="padding: 10px 18px; border-radius: 10px; font-size: 0.82rem; font-weight: 750; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease;">
         <span>Acreditación de Alta Calidad (CNA)</span>
-        <span class="tab-count" id="prog-count-cna" style="background: #DBD2B0; color: #786832; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;">{countAcred}</span>
+        <span class="tab-count" id="prog-count-cna" style="background: #DBD2B0; color: var(--brand-gold-text); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;">{countAcred}</span>
       </button>
     </div>
 
     <!-- Barra de Búsqueda Institucional -->
     <div class="search-bar-wrapper filter-bar" style="padding: 12px 18px;">
       <div style="position: relative; width: 100%;">
-        <input type="text" id="programas-search-input" placeholder="Buscar programa por nombre (Ej: Derecho, Medicina), código SNIES o número de acto..." class="form-input" style="padding-left: 38px; border-radius: 10px; border: 1.5px solid #DCE4E3; font-size: 0.85rem; height: 42px; width: 100%; box-sizing: border-box; background: #FFFFFF;" />
-        <div style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #64748B; display: flex; align-items: center; pointer-events: none;">
+        <input type="text" id="programas-search-input" placeholder="Buscar programa por nombre (Ej: Derecho, Medicina), código SNIES o número de acto..." class="form-input" style="padding-left: 38px; border-radius: 10px; border: 1.5px solid var(--border-color); font-size: 0.85rem; height: 42px; width: 100%; box-sizing: border-box; background: var(--bg-surface);" />
+        <div style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); display: flex; align-items: center; pointer-events: none;">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
         </div>
       </div>
@@ -113,7 +113,7 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
             <p class="excel-import-sub">Compatible con Plantilla_Maestra_Importacion_Unitropico.xlsx, .xls o .csv</p>
           </div>
         </div>
-        <button type="button" class="btn-close-modal" data-excel-close aria-label="Cerrar modal" style="background: none; border: none; cursor: pointer; color: #64748B;">
+        <button type="button" class="btn-close-modal" data-excel-close aria-label="Cerrar modal" style="background: none; border: none; cursor: pointer; color: var(--text-muted);">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
@@ -152,28 +152,28 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
 
   <!-- Modal: Registrar Programa / Trámite MEN -->
   <div class="modal-backdrop" id="new-programa-modal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 1000; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(2px);">
-    <div class="modal-card" style="background: #ffffff; width: 100%; max-width: 620px; border-radius: 16px; box-shadow: 0 20px 45px rgba(0,0,0,0.2); overflow: hidden; border-top: 4px solid #00594E;">
-      <div class="modal-header" style="background: #F2F7F6; border-bottom: 1.5px solid #DCE4E3; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center;">
-        <h3 style="font-size: 1.15rem; font-weight: 800; color: #00594E; margin: 0; display: flex; align-items: center; gap: 8px;">
+    <div class="modal-card" style="background: var(--bg-surface); width: 100%; max-width: 620px; border-radius: 16px; box-shadow: 0 20px 45px rgba(0,0,0,0.2); overflow: hidden; border-top: 4px solid #00594E;">
+      <div class="modal-header" style="background: var(--bg-subtle); border-bottom: 1.5px solid var(--border-color); padding: 18px 24px; display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--brand-primary-text); margin: 0; display: flex; align-items: center; gap: 8px;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"/></svg>
           <span>Registrar Programa Académico / Trámite MEN</span>
         </h3>
-        <button type="button" class="btn-close-modal" id="btn-close-new-prog-modal" style="background: transparent; border: none; font-size: 1.5rem; color: #64748B; cursor: pointer; line-height: 1;">&times;</button>
+        <button type="button" class="btn-close-modal" id="btn-close-new-prog-modal" style="background: transparent; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; line-height: 1;">&times;</button>
       </div>
 
       <form id="form-new-programa" style="padding: 24px; display: flex; flex-direction: column; gap: 14px;">
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
-            <label style="font-size: 0.74rem; font-weight: 750; color: #52606D; text-transform: uppercase;">Módulo / Pestaña *</label>
-            <select id="new-prog-categoria" class="form-input" style="cursor: pointer; border-radius: 8px; border: 1.5px solid #DCE4E3; padding: 8px 12px; font-size: 0.82rem;" required>
+            <label style="font-size: 0.74rem; font-weight: 750; color: var(--text-muted); text-transform: uppercase;">Módulo / Pestaña *</label>
+            <select id="new-prog-categoria" class="form-input" style="cursor: pointer; border-radius: 8px; border: 1.5px solid var(--border-color); padding: 8px 12px; font-size: 0.82rem;" required>
               <option value="historial" selected>Historial de Programas (Aprobados/Negados)</option>
               <option value="saces">Procesos Radicados SACES / MEN</option>
               <option value="acreditacion">Acreditación de Alta Calidad (CNA)</option>
             </select>
           </div>
           <div class="form-group">
-            <label style="font-size: 0.74rem; font-weight: 750; color: #52606D; text-transform: uppercase;">Nivel de Formación *</label>
-            <select id="new-prog-nivel" class="form-input" style="cursor: pointer; border-radius: 8px; border: 1.5px solid #DCE4E3; padding: 8px 12px; font-size: 0.82rem;" required>
+            <label style="font-size: 0.74rem; font-weight: 750; color: var(--text-muted); text-transform: uppercase;">Nivel de Formación *</label>
+            <select id="new-prog-nivel" class="form-input" style="cursor: pointer; border-radius: 8px; border: 1.5px solid var(--border-color); padding: 8px 12px; font-size: 0.82rem;" required>
               <option value="Pregrado Universitario">Pregrado Universitario</option>
               <option value="Especialización">Especialización</option>
               <option value="Maestría">Maestría</option>
@@ -183,37 +183,37 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
         </div>
 
         <div class="form-group">
-          <label style="font-size: 0.74rem; font-weight: 750; color: #52606D; text-transform: uppercase;">Nombre del Programa Académico *</label>
-          <input type="text" id="new-prog-nombre" class="form-input" placeholder="Ej: Derecho, Ingeniería de Sistemas, Medicina Veterinaria..." style="border-radius: 8px; border: 1.5px solid #DCE4E3; padding: 9px 12px; font-size: 0.85rem;" required />
+          <label style="font-size: 0.74rem; font-weight: 750; color: var(--text-muted); text-transform: uppercase;">Nombre del Programa Académico *</label>
+          <input type="text" id="new-prog-nombre" class="form-input" placeholder="Ej: Derecho, Ingeniería de Sistemas, Medicina Veterinaria..." style="border-radius: 8px; border: 1.5px solid var(--border-color); padding: 9px 12px; font-size: 0.85rem;" required />
         </div>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
-            <label style="font-size: 0.74rem; font-weight: 750; color: #52606D; text-transform: uppercase;">Código SNIES</label>
-            <input type="text" id="new-prog-snies" class="form-input" placeholder="Ej: 105432" style="border-radius: 8px; border: 1.5px solid #DCE4E3; padding: 8px 12px; font-size: 0.82rem;" />
+            <label style="font-size: 0.74rem; font-weight: 750; color: var(--text-muted); text-transform: uppercase;">Código SNIES</label>
+            <input type="text" id="new-prog-snies" class="form-input" placeholder="Ej: 105432" style="border-radius: 8px; border: 1.5px solid var(--border-color); padding: 8px 12px; font-size: 0.82rem;" />
           </div>
           <div class="form-group">
-            <label style="font-size: 0.74rem; font-weight: 750; color: #52606D; text-transform: uppercase;">Facultad</label>
-            <input type="text" id="new-prog-facultad" class="form-input" placeholder="Ej: Facultad de Ciencias Jurídicas" style="border-radius: 8px; border: 1.5px solid #DCE4E3; padding: 8px 12px; font-size: 0.82rem;" />
+            <label style="font-size: 0.74rem; font-weight: 750; color: var(--text-muted); text-transform: uppercase;">Facultad</label>
+            <input type="text" id="new-prog-facultad" class="form-input" placeholder="Ej: Facultad de Ciencias Jurídicas" style="border-radius: 8px; border: 1.5px solid var(--border-color); padding: 8px 12px; font-size: 0.82rem;" />
           </div>
         </div>
 
         <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 12px;">
           <div class="form-group">
-            <label style="font-size: 0.74rem; font-weight: 750; color: #52606D; text-transform: uppercase;">Resolución MEN o Radicado SACES</label>
-            <input type="text" id="new-prog-resolucion" class="form-input" placeholder="Ej: Res. 004812 / Radicado 98210" style="border-radius: 8px; border: 1.5px solid #DCE4E3; padding: 8px 12px; font-size: 0.82rem;" />
+            <label style="font-size: 0.74rem; font-weight: 750; color: var(--text-muted); text-transform: uppercase;">Resolución MEN o Radicado SACES</label>
+            <input type="text" id="new-prog-resolucion" class="form-input" placeholder="Ej: Res. 004812 / Radicado 98210" style="border-radius: 8px; border: 1.5px solid var(--border-color); padding: 8px 12px; font-size: 0.82rem;" />
           </div>
           <div class="form-group">
-            <label style="font-size: 0.74rem; font-weight: 750; color: #52606D; text-transform: uppercase;">Fecha del Acto</label>
-            <input type="date" id="new-prog-fecha" class="form-input" style="border-radius: 8px; border: 1.5px solid #DCE4E3; padding: 8px 12px; font-size: 0.82rem;" />
+            <label style="font-size: 0.74rem; font-weight: 750; color: var(--text-muted); text-transform: uppercase;">Fecha del Acto</label>
+            <input type="date" id="new-prog-fecha" class="form-input" style="border-radius: 8px; border: 1.5px solid var(--border-color); padding: 8px 12px; font-size: 0.82rem;" />
           </div>
         </div>
 
         <!-- Carga de Documentos de Soporte (Múltiples) -->
         <div class="form-group">
-          <label style="font-size: 0.74rem; font-weight: 750; color: #52606D; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center;">
+          <label style="font-size: 0.74rem; font-weight: 750; color: var(--text-muted); text-transform: uppercase; display: flex; justify-content: space-between; align-items: center;">
             <span>Documentos de Soporte / Actos Administrativos (PDF, DOC, DOCX, XLSX)</span>
-            <span style="font-size: 0.70rem; color: #00594E; font-weight: 700;">Opcional · Múltiple</span>
+            <span style="font-size: 0.70rem; color: var(--brand-primary-text); font-weight: 700;">Opcional · Múltiple</span>
           </label>
           <div style="display: flex; gap: 10px; align-items: center; margin-top: 6px; flex-wrap: wrap;">
             <select id="new-prog-tipo-doc" class="form-input" style="max-width: 195px; padding: 7px 10px; font-size: 0.78rem; border-radius: 8px;">
@@ -224,19 +224,19 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
               <option value="Anexo / Soporte">Anexo / Soporte</option>
             </select>
             <input type="file" id="new-prog-archivo" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" style="display: none;" />
-            <button type="button" id="btn-new-prog-files" class="btn btn-secondary btn-sm" style="border: 1.5px solid #00594E; color: #00594E; font-weight: 700; border-radius: 8px; padding: 7px 14px; cursor: pointer; background: #FFFFFF;">
+            <button type="button" id="btn-new-prog-files" class="btn btn-secondary btn-sm" style="border: 1.5px solid #00594E; color: var(--brand-primary-text); font-weight: 700; border-radius: 8px; padding: 7px 14px; cursor: pointer; background: var(--bg-surface);">
               Seleccionar Documentos
             </button>
-            <span id="new-prog-archivo-label" style="font-size: 0.76rem; color: #64748B;">Ningún archivo seleccionado</span>
+            <span id="new-prog-archivo-label" style="font-size: 0.76rem; color: var(--text-muted);">Ningún archivo seleccionado</span>
           </div>
           <div id="new-prog-queue" class="prog-upload-queue"></div>
-          <span style="font-size: 0.72rem; color: #64748B; margin-top: 4px; display: block;">
+          <span style="font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; display: block;">
             Puedes adjuntar uno o varios soportes; se custodiarán ordenadamente en el expediente del programa.
           </span>
         </div>
 
-        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; padding-top: 14px; border-top: 1px solid #DCE4E3;">
-          <button type="button" class="btn btn-secondary" id="btn-cancel-new-prog" style="border: 1.5px solid #DCE4E3; color: #52606D; background: #ffffff; font-weight: 700; border-radius: 8px; padding: 8px 16px; cursor: pointer;">Cancelar</button>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--border-color);">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-new-prog" style="border: 1.5px solid var(--border-color); color: var(--text-muted); background: var(--bg-surface); font-weight: 700; border-radius: 8px; padding: 8px 16px; cursor: pointer;">Cancelar</button>
           <button type="submit" class="btn btn-primary" id="btn-submit-prog" style="background: #00594E; border: none; color: #ffffff; font-weight: 800; border-radius: 8px; padding: 9px 20px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,89,78,0.25);">
             Guardar Programa
           </button>
@@ -247,46 +247,46 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
 
   <!-- Modal: Detalle y Gestión del Programa Académico -->
   <div class="modal-backdrop" id="detail-programa-modal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 1050; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(4px);">
-    <div class="modal-card" style="background: #ffffff; width: 100%; max-width: 680px; border-radius: 16px; box-shadow: 0 20px 45px rgba(0,0,0,0.2); overflow: hidden; max-height: 90vh; display: flex; flex-direction: column; border-top: 4px solid #00594E;">
-      <div class="modal-header" style="background: #F2F7F6; border-bottom: 1.5px solid #DCE4E3; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center;">
+    <div class="modal-card" style="background: var(--bg-surface); width: 100%; max-width: 680px; border-radius: 16px; box-shadow: 0 20px 45px rgba(0,0,0,0.2); overflow: hidden; max-height: 90vh; display: flex; flex-direction: column; border-top: 4px solid #00594E;">
+      <div class="modal-header" style="background: var(--bg-subtle); border-bottom: 1.5px solid var(--border-color); padding: 18px 24px; display: flex; justify-content: space-between; align-items: center;">
         <div style="display: flex; align-items: center; gap: 10px;">
           <div style="width: 38px; height: 38px; border-radius: 10px; background: #00594E; color: #ffffff; display: flex; align-items: center; justify-content: center;">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"/></svg>
           </div>
           <div>
-            <h3 id="modal-detail-prog-title" style="font-size: 1.15rem; font-weight: 800; color: #00594E; margin: 0;">Detalle del Programa</h3>
-            <span id="modal-detail-prog-nivel" style="font-size: 0.74rem; color: #52606D; font-weight: 600;">Pregrado Universitario</span>
+            <h3 id="modal-detail-prog-title" style="font-size: 1.15rem; font-weight: 800; color: var(--brand-primary-text); margin: 0;">Detalle del Programa</h3>
+            <span id="modal-detail-prog-nivel" style="font-size: 0.74rem; color: var(--text-muted); font-weight: 600;">Pregrado Universitario</span>
           </div>
         </div>
-        <button type="button" class="btn-close-modal" id="btn-close-detail-modal" style="background: transparent; border: none; font-size: 1.6rem; color: #64748B; cursor: pointer; line-height: 1;">&times;</button>
+        <button type="button" class="btn-close-modal" id="btn-close-detail-modal" style="background: transparent; border: none; font-size: 1.6rem; color: var(--text-muted); cursor: pointer; line-height: 1;">&times;</button>
       </div>
 
       <div class="modal-body" style="padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 18px;">
         <!-- Ficha de Identificación -->
-        <div style="background: #F2F7F6; border: 1.5px solid #B2CFCB; border-radius: 12px; padding: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; font-size: 0.84rem;">
+        <div style="background: var(--bg-subtle); border: 1.5px solid var(--brand-primary-border); border-radius: 12px; padding: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; font-size: 0.84rem;">
           <div>
-            <span style="font-size: 0.70rem; color: #52606D; text-transform: uppercase; font-weight: 750; display: block;">Código SNIES:</span>
-            <strong id="detail-snies" style="color: #111827; font-family: monospace; font-size: 0.92rem;">--</strong>
+            <span style="font-size: 0.70rem; color: var(--text-muted); text-transform: uppercase; font-weight: 750; display: block;">Código SNIES:</span>
+            <strong id="detail-snies" style="color: var(--text-primary); font-family: monospace; font-size: 0.92rem;">--</strong>
           </div>
           <div>
-            <span style="font-size: 0.70rem; color: #52606D; text-transform: uppercase; font-weight: 750; display: block;">Facultad:</span>
-            <span id="detail-facultad" style="color: #111827; font-weight: 600;">--</span>
+            <span style="font-size: 0.70rem; color: var(--text-muted); text-transform: uppercase; font-weight: 750; display: block;">Facultad:</span>
+            <span id="detail-facultad" style="color: var(--text-primary); font-weight: 600;">--</span>
           </div>
           <div>
-            <span style="font-size: 0.70rem; color: #52606D; text-transform: uppercase; font-weight: 750; display: block;">Estado de Vigencia:</span>
-            <span id="detail-estado-badge" style="display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; background: #DCFCE7; color: #00594E; border: 1px solid #B2CFCB;">Activo</span>
+            <span style="font-size: 0.70rem; color: var(--text-muted); text-transform: uppercase; font-weight: 750; display: block;">Estado de Vigencia:</span>
+            <span id="detail-estado-badge" style="display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; background: #DCFCE7; color: var(--brand-primary-text); border: 1px solid var(--brand-primary-border);">Activo</span>
           </div>
           <div>
-            <span style="font-size: 0.70rem; color: #52606D; text-transform: uppercase; font-weight: 750; display: block;">Resolución MEN / Radicado:</span>
-            <span id="detail-resolucion" style="color: #00594E; font-weight: 700;">--</span>
+            <span style="font-size: 0.70rem; color: var(--text-muted); text-transform: uppercase; font-weight: 750; display: block;">Resolución MEN / Radicado:</span>
+            <span id="detail-resolucion" style="color: var(--brand-primary-text); font-weight: 700;">--</span>
           </div>
           <div>
-            <span style="font-size: 0.70rem; color: #52606D; text-transform: uppercase; font-weight: 750; display: block;">Fecha de Expedición:</span>
-            <span id="detail-fecha" style="color: #111827;">--</span>
+            <span style="font-size: 0.70rem; color: var(--text-muted); text-transform: uppercase; font-weight: 750; display: block;">Fecha de Expedición:</span>
+            <span id="detail-fecha" style="color: var(--text-primary);">--</span>
           </div>
           <div>
-            <span style="font-size: 0.70rem; color: #52606D; text-transform: uppercase; font-weight: 750; display: block;">Vigencia:</span>
-            <span id="detail-vigencia" style="color: #111827;">7 Años</span>
+            <span style="font-size: 0.70rem; color: var(--text-muted); text-transform: uppercase; font-weight: 750; display: block;">Vigencia:</span>
+            <span id="detail-vigencia" style="color: var(--text-primary);">7 Años</span>
           </div>
         </div>
 
@@ -345,14 +345,14 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
         </div>
       </div>
 
-      <div class="modal-footer" style="padding: 16px 24px; background: #F8FAFC; border-top: 1.5px solid #DCE4E3; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <div class="modal-footer" style="padding: 16px 24px; background: var(--bg-subtle); border-top: 1.5px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
         <button type="button" class="btn btn-danger btn-sm" id="btn-detail-delete-prog" style="display: inline-flex; align-items: center; gap: 6px; background: #DC2626; color: #ffffff; border: none; border-radius: 8px; padding: 8px 16px; font-weight: 700; cursor: pointer;">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
           <span>Eliminar Programa</span>
         </button>
 
         <div style="display: flex; gap: 10px;">
-          <button type="button" class="btn btn-secondary" id="btn-detail-close" style="border: 1.5px solid #DCE4E3; color: #52606D; background: #ffffff; border-radius: 8px; padding: 8px 16px; font-weight: 700; cursor: pointer;">Cerrar</button>
+          <button type="button" class="btn btn-secondary" id="btn-detail-close" style="border: 1.5px solid var(--border-color); color: var(--text-muted); background: var(--bg-surface); border-radius: 8px; padding: 8px 16px; font-weight: 700; cursor: pointer;">Cerrar</button>
         </div>
       </div>
     </div>
@@ -361,10 +361,10 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
 
 <style>
   .prog-docs-panel {
-    border: 1.5px solid #DCE4E3;
+    border: 1.5px solid var(--border-color);
     border-radius: 14px;
     padding: 18px;
-    background: #FFFFFF;
+    background: var(--bg-surface);
   }
 
   .prog-docs-header {
@@ -379,7 +379,7 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
     margin: 0;
     font-size: 0.90rem;
     font-weight: 800;
-    color: #00594E;
+    color: var(--brand-primary-text);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -397,7 +397,7 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
   .prog-upload-box {
     margin-top: 14px;
     padding-top: 14px;
-    border-top: 1px dashed #DCE4E3;
+    border-top: 1px dashed var(--border-color);
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -414,7 +414,7 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
   .prog-upload-label {
     font-size: 0.74rem;
     font-weight: 800;
-    color: #52606D;
+    color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.03em;
   }
@@ -425,9 +425,9 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
     font-size: 0.78rem;
     font-weight: 600;
     border-radius: 8px;
-    border: 1.5px solid #DCE4E3;
-    color: #1E293B;
-    background: #F8FAFC;
+    border: 1.5px solid var(--border-color);
+    color: var(--text-primary);
+    background: var(--bg-subtle);
   }
 
   .prog-dropzone {
@@ -437,9 +437,9 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
     gap: 12px;
     flex-wrap: wrap;
     padding: 12px 14px;
-    border: 1.5px dashed #B2CFCB;
+    border: 1.5px dashed var(--brand-primary-border);
     border-radius: 10px;
-    background: #F2F7F6;
+    background: var(--bg-subtle);
     transition: border-color 0.16s ease, background 0.16s ease;
   }
 
@@ -460,24 +460,24 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
   .prog-dropzone-title {
     font-size: 0.80rem;
     font-weight: 700;
-    color: #0F172A;
+    color: var(--text-primary);
   }
 
   .prog-dropzone-sub {
     font-size: 0.71rem;
-    color: #64748B;
+    color: var(--text-muted);
     margin-top: 1px;
   }
 
   .prog-browse-btn {
     border: 1.5px solid #00594E;
-    color: #00594E;
+    color: var(--brand-primary-text);
     font-weight: 700;
     font-size: 0.78rem;
     border-radius: 8px;
     padding: 7px 14px;
     cursor: pointer;
-    background: #FFFFFF;
+    background: var(--bg-surface);
     white-space: nowrap;
     transition: all 0.15s ease;
   }
@@ -503,7 +503,7 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
 
   .prog-upload-status {
     font-size: 0.76rem;
-    color: #64748B;
+    color: var(--text-muted);
     font-weight: 600;
   }
 
@@ -534,11 +534,11 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
   }
 
   :global(.prog-doc-empty) {
-    background: #FFFBEB;
-    border: 1.5px solid #FDE68A;
+    background: var(--badge-amber-bg);
+    border: 1.5px solid var(--brand-gold-border);
     border-radius: 10px;
     padding: 14px;
-    color: #92400E;
+    color: var(--brand-gold-text);
     font-size: 0.82rem;
     display: flex;
     align-items: center;
@@ -551,15 +551,15 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
     justify-content: space-between;
     gap: 12px;
     padding: 10px 12px;
-    border: 1px solid #E2E8F0;
+    border: 1px solid var(--border-color);
     border-radius: 10px;
-    background: #F8FAFC;
+    background: var(--bg-subtle);
     transition: border-color 0.15s ease, background 0.15s ease;
   }
 
   :global(.prog-doc-row:hover) {
-    border-color: #B2CFCB;
-    background: #FFFFFF;
+    border-color: var(--brand-primary-border);
+    background: var(--bg-surface);
   }
 
   :global(.prog-doc-main) {
@@ -586,9 +586,9 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
   }
 
   :global(.prog-ext-pdf) {
-    background: #FEF2F2;
-    color: #B91C1C;
-    border: 1px solid #FECACA;
+    background: var(--badge-red-bg);
+    color: var(--badge-red-text);
+    border: 1px solid var(--badge-red-border);
   }
 
   :global(.prog-ext-word) {
@@ -598,21 +598,21 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
   }
 
   :global(.prog-ext-excel) {
-    background: #ECFDF5;
-    color: #047857;
-    border: 1px solid #A7F3D0;
+    background: var(--badge-green-bg);
+    color: var(--badge-green-text);
+    border: 1px solid var(--brand-primary-border);
   }
 
   :global(.prog-ext-img) {
-    background: #FEF3C7;
-    color: #B45309;
-    border: 1px solid #FDE68A;
+    background: var(--badge-amber-bg);
+    color: var(--brand-gold-text);
+    border: 1px solid var(--brand-gold-border);
   }
 
   :global(.prog-ext-other) {
-    background: #F1F5F9;
-    color: #475569;
-    border: 1px solid #CBD5E1;
+    background: var(--bg-hover);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-strong);
   }
 
   :global(.prog-doc-meta) {
@@ -623,7 +623,7 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
   :global(.prog-doc-name) {
     font-size: 0.82rem;
     font-weight: 750;
-    color: #0F172A;
+    color: var(--text-primary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -635,7 +635,7 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
     flex-wrap: wrap;
     gap: 6px;
     font-size: 0.71rem;
-    color: #64748B;
+    color: var(--text-muted);
     margin-top: 2px;
   }
 
@@ -645,7 +645,7 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
     padding: 1px 7px;
     border-radius: 999px;
     background: #EAF4F2;
-    color: #00594E;
+    color: var(--brand-primary-text);
     font-weight: 700;
     font-size: 0.68rem;
   }
@@ -681,19 +681,19 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
   }
 
   :global(.prog-doc-btn-dl) {
-    background: #FFFFFF;
-    color: #00594E;
-    border-color: #B2CFCB;
+    background: var(--bg-surface);
+    color: var(--brand-primary-text);
+    border-color: var(--brand-primary-border);
   }
 
   :global(.prog-doc-btn-dl:hover) {
-    background: #F2F7F6;
+    background: var(--bg-subtle);
   }
 
   :global(.prog-doc-btn-del) {
-    background: #FEF2F2;
-    color: #DC2626;
-    border-color: #FECACA;
+    background: var(--badge-red-bg);
+    color: var(--badge-red-text);
+    border-color: var(--badge-red-border);
     padding: 5px 8px;
   }
 
@@ -710,10 +710,10 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
     gap: 10px;
     padding: 7px 10px;
     border-radius: 8px;
-    background: #FFFFFF;
-    border: 1px solid #B2CFCB;
+    background: var(--bg-surface);
+    border: 1px solid var(--brand-primary-border);
     font-size: 0.76rem;
-    color: #0F172A;
+    color: var(--text-primary);
   }
 
   :global(.prog-staged-name) {
@@ -726,14 +726,14 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
 
   :global(.prog-staged-size) {
     font-size: 0.70rem;
-    color: #64748B;
+    color: var(--text-muted);
     white-space: nowrap;
   }
 
   :global(.prog-staged-remove) {
     background: transparent;
     border: none;
-    color: #DC2626;
+    color: var(--badge-red-text);
     font-weight: 800;
     font-size: 0.95rem;
     line-height: 1;
@@ -902,7 +902,7 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
       width: 100%;
       justify-content: flex-start !important;
       padding-top: 8px;
-      border-top: 1px dashed #E2E8F0;
+      border-top: 1px dashed var(--border-color);
       flex-wrap: wrap;
     }
 
@@ -915,8 +915,8 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
   /* Botón discreto y modal de importación Excel */
   .btn-excel-import-subtle {
     background: transparent;
-    border: 1px solid #E2E8F0;
-    color: #64748B;
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
     padding: 6px 10px;
     border-radius: 8px;
     font-family: inherit;
@@ -931,9 +931,9 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
   }
 
   .btn-excel-import-subtle:hover {
-    background: #F8FAFC;
-    border-color: #CBD5E1;
-    color: #0F172A;
+    background: var(--bg-subtle);
+    border-color: var(--border-strong);
+    color: var(--text-primary);
   }
 
   :global(.excel-mode-pill) {
@@ -946,21 +946,21 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
   }
 
   :global(.excel-mode-pill.is-plantilla) {
-    background: #ECFDF5;
-    color: #00594E;
-    border: 1px solid #A7F3D0;
+    background: var(--badge-green-bg);
+    color: var(--brand-primary-text);
+    border: 1px solid var(--brand-primary-border);
   }
 
   :global(.excel-mode-pill.is-crudo) {
-    background: #F7F5EE;
-    color: #786832;
-    border: 1px solid #DBD2B0;
+    background: var(--badge-amber-bg);
+    color: var(--brand-gold-text);
+    border: 1px solid var(--brand-gold-border);
   }
 
   :global(.excel-stat-pill.is-warn) {
-    background: #FFFBEB;
-    color: #B45309;
-    border: 1px solid #FDE68A;
+    background: var(--badge-amber-bg);
+    color: var(--brand-gold-text);
+    border: 1px solid var(--brand-gold-border);
   }
 
   :global(.excel-import-backdrop) {
@@ -978,7 +978,7 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
     max-width: 680px !important;
     width: 94vw !important;
     max-height: 90dvh;
-    background: #ffffff;
+    background: var(--bg-surface);
     border-radius: 16px;
     overflow: hidden;
     display: flex;
@@ -993,8 +993,8 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
     justify-content: space-between;
     gap: 12px;
     padding: 15px 20px;
-    background: #F2F7F6;
-    border-bottom: 1px solid #DCE4E3;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border-color);
     flex-shrink: 0;
   }
 
@@ -1021,13 +1021,13 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
     margin: 0;
     font-size: 0.98rem;
     font-weight: 800;
-    color: #111827;
+    color: var(--text-primary);
   }
 
   :global(.excel-import-sub) {
     margin: 2px 0 0 0;
     font-size: 0.72rem;
-    color: #52606D;
+    color: var(--text-muted);
   }
 
   :global(.excel-import-body) {
@@ -1044,7 +1044,7 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
     border-radius: 12px;
     padding: 18px 16px;
     text-align: center;
-    background: #F8FAFC;
+    background: var(--bg-subtle);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1054,7 +1054,7 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
 
   :global(.excel-dropzone.is-dragover) {
     border-color: #00594E;
-    background: #F0F7F5;
+    background: var(--bg-hover);
   }
 
   :global(.excel-dropzone-text) {
@@ -1062,18 +1062,18 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
     flex-direction: column;
     gap: 2px;
     font-size: 0.82rem;
-    color: #0F172A;
+    color: var(--text-primary);
   }
 
   :global(.excel-dropzone-text span) {
     font-size: 0.73rem;
-    color: #64748B;
+    color: var(--text-muted);
   }
 
   :global(.excel-browse-btn) {
     border: 1px solid #00594E;
-    background: #FFFFFF;
-    color: #00594E;
+    background: var(--bg-surface);
+    color: var(--brand-primary-text);
     font-weight: 700;
     font-size: 0.76rem;
     border-radius: 8px;
@@ -1082,13 +1082,13 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
   }
 
   :global(.excel-browse-btn:hover) {
-    background: #F2F7F6;
+    background: var(--bg-subtle);
   }
 
   :global(.excel-file-name) {
     font-size: 0.76rem;
     font-weight: 700;
-    color: #00594E;
+    color: var(--brand-primary-text);
   }
 
   :global(.excel-sheet-bar) {
@@ -1099,8 +1099,8 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
     gap: 8px;
     padding: 8px 12px;
     border-radius: 9px;
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
     font-size: 0.75rem;
   }
 
@@ -1109,23 +1109,23 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
     align-items: center;
     gap: 6px;
     font-weight: 700;
-    color: #334155;
+    color: var(--text-secondary);
   }
 
   :global(.excel-sheet-select) {
-    border: 1px solid #CBD5E1;
+    border: 1px solid var(--border-strong);
     border-radius: 6px;
     padding: 3px 8px;
     font-size: 0.75rem;
     font-weight: 600;
-    background: #FFFFFF;
-    color: #0F172A;
+    background: var(--bg-surface);
+    color: var(--text-primary);
   }
 
   :global(.excel-header-badge) {
     font-size: 0.72rem;
     font-weight: 600;
-    color: #00594E;
+    color: var(--brand-primary-text);
   }
 
   :global(.excel-summary-bar) {
@@ -1145,30 +1145,30 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
   }
 
   :global(.excel-stat-pill.is-neutral) {
-    background: #F1F5F9;
-    color: #334155;
-    border: 1px solid #CBD5E1;
+    background: var(--bg-hover);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-strong);
   }
 
   :global(.excel-stat-pill.is-valid) {
-    background: #ECFDF5;
-    color: #00594E;
-    border: 1px solid #A7F3D0;
+    background: var(--badge-green-bg);
+    color: var(--brand-primary-text);
+    border: 1px solid var(--brand-primary-border);
   }
 
   :global(.excel-stat-pill.is-invalid),
   :global(.excel-stat-pill.is-error) {
-    background: #FEF2F2;
-    color: #B91C1C;
-    border: 1px solid #FECACA;
+    background: var(--badge-red-bg);
+    color: var(--badge-red-text);
+    border: 1px solid var(--badge-red-border);
   }
 
   :global(.excel-preview-scroll) {
     max-height: 220px;
     overflow: auto;
-    border: 1px solid #E2E8F0;
+    border: 1px solid var(--border-color);
     border-radius: 10px;
-    background: #FFFFFF;
+    background: var(--bg-surface);
   }
 
   :global(.excel-preview-table) {
@@ -1181,19 +1181,19 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
   :global(.excel-preview-table thead th) {
     position: sticky;
     top: 0;
-    background: #F2F7F6;
-    color: #00594E;
+    background: var(--bg-subtle);
+    color: var(--brand-primary-text);
     font-weight: 800;
     text-align: left;
     padding: 7px 9px;
-    border-bottom: 1px solid #CBD5E1;
+    border-bottom: 1px solid var(--border-strong);
     white-space: nowrap;
   }
 
   :global(.excel-preview-table tbody td) {
     padding: 6px 9px;
     border-bottom: 1px solid #F1F5F9;
-    color: #1E293B;
+    color: var(--text-primary);
     max-width: 170px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1206,7 +1206,7 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
 
   :global(.excel-col-num) {
     font-weight: 700;
-    color: #64748B;
+    color: var(--text-muted);
     width: 44px;
   }
 
@@ -1219,20 +1219,20 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
   }
 
   :global(.excel-row-badge.is-ok) {
-    background: #ECFDF5;
-    color: #047857;
-    border: 1px solid #A7F3D0;
+    background: var(--badge-green-bg);
+    color: var(--badge-green-text);
+    border: 1px solid var(--brand-primary-border);
   }
 
   :global(.excel-row-badge.is-err) {
-    background: #FEE2E2;
-    color: #B91C1C;
+    background: var(--badge-red-bg);
+    color: var(--badge-red-text);
     border: 1px solid #FCA5A5;
   }
 
   :global(.excel-preview-footnote) {
     font-size: 0.71rem;
-    color: #64748B;
+    color: var(--text-muted);
     margin-top: 5px;
     text-align: right;
   }
@@ -1241,19 +1241,19 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
     padding: 18px;
     text-align: center;
     font-size: 0.78rem;
-    color: #64748B;
-    background: #F8FAFC;
-    border: 1px dashed #CBD5E1;
+    color: var(--text-muted);
+    background: var(--bg-subtle);
+    border: 1px dashed var(--border-strong);
     border-radius: 10px;
   }
 
   :global(.excel-errors-box) {
-    background: #FFFBEB;
-    border: 1px solid #FDE68A;
+    background: var(--badge-amber-bg);
+    border: 1px solid var(--brand-gold-border);
     border-radius: 10px;
     padding: 10px 12px;
     font-size: 0.73rem;
-    color: #92400E;
+    color: var(--brand-gold-text);
   }
 
   :global(.excel-errors-title) {
@@ -1279,8 +1279,8 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
     justify-content: flex-end;
     gap: 10px;
     padding: 13px 20px;
-    border-top: 1px solid #DCE4E3;
-    background: #FFFFFF;
+    border-top: 1px solid var(--border-color);
+    background: var(--bg-surface);
     flex-shrink: 0;
   }
 

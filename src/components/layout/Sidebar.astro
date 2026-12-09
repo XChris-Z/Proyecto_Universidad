@@ -352,14 +352,14 @@ const visibleGroups = dynamicGroups
 
     /* Estado inactivo base (desplegado y plegado) */
     :global(#app-sidebar .sidebar-link:not(.active)) {
-      color: #334155 !important;
+      color: var(--text-secondary) !important;
       background-color: transparent !important;
     }
 
     :global(#app-sidebar .sidebar-link:not(.active) svg),
     :global(#app-sidebar .sidebar-link:not(.active) svg *) {
-      color: #475569 !important;
-      stroke: #475569 !important;
+      color: var(--text-secondary) !important;
+      stroke: var(--text-secondary) !important;
       fill: none !important;
       transition: color 0.18s ease, stroke 0.18s ease, transform 0.18s ease;
     }
@@ -367,17 +367,17 @@ const visibleGroups = dynamicGroups
     /* Hover en ítems inactivos (desplegado y plegado): nunca se vuelve blanco sobre fondo claro */
     :global(#app-sidebar .sidebar-link:not(.active):hover),
     :global(body.sidebar-collapsed #app-sidebar .sidebar-link:not(.active):hover) {
-      background-color: #E6F0EE !important;
-      color: #00594E !important;
-      box-shadow: inset 0 0 0 1px #B2CFCB;
+      background-color: var(--bg-hover) !important;
+      color: var(--brand-primary-text) !important;
+      box-shadow: inset 0 0 0 1px var(--brand-primary-border);
     }
 
     :global(#app-sidebar .sidebar-link:not(.active):hover svg),
     :global(#app-sidebar .sidebar-link:not(.active):hover svg *),
     :global(body.sidebar-collapsed #app-sidebar .sidebar-link:not(.active):hover svg),
     :global(body.sidebar-collapsed #app-sidebar .sidebar-link:not(.active):hover svg *) {
-      color: #00594E !important;
-      stroke: #00594E !important;
+      color: var(--brand-primary-text) !important;
+      stroke: var(--brand-primary-text) !important;
       fill: none !important;
       transform: scale(1.06);
     }
@@ -414,9 +414,9 @@ const visibleGroups = dynamicGroups
       width: 34px;
       height: 34px;
       border-radius: 9px;
-      border: 1px solid #CBD5E1;
-      background: #F8FAFC;
-      color: #334155;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
       cursor: pointer;
       flex-shrink: 0;
       margin-left: auto;
@@ -425,9 +425,9 @@ const visibleGroups = dynamicGroups
     }
 
     .mobile-sidebar-close:hover {
-      background: #F1F5F9;
+      background: var(--bg-hover);
       border-color: #94A3B8;
-      color: #0F172A;
+      color: var(--text-primary);
     }
 
     @media (max-width: 1024px) {

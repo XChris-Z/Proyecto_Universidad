@@ -230,25 +230,25 @@ export async function initPlaneacion() {
       }
 
       container.innerHTML = `
-        <div class="pro-scroll-container table-scroll-wrapper" style="max-height: 520px; overflow-y: auto; overflow-x: auto; border: 1.5px solid #DCE4E3; border-radius: 12px; background: #ffffff;">
+        <div class="pro-scroll-container table-scroll-wrapper" style="max-height: 520px; overflow-y: auto; overflow-x: auto; border: 1.5px solid var(--border-color); border-radius: 12px; background: var(--bg-surface);">
           <table class="doc-table" style="width: 100%; border-collapse: collapse; font-size: 0.86rem;">
             <thead style="position: sticky; top: 0; z-index: 10;">
-              <tr style="background: #F2F7F6; border-bottom: 2px solid #DCE4E3; text-align: left; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.5px; color: #52606D;">
-                <th style="padding: 14px 16px; position: sticky; top: 0; z-index: 10; background: #F2F7F6; box-shadow: 0 1px 0 #DCE4E3; white-space: nowrap;">Periodo / Vigencia</th>
-                <th style="padding: 14px 16px; position: sticky; top: 0; z-index: 10; background: #F2F7F6; box-shadow: 0 1px 0 #DCE4E3; white-space: nowrap;">Radicado ante CSU</th>
-                <th style="padding: 14px 16px; position: sticky; top: 0; z-index: 10; background: #F2F7F6; box-shadow: 0 1px 0 #DCE4E3;">Ingresos Reportados</th>
-                <th style="padding: 14px 16px; position: sticky; top: 0; z-index: 10; background: #F2F7F6; box-shadow: 0 1px 0 #DCE4E3;">Gastos Ejecutados</th>
-                <th style="padding: 14px 16px; position: sticky; top: 0; z-index: 10; background: #F2F7F6; box-shadow: 0 1px 0 #DCE4E3;">% Ejecución</th>
-                <th style="padding: 14px 16px; position: sticky; top: 0; z-index: 10; background: #F2F7F6; box-shadow: 0 1px 0 #DCE4E3;">Estado Aprobación</th>
-                <th style="padding: 14px 16px; position: sticky; top: 0; z-index: 10; background: #F2F7F6; box-shadow: 0 1px 0 #DCE4E3; text-align: right;">Acciones / Soporte</th>
+              <tr style="background: var(--bg-subtle); border-bottom: 2px solid var(--border-color); text-align: left; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted);">
+                <th style="padding: 14px 16px; position: sticky; top: 0; z-index: 10; background: var(--bg-subtle); box-shadow: 0 1px 0 var(--border-color); white-space: nowrap;">Periodo / Vigencia</th>
+                <th style="padding: 14px 16px; position: sticky; top: 0; z-index: 10; background: var(--bg-subtle); box-shadow: 0 1px 0 var(--border-color); white-space: nowrap;">Radicado ante CSU</th>
+                <th style="padding: 14px 16px; position: sticky; top: 0; z-index: 10; background: var(--bg-subtle); box-shadow: 0 1px 0 var(--border-color);">Ingresos Reportados</th>
+                <th style="padding: 14px 16px; position: sticky; top: 0; z-index: 10; background: var(--bg-subtle); box-shadow: 0 1px 0 var(--border-color);">Gastos Ejecutados</th>
+                <th style="padding: 14px 16px; position: sticky; top: 0; z-index: 10; background: var(--bg-subtle); box-shadow: 0 1px 0 var(--border-color);">% Ejecución</th>
+                <th style="padding: 14px 16px; position: sticky; top: 0; z-index: 10; background: var(--bg-subtle); box-shadow: 0 1px 0 var(--border-color);">Estado Aprobación</th>
+                <th style="padding: 14px 16px; position: sticky; top: 0; z-index: 10; background: var(--bg-subtle); box-shadow: 0 1px 0 var(--border-color); text-align: right;">Acciones / Soporte</th>
               </tr>
             </thead>
             <tbody>
               ${finItems
                 .map(
                   (inf) => `
-                <tr style="border-bottom: 1px solid #E2E8F0; font-size: 0.84rem;">
-                  <td style="padding: 12px 16px; font-weight: 700; color: #111827;">
+                <tr style="border-bottom: 1px solid var(--border-color); font-size: 0.84rem;">
+                  <td style="padding: 12px 16px; font-weight: 700; color: var(--text-primary);">
                     <div>${escapeHtml(inf.periodo)}</div>
                     ${
                       inf.archivo_nombre
@@ -256,18 +256,18 @@ export async function initPlaneacion() {
                         : ''
                     }
                   </td>
-                  <td style="padding: 12px 16px;"><span style="font-family: monospace; font-size: 0.82rem; font-weight: 800; color: #00594E; background: #F2F7F6; padding: 2px 8px; border-radius: 6px; border: 1px solid #B2CFCB;">${escapeHtml(inf.radicado_csu || 'N/A')}</span></td>
-                  <td style="padding: 12px 16px; white-space: nowrap;"><strong style="color: #00594E;">${escapeHtml(formatCopDisplay(inf.ingresos))}</strong></td>
-                  <td style="padding: 12px 16px; color: #52606D; white-space: nowrap;">${escapeHtml(formatCopDisplay(inf.gastos))}</td>
+                  <td style="padding: 12px 16px;"><span style="font-family: monospace; font-size: 0.82rem; font-weight: 800; color: var(--brand-primary-text); background: var(--bg-subtle); padding: 2px 8px; border-radius: 6px; border: 1px solid var(--brand-primary-border);">${escapeHtml(inf.radicado_csu || 'N/A')}</span></td>
+                  <td style="padding: 12px 16px; white-space: nowrap;"><strong style="color: var(--brand-primary-text);">${escapeHtml(formatCopDisplay(inf.ingresos))}</strong></td>
+                  <td style="padding: 12px 16px; color: var(--text-muted); white-space: nowrap;">${escapeHtml(formatCopDisplay(inf.gastos))}</td>
                   <td style="padding: 12px 16px;">
                     <div style="display: flex; align-items: center; gap: 8px;">
                       <div class="dist-progress-bg" style="width: 80px; height: 6px; background: #E2E8F0; border-radius: 4px; overflow: hidden;">
                         <div class="dist-progress-fill" style="width: ${Number(inf.ejecucion_pct) || 0}%; background: #00594E; height: 100%;"></div>
                       </div>
-                      <span style="font-size: 0.76rem; font-weight: 800; color: #00594E;">${Number(inf.ejecucion_pct) || 0}%</span>
+                      <span style="font-size: 0.76rem; font-weight: 800; color: var(--brand-primary-text);">${Number(inf.ejecucion_pct) || 0}%</span>
                     </div>
                   </td>
-                  <td style="padding: 12px 16px;"><span class="badge" style="font-size: 0.72rem; font-weight: 800; background: #DCFCE7; color: #00594E; border: 1px solid #B2CFCB; padding: 3px 8px; border-radius: 6px;">${escapeHtml(inf.estado || 'Aprobado CSU')}</span></td>
+                  <td style="padding: 12px 16px;"><span class="badge" style="font-size: 0.72rem; font-weight: 800; background: #DCFCE7; color: var(--brand-primary-text); border: 1px solid var(--brand-primary-border); padding: 3px 8px; border-radius: 6px;">${escapeHtml(inf.estado || 'Aprobado CSU')}</span></td>
                   <td style="padding: 12px 16px; text-align: right; white-space: nowrap;">
                     <div class="plan-doc-actions">
                       ${renderAttachmentButtons(inf)}
@@ -316,14 +316,14 @@ export async function initPlaneacion() {
           ${recItems
             .map(
               (inf) => `
-            <div style="border: 1.5px solid #DCE4E3; border-radius: 12px; padding: 20px; background: #ffffff; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.03); min-width: 0; overflow-wrap: anywhere;">
+            <div style="border: 1.5px solid var(--border-color); border-radius: 12px; padding: 20px; background: var(--bg-surface); display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.03); min-width: 0; overflow-wrap: anywhere;">
               <div>
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; gap: 8px;">
-                  <span class="badge" style="background: #F7F5EE; color: #786832; border: 1px solid #DBD2B0; font-size: 0.74rem; font-weight: 800; padding: 2px 8px; border-radius: 6px;">${escapeHtml(inf.radicado_csu || 'GESTIÓN RECTORAL')}</span>
-                  <span class="badge" style="font-size: 0.72rem; font-weight: 800; background: #DCFCE7; color: #00594E; border: 1px solid #B2CFCB; padding: 2px 8px; border-radius: 6px;">${escapeHtml(inf.estado || 'Aprobado')}</span>
+                  <span class="badge" style="background: var(--badge-amber-bg); color: var(--brand-gold-text); border: 1px solid var(--brand-gold-border); font-size: 0.74rem; font-weight: 800; padding: 2px 8px; border-radius: 6px;">${escapeHtml(inf.radicado_csu || 'GESTIÓN RECTORAL')}</span>
+                  <span class="badge" style="font-size: 0.72rem; font-weight: 800; background: #DCFCE7; color: var(--brand-primary-text); border: 1px solid var(--brand-primary-border); padding: 2px 8px; border-radius: 6px;">${escapeHtml(inf.estado || 'Aprobado')}</span>
                 </div>
-                <h4 style="font-size: 1.05rem; font-weight: 800; color: #111827; margin: 4px 0 6px 0;">${escapeHtml(inf.periodo)}</h4>
-                <p style="font-size: 0.82rem; color: #52606D; line-height: 1.5; margin-bottom: 12px;">
+                <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--text-primary); margin: 4px 0 6px 0;">${escapeHtml(inf.periodo)}</h4>
+                <p style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 12px;">
                   ${escapeHtml(inf.observaciones || 'Informe oficial de cumplimiento del Plan de Desarrollo Institucional (PDI Unitrópico).')}
                 </p>
                 ${
@@ -339,7 +339,7 @@ export async function initPlaneacion() {
                     : ''
                 }
               </div>
-              <div style="border-top: 1px solid #E2E8F0; padding-top: 12px; font-size: 0.74rem; color: #64748B; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <div style="border-top: 1px solid var(--border-color); padding-top: 12px; font-size: 0.74rem; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
                 <span>Radicado: <strong>${inf.created_at ? new Date(inf.created_at).toLocaleDateString('es-CO') : ''}</strong></span>
                 <div class="plan-doc-actions">
                   ${renderAttachmentButtons(inf)}

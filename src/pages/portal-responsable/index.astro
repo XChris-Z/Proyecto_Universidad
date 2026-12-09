@@ -3,6 +3,7 @@
 // Portal Oficial de Entrega de Anexos UI/UX Pro Max — Seguimiento de Peticiones · Unitrópico
 import Layout from '@layouts/Layout.astro';
 import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
+import AccessibilityMenu from '@components/AccessibilityMenu.astro';
 ---
 
 <Layout title="Portal de Entrega de Anexos — Seguimiento de Peticiones · Unitrópico">
@@ -26,7 +27,8 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
           <span class="portal-brand-kicker">Portal Oficial de Recepción Documental</span>
         </div>
 
-        <div class="portal-header-actions">
+        <div class="portal-header-actions" style="display: flex; align-items: center; gap: 10px;">
+          <AccessibilityMenu variant="portal" popoverId="portal-a11y-popover" />
           <a href="/login" class="btn-portal-back-login" title="Ir al acceso de funcionarios">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
             <span>Acceso Funcionarios</span>
@@ -330,11 +332,11 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
             <div class="portal-upload-sidebar">
               <div id="portal-subcarpetas-selector-box" style="padding: 14px; background: #FAF9F5; border: 1px solid var(--dorado-borde, #dcd4b8); border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.02);">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;">
-                  <div style="font-size: 0.76rem; font-weight: 800; color: #00594E; text-transform: uppercase; display: flex; align-items: center; gap: 6px; letter-spacing: 0.3px;">
+                  <div style="font-size: 0.76rem; font-weight: 800; color: var(--brand-primary-text); text-transform: uppercase; display: flex; align-items: center; gap: 6px; letter-spacing: 0.3px;">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
                     <span>Subcarpetas:</span>
                   </div>
-                  <span id="portal-subcarpeta-badge" style="font-size: 0.68rem; font-weight: 800; color: #786832; background: #F7F5EE; border: 1px solid #DBD2B0; padding: 2px 7px; border-radius: 6px;">
+                  <span id="portal-subcarpeta-badge" style="font-size: 0.68rem; font-weight: 800; color: var(--brand-gold-text); background: var(--badge-amber-bg); border: 1px solid var(--brand-gold-border); padding: 2px 7px; border-radius: 6px;">
                     1 Asignada
                   </span>
                 </div>
@@ -345,12 +347,12 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
                 </div>
 
                 <!-- Recuadro de Instrucción / Requerimiento con Transición Crossfade -->
-                <div id="portal-subcarpeta-desc-box" style="font-size: 0.78rem; color: #334155; background: #ffffff; border: 1px solid #DCE4E3; border-left: 3px solid #00594E; padding: 10px 12px; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.02); transition: opacity 0.25s ease, transform 0.25s ease;">
+                <div id="portal-subcarpeta-desc-box" style="font-size: 0.78rem; color: var(--text-secondary); background: var(--bg-surface); border: 1px solid var(--border-color); border-left: 3px solid #00594E; padding: 10px 12px; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.02); transition: opacity 0.25s ease, transform 0.25s ease;">
                   <div style="display: flex; align-items: center; gap: 5px; margin-bottom: 3px;">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#00594E" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                    <strong id="portal-subcarpeta-desc-title" style="color: #00594E; font-weight: 800; text-transform: uppercase; font-size: 0.70rem; letter-spacing: 0.3px;">Requerimiento:</strong>
+                    <strong id="portal-subcarpeta-desc-title" style="color: var(--brand-primary-text); font-weight: 800; text-transform: uppercase; font-size: 0.70rem; letter-spacing: 0.3px;">Requerimiento:</strong>
                   </div>
-                  <span id="portal-subcarpeta-desc-text" style="line-height: 1.45; color: #475569; display: block; font-size: 0.76rem;">Cargue los documentos de soporte solicitados.</span>
+                  <span id="portal-subcarpeta-desc-text" style="line-height: 1.45; color: var(--text-secondary); display: block; font-size: 0.76rem;">Cargue los documentos de soporte solicitados.</span>
                 </div>
               </div>
             </div>
@@ -370,7 +372,7 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
                     </div>
                   </div>
                 </div>
-                <span id="portal-active-sub-status-badge" style="font-size: 0.68rem; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: #fef3c7; color: #92400e; border: 1px solid #fde68a; white-space: nowrap;">
+                <span id="portal-active-sub-status-badge" style="font-size: 0.68rem; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: var(--badge-amber-bg); color: var(--brand-gold-text); border: 1px solid var(--brand-gold-border); white-space: nowrap;">
                   Pendiente de carga
                 </span>
               </div>
@@ -386,17 +388,17 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
               </div>
 
               <!-- Bandeja de Pre-Carga / Cola de Archivos Listos para Enviar -->
-              <div id="portal-preupload-container" style="display: none; margin-top: 14px; background: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 12px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);">
+              <div id="portal-preupload-container" style="display: none; margin-top: 14px; background: var(--bg-surface); border: 1.5px solid var(--border-color); border-radius: 12px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);">
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; border-bottom: 1px solid #F1F5F9; padding-bottom: 8px;">
                   <div style="display: flex; align-items: center; gap: 8px;">
-                    <span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; background: #E6EFEF; color: #00594E;">
+                    <span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; background: #E6EFEF; color: var(--brand-primary-text);">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                     </span>
-                    <span style="font-weight: 800; font-size: 0.82rem; color: #00594E; text-transform: uppercase; letter-spacing: 0.03em;">
+                    <span style="font-weight: 800; font-size: 0.82rem; color: var(--brand-primary-text); text-transform: uppercase; letter-spacing: 0.03em;">
                       Archivos Listos para Enviar (<span id="portal-staged-count">0</span>)
                     </span>
                   </div>
-                  <button type="button" id="btn-clear-staged-files" style="background: none; border: none; font-size: 0.72rem; font-weight: 700; color: #DC2626; cursor: pointer; text-decoration: underline;">
+                  <button type="button" id="btn-clear-staged-files" style="background: none; border: none; font-size: 0.72rem; font-weight: 700; color: var(--badge-red-text); cursor: pointer; text-decoration: underline;">
                     Vaciar cola
                   </button>
                 </div>
@@ -489,7 +491,7 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
     --uni-black: #111827;
     --uni-text-dark: #1E293B;
     --uni-text-muted: #52606D;
-    --uni-border: #DCE4E3;
+    --uni-border: var(--border-color);
   }
 
   /* ==========================================================================
@@ -514,9 +516,9 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
      ========================================================================== */
   .portal-top-header {
     width: 100%;
-    background: #FFFFFF;
+    background: var(--bg-surface);
     color: var(--uni-black);
-    border-bottom: 1px solid #E2E8F0;
+    border-bottom: 1px solid var(--border-color);
     padding: 11px 24px;
     box-sizing: border-box;
   }
@@ -564,7 +566,7 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
   .portal-brand-kicker {
     font-size: 0.84rem;
     font-weight: 700;
-    color: #334155;
+    color: var(--text-secondary);
     letter-spacing: -0.01em;
     white-space: nowrap;
   }
@@ -574,9 +576,9 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
     align-items: center;
     gap: 8px;
     padding: 8px 14px;
-    background: #FFFFFF;
-    border: 1px solid #CBD5E1;
-    color: #1E293B;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
     font-size: 0.78rem;
     font-weight: 600;
     border-radius: 10px;
@@ -586,8 +588,8 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
   }
 
   .btn-portal-back-login:hover {
-    background: #F0F7F5;
-    color: #00594E;
+    background: var(--bg-hover);
+    color: var(--brand-primary-text);
     border-color: #00594E;
     box-shadow: 0 2px 8px rgba(0, 89, 78, 0.1);
   }
@@ -597,9 +599,9 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
      ========================================================================== */
   .portal-stepper-container {
     width: 100%;
-    background: rgba(255, 255, 255, 0.92);
+    background: var(--bg-surface);
     backdrop-filter: blur(8px);
-    border-bottom: 1px solid #E2E8F0;
+    border-bottom: 1px solid var(--border-color);
     padding: 12px 24px;
     box-sizing: border-box;
   }
@@ -630,9 +632,9 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
     width: 30px;
     height: 30px;
     border-radius: 50%;
-    background: #F1F5F9;
-    border: 1.5px solid #CBD5E1;
-    color: #64748B;
+    background: var(--bg-hover);
+    border: 1.5px solid var(--border-strong);
+    color: var(--text-muted);
     font-weight: 800;
     font-size: 0.8rem;
     display: flex;
@@ -676,13 +678,13 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
   .step-title {
     font-size: 0.77rem;
     font-weight: 750;
-    color: #0F172A;
+    color: var(--text-primary);
     line-height: 1.2;
   }
 
   .step-desc {
     font-size: 0.69rem;
-    color: #64748B;
+    color: var(--text-muted);
     line-height: 1.2;
   }
 
@@ -728,8 +730,8 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
     margin: 28px auto;
     border-radius: 20px;
     overflow: hidden;
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
     box-shadow: 0 22px 48px -16px rgba(0, 59, 52, 0.16);
     box-sizing: border-box;
     animation: portalCrossfade 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -886,7 +888,7 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
   /* Columna Derecha: Formulario */
   .split-form-panel {
     padding: 38px 40px;
-    background: #FFFFFF;
+    background: var(--bg-surface);
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -901,14 +903,14 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
   .portal-login-title {
     font-size: 1.3rem;
     font-weight: 800;
-    color: #0F172A;
+    color: var(--text-primary);
     margin: 0 0 6px 0;
     letter-spacing: -0.02em;
   }
 
   .portal-login-desc {
     font-size: 0.86rem;
-    color: #64748B;
+    color: var(--text-muted);
     margin: 0;
     line-height: 1.45;
   }
@@ -935,7 +937,7 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
   .portal-label {
     font-size: 0.74rem;
     font-weight: 750;
-    color: #334155;
+    color: var(--text-secondary);
     text-transform: uppercase;
     letter-spacing: 0.04em;
   }
@@ -943,8 +945,8 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
   .hint-badge {
     font-size: 0.68rem;
     font-weight: 700;
-    color: #8A6D1B;
-    background: #FEF8E7;
+    color: var(--brand-gold-text);
+    background: var(--badge-amber-bg);
     padding: 2px 9px;
     border-radius: 9999px;
     border: 1px solid rgba(181, 161, 96, 0.45);
@@ -953,9 +955,9 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
   }
 
   .hint-badge.neutral {
-    color: #475569;
-    background: #F1F5F9;
-    border-color: #CBD5E1;
+    color: var(--text-secondary);
+    background: var(--bg-hover);
+    border-color: var(--border-strong);
   }
 
   .portal-input-wrap {
@@ -967,7 +969,7 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
   .portal-field-icon {
     position: absolute;
     left: 14px;
-    color: #94A3B8;
+    color: var(--text-muted);
     pointer-events: none;
     transition: color 0.2s ease;
   }
@@ -977,9 +979,9 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
     height: 44px;
     padding: 0 14px 0 42px;
     font-size: 0.9rem;
-    color: #0F172A;
-    background: #FFFFFF;
-    border: 1.5px solid #CBD5E1;
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border-strong);
     border-radius: 11px;
     outline: none;
     font-family: inherit;
@@ -997,13 +999,13 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
   }
 
   .portal-input:focus {
-    background: #FFFFFF;
+    background: var(--bg-surface);
     border-color: #00594E;
     box-shadow: 0 0 0 3px rgba(0, 89, 78, 0.12);
   }
 
   .portal-input-wrap:focus-within .portal-field-icon {
-    color: #00594E;
+    color: var(--brand-primary-text);
   }
 
   /* 6 Casillas OTP Interactivas */
@@ -1021,10 +1023,10 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
     font-size: 1.25rem;
     font-weight: 700;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    border: 1.5px solid #CBD5E1;
+    border: 1.5px solid var(--border-strong);
     border-radius: 11px;
-    background: #F8FAFC;
-    color: #0F172A;
+    background: var(--bg-subtle);
+    color: var(--text-primary);
     transition: all 0.16s ease;
     box-sizing: border-box;
     outline: none;
@@ -1037,27 +1039,27 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
 
   .portal-otp-box.is-filled {
     border-color: #00594E;
-    background: #FFFFFF;
+    background: var(--bg-surface);
   }
 
   .portal-otp-box:focus {
     border-color: #00594E;
-    background: #FFFFFF;
+    background: var(--bg-surface);
     box-shadow: 0 0 0 3px rgba(0, 89, 78, 0.12);
   }
 
   .portal-help-text {
     font-size: 0.72rem;
-    color: #64748B;
+    color: var(--text-muted);
     line-height: 1.35;
     margin-top: 2px;
   }
 
   .portal-error-box {
-    background: #FEF2F2;
-    border: 1px solid #FECACA;
+    background: var(--badge-red-bg);
+    border: 1px solid var(--badge-red-border);
     border-left: 4px solid #DC2626;
-    color: #B91C1C;
+    color: var(--badge-red-text);
     padding: 10px 14px;
     border-radius: 10px;
     font-size: 0.82rem;
@@ -1190,7 +1192,7 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
 
   .portal-sub-req-card {
     padding: 8px 12px;
-    background: #f8fafc;
+    background: var(--bg-subtle);
     border: 1px solid var(--uni-border);
     border-radius: 8px;
     display: flex;
@@ -1204,7 +1206,7 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
   .portal-sub-req-card.active {
     border-color: var(--uni-green-primary);
     border-left: 3px solid var(--uni-green-primary);
-    background: #ffffff;
+    background: var(--bg-surface);
     box-shadow: 0 2px 8px rgba(0, 89, 78, 0.1);
     opacity: 1;
     transform: translateY(-1px);
@@ -1212,7 +1214,7 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
 
   .portal-sub-req-card.inactive {
     opacity: 0.75;
-    background: #f8fafc;
+    background: var(--bg-subtle);
     border-left: 1px solid var(--uni-border);
   }
 
@@ -1223,7 +1225,7 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
   }
 
   .portal-sub-req-card.active:hover {
-    background: #ffffff;
+    background: var(--bg-surface);
     border-color: var(--uni-green-primary);
   }
 
@@ -1259,14 +1261,14 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
   }
 
   .portal-sub-status-pill.pending {
-    background: #fef3c7;
-    color: #92400e;
-    border: 1px solid #fde68a;
+    background: var(--badge-amber-bg);
+    color: var(--brand-gold-text);
+    border: 1px solid var(--brand-gold-border);
   }
 
   .portal-sub-card-desc {
     font-size: 0.75rem;
-    color: #475569;
+    color: var(--text-secondary);
     line-height: 1.38;
     margin: 0;
     word-break: break-word;
@@ -1292,9 +1294,9 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
     align-items: center;
     gap: 6px;
     padding: 7px 12px;
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
-    color: #64748b;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
     font-size: 0.74rem;
     font-weight: 750;
     border-radius: 8px;
@@ -1303,9 +1305,9 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
   }
 
   .btn-portal-logout:hover {
-    background: #fee2e2;
+    background: var(--badge-red-bg);
     border-color: #fca5a5;
-    color: #b91c1c;
+    color: var(--badge-red-text);
   }
 
   /* ==========================================================================
@@ -1318,8 +1320,8 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
     gap: 12px;
     width: 100%; /* Asegura que no se expanda más allá de su contenedor padre */
     overflow: hidden; /* Clave para evitar desbordamientos generales */
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
     border-radius: 8px;
     padding: 8px 12px;
     box-sizing: border-box;
@@ -1353,7 +1355,7 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
 
   .pre-envio-size {
     font-size: 0.68rem;
-    color: #64748B;
+    color: var(--text-muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1370,17 +1372,17 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
   .badge-pendiente {
     font-size: 0.68rem;
     font-weight: 800;
-    background: #FEF3C7;
-    color: #92400E;
-    border: 1px solid #FDE68A;
+    background: var(--badge-amber-bg);
+    color: var(--brand-gold-text);
+    border: 1px solid var(--brand-gold-border);
     padding: 2px 7px;
     border-radius: 5px;
     white-space: nowrap;
   }
 
   .btn-eliminar-pre-envio {
-    background: #FEF2F2;
-    color: #DC2626;
+    background: var(--badge-red-bg);
+    color: var(--badge-red-text);
     border: 1px solid #FCA5A5;
     border-radius: 6px;
     width: 26px;
@@ -1397,7 +1399,7 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
   }
 
   .btn-eliminar-pre-envio:hover {
-    background: #FEE2E2;
+    background: var(--badge-red-bg);
     border-color: #EF4444;
   }
 
@@ -1622,7 +1624,7 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
   }
 
   .portal-textarea:focus {
-    background: #ffffff;
+    background: var(--bg-surface);
     border-color: var(--uni-green-primary);
     box-shadow: 0 0 0 3px rgba(0, 89, 78, 0.12);
   }
@@ -1663,8 +1665,8 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
 
   /* Historial de Soportes */
   .portal-history-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
     border-radius: 16px;
     padding: clamp(20px, 3vw, 28px);
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
@@ -1680,15 +1682,15 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
   .history-title {
     font-size: 1.05rem;
     font-weight: 850;
-    color: #0f172a;
+    color: var(--text-primary);
     margin: 0;
   }
 
   .history-badge {
     font-size: 0.70rem;
     font-weight: 750;
-    color: #64748b;
-    background: #f1f5f9;
+    color: var(--text-muted);
+    background: var(--bg-hover);
     padding: 3px 8px;
     border-radius: 4px;
   }
@@ -1705,18 +1707,18 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
     justify-content: center;
     gap: 10px;
     padding: 28px 20px;
-    color: #94a3b8;
+    color: var(--text-muted);
     font-size: 0.82rem;
-    background: #f8fafc;
-    border: 1px dashed #cbd5e1;
+    background: var(--bg-subtle);
+    border: 1px dashed var(--border-strong);
     border-radius: 10px;
   }
 
   /* Pie de Página */
   .portal-bottom-footer {
     width: 100%;
-    background: #ffffff;
-    border-top: 1px solid #e2e8f0;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-color);
     padding: 16px 20px;
     text-align: center;
     margin-top: auto;
@@ -1724,7 +1726,7 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
 
   .portal-footer-inner {
     font-size: 0.74rem;
-    color: #64748b;
+    color: var(--text-muted);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1937,9 +1939,12 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
       height: 28px;
       max-width: 125px;
     }
+    .portal-header-actions {
+      gap: 6px !important;
+    }
     .btn-portal-back-login {
       padding: 6px 9px;
-      font-size: 0.7rem;
+      font-size: 11px;
     }
     .portal-stepper-container {
       padding: 9px 10px;
@@ -2450,13 +2455,13 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="${isActive ? '#00594E' : '#64748b'}" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
               ${badgeLabel}
             </span>
-            <span style="font-size: 0.62rem; font-weight: 800; padding: 1px 6px; border-radius: 9999px; ${isDelivered ? 'background: #dcfce7; color: #166534; border: 1px solid #bbf7d0;' : 'background: #fef3c7; color: #92400e; border: 1px solid #fde68a;'}">
+            <span style="font-size: 0.62rem; font-weight: 800; padding: 1px 6px; border-radius: 9999px; ${isDelivered ? 'background: #dcfce7; color: var(--badge-green-text); border: 1px solid var(--brand-primary-border);' : 'background: var(--badge-amber-bg); color: var(--brand-gold-text); border: 1px solid var(--brand-gold-border);'}">
               ${isDelivered ? 'Cargado ✓' : 'Pendiente'}
             </span>
           </div>
-          <div style="font-size: 0.68rem; color: #64748b; padding-left: ${isActive ? '5px' : '0'}; display: flex; align-items: center; justify-content: space-between;">
+          <div style="font-size: 0.68rem; color: var(--text-muted); padding-left: ${isActive ? '5px' : '0'}; display: flex; align-items: center; justify-content: space-between;">
             <span>${anexosCount} archivo${anexosCount === 1 ? '' : 's'} aportado${anexosCount === 1 ? '' : 's'}</span>
-            ${isActive ? '<span style="font-size: 0.62rem; color: #00594E; font-weight: 750;">Activa</span>' : ''}
+            ${isActive ? '<span style="font-size: 0.62rem; color: var(--brand-primary-text); font-weight: 750;">Activa</span>' : ''}
           </div>
         </div>
       `;
@@ -2511,14 +2516,14 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
     container.innerHTML = anexos.map((a: any) => {
       const isApproved = a.es_aprobado === true || a.aprobado === true;
       return `
-      <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; box-shadow: 0 1px 3px rgba(0,0,0,0.02); gap: 12px;">
+      <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; box-shadow: 0 1px 3px rgba(0,0,0,0.02); gap: 12px;">
         <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
-          <div style="width: 32px; height: 32px; border-radius: 8px; background: var(--uni-green-05); color: #00594E; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <div style="width: 32px; height: 32px; border-radius: 8px; background: var(--uni-green-05); color: var(--brand-primary-text); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
           </div>
           <div style="min-width: 0;">
-            <strong style="color: #0f172a; font-size: 0.88rem; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${a.nombre_archivo}</strong>
-            <div style="color: #64748b; font-size: 0.70rem; margin-top: 1px;">Entregado: ${new Date(a.created_at || Date.now()).toLocaleString('es-CO')}</div>
+            <strong style="color: var(--text-primary); font-size: 0.88rem; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${a.nombre_archivo}</strong>
+            <div style="color: var(--text-muted); font-size: 0.70rem; margin-top: 1px;">Entregado: ${new Date(a.created_at || Date.now()).toLocaleString('es-CO')}</div>
           </div>
         </div>
         <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
@@ -2527,7 +2532,7 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
             <span>${isApproved ? 'Aporte Aprobado ✓' : 'Radicado en Repositorio'}</span>
           </span>
           ${!isApproved ? `
-          <button type="button" class="btn-eliminar-anexo-portal" data-anexo-id="${a.id}" data-filename="${String(a.nombre_archivo || '').replace(/"/g, '&quot;')}" style="background: #FEF2F2; color: #DC2626; border: 1px solid #FCA5A5; padding: 4px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 750; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s;" title="Eliminar y retirar este archivo">
+          <button type="button" class="btn-eliminar-anexo-portal" data-anexo-id="${a.id}" data-filename="${String(a.nombre_archivo || '').replace(/"/g, '&quot;')}" style="background: var(--badge-red-bg); color: var(--badge-red-text); border: 1px solid #FCA5A5; padding: 4px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 750; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s;" title="Eliminar y retirar este archivo">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
             <span>Retirar</span>
           </button>
@@ -2627,7 +2632,7 @@ import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
       return `
         <div class="pre-envio-item">
           <div class="pre-envio-info">
-            <div style="width: 28px; height: 28px; border-radius: 6px; background: #E6EFEF; color: #00594E; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            <div style="width: 28px; height: 28px; border-radius: 6px; background: #E6EFEF; color: var(--brand-primary-text); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
               <svg class="icon-file" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
             </div>
             <div class="pre-envio-text">

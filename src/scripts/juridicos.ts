@@ -91,29 +91,29 @@ export async function initJuridicos() {
     container.innerHTML = `
       <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px;">
         ${currentItems.map(c => `
-          <div style="background: #ffffff; border: 1.5px solid #DCE4E3; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.03); min-width: 0; overflow-wrap: anywhere; transition: all 0.2s ease;">
+          <div style="background: var(--bg-surface); border: 1.5px solid var(--border-color); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.03); min-width: 0; overflow-wrap: anywhere; transition: all 0.2s ease;">
             <div>
               <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; gap: 8px;">
-                <span class="badge" style="background: #F2F7F6; color: #00594E; border: 1px solid #B2CFCB; font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 6px;">
+                <span class="badge" style="background: var(--bg-subtle); color: var(--brand-primary-text); border: 1px solid var(--brand-primary-border); font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 6px;">
                   ${c.organo_competente || 'Oficina Jurídica'}
                 </span>
-                <span style="font-size: 0.70rem; font-weight: 800; color: #786832; background: #F7F5EE; border: 1px solid #DBD2B0; padding: 2px 8px; border-radius: 6px;">
+                <span style="font-size: 0.70rem; font-weight: 800; color: var(--brand-gold-text); background: var(--badge-amber-bg); border: 1px solid var(--brand-gold-border); padding: 2px 8px; border-radius: 6px;">
                   ${c.estado || 'En Formulación'}
                 </span>
               </div>
-              <h4 style="font-size: 1.02rem; font-weight: 800; color: #111827; margin: 4px 0 6px 0; line-height: 1.35;">
+              <h4 style="font-size: 1.02rem; font-weight: 800; color: var(--text-primary); margin: 4px 0 6px 0; line-height: 1.35;">
                 ${c.titulo}
               </h4>
               ${c.mandato_ley ? `
-                <div style="font-size: 0.74rem; color: #52606D; margin-bottom: 8px;">
-                  Referencia / Radicado: <strong style="color: #00594E;">${c.mandato_ley}</strong>
+                <div style="font-size: 0.74rem; color: var(--text-muted); margin-bottom: 8px;">
+                  Referencia / Radicado: <strong style="color: var(--brand-primary-text);">${c.mandato_ley}</strong>
                 </div>
               ` : ''}
-              <p style="font-size: 0.82rem; color: #52606D; line-height: 1.45; margin: 0 0 12px 0;">
+              <p style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.45; margin: 0 0 12px 0;">
                 ${c.justificacion}
               </p>
             </div>
-            <div style="border-top: 1px solid #E2E8F0; padding-top: 12px; font-size: 0.74rem; color: #64748B; display: flex; justify-content: space-between; align-items: center;">
+            <div style="border-top: 1px solid var(--border-color); padding-top: 12px; font-size: 0.74rem; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center;">
               <span>Registrado en Plataforma</span>
               <strong>${new Date(c.created_at).toLocaleDateString('es-CO')}</strong>
             </div>

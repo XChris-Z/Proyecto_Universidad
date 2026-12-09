@@ -1,0 +1,887 @@
+/* ==========================================================================
+   SISTEMA GLOBAL DE TEMAS (CLARO / OSCURO REAL / ALTO CONTRASTE) Y ACCESIBILIDAD
+   ========================================================================== */
+
+/* 1. ESCALADO PROPORCIONAL DE TEXTO */
+html[data-font-scale="normal"] {
+  font-size: 100%;
+}
+
+html[data-font-scale="lg"] {
+  font-size: 110%;
+}
+
+html[data-font-scale="xl"] {
+  font-size: 120%;
+}
+
+/* 2. LECTURA CÓMODA */
+html[data-readable="true"] body,
+html[data-readable="true"] .content-body p,
+html[data-readable="true"] .hero-desc,
+html[data-readable="true"] td,
+html[data-readable="true"] th,
+html[data-readable="true"] .modal-body p,
+html[data-readable="true"] .ficha-obs,
+html[data-readable="true"] .timeline-desc,
+html[data-readable="true"] .detail-value-text {
+  line-height: 1.65 !important;
+  letter-spacing: 0.02em !important;
+  word-spacing: 0.06em !important;
+}
+
+/* 3. RESALTAR FOCO Y ENLACES */
+html[data-focus-highlight="true"] *:focus-visible {
+  outline: 3px solid #D4C07A !important;
+  outline-offset: 2px !important;
+}
+
+html[data-theme="high-contrast"][data-focus-highlight="true"] *:focus-visible {
+  outline: 3px solid #FACC15 !important;
+  outline-offset: 2px !important;
+}
+
+html[data-focus-highlight="true"] a:not(.btn):not(.nav-item):not(.sidebar-brand-link):not(.user-profile-header) {
+  text-decoration: underline !important;
+  text-underline-offset: 3px !important;
+}
+
+/* 4. REDUCIR ANIMACIONES */
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ==========================================================================
+   5. TOKENS DE MODO OSCURO REAL (SIN INVERT / SIN HUE-ROTATE)
+   ========================================================================== */
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-page: #0B1220;
+  --bg-halftone-base: #0B1220;
+  --bg-halftone-svg: url("data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 10 10' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%232DD4BF' fill-opacity='0.06' fill-rule='evenodd'%3E%3Ccircle cx='2.5' cy='2.5' r='1.05'/%3E%3Ccircle cx='7.5' cy='7.5' r='1.05'/%3E%3C/g%3E%3C/svg%3E");
+  --bg-body: #0B1220;
+  --bg-surface: #111A2C;
+  --bg-subtle: #182338;
+  --bg-input: #182338;
+  --bg-hover: #1E2D46;
+  --bg-surface-elevated: #182338;
+  --bg-surface-card: #111A2C;
+
+  --border-color: #24324B;
+  --border-subtle: #1E2B42;
+  --border-divider: #1E2B42;
+  --border-strong: #334666;
+
+  --text-primary: #F1F5F9;
+  --text-secondary: #CBD5E1;
+  --text-main: #F1F5F9;
+  --text-muted: #94A3B8;
+  --text-inverse: #FFFFFF;
+
+  --brand-primary: #0D7A6B;
+  --brand-primary-hover: #0F9482;
+  --brand-primary-text: #34D399;
+  --brand-primary-soft: rgba(16, 185, 129, 0.16);
+  --brand-primary-border: rgba(52, 211, 153, 0.32);
+
+  --brand-gold: #D4C07A;
+  --brand-gold-soft: rgba(212, 192, 122, 0.16);
+  --brand-gold-border: rgba(212, 192, 122, 0.36);
+  --brand-gold-text: #E5D49B;
+
+  --primary: #0D7A6B;
+  --primary-hover: #0F9482;
+  --primary-light: #34D399;
+  --primary-subtle: rgba(16, 185, 129, 0.16);
+  --primary-border: rgba(52, 211, 153, 0.32);
+
+  --secondary: #D4C07A;
+  --secondary-hover: #E5D49B;
+  --secondary-light: #E5D49B;
+  --secondary-subtle: rgba(212, 192, 122, 0.16);
+  --secondary-border: rgba(212, 192, 122, 0.36);
+
+  --banner-bg: #063B34;
+  --banner-border: #134E4A;
+
+  --status-safe: #34D399;
+  --status-safe-bg: rgba(16, 185, 129, 0.16);
+  --status-safe-border: rgba(52, 211, 153, 0.34);
+  --status-warn: #FBBF24;
+  --status-warn-bg: rgba(245, 158, 11, 0.16);
+  --status-warn-border: rgba(251, 191, 36, 0.34);
+  --status-critical: #F87171;
+  --status-critical-bg: rgba(239, 68, 68, 0.16);
+  --status-critical-border: rgba(248, 113, 113, 0.36);
+  --status-expired: #FCA5A5;
+
+  --badge-green-bg: rgba(16, 185, 129, 0.16);
+  --badge-green-text: #6EE7B7;
+  --badge-green-border: rgba(52, 211, 153, 0.32);
+  --badge-amber-bg: rgba(245, 158, 11, 0.16);
+  --badge-amber-text: #FCD34D;
+  --badge-amber-border: rgba(251, 191, 36, 0.32);
+  --badge-red-bg: rgba(239, 68, 68, 0.16);
+  --badge-red-text: #FCA5A5;
+  --badge-red-border: rgba(248, 113, 113, 0.32);
+  --badge-neutral-bg: rgba(148, 163, 184, 0.14);
+  --badge-neutral-text: #CBD5E1;
+  --badge-neutral-border: rgba(148, 163, 184, 0.28);
+
+  --scrollbar-track: #0F172A;
+  --scrollbar-thumb: #2A4365;
+  --scrollbar-thumb-hover: #0D7A6B;
+}
+
+/* ==========================================================================
+   6. TOKENS DE ALTO CONTRASTE (MAX CONTRAST WCAG AAA)
+   ========================================================================== */
+html[data-theme="high-contrast"] {
+  color-scheme: dark;
+
+  --bg-page: #000000;
+  --bg-halftone-base: #000000;
+  --bg-halftone-svg: none;
+  --bg-body: #000000;
+  --bg-surface: #0A0A0A;
+  --bg-subtle: #141414;
+  --bg-input: #000000;
+  --bg-hover: #1F1F1F;
+  --bg-surface-elevated: #141414;
+  --bg-surface-card: #0A0A0A;
+
+  --border-color: #FFFFFF;
+  --border-subtle: #A3A3A3;
+  --border-divider: #A3A3A3;
+  --border-strong: #FACC15;
+
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-main: #FFFFFF;
+  --text-muted: #E5E7EB;
+  --text-inverse: #000000;
+
+  --brand-primary: #00E5A0;
+  --brand-primary-hover: #47F7BE;
+  --brand-primary-text: #00E5A0;
+  --brand-primary-soft: #072A1E;
+  --brand-primary-border: #00E5A0;
+
+  --brand-gold: #FACC15;
+  --brand-gold-soft: #2A2100;
+  --brand-gold-border: #FACC15;
+  --brand-gold-text: #FACC15;
+
+  --primary: #00E5A0;
+  --primary-hover: #47F7BE;
+  --primary-light: #00E5A0;
+  --primary-subtle: #072A1E;
+  --primary-border: #00E5A0;
+
+  --secondary: #FACC15;
+  --secondary-hover: #FDE047;
+  --secondary-light: #FACC15;
+  --secondary-subtle: #2A2100;
+  --secondary-border: #FACC15;
+
+  --banner-bg: #05211C;
+  --banner-border: #FFFFFF;
+
+  --status-safe: #00E5A0;
+  --status-safe-bg: #06281C;
+  --status-safe-border: #00E5A0;
+  --status-warn: #FACC15;
+  --status-warn-bg: #291E00;
+  --status-warn-border: #FACC15;
+  --status-critical: #FF6B6B;
+  --status-critical-bg: #2D0808;
+  --status-critical-border: #FF6B6B;
+  --status-expired: #FF8A8A;
+
+  --badge-green-bg: #06281C;
+  --badge-green-text: #00E5A0;
+  --badge-green-border: #00E5A0;
+  --badge-amber-bg: #291E00;
+  --badge-amber-text: #FACC15;
+  --badge-amber-border: #FACC15;
+  --badge-red-bg: #2D0808;
+  --badge-red-text: #FF8A8A;
+  --badge-red-border: #FF6B6B;
+  --badge-neutral-bg: #141414;
+  --badge-neutral-text: #FFFFFF;
+  --badge-neutral-border: #FFFFFF;
+
+  --scrollbar-track: #000000;
+  --scrollbar-thumb: #FACC15;
+  --scrollbar-thumb-hover: #00E5A0;
+}
+
+/* ==========================================================================
+   7. FONDO GLOBAL, SCROLLBARS Y PROTECCIÓN DE LOGOS / ESCUDOS
+   ========================================================================== */
+html[data-theme="dark"] body,
+html[data-theme="dark"] .app-content-area,
+html[data-theme="dark"] main.main-content,
+html[data-theme="dark"] .portal-background {
+  background-color: var(--bg-page) !important;
+  background-image: var(--bg-halftone-svg) !important;
+  background-size: 10px 10px !important;
+  color: var(--text-primary) !important;
+}
+
+html[data-theme="high-contrast"] body,
+html[data-theme="high-contrast"] .app-content-area,
+html[data-theme="high-contrast"] main.main-content,
+html[data-theme="high-contrast"] .portal-background {
+  background-color: #000000 !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+}
+
+/* Scrollbars nativos y WebKit/Firefox en Oscuro y Alto Contraste */
+html[data-theme="dark"] ::-webkit-scrollbar-track,
+html[data-theme="high-contrast"] ::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-thumb,
+html[data-theme="high-contrast"] ::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-color: var(--scrollbar-track);
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover,
+html[data-theme="high-contrast"] ::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-corner,
+html[data-theme="high-contrast"] ::-webkit-scrollbar-corner {
+  background: var(--scrollbar-track);
+}
+
+@supports (-moz-appearance: none) {
+  html[data-theme="dark"] *,
+  html[data-theme="high-contrast"] * {
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+}
+
+/* Protección estricta del Logo y Escudo de Unitrópico (NUNCA invertir colores) */
+html[data-theme="dark"] img,
+html[data-theme="high-contrast"] img {
+  filter: none !important;
+}
+
+html[data-theme="dark"] .sidebar-brand-full,
+html[data-theme="high-contrast"] .sidebar-brand-full,
+html[data-theme="dark"] .login-mobile-logo,
+html[data-theme="high-contrast"] .login-mobile-logo,
+html[data-theme="dark"] .portal-logo-img,
+html[data-theme="high-contrast"] .portal-logo-img {
+  background: rgba(255, 255, 255, 0.94);
+  padding: 4px 10px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="dark"] .sidebar-brand-mini-img,
+html[data-theme="high-contrast"] .sidebar-brand-mini-img {
+  background: rgba(255, 255, 255, 0.94);
+  padding: 3px;
+  border-radius: 8px;
+}
+
+/* ==========================================================================
+   8. SIDEBAR, TOPBAR Y CONTROLES COMUNES EN OSCURO Y ALTO CONTRASTE
+   ========================================================================== */
+html[data-theme="dark"] #app-sidebar,
+html[data-theme="high-contrast"] #app-sidebar {
+  background: var(--bg-surface) !important;
+  border-right-color: var(--border-color) !important;
+}
+
+html[data-theme="dark"] #app-sidebar .sidebar-link:not(.active),
+html[data-theme="high-contrast"] #app-sidebar .sidebar-link:not(.active) {
+  color: var(--text-secondary) !important;
+}
+
+html[data-theme="dark"] #app-sidebar .sidebar-link:not(.active) svg,
+html[data-theme="dark"] #app-sidebar .sidebar-link:not(.active) svg *,
+html[data-theme="high-contrast"] #app-sidebar .sidebar-link:not(.active) svg,
+html[data-theme="high-contrast"] #app-sidebar .sidebar-link:not(.active) svg * {
+  color: var(--text-muted) !important;
+  stroke: var(--text-muted) !important;
+}
+
+html[data-theme="dark"] #app-sidebar .sidebar-link:not(.active):hover,
+html[data-theme="high-contrast"] #app-sidebar .sidebar-link:not(.active):hover {
+  background-color: var(--brand-primary-soft) !important;
+  color: var(--brand-primary-text) !important;
+  box-shadow: inset 0 0 0 1px var(--brand-primary-border) !important;
+}
+
+html[data-theme="dark"] #app-sidebar .sidebar-link:not(.active):hover svg,
+html[data-theme="dark"] #app-sidebar .sidebar-link:not(.active):hover svg *,
+html[data-theme="high-contrast"] #app-sidebar .sidebar-link:not(.active):hover svg,
+html[data-theme="high-contrast"] #app-sidebar .sidebar-link:not(.active):hover svg * {
+  color: var(--brand-primary-text) !important;
+  stroke: var(--brand-primary-text) !important;
+}
+
+html[data-theme="high-contrast"] #app-sidebar .sidebar-link.active,
+html[data-theme="high-contrast"] #app-sidebar .sidebar-link.active svg,
+html[data-theme="high-contrast"] #app-sidebar .sidebar-link.active svg * {
+  background-color: #00E5A0 !important;
+  color: #000000 !important;
+  stroke: #000000 !important;
+}
+
+html[data-theme="dark"] .user-profile-section,
+html[data-theme="high-contrast"] .user-profile-section {
+  background: var(--bg-subtle) !important;
+  border-top-color: var(--border-color) !important;
+}
+
+html[data-theme="dark"] .user-name,
+html[data-theme="high-contrast"] .user-name {
+  color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] .user-role,
+html[data-theme="high-contrast"] .user-role {
+  color: var(--text-muted) !important;
+}
+
+html[data-theme="dark"] .btn-logout,
+html[data-theme="high-contrast"] .btn-logout {
+  background: var(--bg-surface) !important;
+  color: var(--text-secondary) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme="dark"] .btn-logout:hover,
+html[data-theme="high-contrast"] .btn-logout:hover {
+  background: var(--badge-red-bg) !important;
+  color: var(--badge-red-text) !important;
+  border-color: var(--badge-red-border) !important;
+}
+
+html[data-theme="dark"] header.topbar.topbar-promax,
+html[data-theme="high-contrast"] header.topbar.topbar-promax {
+  background: var(--bg-surface) !important;
+  border-bottom-color: var(--border-color) !important;
+}
+
+html[data-theme="dark"] .topbar-breadcrumb-root,
+html[data-theme="high-contrast"] .topbar-breadcrumb-root {
+  color: var(--text-muted) !important;
+}
+
+html[data-theme="dark"] .topbar-breadcrumb-module,
+html[data-theme="high-contrast"] .topbar-breadcrumb-module {
+  color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] .topbar-live-pill,
+html[data-theme="high-contrast"] .topbar-live-pill {
+  background: var(--badge-green-bg) !important;
+  color: var(--badge-green-text) !important;
+  border-color: var(--badge-green-border) !important;
+}
+
+html[data-theme="dark"] .topbar-live-dot,
+html[data-theme="high-contrast"] .topbar-live-dot {
+  background: var(--badge-green-text) !important;
+}
+
+html[data-theme="dark"] .topbar-quick-btn,
+html[data-theme="high-contrast"] .topbar-quick-btn,
+html[data-theme="dark"] header.topbar.topbar-promax .topbar-date-pill,
+html[data-theme="high-contrast"] header.topbar.topbar-promax .topbar-date-pill,
+html[data-theme="dark"] .topbar-mobile-brand,
+html[data-theme="high-contrast"] .topbar-mobile-brand,
+html[data-theme="dark"] .btn-hamburger,
+html[data-theme="high-contrast"] .btn-hamburger,
+html[data-theme="dark"] .mobile-sidebar-close,
+html[data-theme="high-contrast"] .mobile-sidebar-close {
+  background: var(--bg-subtle) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] .topbar-quick-btn:hover,
+html[data-theme="high-contrast"] .topbar-quick-btn:hover {
+  background: var(--brand-primary-soft) !important;
+  border-color: var(--brand-primary-border) !important;
+  color: var(--brand-primary-text) !important;
+}
+
+html[data-theme="dark"] .date-badge-icon,
+html[data-theme="high-contrast"] .date-badge-icon {
+  background: var(--brand-primary-soft) !important;
+  color: var(--brand-primary-text) !important;
+}
+
+html[data-theme="dark"] .date-weekday,
+html[data-theme="high-contrast"] .date-weekday {
+  color: var(--brand-primary-text) !important;
+}
+
+html[data-theme="dark"] .date-main,
+html[data-theme="high-contrast"] .date-main {
+  color: var(--text-primary) !important;
+}
+
+/* ==========================================================================
+   9. INPUTS, SELECTS, BOTONES, TABLAS Y MODALES EN OSCURO / ALTO CONTRASTE
+   ========================================================================== */
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea,
+html[data-theme="high-contrast"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+html[data-theme="high-contrast"] select,
+html[data-theme="high-contrast"] textarea {
+  background-color: var(--bg-input) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-strong) !important;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder,
+html[data-theme="high-contrast"] input::placeholder,
+html[data-theme="high-contrast"] textarea::placeholder {
+  color: var(--text-muted) !important;
+  opacity: 0.9 !important;
+}
+
+html[data-theme="dark"] option,
+html[data-theme="high-contrast"] option {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .btn-primary,
+html[data-theme="dark"] .btn-save,
+html[data-theme="dark"] .btn-submit {
+  background: var(--brand-primary) !important;
+  border-color: var(--brand-primary) !important;
+  color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .btn-primary:hover,
+html[data-theme="dark"] .btn-save:hover,
+html[data-theme="dark"] .btn-submit:hover {
+  background: var(--brand-primary-hover) !important;
+  border-color: var(--brand-primary-hover) !important;
+}
+
+html[data-theme="high-contrast"] .btn-primary,
+html[data-theme="high-contrast"] .btn-save,
+html[data-theme="high-contrast"] .btn-submit,
+html[data-theme="high-contrast"] .a11y-seg-btn.is-active,
+html[data-theme="high-contrast"] .tab-btn.active,
+html[data-theme="high-contrast"] .module-tab-btn.active,
+html[data-theme="high-contrast"] .module-tab-button.active,
+html[data-theme="high-contrast"] .filter-tab.active,
+html[data-theme="high-contrast"] .btn-sub-filter-tab.active,
+html[data-theme="high-contrast"] [role="tab"].active,
+html[data-theme="high-contrast"] [role="tab"][aria-selected="true"] {
+  background: #00E5A0 !important;
+  border-color: #00E5A0 !important;
+  color: #000000 !important;
+}
+
+html[data-theme="high-contrast"] .card,
+html[data-theme="high-contrast"] .module-board-card,
+html[data-theme="high-contrast"] .modal-card,
+html[data-theme="high-contrast"] .bento-kpi-card,
+html[data-theme="high-contrast"] .bento-panel-main,
+html[data-theme="high-contrast"] .band-card,
+html[data-theme="high-contrast"] .table-responsive,
+html[data-theme="high-contrast"] .auditoria-table-wrapper,
+html[data-theme="high-contrast"] .a11y-popover {
+  border: 1.5px solid #FFFFFF !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .modal-card,
+html[data-theme="high-contrast"] .modal-card,
+html[data-theme="dark"] #sgd-system-dialog .modal-card,
+html[data-theme="high-contrast"] #sgd-system-dialog .modal-card {
+  background: var(--bg-surface) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] .modal-header,
+html[data-theme="dark"] .modal-footer,
+html[data-theme="high-contrast"] .modal-header,
+html[data-theme="high-contrast"] .modal-footer {
+  background: var(--bg-subtle) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] .modal-body,
+html[data-theme="high-contrast"] .modal-body {
+  background: var(--bg-surface) !important;
+  color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] table,
+html[data-theme="high-contrast"] table {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] table thead th,
+html[data-theme="high-contrast"] table thead th {
+  background: var(--bg-subtle) !important;
+  color: var(--text-secondary) !important;
+  border-bottom-color: var(--border-color) !important;
+}
+
+html[data-theme="dark"] table tbody td,
+html[data-theme="high-contrast"] table tbody td {
+  background: transparent !important;
+  color: var(--text-primary) !important;
+  border-bottom-color: var(--border-divider) !important;
+}
+
+html[data-theme="dark"] table tbody tr:hover td,
+html[data-theme="high-contrast"] table tbody tr:hover td {
+  background: var(--bg-hover) !important;
+}
+
+/* ==========================================================================
+   10. COBERTURA TRANSVERSAL DE MÓDULOS EN MODO OSCURO Y ALTO CONTRASTE
+   ========================================================================== */
+html[data-theme="dark"] .hero-banner,
+html[data-theme="high-contrast"] .hero-banner {
+  background: var(--banner-bg) !important;
+  border: 1px solid var(--banner-border) !important;
+}
+
+/* Login: evitar brillo blanco radial sobre textura oscura */
+html[data-theme="dark"] .panel-textura-comic,
+html[data-theme="high-contrast"] .panel-textura-comic {
+  background-color: var(--bg-page) !important;
+}
+
+html[data-theme="dark"] .panel-textura-comic::before,
+html[data-theme="high-contrast"] .panel-textura-comic::before {
+  display: none !important;
+}
+
+html[data-theme="high-contrast"] .panel-textura-comic {
+  background-image: none !important;
+}
+
+html[data-theme="dark"] .login-card-promax,
+html[data-theme="high-contrast"] .login-card-promax {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-color) !important;
+}
+
+html[data-theme="dark"] .form-input-promax:-webkit-autofill,
+html[data-theme="high-contrast"] .form-input-promax:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--bg-input) inset !important;
+  -webkit-text-fill-color: var(--text-primary) !important;
+}
+
+/* Modal Subida Archivo (.gdrop-*) */
+html[data-theme="dark"] .gdrop-card,
+html[data-theme="high-contrast"] .gdrop-card {
+  background: var(--bg-surface) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme="dark"] .gdrop-header-icon,
+html[data-theme="dark"] .gdrop-cloud-icon,
+html[data-theme="high-contrast"] .gdrop-header-icon,
+html[data-theme="high-contrast"] .gdrop-cloud-icon {
+  background: var(--brand-primary-soft) !important;
+  color: var(--brand-primary-text) !important;
+}
+
+html[data-theme="dark"] .gdrop-btn-browse,
+html[data-theme="high-contrast"] .gdrop-btn-browse {
+  background: var(--bg-subtle) !important;
+  border-color: var(--brand-primary) !important;
+  color: var(--brand-primary-text) !important;
+}
+
+/* Botones inline verdes en Alto Contraste mantienen legibilidad AAA */
+html[data-theme="high-contrast"] [style*="background: #00594E"],
+html[data-theme="high-contrast"] [style*="background:#00594E"] {
+  background: #063B34 !important;
+  color: #FFFFFF !important;
+  border: 1.5px solid #00E5A0 !important;
+}
+
+/* Botón flotante de accesibilidad en /login en Oscuro / Alto Contraste */
+html[data-theme="dark"] .a11y-variant-floating .a11y-trigger-btn {
+  background: var(--bg-surface) !important;
+  border-color: var(--brand-gold-border) !important;
+  color: var(--brand-primary-text) !important;
+}
+
+html[data-theme="high-contrast"] .a11y-variant-floating .a11y-trigger-btn {
+  background: #0A0A0A !important;
+  border: 1.5px solid #FACC15 !important;
+  color: #FACC15 !important;
+}
+
+/* Dashboard Bento Cards, Bandas y Gráficos */
+html[data-theme="dark"] .bento-panel-main,
+html[data-theme="high-contrast"] .bento-panel-main,
+html[data-theme="dark"] .band-card,
+html[data-theme="high-contrast"] .band-card,
+html[data-theme="dark"] .bento-kpi-card,
+html[data-theme="high-contrast"] .bento-kpi-card {
+  background: var(--bg-surface) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme="dark"] .kpi-title-clean,
+html[data-theme="high-contrast"] .kpi-title-clean,
+html[data-theme="dark"] .kpi-number-main,
+html[data-theme="high-contrast"] .kpi-number-main,
+html[data-theme="dark"] .panel-heading-text,
+html[data-theme="high-contrast"] .panel-heading-text,
+html[data-theme="dark"] .band-title,
+html[data-theme="high-contrast"] .band-title {
+  color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] .panel-subheading-text,
+html[data-theme="high-contrast"] .panel-subheading-text,
+html[data-theme="dark"] .kpi-foot-left,
+html[data-theme="high-contrast"] .kpi-foot-left {
+  color: var(--text-muted) !important;
+}
+
+html[data-theme="dark"] .kpi-zone-bottom,
+html[data-theme="high-contrast"] .kpi-zone-bottom,
+html[data-theme="dark"] .band3-stat-box,
+html[data-theme="high-contrast"] .band3-stat-box,
+html[data-theme="dark"] .band3-cat-row,
+html[data-theme="high-contrast"] .band3-cat-row,
+html[data-theme="dark"] .band2-row-item,
+html[data-theme="high-contrast"] .band2-row-item,
+html[data-theme="dark"] .band3-juzg-card,
+html[data-theme="high-contrast"] .band3-juzg-card,
+html[data-theme="dark"] .dash-segmented-filter,
+html[data-theme="high-contrast"] .dash-segmented-filter,
+html[data-theme="dark"] .gauge-stat-tile,
+html[data-theme="high-contrast"] .gauge-stat-tile {
+  background: var(--bg-subtle) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] .kpi-icon-box.tone-green,
+html[data-theme="high-contrast"] .kpi-icon-box.tone-green,
+html[data-theme="dark"] .panel-icon-wrap.emerald,
+html[data-theme="high-contrast"] .panel-icon-wrap.emerald,
+html[data-theme="dark"] .panel-icon-wrap.mint,
+html[data-theme="high-contrast"] .panel-icon-wrap.mint,
+html[data-theme="dark"] .band-icon-wrap.emerald,
+html[data-theme="high-contrast"] .band-icon-wrap.emerald {
+  background: var(--brand-primary-soft) !important;
+  color: var(--brand-primary-text) !important;
+  border-color: var(--brand-primary-border) !important;
+}
+
+html[data-theme="dark"] .kpi-icon-box.tone-gold,
+html[data-theme="high-contrast"] .kpi-icon-box.tone-gold,
+html[data-theme="dark"] .panel-icon-wrap.gold,
+html[data-theme="high-contrast"] .panel-icon-wrap.gold,
+html[data-theme="dark"] .panel-icon-wrap.amber,
+html[data-theme="high-contrast"] .panel-icon-wrap.amber,
+html[data-theme="dark"] .band-icon-wrap.gold,
+html[data-theme="high-contrast"] .band-icon-wrap.gold {
+  background: var(--brand-gold-soft) !important;
+  color: var(--brand-gold-text) !important;
+  border-color: var(--brand-gold-border) !important;
+}
+
+html[data-theme="dark"] .kpi-status-pill.pill-green,
+html[data-theme="high-contrast"] .kpi-status-pill.pill-green {
+  background: var(--badge-green-bg) !important;
+  color: var(--badge-green-text) !important;
+}
+
+html[data-theme="dark"] .kpi-status-pill.pill-gold,
+html[data-theme="high-contrast"] .kpi-status-pill.pill-gold {
+  background: var(--badge-amber-bg) !important;
+  color: var(--badge-amber-text) !important;
+}
+
+html[data-theme="dark"] .kpi-status-pill.pill-neutral,
+html[data-theme="high-contrast"] .kpi-status-pill.pill-neutral {
+  background: var(--badge-neutral-bg) !important;
+  color: var(--badge-neutral-text) !important;
+}
+
+html[data-theme="dark"] .kpi-mini-progress-track,
+html[data-theme="high-contrast"] .kpi-mini-progress-track,
+html[data-theme="dark"] .sla-meter-track,
+html[data-theme="high-contrast"] .sla-meter-track {
+  background: var(--bg-hover) !important;
+}
+
+html[data-theme="dark"] .circular-gauge-svg .gauge-track,
+html[data-theme="high-contrast"] .circular-gauge-svg .gauge-track {
+  stroke: var(--border-color) !important;
+}
+
+/* Badges de estado globales en Oscuro / Alto Contraste */
+html[data-theme="dark"] .status-vigente,
+html[data-theme="dark"] .status-exito,
+html[data-theme="dark"] .status-activo,
+html[data-theme="dark"] .badge-success,
+html[data-theme="high-contrast"] .status-vigente,
+html[data-theme="high-contrast"] .status-exito,
+html[data-theme="high-contrast"] .status-activo,
+html[data-theme="high-contrast"] .badge-success {
+  background: var(--badge-green-bg) !important;
+  color: var(--badge-green-text) !important;
+  border-color: var(--badge-green-border) !important;
+}
+
+html[data-theme="dark"] .status-alerta,
+html[data-theme="dark"] .status-warning,
+html[data-theme="dark"] .badge-warning,
+html[data-theme="high-contrast"] .status-alerta,
+html[data-theme="high-contrast"] .status-warning,
+html[data-theme="high-contrast"] .badge-warning {
+  background: var(--badge-amber-bg) !important;
+  color: var(--badge-amber-text) !important;
+  border-color: var(--badge-amber-border) !important;
+}
+
+html[data-theme="dark"] .status-critico,
+html[data-theme="dark"] .status-vencido,
+html[data-theme="dark"] .status-derogado,
+html[data-theme="dark"] .badge-danger,
+html[data-theme="high-contrast"] .status-critico,
+html[data-theme="high-contrast"] .status-vencido,
+html[data-theme="high-contrast"] .status-derogado,
+html[data-theme="high-contrast"] .badge-danger {
+  background: var(--badge-red-bg) !important;
+  color: var(--badge-red-text) !important;
+  border-color: var(--badge-red-border) !important;
+}
+
+/* ==========================================================================
+   11. RESPONSIVE GLOBAL, CERO DESBORDE HORIZONTAL Y WRAPPERS DE TABLAS
+   ========================================================================== */
+html,
+body,
+.app-container,
+.main-wrapper,
+.content-body,
+.module-board-card {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.table-responsive,
+.table-wrapper,
+.auditoria-table-wrapper,
+.colegiados-table-scroll,
+.records-card-body,
+.pro-scroll-container {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 1024px) {
+  .content-body {
+    padding: 18px 16px 3rem 16px !important;
+    gap: 18px !important;
+  }
+
+  .module-board-card {
+    padding: 18px 16px !important;
+    border-radius: 16px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .content-body {
+    padding: 14px 12px 2.5rem 12px !important;
+    gap: 14px !important;
+  }
+
+  .module-board-card {
+    padding: 14px 12px !important;
+    border-radius: 14px !important;
+    gap: 14px !important;
+  }
+
+  .form-row-2 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Modal Excel Importer y Previsualización en Oscuro / Alto Contraste */
+.excel-preview-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+html[data-theme="dark"] .excel-import-modal,
+html[data-theme="dark"] .excel-preview-table,
+html[data-theme="high-contrast"] .excel-import-modal,
+html[data-theme="high-contrast"] .excel-preview-table {
+  background: var(--bg-surface) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+/* Guardrails cuando el texto escala al 110% o 120% (evita cortes en botones, KPIs y modales) */
+html[data-font-scale="lg"] .modal-card,
+html[data-font-scale="xl"] .modal-card {
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+html[data-font-scale="lg"] .modal-header,
+html[data-font-scale="xl"] .modal-header,
+html[data-font-scale="lg"] .modal-footer,
+html[data-font-scale="xl"] .modal-footer {
+  flex-shrink: 0;
+}
+
+html[data-font-scale="lg"] .modal-body,
+html[data-font-scale="xl"] .modal-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+}
+
+html[data-font-scale="xl"] .kpi-zone-bottom {
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+html[data-font-scale="xl"] .tab-btn,
+html[data-font-scale="xl"] .module-tab-btn,
+html[data-font-scale="xl"] .module-tab-button,
+html[data-font-scale="xl"] .filter-tab,
+html[data-font-scale="xl"] .btn-sub-filter-tab {
+  min-height: auto;
+  height: auto;
+}

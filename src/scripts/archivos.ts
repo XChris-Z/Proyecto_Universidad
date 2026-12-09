@@ -326,7 +326,7 @@ export function initArchivos() {
     } else {
       if (doc.response) {
         previewModalContent.innerHTML = `
-          <div style="border: 2px solid var(--border-color); padding: 24px; border-radius: 8px; background: #fff;">
+          <div style="border: 2px solid var(--border-color); padding: 24px; border-radius: 8px; background: var(--bg-surface);">
             <div style="text-align: center; border-bottom: 2px solid var(--primary); padding-bottom: 14px; margin-bottom: 16px;">
               <h4 style="color: var(--primary); font-size: 0.95rem;">UNIVERSIDAD INTERNACIONAL DEL TRÓPICO AMERICANO</h4>
               <p style="font-size: 0.78rem; color: var(--text-muted);">OFICIO FORMAL DE RESPUESTA INSTITUCIONAL &bull; RADICADO: ${doc.response.radicado}</p>

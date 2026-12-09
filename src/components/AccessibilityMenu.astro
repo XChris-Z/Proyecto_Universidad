@@ -1,0 +1,556 @@
+---
+// src/components/AccessibilityMenu.astro
+interface Props {
+  variant?: 'topbar' | 'floating' | 'portal';
+  popoverId?: string;
+}
+
+const { variant = 'topbar', popoverId = 'a11y-popover-panel' } = Astro.props;
+---
+
+<div class={`a11y-menu-root a11y-variant-${variant}`} data-a11y-root>
+  <button
+    type="button"
+    class="a11y-trigger-btn"
+    data-a11y-trigger
+    aria-label="Ajustes de accesibilidad"
+    aria-expanded="false"
+    aria-controls={popoverId}
+    title="Ajustes de accesibilidad y apariencia"
+  >
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      style="flex-shrink: 0;"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="4.5" r="1.75"></circle>
+      <path d="M5 8.5h14"></path>
+      <path d="M12 8.5v5.5"></path>
+      <path d="m8.5 21 3.5-7 3.5 7"></path>
+    </svg>
+    {variant !== 'topbar' && <span class="a11y-trigger-label">Accesibilidad</span>}
+  </button>
+
+  <section
+    id={popoverId}
+    class="a11y-popover"
+    data-a11y-popover
+    role="dialog"
+    aria-label="Panel de accesibilidad y apariencia"
+    hidden
+  >
+    <header class="a11y-popover-header">
+      <div class="a11y-popover-title-wrap">
+        <span class="a11y-popover-badge-dot" aria-hidden="true"></span>
+        <div>
+          <h2 class="a11y-popover-title">Accesibilidad</h2>
+          <p class="a11y-popover-subtitle">Tema visual, tamaño de texto y lectura</p>
+        </div>
+      </div>
+      <button
+        type="button"
+        class="a11y-close-btn"
+        data-a11y-close
+        aria-label="Cerrar panel de accesibilidad"
+        title="Cerrar (Esc)"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </header>
+
+    <div class="a11y-popover-body">
+      <!-- 1. Selector segmentado de tema visual -->
+      <div class="a11y-control-block">
+        <span class="a11y-control-label">Tema visual</span>
+        <div class="a11y-segmented-group" role="group" aria-label="Tema visual">
+          <button type="button" class="a11y-seg-btn is-active" data-a11y-theme="light" aria-pressed="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <span>Claro</span>
+          </button>
+          <button type="button" class="a11y-seg-btn" data-a11y-theme="dark" aria-pressed="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <span>Oscuro</span>
+          </button>
+          <button type="button" class="a11y-seg-btn" data-a11y-theme="high-contrast" aria-pressed="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 3v18"></path>
+            </svg>
+            <span>Alto Contraste</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. Tamaño de texto -->
+      <div class="a11y-control-block">
+        <span class="a11y-control-label">Tamaño de texto</span>
+        <div class="a11y-scale-group" role="group" aria-label="Tamaño de texto">
+          <button type="button" class="a11y-scale-btn is-active" data-a11y-scale="normal" aria-pressed="true" title="Tamaño normal (100%)">
+            <span class="a11y-scale-glyph">A-</span>
+            <span class="a11y-scale-pct">100%</span>
+          </button>
+          <button type="button" class="a11y-scale-btn" data-a11y-scale="lg" aria-pressed="false" title="Texto grande (110%)">
+            <span class="a11y-scale-glyph">A</span>
+            <span class="a11y-scale-pct">110%</span>
+          </button>
+          <button type="button" class="a11y-scale-btn" data-a11y-scale="xl" aria-pressed="false" title="Texto muy grande (120%)">
+            <span class="a11y-scale-glyph">A+</span>
+            <span class="a11y-scale-pct">120%</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. Switches accesibles -->
+      <div class="a11y-switches-list">
+        <div class="a11y-switch-row">
+          <div class="a11y-switch-copy">
+            <span class="a11y-switch-title" id={`${popoverId}-lbl-readable`}>Lectura cómoda</span>
+            <span class="a11y-switch-hint">Mayor interlineado y espaciado</span>
+          </div>
+          <button
+            type="button"
+            class="a11y-switch-btn"
+            role="switch"
+            aria-checked="false"
+            aria-labelledby={`${popoverId}-lbl-readable`}
+            data-a11y-switch="readable"
+          >
+            <span class="a11y-switch-thumb" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div class="a11y-switch-row">
+          <div class="a11y-switch-copy">
+            <span class="a11y-switch-title" id={`${popoverId}-lbl-focus`}>Resaltar foco y enlaces</span>
+            <span class="a11y-switch-hint">Contorno visible y subrayado</span>
+          </div>
+          <button
+            type="button"
+            class="a11y-switch-btn"
+            role="switch"
+            aria-checked="false"
+            aria-labelledby={`${popoverId}-lbl-focus`}
+            data-a11y-switch="focusHighlight"
+          >
+            <span class="a11y-switch-thumb" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div class="a11y-switch-row">
+          <div class="a11y-switch-copy">
+            <span class="a11y-switch-title" id={`${popoverId}-lbl-motion`}>Reducir animaciones</span>
+            <span class="a11y-switch-hint">Evita transiciones y movimientos</span>
+          </div>
+          <button
+            type="button"
+            class="a11y-switch-btn"
+            role="switch"
+            aria-checked="false"
+            aria-labelledby={`${popoverId}-lbl-motion`}
+            data-a11y-switch="reduceMotion"
+          >
+            <span class="a11y-switch-thumb" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="a11y-popover-footer">
+      <button type="button" class="a11y-reset-btn" data-a11y-reset>
+        Restablecer valores
+      </button>
+    </footer>
+  </section>
+</div>
+
+<script>
+  import { initAccessibilityMenus } from '@scripts/accessibility';
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => initAccessibilityMenus());
+  } else {
+    initAccessibilityMenus();
+  }
+</script>
+
+<style>
+  .a11y-menu-root {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .a11y-variant-floating {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 1200;
+  }
+
+  .a11y-trigger-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color, #E2E8F0);
+    background: var(--bg-surface, #FFFFFF);
+    color: var(--text-secondary, #334155);
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    box-sizing: border-box;
+  }
+
+  .a11y-variant-topbar .a11y-trigger-btn {
+    width: 36px;
+    padding: 0;
+  }
+
+  .a11y-variant-floating .a11y-trigger-btn {
+    background: rgba(255, 255, 255, 0.94);
+    border-color: rgba(181, 161, 96, 0.45);
+    color: #00594E;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  }
+
+  .a11y-trigger-btn:hover,
+  .a11y-trigger-btn[aria-expanded='true'] {
+    background: var(--brand-primary-soft, #ECFDF5);
+    border-color: var(--brand-primary-border, #A7F3D0);
+    color: var(--brand-primary-text, #00594E);
+  }
+
+  .a11y-popover {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: min(340px, calc(100vw - 24px));
+    max-height: calc(100dvh - 80px);
+    overflow-y: auto;
+    background: var(--bg-surface, #FFFFFF);
+    color: var(--text-primary, #0F172A);
+    border: 1px solid var(--border-color, #E2E8F0);
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+    z-index: 1200;
+    overflow: hidden;
+    text-align: left;
+  }
+
+  .a11y-popover[hidden] {
+    display: none !important;
+  }
+
+  .a11y-popover.is-open {
+    display: block;
+  }
+
+  .a11y-popover-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 16px;
+    background: var(--bg-subtle, #F8FAFC);
+    border-bottom: 1px solid var(--border-color, #E2E8F0);
+  }
+
+  .a11y-popover-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .a11y-popover-badge-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--brand-gold, #B5A160);
+    flex-shrink: 0;
+  }
+
+  .a11y-popover-title {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-primary, #0F172A);
+    line-height: 1.2;
+  }
+
+  .a11y-popover-subtitle {
+    margin: 2px 0 0 0;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--text-muted, #64748B);
+    line-height: 1.2;
+  }
+
+  .a11y-close-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color, #E2E8F0);
+    background: var(--bg-surface, #FFFFFF);
+    color: var(--text-muted, #64748B);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .a11y-close-btn:hover {
+    background: var(--bg-hover, #F1F5F9);
+    color: var(--text-primary, #0F172A);
+  }
+
+  .a11y-popover-body {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .a11y-control-block {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .a11y-control-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted, #64748B);
+  }
+
+  .a11y-segmented-group {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    background: var(--bg-subtle, #F8FAFC);
+    border: 1px solid var(--border-color, #E2E8F0);
+    border-radius: 10px;
+  }
+
+  .a11y-seg-btn {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 7px 4px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary, #334155);
+    font-family: inherit;
+    font-size: 0.69rem;
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .a11y-seg-btn:hover {
+    background: var(--bg-hover, #F1F5F9);
+  }
+
+  .a11y-seg-btn.is-active {
+    background: var(--brand-primary, #00594E);
+    color: #FFFFFF;
+    border-color: var(--brand-primary, #00594E);
+  }
+
+  .a11y-scale-group {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .a11y-scale-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 6px;
+    border-radius: 9px;
+    border: 1px solid var(--border-color, #E2E8F0);
+    background: var(--bg-subtle, #F8FAFC);
+    color: var(--text-secondary, #334155);
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .a11y-scale-btn:hover {
+    background: var(--bg-hover, #F1F5F9);
+  }
+
+  .a11y-scale-btn.is-active {
+    background: var(--brand-primary-soft, #ECFDF5);
+    border-color: var(--brand-primary-border, #A7F3D0);
+    color: var(--brand-primary-text, #00594E);
+  }
+
+  .a11y-scale-glyph {
+    font-size: 0.84rem;
+    font-weight: 800;
+  }
+
+  .a11y-scale-pct {
+    font-size: 0.7rem;
+    font-weight: 600;
+    opacity: 0.9;
+  }
+
+  .a11y-switches-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 4px;
+    border-top: 1px solid var(--border-divider, #EEF2F5);
+  }
+
+  .a11y-switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .a11y-switch-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .a11y-switch-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-primary, #0F172A);
+    line-height: 1.25;
+  }
+
+  .a11y-switch-hint {
+    font-size: 0.69rem;
+    color: var(--text-muted, #64748B);
+    line-height: 1.25;
+  }
+
+  .a11y-switch-btn {
+    position: relative;
+    width: 40px;
+    height: 22px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong, #CBD5E1);
+    background: var(--bg-subtle, #E2E8F0);
+    padding: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .a11y-switch-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+    transition: transform 0.16s ease;
+  }
+
+  .a11y-switch-btn.is-checked {
+    background: var(--brand-primary, #00594E);
+    border-color: var(--brand-primary, #00594E);
+  }
+
+  .a11y-switch-btn.is-checked .a11y-switch-thumb {
+    transform: translateX(18px);
+  }
+
+  .a11y-popover-footer {
+    padding: 10px 16px;
+    background: var(--bg-subtle, #F8FAFC);
+    border-top: 1px solid var(--border-color, #E2E8F0);
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .a11y-reset-btn {
+    background: transparent;
+    border: none;
+    padding: 4px 8px;
+    border-radius: 6px;
+    color: var(--text-muted, #64748B);
+    font-family: inherit;
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .a11y-reset-btn:hover {
+    color: var(--brand-primary-text, #00594E);
+    background: var(--bg-hover, #E2E8F0);
+  }
+
+  @media (max-width: 639px) {
+    .a11y-trigger-label {
+      display: none;
+    }
+
+    .a11y-trigger-btn {
+      width: 36px;
+      min-width: 36px;
+      height: 36px;
+      padding: 0;
+    }
+
+    .a11y-variant-topbar .a11y-popover,
+    .a11y-variant-portal .a11y-popover {
+      position: fixed;
+      top: 62px;
+      right: 12px;
+      left: auto;
+      width: min(340px, calc(100vw - 24px));
+    }
+
+    .a11y-variant-floating {
+      top: 12px;
+      right: 12px;
+    }
+  }
+</style>

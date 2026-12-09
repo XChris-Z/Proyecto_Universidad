@@ -150,14 +150,14 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
     <header class="miembros-header">
       <div style="min-width: 0; flex: 1;">
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-          <h1 style="font-size: 1.55rem; font-weight: 800; color: #111827; margin: 0; letter-spacing: -0.01em;">
+          <h1 style="font-size: 1.55rem; font-weight: 800; color: var(--text-primary); margin: 0; letter-spacing: -0.01em;">
             Miembros de Cuerpos Colegiados
           </h1>
-          <span style="font-size: 0.72rem; font-weight: 800; background: #F2F7F6; color: #00594E; border: 1px solid #B2CFCB; padding: 3px 10px; border-radius: 999px;">
+          <span style="font-size: 0.72rem; font-weight: 800; background: var(--bg-subtle); color: var(--brand-primary-text); border: 1px solid var(--brand-primary-border); padding: 3px 10px; border-radius: 999px;">
             Vigencia y Actas Oficiales
           </span>
         </div>
-        <p style="font-size: 0.86rem; color: #52606D; margin: 6px 0 0 0;">
+        <p style="font-size: 0.86rem; color: var(--text-muted); margin: 6px 0 0 0;">
           Gestión de integrantes del Consejo Superior Universitario (CSU), Consejo Académico y Rectoría, control de periodos estatutarios y alertas automáticas de caducidad.
         </p>
       </div>
@@ -197,7 +197,7 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
     </header>
 
     <!-- Conmutador Principal de Subpáginas: ACTIVOS vs ARCHIVO -->
-    <div class="miembros-subpage-switcher" style="margin-top: 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding-bottom: 16px; border-bottom: 1.5px solid #E2E8F0;">
+    <div class="miembros-subpage-switcher" style="margin-top: 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding-bottom: 16px; border-bottom: 1.5px solid var(--border-color);">
       <div class="module-tabs-container main-subpage-tabs" role="tablist" style="margin-bottom: 0 !important;">
         <button type="button" class="module-tab-btn active" data-view="activos" id="tab-view-activos">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -211,7 +211,7 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
         </button>
       </div>
 
-      <div id="view-subtitle-info" style="font-size: 0.78rem; color: #64748B; font-weight: 600; display: flex; align-items: center; gap: 6px;">
+      <div id="view-subtitle-info" style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600; display: flex; align-items: center; gap: 6px;">
         <span class="pulse-indicator-dot" style="width: 8px; height: 8px; border-radius: 50%; background: #00594E; display: inline-block;"></span>
         <span id="view-subtitle-text">Mostrando únicamente integrantes con periodo vigente o en curso.</span>
       </div>
@@ -219,20 +219,20 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
 
     <!-- Tira de Métricas KPI Contextuales -->
     <div class="miembros-kpi-row" id="kpi-strip-activos" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 16px;">
-      <div class="kpi-mini-card" style="background: #FFFFFF; border: 1px solid #B2CFCB; border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0;">
+      <div class="kpi-mini-card" style="background: var(--bg-surface); border: 1px solid var(--brand-primary-border); border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0;">
         <div style="min-width: 0;">
-          <span class="kpi-mini-label" style="font-size: 0.72rem; font-weight: 700; color: #00594E; text-transform: uppercase;">Activos · Vigentes</span>
-          <div style="font-size: 1.45rem; font-weight: 800; color: #00594E;" id="kpi-activos-vigentes">{activosVigentes}</div>
+          <span class="kpi-mini-label" style="font-size: 0.72rem; font-weight: 700; color: var(--brand-primary-text); text-transform: uppercase;">Activos · Vigentes</span>
+          <div style="font-size: 1.45rem; font-weight: 800; color: var(--brand-primary-text);" id="kpi-activos-vigentes">{activosVigentes}</div>
         </div>
-        <div style="width: 38px; height: 38px; border-radius: 10px; background: #F0F7F5; color: #00594E; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+        <div style="width: 38px; height: 38px; border-radius: 10px; background: var(--bg-hover); color: var(--brand-primary-text); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
         </div>
       </div>
 
-      <div class="kpi-mini-card" style="background: #FFFFFF; border: 1px solid #FCA5A5; border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0;">
+      <div class="kpi-mini-card" style="background: var(--bg-surface); border: 1px solid #FCA5A5; border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0;">
         <div style="min-width: 0;">
           <span class="kpi-mini-label" style="font-size: 0.72rem; font-weight: 700; color: #EF4444; text-transform: uppercase;">Próximos a Vencer <span style="white-space: nowrap;">(&le; 30d)</span></span>
-          <div style="font-size: 1.45rem; font-weight: 800; color: #DC2626;" id="kpi-proximos-vencer">{proximosVencer}</div>
+          <div style="font-size: 1.45rem; font-weight: 800; color: var(--badge-red-text);" id="kpi-proximos-vencer">{proximosVencer}</div>
         </div>
         <div style="width: 38px; height: 38px; border-radius: 10px; background: #FFF5F5; color: #EF4444; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
@@ -241,22 +241,22 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
     </div>
 
     <div class="miembros-kpi-row" id="kpi-strip-archivo" style="display: none; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 16px;">
-      <div class="kpi-mini-card" style="background: #FFFFFF; border: 1.5px solid #FCA5A5; border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0;">
+      <div class="kpi-mini-card" style="background: var(--bg-surface); border: 1.5px solid #FCA5A5; border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0;">
         <div style="min-width: 0;">
-          <span class="kpi-mini-label" style="font-size: 0.72rem; font-weight: 700; color: #DC2626; text-transform: uppercase;">Periodo Vencido <span style="white-space: nowrap;">(Histórico)</span></span>
-          <div style="font-size: 1.45rem; font-weight: 800; color: #DC2626;" id="kpi-vencidos-archivo">{vencidosCount}</div>
+          <span class="kpi-mini-label" style="font-size: 0.72rem; font-weight: 700; color: var(--badge-red-text); text-transform: uppercase;">Periodo Vencido <span style="white-space: nowrap;">(Histórico)</span></span>
+          <div style="font-size: 1.45rem; font-weight: 800; color: var(--badge-red-text);" id="kpi-vencidos-archivo">{vencidosCount}</div>
         </div>
-        <div style="width: 38px; height: 38px; border-radius: 10px; background: #FEF2F2; color: #DC2626; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+        <div style="width: 38px; height: 38px; border-radius: 10px; background: var(--badge-red-bg); color: var(--badge-red-text); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         </div>
       </div>
 
-      <div class="kpi-mini-card" style="background: #FFFFFF; border: 1.5px solid #DBD2B0; border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0;">
+      <div class="kpi-mini-card" style="background: var(--bg-surface); border: 1.5px solid var(--brand-gold-border); border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0;">
         <div style="min-width: 0;">
-          <span class="kpi-mini-label" style="font-size: 0.72rem; font-weight: 700; color: #786832; text-transform: uppercase;">Reemplazados / Archivados</span>
-          <div style="font-size: 1.45rem; font-weight: 800; color: #786832;" id="kpi-reemplazados-archivo">{archivadosReemplazados}</div>
+          <span class="kpi-mini-label" style="font-size: 0.72rem; font-weight: 700; color: var(--brand-gold-text); text-transform: uppercase;">Reemplazados / Archivados</span>
+          <div style="font-size: 1.45rem; font-weight: 800; color: var(--brand-gold-text);" id="kpi-reemplazados-archivo">{archivadosReemplazados}</div>
         </div>
-        <div style="width: 38px; height: 38px; border-radius: 10px; background: #F7F5EE; color: #786832; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+        <div style="width: 38px; height: 38px; border-radius: 10px; background: var(--badge-amber-bg); color: var(--brand-gold-text); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
         </div>
       </div>
@@ -289,9 +289,9 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
             id="member-search-input"
             class="form-input"
             placeholder="Buscar por nombre, cargo, representación o correo..."
-            style="padding-left: 38px; border-radius: 10px; border: 1.5px solid #DCE4E3; font-size: 0.85rem; height: 40px; width: 100%; box-sizing: border-box; background: #FFFFFF;"
+            style="padding-left: 38px; border-radius: 10px; border: 1.5px solid var(--border-color); font-size: 0.85rem; height: 40px; width: 100%; box-sizing: border-box; background: var(--bg-surface);"
           />
-          <div style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #64748B; display: flex; align-items: center; pointer-events: none;">
+          <div style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); display: flex; align-items: center; pointer-events: none;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
           </div>
         </div>
@@ -319,12 +319,12 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
                     style="width: 54px; height: 54px; border-radius: 999px; object-fit: cover; border: 2px solid #00594E; flex-shrink: 0;"
                   />
                 ) : (
-                  <div style="width: 54px; height: 54px; border-radius: 999px; background: #F0F7F5; border: 2px solid #00594E; color: #00594E; font-size: 1.12rem; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                  <div style="width: 54px; height: 54px; border-radius: 999px; background: var(--bg-hover); border: 2px solid #00594E; color: var(--brand-primary-text); font-size: 1.12rem; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                     {m.initials}
                   </div>
                 )}
                 <div style="min-width: 0;">
-                  <h3 style="margin: 0; font-size: 0.96rem; font-weight: 800; color: #111827; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title={m.nombre_completo}>
+                  <h3 style="margin: 0; font-size: 0.96rem; font-weight: 800; color: var(--text-primary); line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title={m.nombre_completo}>
                     {m.nombre_completo}
                   </h3>
                   <div class="member-cargo-row">
@@ -333,7 +333,7 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
                       {m.participacionInfo.label}
                     </span>
                   </div>
-                  <div style="font-size: 0.71rem; color: #64748B; margin-top: 2px;">
+                  <div style="font-size: 0.71rem; color: var(--text-muted); margin-top: 2px;">
                     {m.cuerpo_colegiado}
                   </div>
                 </div>
@@ -355,7 +355,7 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
             </div>
 
             {m.correo && (
-              <div style="margin-top: 6px; font-size: 0.74rem; color: #64748B; display: flex; align-items: center; gap: 5px;">
+              <div style="margin-top: 6px; font-size: 0.74rem; color: var(--text-muted); display: flex; align-items: center; gap: 5px;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
                 <span>{m.correo}</span>
               </div>
@@ -364,23 +364,23 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
             <!-- Soportes / Actas de Designación y Cambio -->
             <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 6px;">
               {m.acta_inicio_url && (
-                <div style="display: flex; align-items: center; justify-content: space-between; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 5px 10px; font-size: 0.72rem;">
-                  <span style="color: #00594E; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 6px; padding: 5px 10px; font-size: 0.72rem;">
+                  <span style="color: var(--brand-primary-text); font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                     Acta de Designación / Inicio
                   </span>
-                  <a href={m.acta_inicio_url} target="_blank" rel="noopener noreferrer" style="color: #00594E; font-weight: 800; text-decoration: none;">Ver Documento &nearr;</a>
+                  <a href={m.acta_inicio_url} target="_blank" rel="noopener noreferrer" style="color: var(--brand-primary-text); font-weight: 800; text-decoration: none;">Ver Documento &nearr;</a>
                 </div>
               )}
 
               {m.acta_cambio_url && (
-                <div style="display: flex; flex-direction: column; gap: 4px; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 6px; padding: 6px 10px; font-size: 0.72rem;">
+                <div style="display: flex; flex-direction: column; gap: 4px; background: var(--badge-amber-bg); border: 1px solid var(--brand-gold-border); border-radius: 6px; padding: 6px 10px; font-size: 0.72rem;">
                   <div style="display: flex; align-items: center; justify-content: space-between;">
-                    <span style="color: #92400E; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                    <span style="color: var(--brand-gold-text); font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
                       Soporte de Reemplazo / Retiro
                     </span>
-                    <a href={m.acta_cambio_url} target="_blank" rel="noopener noreferrer" style="color: #92400E; font-weight: 800; text-decoration: none;">Ver Soporte &nearr;</a>
+                    <a href={m.acta_cambio_url} target="_blank" rel="noopener noreferrer" style="color: var(--brand-gold-text); font-weight: 800; text-decoration: none;">Ver Soporte &nearr;</a>
                   </div>
                   {m.razon_cambio && (
                     <div style="font-size: 0.70rem; color: #78350F; font-style: italic;">
@@ -391,7 +391,7 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
               )}
 
               {!m.acta_cambio_url && m.razon_cambio && (
-                <div style="font-size: 0.70rem; color: #78350F; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 6px; padding: 5px 8px; font-style: italic;">
+                <div style="font-size: 0.70rem; color: #78350F; background: var(--badge-amber-bg); border: 1px solid var(--brand-gold-border); border-radius: 6px; padding: 5px 8px; font-style: italic;">
                   Motivo de cierre: {m.razon_cambio}
                 </div>
               )}
@@ -403,7 +403,7 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
                 type="button"
                 class="btn-edit-member"
                 data-member={JSON.stringify(m)}
-                style="all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 4px 10px; font-size: 0.74rem; font-weight: 600; border-radius: 6px; background: #FFFFFF; border: 1px solid #DCE4E3; color: #334155; cursor: pointer; transition: all 0.16s ease;"
+                style="all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 4px 10px; font-size: 0.74rem; font-weight: 600; border-radius: 6px; background: var(--bg-surface); border: 1px solid var(--border-color); color: var(--text-secondary); cursor: pointer; transition: all 0.16s ease;"
               >
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                 <span>Editar</span>
@@ -416,7 +416,7 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
                   data-id={m.id}
                   data-name={m.nombre_completo}
                   title="Archivar o registrar cambio antes de vencimiento"
-                  style="all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 4px 10px; font-size: 0.74rem; font-weight: 600; border-radius: 6px; background: #F7F5EE; border: 1px solid #B5A160; color: #786832; cursor: pointer; transition: all 0.16s ease;"
+                  style="all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 4px 10px; font-size: 0.74rem; font-weight: 600; border-radius: 6px; background: var(--badge-amber-bg); border: 1px solid #B5A160; color: var(--brand-gold-text); cursor: pointer; transition: all 0.16s ease;"
                 >
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
                   <span>Archivar / Registrar Cambio</span>
@@ -427,7 +427,7 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
                   class="btn-reactivar-member"
                   data-member={JSON.stringify(m)}
                   title="Reactivar integrante para un nuevo periodo estatutario"
-                  style="all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 4px 10px; font-size: 0.74rem; font-weight: 700; border-radius: 6px; background: #F0FDF4; border: 1px solid #86EFAC; color: #166534; cursor: pointer; transition: all 0.16s ease;"
+                  style="all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 4px 10px; font-size: 0.74rem; font-weight: 700; border-radius: 6px; background: var(--badge-green-bg); border: 1px solid #86EFAC; color: var(--badge-green-text); cursor: pointer; transition: all 0.16s ease;"
                 >
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
                   <span>Reactivar / Nuevo Periodo</span>
@@ -440,7 +440,7 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
                 data-id={m.id}
                 data-name={m.nombre_completo}
                 title="Eliminar registro de miembro"
-                style="all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 6px; background: #FFFFFF; border: 1px solid #FECACA; color: #DC2626; cursor: pointer; transition: all 0.16s ease;"
+                style="all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 6px; background: var(--bg-surface); border: 1px solid var(--badge-red-border); color: var(--badge-red-text); cursor: pointer; transition: all 0.16s ease;"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
               </button>
@@ -448,27 +448,27 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
           </article>
         ))
       ) : (
-        <div class="members-empty-state" style="grid-column: 1 / -1; padding: 40px 20px; text-align: center; background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 14px;">
-          <div style="font-weight: 700; font-size: 1.05rem; color: #111827;">No hay miembros registrados todavía</div>
-          <p style="font-size: 0.82rem; color: #64748B; margin-top: 4px;">Utilice el botón superior para registrar el primer integrante oficial de un cuerpo colegiado.</p>
+        <div class="members-empty-state" style="grid-column: 1 / -1; padding: 40px 20px; text-align: center; background: var(--bg-subtle); border: 1px dashed var(--border-strong); border-radius: 14px;">
+          <div style="font-weight: 700; font-size: 1.05rem; color: var(--text-primary);">No hay miembros registrados todavía</div>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Utilice el botón superior para registrar el primer integrante oficial de un cuerpo colegiado.</p>
         </div>
       )}
     </div>
 
     <!-- Mensaje de sin resultados por filtro -->
-    <div id="members-filter-empty" style="display: none; padding: 40px 20px; text-align: center; background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 14px; margin-top: 18px;">
-      <div style="font-weight: 700; font-size: 1.02rem; color: #111827;">Sin coincidencias para los filtros seleccionados</div>
-      <p style="font-size: 0.82rem; color: #64748B; margin-top: 4px;">Ajuste el cuerpo colegiado o el término de búsqueda de texto.</p>
+    <div id="members-filter-empty" style="display: none; padding: 40px 20px; text-align: center; background: var(--bg-subtle); border: 1px dashed var(--border-strong); border-radius: 14px; margin-top: 18px;">
+      <div style="font-weight: 700; font-size: 1.02rem; color: var(--text-primary);">Sin coincidencias para los filtros seleccionados</div>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Ajuste el cuerpo colegiado o el término de búsqueda de texto.</p>
     </div>
   </section>
 
   <!-- MODAL: Registrar / Editar Miembro (Con soporte de Miembro Activo vs Registro Histórico) -->
   <div class="modal-backdrop" id="member-crud-modal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 1000; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(2px);">
-    <div class="modal-card" style="background: #ffffff; width: 100%; max-width: 620px; border-radius: 16px; box-shadow: 0 20px 45px rgba(0,0,0,0.2); overflow: hidden; border-top: 4px solid #00594E;">
+    <div class="modal-card" style="background: var(--bg-surface); width: 100%; max-width: 620px; border-radius: 16px; box-shadow: 0 20px 45px rgba(0,0,0,0.2); overflow: hidden; border-top: 4px solid #00594E;">
       
-      <div class="modal-header" style="background: #F2F7F6; border-bottom: 1.5px solid #DCE4E3; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center;">
-        <h3 id="member-modal-title" style="font-size: 1.12rem; font-weight: 800; color: #00594E; margin: 0;">Registrar Miembro de Consejo</h3>
-        <button type="button" class="btn-close-modal" id="btn-close-member-modal" style="background: none; border: none; cursor: pointer; color: #64748B;">
+      <div class="modal-header" style="background: var(--bg-subtle); border-bottom: 1.5px solid var(--border-color); padding: 18px 24px; display: flex; justify-content: space-between; align-items: center;">
+        <h3 id="member-modal-title" style="font-size: 1.12rem; font-weight: 800; color: var(--brand-primary-text); margin: 0;">Registrar Miembro de Consejo</h3>
+        <button type="button" class="btn-close-modal" id="btn-close-member-modal" style="background: none; border: none; cursor: pointer; color: var(--text-muted);">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
@@ -476,11 +476,11 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
       <div class="modal-body" style="padding: 22px 24px; max-height: calc(85vh - 120px); overflow-y: auto;">
         
         <!-- Selector Segmentado: Miembro Activo vs Registro en Archivo Histórico -->
-        <div class="modal-mode-selector" style="display: flex; background: #F1F5F9; border-radius: 10px; padding: 4px; margin-bottom: 16px; gap: 4px;">
+        <div class="modal-mode-selector" style="display: flex; background: var(--bg-hover); border-radius: 10px; padding: 4px; margin-bottom: 16px; gap: 4px;">
           <button type="button" class="mode-tab-btn active" data-mode="activo" id="btn-mode-activo" style="flex: 1; border: none; padding: 8px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 750; cursor: pointer; transition: all 0.15s ease; background: #00594E; color: #FFFFFF;">
             Miembro Activo
           </button>
-          <button type="button" class="mode-tab-btn" data-mode="archivado" id="btn-mode-archivado" style="flex: 1; border: none; padding: 8px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 750; cursor: pointer; transition: all 0.15s ease; background: transparent; color: #64748B;">
+          <button type="button" class="mode-tab-btn" data-mode="archivado" id="btn-mode-archivado" style="flex: 1; border: none; padding: 8px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 750; cursor: pointer; transition: all 0.15s ease; background: transparent; color: var(--text-muted);">
             Registro en Archivo Histórico
           </button>
         </div>
@@ -495,8 +495,8 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
           <input type="hidden" id="member-form-estado" value="activo" />
 
           <div class="form-group" style="margin-bottom: 14px;">
-            <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: #0F172A; text-transform: uppercase; margin-bottom: 5px; display: block;">Cuerpo Colegiado *</label>
-            <select id="member-form-colegiado" class="form-input" required style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid #DCE4E3; font-size: 0.85rem; font-weight: 600;">
+            <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; margin-bottom: 5px; display: block;">Cuerpo Colegiado *</label>
+            <select id="member-form-colegiado" class="form-input" required style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid var(--border-color); font-size: 0.85rem; font-weight: 600;">
               <option value="Consejo Superior Universitario (CSU)">Consejo Superior Universitario (CSU)</option>
               <option value="Consejo Académico (CA)">Consejo Académico (CA)</option>
               <option value="Rectoría">Rectoría</option>
@@ -505,24 +505,24 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
 
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; align-items: end;">
             <div style="display: flex; flex-direction: column; justify-content: flex-end; min-width: 0;">
-              <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: #0F172A; text-transform: uppercase; margin-bottom: 5px; min-height: 2.2em; display: flex; align-items: flex-end;">Nombre Completo *</label>
-              <input type="text" id="member-form-nombre" class="form-input" placeholder="Ej: Dr. Juan Carlos Pérez" required style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid #DCE4E3; font-size: 0.85rem;" />
+              <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; margin-bottom: 5px; min-height: 2.2em; display: flex; align-items: flex-end;">Nombre Completo *</label>
+              <input type="text" id="member-form-nombre" class="form-input" placeholder="Ej: Dr. Juan Carlos Pérez" required style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid var(--border-color); font-size: 0.85rem;" />
             </div>
             <div style="display: flex; flex-direction: column; justify-content: flex-end; min-width: 0;">
-              <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: #0F172A; text-transform: uppercase; margin-bottom: 5px; min-height: 2.2em; display: flex; align-items: flex-end;">Correo Electrónico Institucional</label>
-              <input type="email" id="member-form-correo" class="form-input" placeholder="ejemplo@unitropico.edu.co" style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid #DCE4E3; font-size: 0.85rem;" />
+              <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; margin-bottom: 5px; min-height: 2.2em; display: flex; align-items: flex-end;">Correo Electrónico Institucional</label>
+              <input type="email" id="member-form-correo" class="form-input" placeholder="ejemplo@unitropico.edu.co" style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid var(--border-color); font-size: 0.85rem;" />
             </div>
           </div>
 
           <div style="display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 12px; margin-bottom: 14px; align-items: end;">
             <div style="display: flex; flex-direction: column; justify-content: flex-end; min-width: 0;">
-              <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: #0F172A; text-transform: uppercase; margin-bottom: 5px; min-height: 2.2em; display: flex; align-items: flex-end;">Cargo / Calidad de Representación *</label>
-              <select id="member-form-cargo-select" class="form-input" required style="width: 100%; min-width: 0; height: 38px; border-radius: 8px; border: 1.5px solid #DCE4E3; font-size: 0.84rem; font-weight: 600;"></select>
-              <input type="text" id="member-form-cargo-input" class="form-input" placeholder="Ej. Rector, Asesor de Rectoría..." style="display: none; width: 100%; min-width: 0; height: 38px; border-radius: 8px; border: 1.5px solid #DCE4E3; font-size: 0.85rem;" />
+              <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; margin-bottom: 5px; min-height: 2.2em; display: flex; align-items: flex-end;">Cargo / Calidad de Representación *</label>
+              <select id="member-form-cargo-select" class="form-input" required style="width: 100%; min-width: 0; height: 38px; border-radius: 8px; border: 1.5px solid var(--border-color); font-size: 0.84rem; font-weight: 600;"></select>
+              <input type="text" id="member-form-cargo-input" class="form-input" placeholder="Ej. Rector, Asesor de Rectoría..." style="display: none; width: 100%; min-width: 0; height: 38px; border-radius: 8px; border: 1.5px solid var(--border-color); font-size: 0.85rem;" />
             </div>
             <div style="display: flex; flex-direction: column; justify-content: flex-end; min-width: 0;">
-              <label for="member-form-participacion" class="form-label" style="font-size: 0.76rem; font-weight: 700; color: #0F172A; text-transform: uppercase; margin-bottom: 5px; min-height: 2.2em; display: flex; align-items: flex-end;">Calidad de Participación *</label>
-              <select id="member-form-participacion" class="form-input" required style="width: 100%; min-width: 0; height: 38px; border-radius: 8px; border: 1.5px solid #DCE4E3; font-size: 0.84rem; font-weight: 600;">
+              <label for="member-form-participacion" class="form-label" style="font-size: 0.76rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; margin-bottom: 5px; min-height: 2.2em; display: flex; align-items: flex-end;">Calidad de Participación *</label>
+              <select id="member-form-participacion" class="form-input" required style="width: 100%; min-width: 0; height: 38px; border-radius: 8px; border: 1.5px solid var(--border-color); font-size: 0.84rem; font-weight: 600;">
                 <option value="Permanente">Permanente (miembro nato por estatuto)</option>
                 <option value="Principal" selected>Principal (representante titular)</option>
                 <option value="Suplente">Suplente (representante suplente)</option>
@@ -533,50 +533,50 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
           <!-- Fechas sin restricciones de año mínimo (admite 2021, 2020, 2018...) -->
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
             <div>
-              <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: #0F172A; text-transform: uppercase; margin-bottom: 5px; display: block;">Fecha de Inicio de Periodo *</label>
-              <input type="date" id="member-form-inicio" class="form-input" required style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid #DCE4E3; font-size: 0.85rem;" />
+              <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; margin-bottom: 5px; display: block;">Fecha de Inicio de Periodo *</label>
+              <input type="date" id="member-form-inicio" class="form-input" required style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid var(--border-color); font-size: 0.85rem;" />
             </div>
             <div>
-              <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: #0F172A; text-transform: uppercase; margin-bottom: 5px; display: block;">Fecha de Caducidad / Fin *</label>
-              <input type="date" id="member-form-fin" class="form-input" required style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid #DCE4E3; font-size: 0.85rem;" />
+              <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; margin-bottom: 5px; display: block;">Fecha de Caducidad / Fin *</label>
+              <input type="date" id="member-form-fin" class="form-input" required style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid var(--border-color); font-size: 0.85rem;" />
             </div>
           </div>
 
           <!-- Campos adicionales cuando está en modo Archivo Histórico -->
-          <div id="historico-extra-fields" style="display: none; background: #F8FAFB; border: 1px dashed #CBD5E1; border-radius: 10px; padding: 14px; margin-bottom: 14px;">
+          <div id="historico-extra-fields" style="display: none; background: var(--bg-subtle); border: 1px dashed var(--border-strong); border-radius: 10px; padding: 14px; margin-bottom: 14px;">
             <div class="form-group" style="margin-bottom: 12px;">
-              <label class="form-label" style="font-size: 0.74rem; font-weight: 700; color: #786832; text-transform: uppercase; margin-bottom: 4px; display: block;">Motivo de Finalización / Observación Histórica</label>
-              <input type="text" id="member-form-razon-hist" class="form-input" placeholder="Ej: Culminación de periodo estatutario, Renuncia, Reemplazo..." style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid #DBD2B0; font-size: 0.84rem;" />
+              <label class="form-label" style="font-size: 0.74rem; font-weight: 700; color: var(--brand-gold-text); text-transform: uppercase; margin-bottom: 4px; display: block;">Motivo de Finalización / Observación Histórica</label>
+              <input type="text" id="member-form-razon-hist" class="form-input" placeholder="Ej: Culminación de periodo estatutario, Renuncia, Reemplazo..." style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid var(--brand-gold-border); font-size: 0.84rem;" />
             </div>
 
             <div>
-              <label class="form-label" style="font-size: 0.74rem; font-weight: 700; color: #786832; text-transform: uppercase; margin-bottom: 4px; display: block;">Acta de Cierre / Cambio (Opcional)</label>
-              <div style="background: #FFFFFF; border: 1.5px dashed #B5A160; border-radius: 8px; padding: 10px; text-align: center;">
+              <label class="form-label" style="font-size: 0.74rem; font-weight: 700; color: var(--brand-gold-text); text-transform: uppercase; margin-bottom: 4px; display: block;">Acta de Cierre / Cambio (Opcional)</label>
+              <div style="background: var(--bg-surface); border: 1.5px dashed #B5A160; border-radius: 8px; padding: 10px; text-align: center;">
                 <input type="file" id="member-form-acta-hist" accept=".pdf,.docx" style="display: none;" />
                 <button type="button" id="btn-browse-acta-hist" class="btn btn-secondary btn-sm" style="font-size: 0.74rem; padding: 4px 12px; border-radius: 6px; cursor: pointer;">Seleccionar Acta de Cierre</button>
-                <div id="member-acta-hist-label" style="font-size: 0.70rem; color: #64748B; margin-top: 4px;">Ningún documento adjunto</div>
+                <div id="member-acta-hist-label" style="font-size: 0.70rem; color: var(--text-muted); margin-top: 4px;">Ningún documento adjunto</div>
               </div>
             </div>
           </div>
 
           <!-- Carga de Archivos a Supabase Storage -->
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
-            <div style="background: #F8FAFC; border: 1.5px dashed #CBD5E1; border-radius: 8px; padding: 12px; text-align: center;">
-              <label style="font-size: 0.72rem; font-weight: 700; color: #475569; display: block; margin-bottom: 6px;">Foto del Miembro (Opcional)</label>
+            <div style="background: var(--bg-subtle); border: 1.5px dashed var(--border-strong); border-radius: 8px; padding: 12px; text-align: center;">
+              <label style="font-size: 0.72rem; font-weight: 700; color: var(--text-secondary); display: block; margin-bottom: 6px;">Foto del Miembro (Opcional)</label>
               <input type="file" id="member-form-foto" accept="image/*" style="display: none;" />
               <button type="button" id="btn-browse-photo" class="btn btn-secondary btn-sm" style="font-size: 0.72rem; padding: 4px 10px; border-radius: 6px; cursor: pointer;">Seleccionar Foto</button>
-              <div id="member-photo-label" style="font-size: 0.68rem; color: #64748B; margin-top: 4px;">Ninguna imagen</div>
+              <div id="member-photo-label" style="font-size: 0.68rem; color: var(--text-muted); margin-top: 4px;">Ninguna imagen</div>
             </div>
 
-            <div style="background: #F8FAFC; border: 1.5px dashed #CBD5E1; border-radius: 8px; padding: 12px; text-align: center;">
-              <label style="font-size: 0.72rem; font-weight: 700; color: #475569; display: block; margin-bottom: 6px;">Acta de Designación / Posesión</label>
+            <div style="background: var(--bg-subtle); border: 1.5px dashed var(--border-strong); border-radius: 8px; padding: 12px; text-align: center;">
+              <label style="font-size: 0.72rem; font-weight: 700; color: var(--text-secondary); display: block; margin-bottom: 6px;">Acta de Designación / Posesión</label>
               <input type="file" id="member-form-acta" accept=".pdf,.docx" style="display: none;" />
               <button type="button" id="btn-browse-acta" class="btn btn-secondary btn-sm" style="font-size: 0.72rem; padding: 4px 10px; border-radius: 6px; cursor: pointer;">Seleccionar Acta</button>
-              <div id="member-acta-label" style="font-size: 0.68rem; color: #64748B; margin-top: 4px;">Ningún documento</div>
+              <div id="member-acta-label" style="font-size: 0.68rem; color: var(--text-muted); margin-top: 4px;">Ningún documento</div>
             </div>
           </div>
 
-          <div style="display: flex; justify-content: flex-end; gap: 10px; padding-top: 14px; border-top: 1px solid #DCE4E3;">
+          <div style="display: flex; justify-content: flex-end; gap: 10px; padding-top: 14px; border-top: 1px solid var(--border-color);">
             <button type="button" class="btn btn-ghost" id="btn-cancel-member-modal">Cancelar</button>
             <button type="submit" class="btn btn-primary" id="btn-save-member" style="background: #00594E; border-color: #00594E; color: #ffffff; font-weight: 700;">Guardar Miembro</button>
           </div>
@@ -587,35 +587,35 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
 
   <!-- MODAL: Registrar Cambio / Reemplazo -->
   <div class="modal-backdrop" id="member-change-modal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 1000; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(2px);">
-    <div class="modal-card" style="background: #ffffff; width: 100%; max-width: 540px; border-radius: 16px; box-shadow: 0 20px 45px rgba(0,0,0,0.2); overflow: hidden; border-top: 4px solid #B5A160;">
-      <div class="modal-header" style="background: #F7F5EE; border-bottom: 1.5px solid #DBD2B0; padding: 16px 22px; display: flex; justify-content: space-between; align-items: center;">
-        <h3 style="font-size: 1.08rem; font-weight: 800; color: #786832; margin: 0;">Archivar o Registrar Cambio</h3>
-        <button type="button" class="btn-close-modal" id="btn-close-change-modal" style="background: none; border: none; cursor: pointer; color: #64748B;">
+    <div class="modal-card" style="background: var(--bg-surface); width: 100%; max-width: 540px; border-radius: 16px; box-shadow: 0 20px 45px rgba(0,0,0,0.2); overflow: hidden; border-top: 4px solid #B5A160;">
+      <div class="modal-header" style="background: var(--badge-amber-bg); border-bottom: 1.5px solid var(--brand-gold-border); padding: 16px 22px; display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="font-size: 1.08rem; font-weight: 800; color: var(--brand-gold-text); margin: 0;">Archivar o Registrar Cambio</h3>
+        <button type="button" class="btn-close-modal" id="btn-close-change-modal" style="background: none; border: none; cursor: pointer; color: var(--text-muted);">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
       <div class="modal-body" style="padding: 22px;">
         <form id="form-member-change">
           <input type="hidden" id="change-member-id" />
-          <div style="font-size: 0.84rem; color: #1E293B; margin-bottom: 14px;">
+          <div style="font-size: 0.84rem; color: var(--text-primary); margin-bottom: 14px;">
             Miembro a archivar/reemplazar: <strong id="change-member-name"></strong>
           </div>
 
           <div class="form-group" style="margin-bottom: 14px;">
-            <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: #0F172A; text-transform: uppercase; margin-bottom: 5px; display: block;">Motivo o Razón del Cambio *</label>
-            <textarea id="change-form-razon" class="form-input" rows="3" placeholder="Ej: Renuncia voluntaria, culminación estatutaria, designación de nuevo titular..." required style="width: 100%; border-radius: 8px; border: 1.5px solid #DCE4E3; font-size: 0.85rem; padding: 8px;"></textarea>
+            <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; margin-bottom: 5px; display: block;">Motivo o Razón del Cambio *</label>
+            <textarea id="change-form-razon" class="form-input" rows="3" placeholder="Ej: Renuncia voluntaria, culminación estatutaria, designación de nuevo titular..." required style="width: 100%; border-radius: 8px; border: 1.5px solid var(--border-color); font-size: 0.85rem; padding: 8px;"></textarea>
           </div>
 
           <div class="form-group" style="margin-bottom: 16px;">
-            <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: #0F172A; text-transform: uppercase; margin-bottom: 5px; display: block;">Acta Soporte de Cambio / Nombramiento (PDF o DOCX)</label>
+            <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; margin-bottom: 5px; display: block;">Acta Soporte de Cambio / Nombramiento (PDF o DOCX)</label>
             <div style="border: 1.5px dashed #B5A160; border-radius: 8px; padding: 14px; text-align: center; background: #FDFCF9;">
               <input type="file" id="change-form-acta" accept=".pdf,.docx" style="display: none;" />
               <button type="button" id="btn-browse-change-acta" class="btn btn-secondary btn-sm" style="font-size: 0.76rem; padding: 5px 12px; cursor: pointer;">Seleccionar Documento Soporte</button>
-              <div id="change-acta-label" style="font-size: 0.72rem; color: #64748B; margin-top: 6px;">Ningún archivo seleccionado</div>
+              <div id="change-acta-label" style="font-size: 0.72rem; color: var(--text-muted); margin-top: 6px;">Ningún archivo seleccionado</div>
             </div>
           </div>
 
-          <div style="display: flex; justify-content: flex-end; gap: 10px; padding-top: 14px; border-top: 1px solid #DCE4E3;">
+          <div style="display: flex; justify-content: flex-end; gap: 10px; padding-top: 14px; border-top: 1px solid var(--border-color);">
             <button type="button" class="btn btn-ghost" id="btn-cancel-change-modal">Cancelar</button>
             <button type="submit" class="btn btn-primary" id="btn-save-change" style="background: #B5A160; border-color: #B5A160; color: #003830; font-weight: 700;">Confirmar y Archivar</button>
           </div>
@@ -636,7 +636,7 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
       flex-wrap: wrap;
       gap: 16px;
       padding-bottom: 18px;
-      border-bottom: 1px solid #EEF2F5;
+      border-bottom: 1px solid var(--border-color);
     }
 
     /* Tarjetas de Miembro con Estados de Semáforo */
@@ -651,8 +651,8 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
 
     /* Estado: Activo / Vigente (> 30 días) */
     .member-card.card-activo {
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
     .member-card.card-activo:hover {
@@ -674,8 +674,8 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
 
     /* Estado: Vencido (<= 0 días) */
     .member-card.card-vencido {
-      background: #FFFFFF !important;
-      border: 1.5px solid #CBD5E1 !important;
+      background: var(--bg-surface) !important;
+      border: 1.5px solid var(--border-strong) !important;
       border-left: 4.5px solid #DC2626 !important;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
     }
@@ -686,8 +686,8 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
 
     /* Estado: Inactivo / Histórico */
     .member-card.card-inactivo {
-      background: #FFFFFF !important;
-      border: 1.5px solid #CBD5E1 !important;
+      background: var(--bg-surface) !important;
+      border: 1.5px solid var(--border-strong) !important;
       border-left: 4.5px solid #64748B !important;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
     }
@@ -711,28 +711,28 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
     }
 
     .badge-activo {
-      background: #ECFDF5;
-      color: #047857;
-      border: 1px solid #A7F3D0;
+      background: var(--badge-green-bg);
+      color: var(--badge-green-text);
+      border: 1px solid var(--brand-primary-border);
     }
 
     .badge-proximo {
-      background: #FEE2E2;
-      color: #B91C1C;
+      background: var(--badge-red-bg);
+      color: var(--badge-red-text);
       border: 1px solid #FCA5A5;
     }
 
     .badge-vencido {
-      background: #FEF2F2;
-      color: #DC2626;
+      background: var(--badge-red-bg);
+      color: var(--badge-red-text);
       border: 1px solid #FCA5A5;
       font-weight: 800;
     }
 
     .badge-inactivo {
-      background: #F1F5F9;
-      color: #475569;
-      border: 1px solid #CBD5E1;
+      background: var(--bg-hover);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
     }
 
     /* Fila Cargo + Badge Calidad de Participación */
@@ -747,7 +747,7 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
     .member-cargo-text {
       font-size: 0.77rem;
       font-weight: 700;
-      color: #786832;
+      color: var(--brand-gold-text);
       line-height: 1.25;
       min-width: 0;
       overflow-wrap: anywhere;
@@ -767,9 +767,9 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
     }
 
     .participacion-permanente {
-      background: #ECFDF5;
-      color: #00594E;
-      border: 1px solid #A7F3D0;
+      background: var(--badge-green-bg);
+      color: var(--brand-primary-text);
+      border: 1px solid var(--brand-primary-border);
     }
 
     .participacion-principal {
@@ -779,9 +779,9 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
     }
 
     .participacion-suplente {
-      background: #FFFBEB;
-      color: #92400E;
-      border: 1px solid #FDE68A;
+      background: var(--badge-amber-bg);
+      color: var(--brand-gold-text);
+      border: 1px solid var(--brand-gold-border);
     }
 
     .pulsing-dot {
@@ -806,10 +806,10 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
       gap: 8px;
       min-height: 41px;
       padding: 10px 16px;
-      background: #FFFFFF;
+      background: var(--bg-surface);
       border: 1px solid rgba(0, 89, 78, 0.28);
       border-radius: 10px;
-      color: #00594E;
+      color: var(--brand-primary-text);
       font-family: inherit;
       font-size: 0.84rem;
       font-weight: 600;

@@ -237,7 +237,7 @@ const normasJson = JSON.stringify(normasView);
         <div class="normas-chart-block">
           <div class="normas-chart-meta">
             <span>Estado vigente</span>
-            <strong id="normas-kpi-vigentes-text" style="color: #00594E;">{vigentesCount} ({vigentesPct}%)</strong>
+            <strong id="normas-kpi-vigentes-text" style="color: var(--brand-primary-text);">{vigentesCount} ({vigentesPct}%)</strong>
           </div>
           <div class="normas-chart-track">
             <div class="normas-chart-fill" id="normas-kpi-vigentes-bar" style={`width: ${vigentesPct}%; background: #00594E;`}></div>
@@ -256,7 +256,7 @@ const normasJson = JSON.stringify(normasView);
         <div class="normas-chart-block">
           <div class="normas-chart-meta">
             <span>Participación CSU</span>
-            <strong id="normas-kpi-csu-text" style="color: #00594E;">{csuPct}% del compendio</strong>
+            <strong id="normas-kpi-csu-text" style="color: var(--brand-primary-text);">{csuPct}% del compendio</strong>
           </div>
           <div class="normas-chart-track">
             <div class="normas-chart-fill" id="normas-kpi-csu-bar" style={`width: ${csuPct}%; background: #00594E;`}></div>
@@ -275,7 +275,7 @@ const normasJson = JSON.stringify(normasView);
         <div class="normas-chart-block">
           <div class="normas-chart-meta">
             <span>Participación CA</span>
-            <strong id="normas-kpi-ca-text" style="color: #786832;">{caPct}% del compendio</strong>
+            <strong id="normas-kpi-ca-text" style="color: var(--brand-gold-text);">{caPct}% del compendio</strong>
           </div>
           <div class="normas-chart-track">
             <div class="normas-chart-fill" id="normas-kpi-ca-bar" style={`width: ${caPct}%; background: #B5A160;`}></div>
@@ -294,7 +294,7 @@ const normasJson = JSON.stringify(normasView);
         <div class="normas-chart-block">
           <div class="normas-chart-meta">
             <span>Actos del Consejo Rectoral</span>
-            <strong id="normas-kpi-rec-text" style="color: #786832;">{recPct}% del compendio</strong>
+            <strong id="normas-kpi-rec-text" style="color: var(--brand-gold-text);">{recPct}% del compendio</strong>
           </div>
           <div class="normas-chart-track">
             <div class="normas-chart-fill" id="normas-kpi-rec-bar" style={`width: ${recPct}%; background: #B5A160;`}></div>
@@ -327,7 +327,7 @@ const normasJson = JSON.stringify(normasView);
 
       <!-- Filtro Histórico por Año (dinámico según años presentes en BD) -->
       <div class="normas-year-pills" id="normas-year-tabs" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; margin-bottom: 4px; padding: 4px 2px;">
-        <span style="font-size: 0.74rem; font-weight: 700; color: #64748B; text-transform: uppercase; margin-right: 2px;">Año:</span>
+        <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-right: 2px;">Año:</span>
         <button type="button" class="normas-year-pill active" data-year="all">Todos</button>
         {availableYears.map((yr) => (
           <button type="button" class="normas-year-pill" data-year={String(yr)}>{yr}</button>
@@ -870,12 +870,12 @@ const normasJson = JSON.stringify(normasView);
   <!-- Modal Unificado: Radicar Nuevo Acto / Editar Acto y Vigencia -->
   <div class="modal-backdrop" id="new-norma-modal" style="display: none;">
     <div class="modal-card normas-modal-card" style="max-width: 640px;">
-      <div class="modal-header" style="border-bottom: 1px solid #E2E8F0; background: #FFFFFF;">
+      <div class="modal-header" style="border-bottom: 1px solid var(--border-color); background: var(--bg-surface);">
         <div style="display: flex; align-items: center; gap: 10px;">
-          <div style="width: 34px; height: 34px; border-radius: 9px; background: #ECFDF5; border: 1px solid #A7F3D0; color: #00594E; display: flex; align-items: center; justify-content: center;">
+          <div style="width: 34px; height: 34px; border-radius: 9px; background: var(--badge-green-bg); border: 1px solid var(--brand-primary-border); color: var(--brand-primary-text); display: flex; align-items: center; justify-content: center;">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
           </div>
-          <h3 id="norma-modal-title" style="margin: 0; font-size: 1.02rem; font-weight: 800; color: #0F172A;">Radicar Nuevo Acto / Norma</h3>
+          <h3 id="norma-modal-title" style="margin: 0; font-size: 1.02rem; font-weight: 800; color: var(--text-primary);">Radicar Nuevo Acto / Norma</h3>
         </div>
         <button type="button" class="btn-close-modal" id="btn-close-new-norma-modal" aria-label="Cerrar modal">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -957,10 +957,10 @@ const normasJson = JSON.stringify(normasView);
 
           <div class="form-group">
             <label class="form-label">Documento Soporte Oficial (PDF o DOCX)</label>
-            <div style="border: 1.5px dashed #B2CFCB; border-radius: 10px; padding: 14px; background: #F8FAFB; text-align: center;">
+            <div style="border: 1.5px dashed var(--brand-primary-border); border-radius: 10px; padding: 14px; background: var(--bg-subtle); text-align: center;">
               <input type="file" id="new-norma-archivo" accept=".pdf,.docx" style="display: none;" />
               <div style="display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;">
-                <button type="button" id="btn-browse-norma-archivo" class="btn btn-secondary btn-sm" style="background: #FFFFFF; border: 1.5px solid #00594E; color: #00594E; font-weight: 700; padding: 6px 14px; border-radius: 8px; cursor: pointer;">
+                <button type="button" id="btn-browse-norma-archivo" class="btn btn-secondary btn-sm" style="background: var(--bg-surface); border: 1.5px solid #00594E; color: var(--brand-primary-text); font-weight: 700; padding: 6px 14px; border-radius: 8px; cursor: pointer;">
                   Seleccionar Documento (PDF / DOCX)
                 </button>
                 <a
@@ -968,12 +968,12 @@ const normasJson = JSON.stringify(normasView);
                   href="#"
                   target="_blank"
                   rel="noopener noreferrer"
-                  style="display: none; align-items: center; gap: 5px; background: #ECFDF5; border: 1px solid #A7F3D0; color: #00594E; font-weight: 700; font-size: 0.76rem; padding: 6px 12px; border-radius: 8px; text-decoration: none;"
+                  style="display: none; align-items: center; gap: 5px; background: var(--badge-green-bg); border: 1px solid var(--brand-primary-border); color: var(--brand-primary-text); font-weight: 700; font-size: 0.76rem; padding: 6px 12px; border-radius: 8px; text-decoration: none;"
                 >
                   Ver documento actual &nearr;
                 </a>
               </div>
-              <div id="norma-archivo-label" style="font-size: 0.74rem; color: #64748B; margin-top: 6px;">
+              <div id="norma-archivo-label" style="font-size: 0.74rem; color: var(--text-muted); margin-top: 6px;">
                 Ningún documento adjunto (opcional)
               </div>
             </div>
@@ -1006,7 +1006,7 @@ const normasJson = JSON.stringify(normasView);
           <div class="normas-delete-icon-box">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
           </div>
-          <h3 id="norma-delete-confirm-title" style="margin: 0; font-size: 1rem; font-weight: 800; color: #0F172A;">
+          <h3 id="norma-delete-confirm-title" style="margin: 0; font-size: 1rem; font-weight: 800; color: var(--text-primary);">
             Confirmar eliminación
           </h3>
         </div>
@@ -1111,9 +1111,9 @@ const normasJson = JSON.stringify(normasView);
       padding: 5px 13px;
       font-size: 0.74rem;
       font-weight: 700;
-      color: #64748B;
-      background: #FFFFFF;
-      border: 1px solid #DCE4E3;
+      color: var(--text-muted);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
@@ -1124,8 +1124,8 @@ const normasJson = JSON.stringify(normasView);
       user-select: none;
     }
     .normas-year-pill:hover {
-      background: #F2F7F6;
-      color: #00594E;
+      background: var(--bg-subtle);
+      color: var(--brand-primary-text);
       border-color: #00594E;
     }
     .normas-year-pill.active {
@@ -1144,7 +1144,7 @@ const normasJson = JSON.stringify(normasView);
     .normas-hero-bento {
       background: transparent;
       border: none;
-      border-bottom: 1px solid #EEF2F5;
+      border-bottom: 1px solid var(--border-color);
       padding: 0 0 16px 0;
       border-radius: 0;
       box-shadow: none;
@@ -1162,9 +1162,9 @@ const normasJson = JSON.stringify(normasView);
       font-size: 0.7rem;
       font-weight: 800;
       letter-spacing: 0.06em;
-      color: #786832;
-      background: #F7F5EE;
-      border: 1px solid #DBD2B0;
+      color: var(--brand-gold-text);
+      background: var(--badge-amber-bg);
+      border: 1px solid var(--brand-gold-border);
       padding: 4px 10px;
       border-radius: 999px;
       margin-bottom: 8px;
@@ -1174,14 +1174,14 @@ const normasJson = JSON.stringify(normasView);
       margin: 0;
       font-size: 1.28rem;
       font-weight: 800;
-      color: #111827;
+      color: var(--text-primary);
       letter-spacing: -0.02em;
     }
 
     .normas-hero-subtitle {
       margin: 4px 0 0 0;
       font-size: 0.85rem;
-      color: #475569;
+      color: var(--text-secondary);
       max-width: 680px;
       line-height: 1.45;
     }
@@ -1218,8 +1218,8 @@ const normasJson = JSON.stringify(normasView);
     }
 
     .normas-kpi-card {
-      background: #FFFFFF;
-      border: 1px solid #DCE4E3;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
       border-radius: 14px;
       padding: 16px 18px;
       display: flex;
@@ -1252,7 +1252,7 @@ const normasJson = JSON.stringify(normasView);
     .normas-kpi-label {
       font-size: 0.75rem;
       font-weight: 700;
-      color: #475569;
+      color: var(--text-secondary);
     }
 
     .normas-kpi-icon {
@@ -1266,21 +1266,21 @@ const normasJson = JSON.stringify(normasView);
     }
 
     .normas-kpi-icon.verde {
-      background: #F2F7F6;
-      color: #00594E;
-      border: 1px solid #B2CFCB;
+      background: var(--bg-subtle);
+      color: var(--brand-primary-text);
+      border: 1px solid var(--brand-primary-border);
     }
 
     .normas-kpi-icon.dorado {
-      background: #F7F5EE;
-      color: #786832;
-      border: 1px solid #DBD2B0;
+      background: var(--badge-amber-bg);
+      color: var(--brand-gold-text);
+      border: 1px solid var(--brand-gold-border);
     }
 
     .normas-kpi-value {
       font-size: 1.75rem;
       font-weight: 800;
-      color: #111827;
+      color: var(--text-primary);
       letter-spacing: -0.025em;
       line-height: 1.1;
       font-variant-numeric: tabular-nums;
@@ -1299,7 +1299,7 @@ const normasJson = JSON.stringify(normasView);
       justify-content: space-between;
       align-items: center;
       font-size: 0.72rem;
-      color: #64748B;
+      color: var(--text-muted);
       gap: 8px;
     }
 
@@ -1334,14 +1334,14 @@ const normasJson = JSON.stringify(normasView);
       flex-wrap: wrap;
       gap: 8px;
       padding-bottom: 12px;
-      border-bottom: 1px solid #DCE4E3;
+      border-bottom: 1px solid var(--border-color);
     }
 
     .normas-tabs-bar .module-tab-btn {
-      border: 1px solid #DCE4E3;
-      border-bottom: 1px solid #DCE4E3;
-      background: #F8FAFC;
-      color: #475569;
+      border: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
       padding: 7px 13px;
       border-radius: 999px;
       font-size: 0.8rem;
@@ -1357,9 +1357,9 @@ const normasJson = JSON.stringify(normasView);
     }
 
     .normas-tabs-bar .module-tab-btn:hover {
-      background: #F2F7F6;
-      color: #00594E;
-      border-color: #B2CFCB;
+      background: var(--bg-subtle);
+      color: var(--brand-primary-text);
+      border-color: var(--brand-primary-border);
     }
 
     .normas-tabs-bar .module-tab-btn.active {
@@ -1370,9 +1370,9 @@ const normasJson = JSON.stringify(normasView);
     }
 
     .normas-tabs-bar .module-tab-btn .tab-count {
-      background: #FFFFFF;
-      color: #00594E;
-      border: 1px solid #DCE4E3;
+      background: var(--bg-surface);
+      color: var(--brand-primary-text);
+      border: 1px solid var(--border-color);
       font-size: 0.7rem;
       padding: 1px 7px;
     }
@@ -1402,7 +1402,7 @@ const normasJson = JSON.stringify(normasView);
     .normas-search-wrap svg {
       position: absolute;
       left: 12px;
-      color: #64748B;
+      color: var(--text-muted);
       pointer-events: none;
     }
 
@@ -1411,16 +1411,16 @@ const normasJson = JSON.stringify(normasView);
       height: 38px;
       padding: 0 12px 0 36px;
       border-radius: 10px;
-      border: 1px solid #DCE4E3;
-      background: #F8FAFC;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
       font-size: 0.84rem;
-      color: #111827;
+      color: var(--text-primary);
       transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
     }
 
     .normas-search-wrap input:focus {
       outline: none;
-      background: #FFFFFF;
+      background: var(--bg-surface);
       border-color: #00594E;
       box-shadow: 0 0 0 3px rgba(0, 89, 78, 0.12);
     }
@@ -1436,11 +1436,11 @@ const normasJson = JSON.stringify(normasView);
       height: 38px;
       padding: 0 12px;
       border-radius: 10px;
-      border: 1px solid #DCE4E3;
-      background: #FFFFFF;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
       font-size: 0.82rem;
       font-weight: 600;
-      color: #111827;
+      color: var(--text-primary);
       cursor: pointer;
     }
 
@@ -1457,9 +1457,9 @@ const normasJson = JSON.stringify(normasView);
       height: 38px;
       padding: 0 12px;
       border-radius: 10px;
-      background: #F7F5EE;
-      border: 1px solid #DBD2B0;
-      color: #786832;
+      background: var(--badge-amber-bg);
+      border: 1px solid var(--brand-gold-border);
+      color: var(--brand-gold-text);
       font-size: 0.78rem;
       font-weight: 600;
       white-space: nowrap;
@@ -1467,9 +1467,9 @@ const normasJson = JSON.stringify(normasView);
 
     /* Contenedor con tarjeta exterior + wrapper exclusivo de scroll horizontal */
     .normas-scroll-box {
-      border: 1px solid #E2E8F0;
+      border: 1px solid var(--border-color);
       border-radius: 14px;
-      background: #FFFFFF;
+      background: var(--bg-surface);
       overflow: visible;
     }
 
@@ -1492,7 +1492,7 @@ const normasJson = JSON.stringify(normasView);
     }
 
     .colegiados-table-scroll::-webkit-scrollbar-track {
-      background: #F8FAFC;
+      background: var(--bg-subtle);
       border-top: 1px solid #F1F5F9;
     }
 
@@ -1526,15 +1526,15 @@ const normasJson = JSON.stringify(normasView);
       position: sticky;
       top: 0;
       z-index: 10;
-      background: #F2F7F6;
-      color: #00594E;
+      background: var(--bg-subtle);
+      color: var(--brand-primary-text);
       font-size: 0.72rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       padding: 12px 14px;
       text-align: left;
-      border-bottom: 1px solid #B2CFCB;
+      border-bottom: 1px solid var(--brand-primary-border);
       white-space: normal;
       line-height: 1.25;
       vertical-align: middle;
@@ -1569,16 +1569,16 @@ const normasJson = JSON.stringify(normasView);
     .normas-scroll-box :global(.normas-pro-table tbody td) {
       display: table-cell;
       padding: 14px 16px;
-      border-bottom: 1px solid #EEF2F5;
+      border-bottom: 1px solid var(--border-color);
       vertical-align: middle;
       font-size: 0.83rem;
-      color: #111827;
+      color: var(--text-primary);
       min-width: 0;
       overflow-wrap: break-word;
     }
 
     .normas-scroll-box :global(.normas-pro-table tbody tr:hover) {
-      background: #F8FAFC;
+      background: var(--bg-subtle);
     }
 
     .normas-scroll-box :global(.normas-pro-table tbody tr:last-child td) {
@@ -1594,7 +1594,7 @@ const normasJson = JSON.stringify(normasView);
         display: table-cell !important;
         vertical-align: middle !important;
         padding: 14px 16px;
-        border-bottom: 1px solid #EEF2F5;
+        border-bottom: 1px solid var(--border-color);
       }
 
       .normas-scroll-box :global(.normas-pro-table tbody td.norma-col-actions-td) {
@@ -1617,15 +1617,15 @@ const normasJson = JSON.stringify(normasView);
 
     .normas-scroll-box :global(.norma-vig-fin-sub) {
       font-size: 0.69rem;
-      color: #64748B;
+      color: var(--text-muted);
       font-weight: 600;
       white-space: nowrap;
     }
 
     .normas-scroll-box :global(.norma-doc-actions .btn-norma-edit) {
-      border-color: #DBD2B0;
-      background: #F7F5EE;
-      color: #786832;
+      border-color: var(--brand-gold-border);
+      background: var(--badge-amber-bg);
+      color: var(--brand-gold-text);
     }
 
     .normas-scroll-box :global(.norma-doc-actions .btn-norma-edit:hover) {
@@ -1640,8 +1640,8 @@ const normasJson = JSON.stringify(normasView);
       align-items: center;
       padding: 3px;
       border-radius: 9px;
-      border: 1px solid #E2E8F0;
-      background: #F8FAFC;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
       gap: 2px;
     }
 
@@ -1655,18 +1655,18 @@ const normasJson = JSON.stringify(normasView);
       border-radius: 6px;
       font-size: 0.76rem;
       font-weight: 600;
-      color: #64748B;
+      color: var(--text-muted);
       cursor: pointer;
       transition: all 0.15s ease;
     }
 
     .normas-view-btn:hover {
-      color: #0F172A;
+      color: var(--text-primary);
     }
 
     .normas-view-btn.active {
-      background: #FFFFFF;
-      color: #00594E;
+      background: var(--bg-surface);
+      color: var(--brand-primary-text);
       font-weight: 700;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
     }
@@ -1678,9 +1678,9 @@ const normasJson = JSON.stringify(normasView);
       height: 36px;
       padding: 0 11px;
       border-radius: 9px;
-      border: 1px solid #E2E8F0;
-      background: #FFFFFF;
-      color: #475569;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
       font-family: inherit;
       font-size: 0.78rem;
       font-weight: 600;
@@ -1690,15 +1690,15 @@ const normasJson = JSON.stringify(normasView);
     }
 
     .normas-select-mode-btn:hover {
-      background: #F8FAFC;
-      border-color: #CBD5E1;
-      color: #0F172A;
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
     }
 
     .normas-select-mode-btn.active {
       background: #F0FDF9;
       border-color: #0D7A6B;
-      color: #00594E;
+      color: var(--brand-primary-text);
       font-weight: 700;
     }
 
@@ -1720,7 +1720,7 @@ const normasJson = JSON.stringify(normasView);
       align-items: center;
       gap: 8px;
       font-size: 0.82rem;
-      color: #00594E;
+      color: var(--brand-primary-text);
     }
 
     .normas-selection-dot {
@@ -1740,9 +1740,9 @@ const normasJson = JSON.stringify(normasView);
     .normas-sel-btn {
       padding: 6px 11px;
       border-radius: 8px;
-      border: 1px solid #CBD5E1;
-      background: #FFFFFF;
-      color: #334155;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
       font-family: inherit;
       font-size: 0.76rem;
       font-weight: 600;
@@ -1751,9 +1751,9 @@ const normasJson = JSON.stringify(normasView);
     }
 
     .normas-sel-btn:hover {
-      background: #F8FAFC;
+      background: var(--bg-subtle);
       border-color: #94A3B8;
-      color: #0F172A;
+      color: var(--text-primary);
     }
 
     .normas-sel-btn-danger {
@@ -1798,9 +1798,9 @@ const normasJson = JSON.stringify(normasView);
     }
 
     :global(.norma-card) {
-      background: #FFFFFF;
+      background: var(--bg-surface);
       border-radius: 14px;
-      border: 1px solid #E2E8F0;
+      border: 1px solid var(--border-color);
       padding: 16px;
       display: flex;
       flex-direction: column;
@@ -1870,8 +1870,8 @@ const normasJson = JSON.stringify(normasView);
     :global(.norma-tipo-pill) {
       font-size: 0.72rem;
       font-weight: 600;
-      color: #475569;
-      background: #F1F5F9;
+      color: var(--text-secondary);
+      background: var(--bg-hover);
       border: none;
       padding: 2px 8px;
       border-radius: 999px;
@@ -1902,7 +1902,7 @@ const normasJson = JSON.stringify(normasView);
       font-weight: 700;
       letter-spacing: 0.03em;
       text-transform: uppercase;
-      color: #0D7A6B;
+      color: var(--brand-primary-text);
       background: transparent;
       border: none;
       padding: 0;
@@ -1921,7 +1921,7 @@ const normasJson = JSON.stringify(normasView);
     :global(.norma-card-vigfin) {
       font-size: 0.69rem;
       font-weight: 600;
-      color: #64748B;
+      color: var(--text-muted);
       white-space: nowrap;
     }
 
@@ -1930,7 +1930,7 @@ const normasJson = JSON.stringify(normasView);
       font-size: 0.94rem;
       font-weight: 700;
       line-height: 1.4;
-      color: #0F172A;
+      color: var(--text-primary);
       display: -webkit-box;
       -webkit-line-clamp: 4;
       -webkit-box-orient: vertical;
@@ -1944,7 +1944,7 @@ const normasJson = JSON.stringify(normasView);
       flex-wrap: wrap;
       gap: 6px 10px;
       font-size: 0.74rem;
-      color: #475569;
+      color: var(--text-secondary);
     }
 
     :global(.norma-card-meta-item) {
@@ -1955,9 +1955,9 @@ const normasJson = JSON.stringify(normasView);
     }
 
     :global(.norma-card-desc-chip) {
-      background: #F7F5EE;
-      border: 1px solid #DBD2B0;
-      color: #786832;
+      background: var(--badge-amber-bg);
+      border: 1px solid var(--brand-gold-border);
+      color: var(--brand-gold-text);
       font-weight: 700;
       padding: 1px 7px;
       border-radius: 6px;
@@ -1965,7 +1965,7 @@ const normasJson = JSON.stringify(normasView);
     }
 
     :global(.norma-card-signatario) {
-      color: #64748B;
+      color: var(--text-muted);
       font-size: 0.72rem;
     }
 
@@ -1973,11 +1973,11 @@ const normasJson = JSON.stringify(normasView);
       margin-top: 2px;
       padding: 6px 9px;
       border-radius: 8px;
-      background: #F8FAFC;
+      background: var(--bg-subtle);
       border: 1px solid #EEF2F6;
       font-size: 0.8rem;
       line-height: 1.35;
-      color: #475569;
+      color: var(--text-secondary);
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -2019,30 +2019,30 @@ const normasJson = JSON.stringify(normasView);
       height: 30px;
       padding: 0;
       border-radius: 8px;
-      border: 1px solid #E2E8F0;
-      background: #FFFFFF;
-      color: #64748B;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-muted);
       cursor: pointer;
       text-decoration: none;
       transition: all 0.16s ease;
     }
 
     :global(.btn-norma-icon-btn:hover) {
-      background: #F8FAFC;
-      border-color: #CBD5E1;
-      color: #0F172A;
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
     }
 
     :global(.btn-norma-icon-btn.btn-norma-edit:hover) {
-      background: #F7F5EE;
+      background: var(--badge-amber-bg);
       border-color: #B5A160;
-      color: #786832;
+      color: var(--brand-gold-text);
     }
 
     :global(.btn-norma-icon-btn.btn-norma-delete:hover) {
-      background: #FEF2F2;
-      border-color: #FECACA;
-      color: #DC2626;
+      background: var(--badge-red-bg);
+      border-color: var(--badge-red-border);
+      color: var(--badge-red-text);
     }
 
     :global(.btn-norma-view-pdf) {
@@ -2061,8 +2061,8 @@ const normasJson = JSON.stringify(normasView);
     }
 
     .normas-detail-header {
-      background: #FFFFFF !important;
-      border-bottom: 1px solid #E2E8F0 !important;
+      background: var(--bg-surface) !important;
+      border-bottom: 1px solid var(--border-color) !important;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -2097,7 +2097,7 @@ const normasJson = JSON.stringify(normasView);
       font-weight: 800;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: #0D7A6B;
+      color: var(--brand-primary-text);
     }
 
     .normas-detail-title {
@@ -2105,7 +2105,7 @@ const normasJson = JSON.stringify(normasView);
       font-size: 1.08rem;
       font-weight: 750;
       line-height: 1.35;
-      color: #0F172A;
+      color: var(--text-primary);
       -webkit-line-clamp: unset;
       overflow: visible;
       overflow-wrap: anywhere;
@@ -2118,8 +2118,8 @@ const normasJson = JSON.stringify(normasView);
     }
 
     .normas-detail-meta-item {
-      background: #F8FAFC;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
       border-radius: 10px;
       padding: 10px 14px;
       display: flex;
@@ -2138,18 +2138,18 @@ const normasJson = JSON.stringify(normasView);
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: #64748B;
+      color: var(--text-muted);
     }
 
     .normas-detail-meta-value {
       font-size: 0.85rem;
       font-weight: 700;
-      color: #0F172A;
+      color: var(--text-primary);
       overflow-wrap: anywhere;
     }
 
     .normas-detail-obs-box {
-      background: #FFFDF7;
+      background: var(--badge-amber-bg);
       border: 1px solid #EAE3C8;
       border-left: 3px solid #B5A160;
       border-radius: 10px;
@@ -2163,14 +2163,14 @@ const normasJson = JSON.stringify(normasView);
       margin: 0;
       font-size: 0.85rem;
       line-height: 1.55;
-      color: #334155;
+      color: var(--text-secondary);
       white-space: pre-wrap;
       overflow-wrap: anywhere;
     }
 
     .normas-detail-doc-box {
-      background: #F8FAFC;
-      border: 1px dashed #CBD5E1;
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
       border-radius: 12px;
       padding: 14px 16px;
       display: flex;
@@ -2209,7 +2209,7 @@ const normasJson = JSON.stringify(normasView);
       min-width: 0;
       font-size: 0.83rem;
       font-weight: 700;
-      color: #0F172A;
+      color: var(--text-primary);
       overflow-wrap: anywhere;
     }
 
@@ -2260,9 +2260,9 @@ const normasJson = JSON.stringify(normasView);
       gap: 7px;
       padding: 9px 14px;
       border-radius: 10px;
-      border: 1px solid #CBD5E1;
-      background: #FFFFFF;
-      color: #0F172A;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
       font-family: inherit;
       font-size: 0.85rem;
       font-weight: 600;
@@ -2275,9 +2275,9 @@ const normasJson = JSON.stringify(normasView);
     }
 
     :global(.normas-detail-btn-secondary:hover) {
-      background: #F8FAFC;
+      background: var(--bg-subtle);
       border-color: #94A3B8;
-      color: #0F172A;
+      color: var(--text-primary);
     }
 
     .normas-detail-footer {
@@ -2285,8 +2285,8 @@ const normasJson = JSON.stringify(normasView);
       justify-content: flex-end;
       gap: 10px;
       padding: 13px 22px;
-      border-top: 1px solid #E2E8F0;
-      background: #FFFFFF;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-surface);
       flex-shrink: 0;
     }
 
@@ -2296,9 +2296,9 @@ const normasJson = JSON.stringify(normasView);
       justify-content: center;
       padding: 9px 18px;
       border-radius: 10px;
-      border: 1px solid #CBD5E1;
-      background: #FFFFFF;
-      color: #0F172A;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
       font-family: inherit;
       font-size: 0.85rem;
       font-weight: 600;
@@ -2308,7 +2308,7 @@ const normasJson = JSON.stringify(normasView);
     }
 
     .normas-detail-close-btn:hover {
-      background: #F8FAFC;
+      background: var(--bg-subtle);
       border-color: #94A3B8;
     }
 
@@ -2320,7 +2320,7 @@ const normasJson = JSON.stringify(normasView);
       gap: 10px;
       flex-wrap: wrap;
       padding: 14px 0 0 0;
-      border-top: 1px solid #E2E8F0;
+      border-top: 1px solid var(--border-color);
       margin-top: 6px;
     }
 
@@ -2338,9 +2338,9 @@ const normasJson = JSON.stringify(normasView);
       gap: 5px;
       padding: 7px 12px;
       border-radius: 8px;
-      border: 1px solid #E2E8F0;
+      border: 1px solid var(--border-color);
       background: transparent;
-      color: #64748B;
+      color: var(--text-muted);
       font-family: inherit;
       font-size: 0.78rem;
       font-weight: 600;
@@ -2349,9 +2349,9 @@ const normasJson = JSON.stringify(normasView);
     }
 
     .btn-norma-modal-delete:hover {
-      background: #FEF2F2;
-      border-color: #FECACA;
-      color: #DC2626;
+      background: var(--badge-red-bg);
+      border-color: var(--badge-red-border);
+      color: var(--badge-red-text);
     }
 
     #norma-delete-confirm-modal {
@@ -2364,8 +2364,8 @@ const normasJson = JSON.stringify(normasView);
     }
 
     .normas-delete-header {
-      background: #FFFFFF !important;
-      border-bottom: 1px solid #E2E8F0 !important;
+      background: var(--bg-surface) !important;
+      border-bottom: 1px solid var(--border-color) !important;
       padding: 16px 20px !important;
     }
 
@@ -2373,9 +2373,9 @@ const normasJson = JSON.stringify(normasView);
       width: 34px;
       height: 34px;
       border-radius: 9px;
-      background: #FEF2F2;
-      border: 1px solid #FECACA;
-      color: #DC2626;
+      background: var(--badge-red-bg);
+      border: 1px solid var(--badge-red-border);
+      color: var(--badge-red-text);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -2386,14 +2386,14 @@ const normasJson = JSON.stringify(normasView);
       margin: 0 0 8px 0;
       font-size: 0.9rem;
       font-weight: 700;
-      color: #0F172A;
+      color: var(--text-primary);
       line-height: 1.45;
     }
 
     .normas-delete-sub {
       margin: 0;
       font-size: 0.8rem;
-      color: #64748B;
+      color: var(--text-muted);
       line-height: 1.45;
     }
 
@@ -2402,8 +2402,8 @@ const normasJson = JSON.stringify(normasView);
       justify-content: flex-end;
       gap: 10px;
       padding: 13px 20px;
-      border-top: 1px solid #E2E8F0;
-      background: #FFFFFF;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-surface);
     }
 
     .btn-norma-confirm-danger {
@@ -2470,9 +2470,9 @@ const normasJson = JSON.stringify(normasView);
       font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
       font-size: 0.79rem;
       font-weight: 800;
-      color: #00594E;
-      background: #F2F7F6;
-      border: 1px solid #B2CFCB;
+      color: var(--brand-primary-text);
+      background: var(--bg-subtle);
+      border: 1px solid var(--brand-primary-border);
       padding: 3px 8px;
       border-radius: 6px;
       width: fit-content;
@@ -2482,13 +2482,13 @@ const normasJson = JSON.stringify(normasView);
     .norma-tipo-label {
       font-size: 0.72rem;
       font-weight: 600;
-      color: #64748B;
+      color: var(--text-muted);
     }
 
     .norma-titulo-main {
       font-size: 0.87rem;
       font-weight: 700;
-      color: #111827;
+      color: var(--text-primary);
       line-height: 1.4;
       margin-bottom: 6px;
     }
@@ -2506,16 +2506,16 @@ const normasJson = JSON.stringify(normasView);
       width: fit-content;
       padding: 2px 8px;
       border-radius: 6px;
-      background: #F7F5EE;
-      border: 1px solid #DBD2B0;
-      color: #786832;
+      background: var(--badge-amber-bg);
+      border: 1px solid var(--brand-gold-border);
+      color: var(--brand-gold-text);
       font-size: 0.71rem;
       font-weight: 700;
     }
 
     .norma-resumen-text {
       font-size: 0.76rem;
-      color: #475569;
+      color: var(--text-secondary);
       line-height: 1.35;
     }
 
@@ -2525,14 +2525,14 @@ const normasJson = JSON.stringify(normasView);
       gap: 5px;
       font-size: 0.78rem;
       font-weight: 700;
-      color: #111827;
+      color: var(--text-primary);
       white-space: nowrap;
     }
 
     .norma-signatario-line {
       margin-top: 4px;
       font-size: 0.73rem;
-      color: #64748B;
+      color: var(--text-muted);
       line-height: 1.35;
     }
 
@@ -2560,9 +2560,9 @@ const normasJson = JSON.stringify(normasView);
       gap: 5px;
       padding: 6px 11px;
       border-radius: 8px;
-      border: 1px solid #DCE4E3;
-      background: #FFFFFF;
-      color: #00594E;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--brand-primary-text);
       font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
@@ -2579,7 +2579,7 @@ const normasJson = JSON.stringify(normasView);
     .normas-empty-state {
       text-align: center;
       padding: 46px 18px;
-      color: #64748B;
+      color: var(--text-muted);
     }
 
     .normas-empty-icon {
@@ -2587,9 +2587,9 @@ const normasJson = JSON.stringify(normasView);
       height: 52px;
       margin: 0 auto 12px auto;
       border-radius: 14px;
-      background: #F2F7F6;
-      border: 1px solid #B2CFCB;
-      color: #00594E;
+      background: var(--bg-subtle);
+      border: 1px solid var(--brand-primary-border);
+      color: var(--brand-primary-text);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -2598,13 +2598,13 @@ const normasJson = JSON.stringify(normasView);
     .normas-empty-title {
       font-size: 0.96rem;
       font-weight: 800;
-      color: #111827;
+      color: var(--text-primary);
     }
 
     .normas-empty-desc {
       margin: 4px 0 0 0;
       font-size: 0.82rem;
-      color: #64748B;
+      color: var(--text-muted);
     }
 
     .normas-input:focus {
@@ -2891,8 +2891,8 @@ const normasJson = JSON.stringify(normasView);
     /* Botón discreto y modal de importación Excel */
     .btn-excel-import-subtle {
       background: transparent;
-      border: 1px solid #E2E8F0;
-      color: #64748B;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
       padding: 6px 10px;
       border-radius: 8px;
       font-family: inherit;
@@ -2907,9 +2907,9 @@ const normasJson = JSON.stringify(normasView);
     }
 
     .btn-excel-import-subtle:hover {
-      background: #F8FAFC;
-      border-color: #CBD5E1;
-      color: #0F172A;
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
     }
 
     :global(.norma-sin-pdf-badge) {
@@ -2919,16 +2919,16 @@ const normasJson = JSON.stringify(normasView);
       border-radius: 999px;
       font-size: 0.69rem;
       font-weight: 700;
-      background: #FFFBEB;
-      color: #B45309;
-      border: 1px solid #FDE68A;
+      background: var(--badge-amber-bg);
+      color: var(--brand-gold-text);
+      border: 1px solid var(--brand-gold-border);
       white-space: nowrap;
     }
 
     :global(.btn-norma-attach-pdf:not(.normas-detail-btn-primary)) {
-      background: #F0F7F5 !important;
-      color: #00594E !important;
-      border-color: #B2CFCB !important;
+      background: var(--bg-hover) !important;
+      color: var(--brand-primary-text) !important;
+      border-color: var(--brand-primary-border) !important;
     }
 
     :global(.btn-norma-attach-pdf:not(.normas-detail-btn-primary):hover) {
@@ -2947,15 +2947,15 @@ const normasJson = JSON.stringify(normasView);
     }
 
     :global(.excel-mode-pill.is-plantilla) {
-      background: #ECFDF5;
-      color: #00594E;
-      border: 1px solid #A7F3D0;
+      background: var(--badge-green-bg);
+      color: var(--brand-primary-text);
+      border: 1px solid var(--brand-primary-border);
     }
 
     :global(.excel-mode-pill.is-crudo) {
-      background: #F7F5EE;
-      color: #786832;
-      border: 1px solid #DBD2B0;
+      background: var(--badge-amber-bg);
+      color: var(--brand-gold-text);
+      border: 1px solid var(--brand-gold-border);
     }
 
     :global(.excel-crudo-controls) {
@@ -2964,8 +2964,8 @@ const normasJson = JSON.stringify(normasView);
       gap: 10px;
       padding: 10px 12px;
       border-radius: 10px;
-      background: #F7F5EE;
-      border: 1px solid #DBD2B0;
+      background: var(--badge-amber-bg);
+      border: 1px solid var(--brand-gold-border);
     }
 
     :global(.excel-crudo-field) {
@@ -2974,24 +2974,24 @@ const normasJson = JSON.stringify(normasView);
       gap: 4px;
       font-size: 0.72rem;
       font-weight: 700;
-      color: #786832;
+      color: var(--brand-gold-text);
     }
 
     :global(.excel-crudo-field select) {
       width: 100%;
-      border: 1px solid #CBD5E1;
+      border: 1px solid var(--border-strong);
       border-radius: 7px;
       padding: 5px 8px;
       font-size: 0.78rem;
       font-weight: 600;
-      background: #FFFFFF;
-      color: #0F172A;
+      background: var(--bg-surface);
+      color: var(--text-primary);
     }
 
     :global(.excel-stat-pill.is-warn) {
-      background: #FFFBEB;
-      color: #B45309;
-      border: 1px solid #FDE68A;
+      background: var(--badge-amber-bg);
+      color: var(--brand-gold-text);
+      border: 1px solid var(--brand-gold-border);
     }
 
     @media (max-width: 640px) {
@@ -3015,7 +3015,7 @@ const normasJson = JSON.stringify(normasView);
       max-width: 680px !important;
       width: 94vw !important;
       max-height: 90dvh;
-      background: #ffffff;
+      background: var(--bg-surface);
       border-radius: 16px;
       overflow: hidden;
       display: flex;
@@ -3030,8 +3030,8 @@ const normasJson = JSON.stringify(normasView);
       justify-content: space-between;
       gap: 12px;
       padding: 15px 20px;
-      background: #F2F7F6;
-      border-bottom: 1px solid #DCE4E3;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-color);
       flex-shrink: 0;
     }
 
@@ -3058,13 +3058,13 @@ const normasJson = JSON.stringify(normasView);
       margin: 0;
       font-size: 0.98rem;
       font-weight: 800;
-      color: #111827;
+      color: var(--text-primary);
     }
 
     :global(.excel-import-sub) {
       margin: 2px 0 0 0;
       font-size: 0.72rem;
-      color: #52606D;
+      color: var(--text-muted);
     }
 
     :global(.excel-import-body) {
@@ -3081,7 +3081,7 @@ const normasJson = JSON.stringify(normasView);
       border-radius: 12px;
       padding: 18px 16px;
       text-align: center;
-      background: #F8FAFC;
+      background: var(--bg-subtle);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -3091,7 +3091,7 @@ const normasJson = JSON.stringify(normasView);
 
     :global(.excel-dropzone.is-dragover) {
       border-color: #00594E;
-      background: #F0F7F5;
+      background: var(--bg-hover);
     }
 
     :global(.excel-dropzone-text) {
@@ -3099,18 +3099,18 @@ const normasJson = JSON.stringify(normasView);
       flex-direction: column;
       gap: 2px;
       font-size: 0.82rem;
-      color: #0F172A;
+      color: var(--text-primary);
     }
 
     :global(.excel-dropzone-text span) {
       font-size: 0.73rem;
-      color: #64748B;
+      color: var(--text-muted);
     }
 
     :global(.excel-browse-btn) {
       border: 1px solid #00594E;
-      background: #FFFFFF;
-      color: #00594E;
+      background: var(--bg-surface);
+      color: var(--brand-primary-text);
       font-weight: 700;
       font-size: 0.76rem;
       border-radius: 8px;
@@ -3119,13 +3119,13 @@ const normasJson = JSON.stringify(normasView);
     }
 
     :global(.excel-browse-btn:hover) {
-      background: #F2F7F6;
+      background: var(--bg-subtle);
     }
 
     :global(.excel-file-name) {
       font-size: 0.76rem;
       font-weight: 700;
-      color: #00594E;
+      color: var(--brand-primary-text);
     }
 
     :global(.excel-sheet-bar) {
@@ -3136,8 +3136,8 @@ const normasJson = JSON.stringify(normasView);
       gap: 8px;
       padding: 8px 12px;
       border-radius: 9px;
-      background: #F8FAFC;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
       font-size: 0.75rem;
     }
 
@@ -3146,23 +3146,23 @@ const normasJson = JSON.stringify(normasView);
       align-items: center;
       gap: 6px;
       font-weight: 700;
-      color: #334155;
+      color: var(--text-secondary);
     }
 
     :global(.excel-sheet-select) {
-      border: 1px solid #CBD5E1;
+      border: 1px solid var(--border-strong);
       border-radius: 6px;
       padding: 3px 8px;
       font-size: 0.75rem;
       font-weight: 600;
-      background: #FFFFFF;
-      color: #0F172A;
+      background: var(--bg-surface);
+      color: var(--text-primary);
     }
 
     :global(.excel-header-badge) {
       font-size: 0.72rem;
       font-weight: 600;
-      color: #00594E;
+      color: var(--brand-primary-text);
     }
 
     :global(.excel-summary-bar) {
@@ -3182,22 +3182,22 @@ const normasJson = JSON.stringify(normasView);
     }
 
     :global(.excel-stat-pill.is-neutral) {
-      background: #F1F5F9;
-      color: #334155;
-      border: 1px solid #CBD5E1;
+      background: var(--bg-hover);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
     }
 
     :global(.excel-stat-pill.is-valid) {
-      background: #ECFDF5;
-      color: #00594E;
-      border: 1px solid #A7F3D0;
+      background: var(--badge-green-bg);
+      color: var(--brand-primary-text);
+      border: 1px solid var(--brand-primary-border);
     }
 
     :global(.excel-stat-pill.is-invalid),
     :global(.excel-stat-pill.is-error) {
-      background: #FEF2F2;
-      color: #B91C1C;
-      border: 1px solid #FECACA;
+      background: var(--badge-red-bg);
+      color: var(--badge-red-text);
+      border: 1px solid var(--badge-red-border);
     }
 
     :global(.excel-preview-scroll) {
@@ -3206,9 +3206,9 @@ const normasJson = JSON.stringify(normasView);
       max-width: 100%;
       overflow: auto;
       -webkit-overflow-scrolling: touch;
-      border: 1px solid #E2E8F0;
+      border: 1px solid var(--border-color);
       border-radius: 10px;
-      background: #FFFFFF;
+      background: var(--bg-surface);
     }
 
     :global(.excel-preview-table) {
@@ -3221,19 +3221,19 @@ const normasJson = JSON.stringify(normasView);
     :global(.excel-preview-table thead th) {
       position: sticky;
       top: 0;
-      background: #F2F7F6;
-      color: #00594E;
+      background: var(--bg-subtle);
+      color: var(--brand-primary-text);
       font-weight: 800;
       text-align: left;
       padding: 7px 9px;
-      border-bottom: 1px solid #CBD5E1;
+      border-bottom: 1px solid var(--border-strong);
       white-space: nowrap;
     }
 
     :global(.excel-preview-table tbody td) {
       padding: 6px 9px;
       border-bottom: 1px solid #F1F5F9;
-      color: #1E293B;
+      color: var(--text-primary);
       max-width: 170px;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -3246,7 +3246,7 @@ const normasJson = JSON.stringify(normasView);
 
     :global(.excel-col-num) {
       font-weight: 700;
-      color: #64748B;
+      color: var(--text-muted);
       width: 44px;
     }
 
@@ -3259,20 +3259,20 @@ const normasJson = JSON.stringify(normasView);
     }
 
     :global(.excel-row-badge.is-ok) {
-      background: #ECFDF5;
-      color: #047857;
-      border: 1px solid #A7F3D0;
+      background: var(--badge-green-bg);
+      color: var(--badge-green-text);
+      border: 1px solid var(--brand-primary-border);
     }
 
     :global(.excel-row-badge.is-err) {
-      background: #FEE2E2;
-      color: #B91C1C;
+      background: var(--badge-red-bg);
+      color: var(--badge-red-text);
       border: 1px solid #FCA5A5;
     }
 
     :global(.excel-preview-footnote) {
       font-size: 0.71rem;
-      color: #64748B;
+      color: var(--text-muted);
       margin-top: 5px;
       text-align: right;
     }
@@ -3281,19 +3281,19 @@ const normasJson = JSON.stringify(normasView);
       padding: 18px;
       text-align: center;
       font-size: 0.78rem;
-      color: #64748B;
-      background: #F8FAFC;
-      border: 1px dashed #CBD5E1;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
       border-radius: 10px;
     }
 
     :global(.excel-errors-box) {
-      background: #FFFBEB;
-      border: 1px solid #FDE68A;
+      background: var(--badge-amber-bg);
+      border: 1px solid var(--brand-gold-border);
       border-radius: 10px;
       padding: 10px 12px;
       font-size: 0.73rem;
-      color: #92400E;
+      color: var(--brand-gold-text);
     }
 
     :global(.excel-errors-title) {
@@ -3319,8 +3319,8 @@ const normasJson = JSON.stringify(normasView);
       justify-content: flex-end;
       gap: 10px;
       padding: 13px 20px;
-      border-top: 1px solid #DCE4E3;
-      background: #FFFFFF;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-surface);
       flex-shrink: 0;
     }
 
