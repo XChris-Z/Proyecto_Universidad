@@ -37,3 +37,22 @@ El proyecto conserva en `supabase/migrations/` la secuencia histórica paso a pa
 6. `supabase/migrations/0006_audit_multiuser_and_drive_columns.sql`
 7. `supabase/migrations/0007_sync_remote_schema_and_storage.sql`
 8. `supabase/seed.sql`
+
+---
+
+## Despliegue en MySQL / phpMyAdmin (MySQL 8.0+ / MariaDB 10.6+)
+
+El archivo [`database/schema_mysql.sql`](schema_mysql.sql) contiene la traducción fiel y lista para importar de todas las tablas, llaves primarias, llaves foráneas, índices y roles base del proyecto para entornos **MySQL** o **MariaDB**.
+
+### Pasos exactos en phpMyAdmin
+
+1. **Crear la base de datos:** en phpMyAdmin, selecciona **Nueva**, asigna un nombre (por ejemplo `unitropico_peticiones`) y elige el cotejamiento **`utf8mb4_unicode_ci`**.
+2. **Abrir la pestaña Importar:** haz clic sobre la base de datos recién creada en el panel izquierdo y entra a la pestaña **Importar**.
+3. **Seleccionar archivo:** carga `database/schema_mysql.sql`, mantén el juego de caracteres del archivo en `utf8` / `utf8mb4` y pulsa **Continuar** (o **Importar**).
+4. **Verificar creación:** confirma en la vista **Estructura** que se hayan creado todas las tablas con motor `InnoDB` y los roles base (`root`, `admin`, `funcionario`) en la tabla `roles`.
+
+### Notas sobre diferencias respecto a Supabase
+
+- **Capa de acceso y autenticación:** la aplicación en producción sigue operando actualmente con **Supabase (PostgreSQL) + Vercel**. `schema_mysql.sql` deja lista la estructura relacional en MySQL (incluyendo soporte de `password_hash` en `users`/`profiles`, `JSON`, `CHAR(36)` y `FULLTEXT`); cuando se realice la migración del backend a Node/VPS, solo restará sustituir `@supabase/supabase-js` por un cliente MySQL y mover las reglas RLS/Storage a la lógica del servidor.
+- **UUID y valores por defecto:** las llaves `CHAR(36)` se generan desde el backend (`crypto.randomUUID()`) para garantizar compatibilidad sin errores entre **MySQL 8.0+** y **MariaDB 10.6+**.
+

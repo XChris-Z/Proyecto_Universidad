@@ -51,8 +51,9 @@ Además del flujo central de seguimiento de peticiones, el repositorio incluye m
 ├── astro.config.mjs             # Configuración Astro SSR con adaptador Vercel
 ├── package.json                 # Dependencias y scripts (dev, build, typecheck)
 ├── database/
-│   ├── schema.sql               # Esquema SQL consolidado (tablas, triggers, RLS, Storage)
-│   └── README.md                # Guía paso a paso para recrear la base de datos
+│   ├── schema.sql               # Esquema SQL consolidado para Supabase (PostgreSQL)
+│   ├── schema_mysql.sql         # Esquema equivalente listo para importar en MySQL / phpMyAdmin
+│   └── README.md                # Guía paso a paso para recrear la base de datos (Supabase y MySQL)
 ├── supabase/
 │   ├── migrations/              # Historial incremental de migraciones SQL
 │   └── seed.sql                 # Datos semilla iniciales de referencia
@@ -122,8 +123,14 @@ Esta sección documenta la hoja de ruta técnica prevista en caso de migrar la p
    - Sustituir `@astrojs/vercel` en `astro.config.mjs` por `@astrojs/node` en modo `standalone`.
    - Incorporar `Dockerfile` multi-stage (build de Astro + runtime Node.js ligero) y `docker-compose.yml` con los servicios de aplicación, base de datos y proxy inverso.
 2. **Adaptación de capa de datos (PostgreSQL/Supabase -> MySQL):**
-   - Reemplazar las llamadas a `@supabase/supabase-js` (`.from()`, `.rpc()`) por un conector o ORM compatible con **MySQL** (por ejemplo `mysql2`, Drizzle ORM o Prisma).
-   - Adaptar tipos y sintaxis específicos de PostgreSQL presentes en el esquema actual: columnas `UUID` (por `CHAR(36)`), `JSONB` (por `JSON`), `TEXT[]`, búsquedas `ILIKE` / `tsvector` (`FULLTEXT` en MySQL), triggers `PL/pgSQL` y reglas equivalentes a políticas RLS dentro de la capa de servidor.
+   - Utilizar [`database/schema_mysql.sql`](database/schema_mysql.sql) para crear la estructura en **MySQL 8.0+ / MariaDB 10.6+** (detalles de importación en [`database/README.md`](database/README.md#despliegue-en-mysql--phpmyadmin-mysql-80--mariadb-106)).
+   - Reemplazar las llamadas a `@supabase/supabase-js` (`.from()`, `.rpc()`) por un conector o ORM compatible con **MySQL** (por ejemplo `mysql2`, Drizzle ORM o Prisma), moviendo las validaciones de acceso (RLS) y la lógica de triggers a la capa de servidor.
 3. **Autenticación y almacenamiento de archivos:**
-   - Reemplazar Supabase Auth por autenticación propia basada en sesiones firmadas o JWT con cookies `HttpOnly` y hash seguro (`argon2`/`bcrypt`).
+   - Reemplazar Supabase Auth por autenticación propia basada en sesiones firmadas o JWT con cookies `HttpOnly` aprovechando el campo `password_hash` ya contemplado en `schema_mysql.sql`.
    - Sustituir Supabase Storage por almacenamiento en volumen persistente Docker o directamente sobre **Google Drive API** manteniendo las rutas lógicas por radicado.
+
+### Despliegue en MySQL / phpMyAdmin (referencia rápida)
+
+1. Crea una base de datos en **phpMyAdmin** con cotejamiento `utf8mb4_unicode_ci` y selecciónala.
+2. Abre la pestaña **Importar**, selecciona [`database/schema_mysql.sql`](database/schema_mysql.sql) y ejecuta.
+3. Consulta [`database/README.md`](database/README.md) para ver el detalle completo de compatibilidad MySQL/MariaDB y las diferencias cubiertas respecto a Supabase.
