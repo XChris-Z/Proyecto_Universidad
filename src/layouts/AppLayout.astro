@@ -4,6 +4,8 @@ import Layout from './Layout.astro';
 import Sidebar from '@components/layout/Sidebar.astro';
 import Topbar from '@components/layout/Topbar.astro';
 import ModalSubidaArchivo from '@components/ModalSubidaArchivo.astro';
+import { SESSION_COOKIE_KEY } from '@lib/constants';
+import { resolveUserRbacServer } from '@lib/rbac-server';
 
 interface Props {
   title?: string;
@@ -11,13 +13,17 @@ interface Props {
 }
 
 const { title = 'Dashboard — Panel de Control', activeNav = 'dashboard' } = Astro.props;
+const sessionUserId = Astro.cookies.get(SESSION_COOKIE_KEY)?.value || '';
+const appRbac = await resolveUserRbacServer(sessionUserId);
+const ssrUserId = appRbac.userId || '';
+const ssrUserEmail = (appRbac.email || '').trim().toLowerCase();
 
 // Forzar no almacenamiento en caché para proteger rutas autenticadas y prevenir reingreso por historial (bfcache)
 Astro.response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
 ---
 
 <Layout title={`${title} | SGD Unitrópico`}>
-  <script is:inline>
+  <script is:inline define:vars={{ ssrUserId, ssrUserEmail }}>
     (function () {
       try {
         var isCollapsed = window.innerWidth >= 1025 && (
@@ -59,19 +65,48 @@ Astro.response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate
         localStorage.setItem('unitropico_device_info', deviceInfo);
         document.cookie = 'unitropico_device_info=' + encodeURIComponent(deviceInfo) + '; path=/; max-age=31536000; SameSite=Lax';
 
-        // 2. Sincronizar cookie de correo solo con el usuario realmente autenticado (nunca asignar un usuario fijo por defecto)
+        // 2. Aislar caché local al usuario autenticado en sesión SSR (eliminar fugas entre sesiones)
+        localStorage.removeItem('unitropico_user_avatar');
+        localStorage.removeItem('sgd_user_avatar');
+        localStorage.removeItem('unitropico_user_name');
+
         var currentUserRaw = localStorage.getItem('sgd_current_user');
-        var activeEmail = '';
+        var storedId = '';
+        var storedEmail = '';
         if (currentUserRaw) {
           try {
             var parsedActiveUser = JSON.parse(currentUserRaw);
-            if (parsedActiveUser && parsedActiveUser.email) {
-              activeEmail = String(parsedActiveUser.email).trim().toLowerCase();
-            }
+            storedId = String((parsedActiveUser && parsedActiveUser.id) || '').trim();
+            storedEmail = String((parsedActiveUser && parsedActiveUser.email) || '').trim().toLowerCase();
           } catch (errParse) {}
         }
-        if (!activeEmail) {
-          activeEmail = (localStorage.getItem('unitropico_active_user_email') || '').trim().toLowerCase();
+
+        if (ssrUserId && ((storedId && storedId !== ssrUserId) || (storedEmail && ssrUserEmail && storedEmail !== ssrUserEmail))) {
+          localStorage.removeItem('sgd_current_user');
+          localStorage.removeItem('sgd_unitropico_session');
+          localStorage.removeItem('unitropico_active_user_email');
+          localStorage.removeItem('unitropico_user_id');
+        }
+
+        // Limpiar avatares en caché de otros usuarios distintos al actual
+        try {
+          for (var i = localStorage.length - 1; i >= 0; i--) {
+            var k = localStorage.key(i);
+            if (k && k.indexOf('sgd_avatar_') === 0) {
+              var expectedKey = ssrUserId ? ('sgd_avatar_' + ssrUserId) : '';
+              if (!expectedKey || k !== expectedKey) {
+                localStorage.removeItem(k);
+              }
+            }
+          }
+        } catch (errSweep) {}
+
+        var activeEmail = ssrUserEmail || '';
+        if (!activeEmail && currentUserRaw && (!storedId || storedId === ssrUserId)) {
+          activeEmail = storedEmail || (localStorage.getItem('unitropico_active_user_email') || '').trim().toLowerCase();
+        }
+        if (ssrUserId) {
+          localStorage.setItem('unitropico_user_id', ssrUserId);
         }
         if (activeEmail) {
           localStorage.setItem('unitropico_active_user_email', activeEmail);

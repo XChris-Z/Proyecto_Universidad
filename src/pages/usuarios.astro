@@ -11,9 +11,11 @@ import {
   MODULOS_SISTEMA,
   SYSTEM_ROLES,
   canManageRolesAndPermissions,
+  classifyUserDirectoryCategory,
   getFirstAllowedPath,
   getRoleDisplayName,
   isAdminRoleCode,
+  isRootRoleCode,
   normalizePermissionsList,
   tienePermiso,
 } from '@lib/permisos';
@@ -48,13 +50,13 @@ const canManagePerms = currentRbac.isAdmin || canManageRolesAndPermissions(curre
 // Consultar usuarios y estado RBAC desde Supabase usando cliente administrativo
 const [{ data: dbProfiles }, { data: dbUsersRows }, rbacState] = await Promise.all([
   db.from('profiles').select('*').order('created_at', { ascending: true }),
-  db.from('users').select('id, is_active'),
+  db.from('users').select('id, is_active, role_id, role_title'),
   loadRbacState(),
 ]);
 
-const usersActiveMap = new Map<string, boolean>();
+const usersRowMap = new Map<string, any>();
 for (const row of (dbUsersRows as any[]) || []) {
-  if (row?.id) usersActiveMap.set(String(row.id), row.is_active !== false);
+  if (row?.id) usersRowMap.set(String(row.id), row);
 }
 
 const usersList = dbProfiles && dbProfiles.length > 0 ? dbProfiles : [];
@@ -62,19 +64,60 @@ const rolesCatalog = rbacState.roles && rbacState.roles.length > 0 ? rbacState.r
 
 const enrichedUsers = usersList.map((u: any) => {
   const email = String(u.email || '').toLowerCase();
-  const isProtectedRoot = u.id === 'usr-root';
-  const isActive = isProtectedRoot ? true : (usersActiveMap.get(String(u.id)) ?? true);
-  const assignedRoleId =
-    isProtectedRoot || isAdminRoleCode(u.role)
+  const dbUserRow = usersRowMap.get(String(u.id));
+  const isActive = dbUserRow ? dbUserRow.is_active !== false : true;
+
+  const customRoleId =
+    rbacState.userCustomRoles[u.id] ||
+    (email ? rbacState.userCustomRoles[email] : undefined) ||
+    dbUserRow?.role_id;
+
+  const isUserRoot =
+    u.id === 'usr-root' ||
+    isRootRoleCode(customRoleId, dbUserRow?.role_title || u.cargo) ||
+    isRootRoleCode(dbUserRow?.role_id, dbUserRow?.role_title);
+
+  const isUserAdmin =
+    isUserRoot ||
+    isAdminRoleCode(u.role) ||
+    isAdminRoleCode(customRoleId);
+
+  const assignedRoleId = isUserRoot
+    ? 'root'
+    : isUserAdmin
       ? 'admin'
-      : rbacState.userCustomRoles[u.id] || rbacState.userCustomRoles[email] || 'funcionario';
-  const isUserAdmin = isProtectedRoot || isAdminRoleCode(assignedRoleId);
+      : customRoleId || 'funcionario';
+
   const roleObj =
     rolesCatalog.find((r) => r.id === assignedRoleId || r.code === assignedRoleId) ||
-    rolesCatalog.find((r) => r.id === (isUserAdmin ? 'admin' : 'funcionario')) ||
-    SYSTEM_ROLES[isUserAdmin ? 0 : 1]!;
-  const roleLabel = isUserAdmin ? 'Administrador' : getRoleDisplayName(roleObj.id, rolesCatalog);
-  const roleCategory = isUserAdmin ? 'admin' : roleObj.id === 'funcionario' ? 'funcionario' : 'custom';
+    rolesCatalog.find((r) => r.id === (isUserRoot ? 'root' : isUserAdmin ? 'admin' : 'funcionario')) ||
+    SYSTEM_ROLES[isUserRoot ? 0 : isUserAdmin ? 1 : 2]!;
+
+  const roleLabel = isUserRoot
+    ? 'Superusuario Root'
+    : isUserAdmin
+      ? 'Administrador'
+      : getRoleDisplayName(roleObj.id, rolesCatalog);
+
+  const hasOverrideById = Object.prototype.hasOwnProperty.call(rbacState.userPermissionsOverride, u.id);
+  const hasOverrideByEmail = Boolean(
+    email && Object.prototype.hasOwnProperty.call(rbacState.userPermissionsOverride, email)
+  );
+  const hasExplicitOverrides = hasOverrideById || hasOverrideByEmail;
+  const effectivePerms = hasOverrideById
+    ? rbacState.userPermissionsOverride[u.id]
+    : hasOverrideByEmail
+      ? rbacState.userPermissionsOverride[email]
+      : roleObj.permissions || DEFAULT_FUNCIONARIO_PERMISSIONS;
+
+  const { category: roleCategory, hasCustomPermissionOverrides } = classifyUserDirectoryCategory({
+    isUserAdmin,
+    isUserRoot,
+    roleId: assignedRoleId,
+    effectivePermissions: effectivePerms,
+    baseRolePermissions: roleObj.permissions || DEFAULT_FUNCIONARIO_PERMISSIONS,
+    hasExplicitOverrides,
+  });
 
   return {
     ...u,
@@ -83,15 +126,19 @@ const enrichedUsers = usersList.map((u: any) => {
     roleObj,
     roleLabel,
     roleCategory,
+    hasCustomPermissionOverrides,
+    isUserRoot,
     isUserAdmin,
-    isProtectedRoot,
   };
 });
 
 const totalUsers = enrichedUsers.length;
-const totalAdmins = enrichedUsers.filter((u: any) => u.isUserAdmin).length;
-const totalFuncionarios = enrichedUsers.filter((u: any) => !u.isUserAdmin).length;
-const customRolesCount = rolesCatalog.filter((r) => !r.isProtected).length;
+const totalAdmins = enrichedUsers.filter((u: any) => u.roleCategory === 'admin').length;
+const totalFuncionariosOnly = enrichedUsers.filter((u: any) => u.roleCategory === 'funcionario').length;
+const totalCustomUsers = enrichedUsers.filter((u: any) => u.roleCategory === 'custom').length;
+const totalOperativos = enrichedUsers.filter((u: any) => !u.isUserAdmin).length;
+const activeRootsCount = enrichedUsers.filter((u: any) => u.isUserRoot && u.is_active !== false).length;
+const customRolesCount = rolesCatalog.filter((r) => !r.isProtected && r.id !== 'root' && r.id !== 'admin' && r.id !== 'funcionario').length;
 const totalRoles = rolesCatalog.length;
 
 const ROLE_PALETTE_OPTIONS = [
@@ -107,6 +154,8 @@ const ROLE_PALETTE_OPTIONS = [
 const initialRbacBootstrap = JSON.stringify({
   currentUser: {
     id: currentRbac.userId,
+    email: currentRbac.email,
+    isRoot: currentRbac.isRoot,
     isAdmin: currentRbac.isAdmin,
     permissions: currentRbac.effectivePermissions,
     canCreateUser,
@@ -114,6 +163,7 @@ const initialRbacBootstrap = JSON.stringify({
     canDeleteUser,
     canManagePerms,
   },
+  activeRootsCount,
   roles: rolesCatalog,
   modules: MODULOS_SISTEMA,
   groups: GRUPOS_MODULOS,
@@ -146,7 +196,7 @@ const initialRbacBootstrap = JSON.stringify({
           <div>
             <span style="font-size: 0.72rem; text-transform: uppercase; font-weight: 800; color: #52606D; letter-spacing: 0.5px; display: block;">TOTAL USUARIOS REGISTRADOS</span>
             <div style="font-size: 1.85rem; font-weight: 800; color: #00594E; margin-top: 4px; line-height: 1;" id="kpi-total-users">{totalUsers}</div>
-            <span style="font-size: 0.72rem; color: #52606D; margin-top: 4px; display: block;">{totalFuncionarios} funcionario(s) operativo(s)</span>
+            <span style="font-size: 0.72rem; color: #52606D; margin-top: 4px; display: block;">{totalOperativos} funcionario(s) operativo(s)</span>
           </div>
           <div style="width: 44px; height: 44px; border-radius: 12px; background: #FFFFFF; border: 1.5px solid #B2CFCB; display: flex; align-items: center; justify-content: center; color: #00594E; flex-shrink: 0;">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -193,10 +243,22 @@ const initialRbacBootstrap = JSON.stringify({
         <!-- Filtros por Rol + Acciones Superiores Condicionadas -->
         <div class="usuarios-toolbar-actions" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
           <div class="usuarios-filter-pills" style="display: flex; align-items: center; flex-wrap: wrap; gap: 4px; background: #F8FAFC; padding: 4px; border-radius: 10px; border: 1px solid #E2E8F0; max-width: 100%;">
-            <button type="button" class="btn btn-sm user-filter-btn active" data-role="all" style="font-size: 0.76rem; font-weight: 750; border-radius: 8px; padding: 6px 12px; cursor: pointer; border: none;">Todos</button>
-            <button type="button" class="btn btn-sm user-filter-btn" data-role="admin" style="font-size: 0.76rem; font-weight: 750; border-radius: 8px; padding: 6px 12px; cursor: pointer; border: none;">Administradores</button>
-            <button type="button" class="btn btn-sm user-filter-btn" data-role="funcionario" style="font-size: 0.76rem; font-weight: 750; border-radius: 8px; padding: 6px 12px; cursor: pointer; border: none;">Funcionarios</button>
-            <button type="button" class="btn btn-sm user-filter-btn" data-role="custom" style="font-size: 0.76rem; font-weight: 750; border-radius: 8px; padding: 6px 12px; cursor: pointer; border: none;">Personalizados</button>
+            <button type="button" class="btn btn-sm user-filter-btn active" data-role="all" style="font-size: 0.76rem; font-weight: 750; border-radius: 8px; padding: 6px 12px; cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 6px;">
+              <span>Todos</span>
+              <span class="filter-count-pill" id="filter-count-all">{totalUsers}</span>
+            </button>
+            <button type="button" class="btn btn-sm user-filter-btn" data-role="admin" style="font-size: 0.76rem; font-weight: 750; border-radius: 8px; padding: 6px 12px; cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 6px;">
+              <span>Administradores</span>
+              <span class="filter-count-pill" id="filter-count-admin">{totalAdmins}</span>
+            </button>
+            <button type="button" class="btn btn-sm user-filter-btn" data-role="funcionario" style="font-size: 0.76rem; font-weight: 750; border-radius: 8px; padding: 6px 12px; cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 6px;">
+              <span>Funcionarios</span>
+              <span class="filter-count-pill" id="filter-count-funcionario">{totalFuncionariosOnly}</span>
+            </button>
+            <button type="button" class="btn btn-sm user-filter-btn" data-role="custom" style="font-size: 0.76rem; font-weight: 750; border-radius: 8px; padding: 6px 12px; cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 6px;">
+              <span>Personalizados</span>
+              <span class="filter-count-pill" id="filter-count-custom">{totalCustomUsers}</span>
+            </button>
           </div>
 
           {canManagePerms && (
@@ -231,12 +293,14 @@ const initialRbacBootstrap = JSON.stringify({
             <tbody id="users-table-body">
               {enrichedUsers.map((u: any) => {
                 const initials = u.full_name ? u.full_name.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase() : 'US';
-                const cargo = u.cargo || (u.isUserAdmin ? 'Dirección General / Administrador' : 'Despacho Institucional');
+                const cargo = u.cargo || (u.isUserRoot ? 'Superusuario Root / Sec. General' : u.isUserAdmin ? 'Dirección General / Administrador' : 'Despacho Institucional');
                 const avatarUrl = u.avatar_url;
-                const badgeBg = u.isUserAdmin ? '#F2F7F6' : '#F7F5EE';
-                const badgeColor = u.isUserAdmin ? '#00594E' : (u.roleObj?.color && u.roleObj.color !== '#2563EB' ? u.roleObj.color : '#786832');
-                const badgeBorder = u.isUserAdmin ? '#B2CFCB' : '#DBD2B0';
-                const isTargetProtectedAdmin = !currentRbac.isAdmin && u.isUserAdmin;
+                const badgeBg = u.isUserRoot ? '#E6F0EE' : u.isUserAdmin ? '#F2F7F6' : '#F7F5EE';
+                const badgeColor = u.isUserRoot ? '#003830' : u.isUserAdmin ? '#00594E' : (u.roleObj?.color && u.roleObj.color !== '#2563EB' ? u.roleObj.color : '#786832');
+                const badgeBorder = u.isUserRoot ? '#00594E' : u.isUserAdmin ? '#B2CFCB' : '#DBD2B0';
+                const isTargetProtectedRoot = !currentRbac.isRoot && u.isUserRoot;
+                const isTargetProtectedAdmin = isTargetProtectedRoot || (!currentRbac.isAdmin && u.isUserAdmin);
+                const canDeleteThisRow = canDeleteUser && (!u.isUserRoot || currentRbac.isRoot);
 
                 return (
                   <tr
@@ -249,7 +313,9 @@ const initialRbacBootstrap = JSON.stringify({
                     data-user-role={u.assignedRoleId}
                     data-user-role-cat={u.roleCategory}
                     data-user-role-name={u.roleLabel}
+                    data-user-is-root={u.isUserRoot ? 'true' : 'false'}
                     data-is-admin={u.isUserAdmin ? 'true' : 'false'}
+                    data-custom-overrides={u.hasCustomPermissionOverrides ? 'true' : 'false'}
                     style="border-bottom: 1px solid #E2E8F0; transition: background 0.15s ease;"
                   >
                     <!-- Columna 1: Funcionario -->
@@ -284,25 +350,32 @@ const initialRbacBootstrap = JSON.stringify({
 
                     <!-- Columna 4: Rol Asignado -->
                     <td style="padding: 14px 16px; white-space: nowrap;">
-                      <span class="user-row-role-badge" style={`font-size: 0.72rem; padding: 4px 11px; font-weight: 800; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; background: ${badgeBg}; color: ${badgeColor}; border: 1px solid ${badgeBorder};`}>
-                        <svg width="11" height="11" viewBox="0 0 24 24" fill={u.isUserAdmin ? 'currentColor' : 'none'} stroke={u.isUserAdmin ? 'none' : 'currentColor'} stroke-width="2.3">
-                          {u.isUserAdmin ? (
-                            <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/>
-                          ) : (
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                          )}
-                        </svg>
-                        <span>{u.roleLabel.toUpperCase()}</span>
-                      </span>
+                      <div style="display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px;">
+                        <span class="user-row-role-badge" style={`font-size: 0.72rem; padding: 4px 11px; font-weight: 800; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; background: ${badgeBg}; color: ${badgeColor}; border: 1px solid ${badgeBorder};`}>
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill={u.isUserAdmin ? 'currentColor' : 'none'} stroke={u.isUserAdmin ? 'none' : 'currentColor'} stroke-width="2.3">
+                            {u.isUserAdmin ? (
+                              <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/>
+                            ) : (
+                              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            )}
+                          </svg>
+                          <span>{u.roleLabel.toUpperCase()}</span>
+                        </span>
+                        {u.roleCategory === 'custom' && (
+                          <span class="user-row-custom-tag" style="font-size: 0.65rem; font-weight: 700; color: #786832; background: #FDFBF2; border: 1px solid #E6D8A7; padding: 1px 7px; border-radius: 6px;">
+                            {u.assignedRoleId !== 'funcionario' ? `Rol personalizado` : 'Permisos personalizados'}
+                          </span>
+                        )}
+                      </div>
                     </td>
 
                     <!-- Columna 5: Acciones con Blindaje Anti-Escalamiento -->
                     <td style="padding: 14px 18px; text-align: right; white-space: nowrap;">
                       <div style="display: inline-flex; gap: 8px; align-items: center; justify-content: flex-end;">
                         {isTargetProtectedAdmin ? (
-                          <span class="badge-protected" title="Cuenta Administrador protegida contra modificación externa" style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.73rem; font-weight: 750; color: #786832; background: #F7F5EE; border: 1px solid #DBD2B0; padding: 5px 10px; border-radius: 8px;">
+                          <span class="badge-protected" title={isTargetProtectedRoot ? 'Cuenta Superusuario Root protegida' : 'Cuenta Administrador protegida contra modificación externa'} style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.73rem; font-weight: 750; color: #786832; background: #F7F5EE; border: 1px solid #DBD2B0; padding: 5px 10px; border-radius: 8px;">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                            <span>Protegido</span>
+                            <span>{isTargetProtectedRoot ? 'Root Protegido' : 'Protegido'}</span>
                           </span>
                         ) : (
                           <>
@@ -343,25 +416,21 @@ const initialRbacBootstrap = JSON.stringify({
                               </button>
                             )}
 
-                            <!-- Botón 3: Eliminar Usuario -->
-                            {canDeleteUser && !u.isProtectedRoot && (
+                            <!-- Botón 3: Eliminar Usuario (permite eliminar cualquier Root si actor es Root y hay >= 2 activos; validado en backend) -->
+                            {canDeleteThisRow && (
                               <button 
                                 type="button" 
                                 class="btn-icon-action btn-delete-user" 
                                 data-user-id={u.id} 
                                 data-user-name={u.full_name} 
                                 data-user-email={u.email}
-                                title="Dar de baja y eliminar usuario"
+                                data-user-is-root={u.isUserRoot ? 'true' : 'false'}
+                                data-user-role-label={u.roleLabel}
+                                title={u.isUserRoot ? 'Eliminar cuenta Superusuario Root (validación de seguridad)' : 'Dar de baja y eliminar usuario'}
                                 style="width: 32px; height: 32px; border-radius: var(--radius-sm); border: 1px solid #FECACA; background: #FEF2F2; color: #DC2626; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s ease;"
                               >
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
                               </button>
-                            )}
-
-                            {u.isProtectedRoot && (
-                              <span title="La cuenta Administrador principal está protegida contra eliminación" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); opacity: 0.45;">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                              </span>
                             )}
                           </>
                         )}
@@ -370,6 +439,11 @@ const initialRbacBootstrap = JSON.stringify({
                   </tr>
                 );
               })}
+              <tr id="users-empty-filter-row" style="display: none;">
+                <td colspan="5" style="padding: 36px 18px; text-align: center; color: #64748B; font-size: 0.88rem;">
+                  No se encontraron usuarios que coincidan con el filtro o búsqueda seleccionada.
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -525,9 +599,10 @@ const initialRbacBootstrap = JSON.stringify({
               <div>
                 <label style="font-size: 0.76rem; font-weight: 800; color: #52606D; text-transform: uppercase; letter-spacing: 0.03em; display: block; margin-bottom: 6px;">Rol Asignado *</label>
                 <select id="create-user-role" name="role_id" class="form-input" style="height: 42px;">
+                  {currentRbac.isRoot && <option value="root" data-color="#003830">Superusuario Root</option>}
                   {currentRbac.isAdmin && <option value="admin" data-color="#00594E">Administrador</option>}
                   <option value="funcionario" selected data-color="#B5A160">Funcionario</option>
-                  {rolesCatalog.filter((r) => r.id !== 'admin' && r.id !== 'funcionario').map((r) => (
+                  {rolesCatalog.filter((r) => r.id !== 'root' && r.id !== 'admin' && r.id !== 'funcionario').map((r) => (
                     <option value={r.id} data-color={r.color || '#64748B'}>{r.name}</option>
                   ))}
                 </select>
@@ -609,9 +684,10 @@ const initialRbacBootstrap = JSON.stringify({
               <div>
                 <label style="font-size: 0.76rem; font-weight: 800; color: #52606D; text-transform: uppercase; letter-spacing: 0.03em; display: block; margin-bottom: 6px;">Rol Asignado *</label>
                 <select id="edit-user-role" name="role_id" class="form-input" style="height: 42px;">
+                  {currentRbac.isRoot && <option value="root" data-color="#003830">Superusuario Root</option>}
                   {currentRbac.isAdmin && <option value="admin" data-color="#00594E">Administrador</option>}
                   <option value="funcionario" data-color="#B5A160">Funcionario</option>
-                  {rolesCatalog.filter((r) => r.id !== 'admin' && r.id !== 'funcionario').map((r) => (
+                  {rolesCatalog.filter((r) => r.id !== 'root' && r.id !== 'admin' && r.id !== 'funcionario').map((r) => (
                     <option value={r.id} data-color={r.color || '#64748B'}>{r.name}</option>
                   ))}
                 </select>
@@ -691,12 +767,30 @@ const initialRbacBootstrap = JSON.stringify({
         <div style="padding: 22px 24px;">
           <input type="hidden" id="delete-user-modal-id" />
           <input type="hidden" id="delete-user-modal-email" />
+          <input type="hidden" id="delete-user-modal-is-root" />
           <p style="font-size: 0.88rem; color: #334155; line-height: 1.5; margin: 0;">
             ¿Está seguro de eliminar al usuario <strong id="delete-user-modal-name"></strong> (<code id="delete-user-modal-email-text" style="font-size: 0.80rem; background: #F1F5F9; padding: 2px 6px; border-radius: 4px;"></code>)?
           </p>
           <div style="background: #FEF2F2; border-left: 3px solid #DC2626; padding: 10px 14px; border-radius: 6px; margin-top: 14px; font-size: 0.78rem; color: #991B1B;">
             Esta acción revocará de inmediato los permisos y accesos del funcionario en toda la plataforma.
           </div>
+
+          <!-- Doble confirmación explícita para Superusuario Root / Auto-eliminación -->
+          <div id="delete-root-double-confirm-box" style="display: none; margin-top: 14px; padding: 14px; border-radius: 10px; background: #FFF1F2; border: 1.5px solid #FDA4AF;">
+            <div id="delete-root-self-warning" style="display: none; font-size: 0.80rem; font-weight: 700; color: #9F1239; margin-bottom: 10px; line-height: 1.45;">
+              Advertencia de auto-eliminación: estás eliminando tu propia cuenta de Superusuario Root. Al confirmar, tu sesión se cerrará automáticamente y serás redirigido a /login.
+            </div>
+            <label style="display: flex; align-items: flex-start; gap: 8px; font-size: 0.79rem; font-weight: 700; color: #881337; cursor: pointer; margin-bottom: 10px;">
+              <input type="checkbox" id="delete-root-confirm-check" style="margin-top: 2px; accent-color: #DC2626;" />
+              <span>Confirmo explícitamente eliminar esta cuenta de Superusuario Root (solo permitido si queda al menos 1 Root activo).</span>
+            </label>
+            <div>
+              <label for="delete-root-confirm-text" style="display: block; font-size: 0.72rem; font-weight: 800; color: #881337; text-transform: uppercase; margin-bottom: 5px;">Escribe ELIMINAR para habilitar la acción:</label>
+              <input type="text" id="delete-root-confirm-text" placeholder="ELIMINAR" autocomplete="off" class="form-input" style="border-color: #FDA4AF; font-weight: 700; text-transform: uppercase;" />
+            </div>
+          </div>
+
+          <div id="delete-user-error-banner" style="display: none; margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; font-size: 0.80rem; font-weight: 600;"></div>
         </div>
 
         <div style="padding: 16px 24px; background: #f8fafc; border-top: 1px solid var(--border-subtle); display: flex; justify-content: flex-end; gap: 10px;">
@@ -951,6 +1045,24 @@ const initialRbacBootstrap = JSON.stringify({
       background: #00594E !important;
       color: #ffffff !important;
       border-color: #00594E !important;
+    }
+    .filter-count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 0.69rem;
+      font-weight: 800;
+      background: rgba(15, 23, 42, 0.08);
+      color: inherit;
+      flex-shrink: 0;
+    }
+    .user-filter-btn.active .filter-count-pill {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
     }
 
     /* Toggle Switches */
@@ -1465,14 +1577,22 @@ const initialRbacBootstrap = JSON.stringify({
   </style>
 
   <script>
-    import { ALL_PERMISSION_IDS, DEFAULT_FUNCIONARIO_PERMISSIONS, isAdminRoleCode, normalizePermissionsList } from '@lib/permisos';
+    import {
+      ALL_PERMISSION_IDS,
+      DEFAULT_FUNCIONARIO_PERMISSIONS,
+      classifyUserDirectoryCategory,
+      isAdminRoleCode,
+      isRootRoleCode,
+      normalizePermissionsList,
+    } from '@lib/permisos';
     import type { SystemRole } from '@lib/types';
 
     // 1. Cargar bootstrap RBAC inicial
     const bootstrapEl = document.getElementById('rbac-bootstrap-json');
     const bootstrapData = bootstrapEl ? JSON.parse(bootstrapEl.textContent || '{}') : {};
     const currentUser = bootstrapData.currentUser || {};
-    const isCurrentUserAdmin = Boolean(currentUser.isAdmin);
+    const isCurrentUserRoot = Boolean(currentUser.isRoot);
+    const isCurrentUserAdmin = Boolean(currentUser.isAdmin || isCurrentUserRoot);
     const currentUserPerms = normalizePermissionsList(currentUser.permissions || []);
 
     let rolesCatalog: SystemRole[] = Array.isArray(bootstrapData.roles) ? bootstrapData.roles : [];
@@ -1494,15 +1614,62 @@ const initialRbacBootstrap = JSON.stringify({
       }
     }
 
-    // 2. Buscador y Filtro por Rol en Tabla
+    // 2. Buscador, Clasificador Dinámico y Filtro por Rol en Tabla
     const searchInput = document.getElementById('user-search-input') as HTMLInputElement | null;
     const filterButtons = document.querySelectorAll<HTMLButtonElement>('.user-filter-btn');
     const userRows = document.querySelectorAll<HTMLTableRowElement>('.user-row');
+    const emptyFilterRow = document.getElementById('users-empty-filter-row');
+
+    function recalculateUserRowCategoriesAndCounters() {
+      let total = 0;
+      let admins = 0;
+      let funcionarios = 0;
+      let custom = 0;
+
+      userRows.forEach((row) => {
+        total += 1;
+        const uid = row.dataset.userId || '';
+        const email = (row.dataset.userEmail || '').toLowerCase();
+        const roleId = row.dataset.userRole || 'funcionario';
+        const isRoot = row.dataset.userIsRoot === 'true' || isRootRoleCode(roleId);
+        const isAdmin = isRoot || row.dataset.isAdmin === 'true' || isAdminRoleCode(roleId);
+
+        const roleObj = rolesCatalog.find((r) => r.id === roleId || r.code === roleId);
+        const hasOverride =
+          Object.prototype.hasOwnProperty.call(userPermissionsMap, uid) ||
+          Boolean(email && Object.prototype.hasOwnProperty.call(userPermissionsMap, email));
+        const effectivePerms = userPermissionsMap[uid] || (email ? userPermissionsMap[email] : undefined);
+
+        const { category } = classifyUserDirectoryCategory({
+          isUserAdmin: isAdmin,
+          isUserRoot: isRoot,
+          roleId,
+          effectivePermissions: effectivePerms,
+          baseRolePermissions: roleObj?.permissions || DEFAULT_FUNCIONARIO_PERMISSIONS,
+          hasExplicitOverrides: hasOverride,
+        });
+
+        row.dataset.userRoleCat = category;
+        if (category === 'admin') admins += 1;
+        else if (category === 'custom') custom += 1;
+        else funcionarios += 1;
+      });
+
+      const elAll = document.getElementById('filter-count-all');
+      const elAdmin = document.getElementById('filter-count-admin');
+      const elFunc = document.getElementById('filter-count-funcionario');
+      const elCustom = document.getElementById('filter-count-custom');
+      if (elAll) elAll.textContent = String(total);
+      if (elAdmin) elAdmin.textContent = String(admins);
+      if (elFunc) elFunc.textContent = String(funcionarios);
+      if (elCustom) elCustom.textContent = String(custom);
+    }
 
     function applyUserFilters() {
       const q = (searchInput?.value || '').trim().toLowerCase();
       const activeRoleBtn = document.querySelector<HTMLButtonElement>('.user-filter-btn.active');
       const roleFilter = activeRoleBtn?.dataset.role || 'all';
+      let visibleCount = 0;
 
       userRows.forEach((row) => {
         const name = (row.dataset.userName || '').toLowerCase();
@@ -1514,9 +1681,18 @@ const initialRbacBootstrap = JSON.stringify({
         const matchesQuery = !q || name.includes(q) || email.includes(q) || cargo.includes(q) || roleName.includes(q);
         const matchesRole = roleFilter === 'all' || roleCat === roleFilter;
 
-        row.style.display = matchesQuery && matchesRole ? '' : 'none';
+        const isVisible = matchesQuery && matchesRole;
+        row.style.display = isVisible ? '' : 'none';
+        if (isVisible) visibleCount += 1;
       });
+
+      if (emptyFilterRow) {
+        emptyFilterRow.style.display = visibleCount === 0 ? '' : 'none';
+      }
     }
+
+    recalculateUserRowCategoriesAndCounters();
+    applyUserFilters();
 
     searchInput?.addEventListener('input', applyUserFilters);
     filterButtons.forEach((btn) => {
@@ -1808,6 +1984,9 @@ const initialRbacBootstrap = JSON.stringify({
         userPermissionsMap[activePermsUserId] = savedList;
         if (activePermsUserEmail) userPermissionsMap[activePermsUserEmail] = savedList;
 
+        recalculateUserRowCategoriesAndCounters();
+        applyUserFilters();
+
         notifyToast('Matriz de permisos RBAC guardada con éxito.', 'success');
         closePermsModal();
       } catch (err: any) {
@@ -2044,19 +2223,44 @@ const initialRbacBootstrap = JSON.stringify({
     });
 
     // ─────────────────────────────────────────────────────────────
-    // 6. Modal 4: Eliminar Usuario
+    // 6. Modal 4: Eliminar Usuario (Incluye doble confirmación para Superusuario Root y auto-eliminación)
     // ─────────────────────────────────────────────────────────────
     const deleteModal = document.getElementById('modal-delete-user');
     const deleteUserId = document.getElementById('delete-user-modal-id') as HTMLInputElement | null;
     const deleteUserEmail = document.getElementById('delete-user-modal-email') as HTMLInputElement | null;
+    const deleteUserIsRootInput = document.getElementById('delete-user-modal-is-root') as HTMLInputElement | null;
     const deleteUserName = document.getElementById('delete-user-modal-name');
     const deleteUserEmailText = document.getElementById('delete-user-modal-email-text');
+    const deleteRootBox = document.getElementById('delete-root-double-confirm-box');
+    const deleteRootSelfWarning = document.getElementById('delete-root-self-warning');
+    const deleteRootCheck = document.getElementById('delete-root-confirm-check') as HTMLInputElement | null;
+    const deleteRootText = document.getElementById('delete-root-confirm-text') as HTMLInputElement | null;
+    const deleteErrorBanner = document.getElementById('delete-user-error-banner');
     const btnCloseDelete = document.getElementById('btn-close-delete-modal');
     const btnCancelDelete = document.getElementById('btn-cancel-delete-user');
     const btnConfirmDelete = document.getElementById('btn-confirm-delete-user') as HTMLButtonElement | null;
 
+    function syncDeleteRootConfirmButtonState() {
+      const isRootTarget = deleteUserIsRootInput?.value === 'true';
+      if (!btnConfirmDelete) return;
+      if (!isRootTarget) {
+        btnConfirmDelete.disabled = false;
+        btnConfirmDelete.style.opacity = '1';
+        return;
+      }
+      const checked = Boolean(deleteRootCheck?.checked);
+      const typed = (deleteRootText?.value || '').trim().toUpperCase() === 'ELIMINAR';
+      const ready = checked && typed;
+      btnConfirmDelete.disabled = !ready;
+      btnConfirmDelete.style.opacity = ready ? '1' : '0.5';
+    }
+
+    deleteRootCheck?.addEventListener('change', syncDeleteRootConfirmButtonState);
+    deleteRootText?.addEventListener('input', syncDeleteRootConfirmButtonState);
+
     function closeDeleteModal() {
       if (deleteModal) deleteModal.style.display = 'none';
+      if (deleteErrorBanner) deleteErrorBanner.style.display = 'none';
     }
     btnCloseDelete?.addEventListener('click', closeDeleteModal);
     btnCancelDelete?.addEventListener('click', closeDeleteModal);
@@ -2066,11 +2270,28 @@ const initialRbacBootstrap = JSON.stringify({
         const uid = btn.dataset.userId || '';
         const name = btn.dataset.userName || '';
         const email = btn.dataset.userEmail || '';
+        const isRootTarget = btn.dataset.userIsRoot === 'true';
+        const isSelfDelete = uid === currentUser.id || (email && currentUser.email && email.toLowerCase() === String(currentUser.email).toLowerCase());
 
         if (deleteUserId) deleteUserId.value = uid;
         if (deleteUserEmail) deleteUserEmail.value = email;
+        if (deleteUserIsRootInput) deleteUserIsRootInput.value = isRootTarget ? 'true' : 'false';
         if (deleteUserName) deleteUserName.textContent = name;
         if (deleteUserEmailText) deleteUserEmailText.textContent = email;
+        if (deleteErrorBanner) deleteErrorBanner.style.display = 'none';
+
+        if (deleteRootCheck) deleteRootCheck.checked = false;
+        if (deleteRootText) deleteRootText.value = '';
+        if (deleteRootBox) deleteRootBox.style.display = isRootTarget ? 'block' : 'none';
+        if (deleteRootSelfWarning) deleteRootSelfWarning.style.display = isRootTarget && isSelfDelete ? 'block' : 'none';
+        if (btnConfirmDelete) {
+          btnConfirmDelete.textContent = isRootTarget
+            ? isSelfDelete
+              ? 'Eliminar Mi Cuenta Root'
+              : 'Eliminar Superusuario Root'
+            : 'Eliminar Funcionario';
+        }
+        syncDeleteRootConfirmButtonState();
 
         if (deleteModal) deleteModal.style.display = 'flex';
       });
@@ -2080,21 +2301,26 @@ const initialRbacBootstrap = JSON.stringify({
       const uid = deleteUserId?.value;
       const email = deleteUserEmail?.value;
       const name = deleteUserName?.textContent || '';
+      const isRootTarget = deleteUserIsRootInput?.value === 'true';
 
       if (!uid) return;
+      if (isRootTarget && (!deleteRootCheck?.checked || (deleteRootText?.value || '').trim().toUpperCase() !== 'ELIMINAR')) {
+        notifyToast('Complete la doble confirmación escribiendo ELIMINAR para continuar.', 'error');
+        return;
+      }
 
+      if (deleteErrorBanner) deleteErrorBanner.style.display = 'none';
       if (btnConfirmDelete) {
         btnConfirmDelete.textContent = 'Eliminando...';
         btnConfirmDelete.disabled = true;
       }
 
       try {
-        const res = await fetch('/api/admin/rbac', {
-          method: 'POST',
+        const res = await fetch('/api/usuarios', {
+          method: 'DELETE',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'same-origin',
           body: JSON.stringify({
-            action: 'delete_user',
             userId: uid,
             userEmail: email,
             userName: name,
@@ -2102,18 +2328,37 @@ const initialRbacBootstrap = JSON.stringify({
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.success) {
-          throw new Error(data.error || 'No se pudo eliminar el funcionario.');
+          throw new Error(data.error || 'No se pudo eliminar el usuario.');
         }
 
-        notifyToast(`Funcionario ${name} dado de baja correctamente.`, 'success');
+        if (data.selfDeleted) {
+          if (typeof (window as any).purgeSgdClientSession === 'function') {
+            (window as any).purgeSgdClientSession();
+          } else {
+            localStorage.removeItem('sgd_current_user');
+            localStorage.removeItem('sgd_unitropico_session');
+            sessionStorage.clear();
+          }
+          notifyToast(data.message || 'Cuenta eliminada. Cerrando sesión...', 'info');
+          closeDeleteModal();
+          setTimeout(() => window.location.replace(data.redirectTo || '/login'), 450);
+          return;
+        }
+
+        notifyToast(`Usuario ${name} eliminado correctamente.`, 'success');
         closeDeleteModal();
         setTimeout(() => window.location.reload(), 600);
       } catch (err: any) {
-        notifyToast(err?.message || 'Error al eliminar usuario.', 'error');
+        const errMsg = err?.message || 'Error al eliminar usuario.';
+        if (deleteErrorBanner) {
+          deleteErrorBanner.textContent = errMsg;
+          deleteErrorBanner.style.display = 'block';
+        }
+        notifyToast(errMsg, 'error');
       } finally {
-        if (btnConfirmDelete) {
-          btnConfirmDelete.textContent = 'Eliminar Funcionario';
-          btnConfirmDelete.disabled = false;
+        syncDeleteRootConfirmButtonState();
+        if (btnConfirmDelete && btnConfirmDelete.textContent === 'Eliminando...') {
+          btnConfirmDelete.textContent = isRootTarget ? 'Eliminar Superusuario Root' : 'Eliminar Funcionario';
         }
       }
     });
@@ -2335,7 +2580,7 @@ const initialRbacBootstrap = JSON.stringify({
     function loadRoleIntoEditor(role?: SystemRole | null) {
       cerrarDropdownColor();
       const isNew = !role;
-      const isAdminRole = Boolean(role && role.id === 'admin');
+      const isAdminRole = Boolean(role && (role.id === 'admin' || role.id === 'root'));
       const isBaseProtected = Boolean(role && role.isProtected);
 
       activeRoleEditorId = role ? role.id : '';
@@ -2359,7 +2604,7 @@ const initialRbacBootstrap = JSON.stringify({
         btnSaveRole.textContent = isNew ? 'Crear Rol' : 'Guardar Cambios del Rol';
       }
       if (btnDeleteRole) {
-        const canDelete = Boolean(role && !role.isProtected && role.id !== 'admin' && role.id !== 'funcionario');
+        const canDelete = Boolean(role && !role.isProtected && role.id !== 'root' && role.id !== 'admin' && role.id !== 'funcionario');
         btnDeleteRole.style.display = canDelete ? 'inline-flex' : 'none';
       }
 
@@ -2414,9 +2659,10 @@ const initialRbacBootstrap = JSON.stringify({
         item.className = `role-sidebar-item ${role.id === activeRoleEditorId ? 'active' : ''}`;
         item.dataset.roleId = role.id;
 
+        const isRootR = role.id === 'root';
         const isAdm = role.id === 'admin';
         const isFunc = role.id === 'funcionario';
-        const tagText = isAdm ? 'Control Total' : isFunc ? 'Operativo Base' : 'Personalizado';
+        const tagText = isRootR ? 'Root Total' : isAdm ? 'Control Total' : isFunc ? 'Operativo Base' : 'Personalizado';
 
         item.innerHTML = `
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
@@ -2535,7 +2781,7 @@ const initialRbacBootstrap = JSON.stringify({
 
     // Eliminar Rol Personalizado
     btnDeleteRole?.addEventListener('click', async () => {
-      if (!activeRoleEditorId || activeRoleEditorId === 'admin' || activeRoleEditorId === 'funcionario') return;
+      if (!activeRoleEditorId || activeRoleEditorId === 'root' || activeRoleEditorId === 'admin' || activeRoleEditorId === 'funcionario') return;
       const targetRole = rolesCatalog.find((r) => r.id === activeRoleEditorId);
       const roleName = targetRole?.name || activeRoleEditorId;
 
@@ -2586,13 +2832,16 @@ const initialRbacBootstrap = JSON.stringify({
         if (!sel) return;
         const currentVal = sel.value;
         let html = '';
+        if (isCurrentUserRoot) {
+          html += '<option value="root" data-color="#003830">Superusuario Root</option>';
+        }
         if (isCurrentUserAdmin) {
           html += '<option value="admin" data-color="#00594E">Administrador</option>';
         }
         html += '<option value="funcionario" data-color="#B5A160">Funcionario</option>';
 
         rolesCatalog
-          .filter((r) => r.id !== 'admin' && r.id !== 'funcionario')
+          .filter((r) => r.id !== 'root' && r.id !== 'admin' && r.id !== 'funcionario')
           .forEach((r) => {
             const isSel = r.id === currentVal ? 'selected' : '';
             html += `<option value="${r.id}" data-color="${r.color || '#64748B'}" ${isSel}>${r.name}</option>`;
@@ -2610,7 +2859,7 @@ const initialRbacBootstrap = JSON.stringify({
       // Actualizar contadores de roles en cabecera
       const totalRolesEl = document.getElementById('kpi-total-roles');
       const customRolesSubEl = document.getElementById('kpi-custom-roles-sub');
-      const customRolesCount = rolesCatalog.filter((r) => !r.isProtected).length;
+      const customRolesCount = rolesCatalog.filter((r) => !r.isProtected && r.id !== 'root' && r.id !== 'admin' && r.id !== 'funcionario').length;
       if (totalRolesEl) totalRolesEl.textContent = String(rolesCatalog.length);
       if (customRolesSubEl) customRolesSubEl.textContent = `${customRolesCount} rol(es) personalizado(s)`;
     }

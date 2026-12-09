@@ -20,6 +20,7 @@ interface ClientRbacUserState {
   email: string;
   fullName: string;
   cargo: string;
+  avatarUrl?: string | null;
   roleId: string;
   roleName: string;
   isAdmin: boolean;
@@ -47,11 +48,20 @@ declare global {
 }
 
 export function initAppLayout() {
-  // 1. Resolver usuario activo desde storage sin asignar un funcionario fijo por defecto
+  const ssrUserCard = document.querySelector<HTMLElement>('.sidebar-user-card');
+  const ssrUserId = (ssrUserCard?.getAttribute('data-user-id') || '').trim();
+  const ssrUserEmail = (ssrUserCard?.getAttribute('data-user-email') || '').trim().toLowerCase();
+
+  // Purgar siempre claves globales heredadas sin user_id
+  localStorage.removeItem('unitropico_user_avatar');
+  localStorage.removeItem('sgd_user_avatar');
+  localStorage.removeItem('unitropico_user_name');
+
+  // 1. Resolver usuario activo desde storage validando coincidencia estricta con la sesión SSR
   let activeUser: InstitutionalUser = {
-    id: '',
+    id: ssrUserId || '',
     name: 'Usuario no registrado',
-    email: '',
+    email: ssrUserEmail || '',
     role: 'Funcionario',
     roleId: 'funcionario',
     initials: 'NR',
@@ -64,20 +74,30 @@ export function initAppLayout() {
     const rawUser = localStorage.getItem('sgd_current_user');
     if (rawUser) {
       const parsed = JSON.parse(rawUser);
-      if (parsed && parsed.name) {
+      const sameUser =
+        !ssrUserId ||
+        (parsed && (parsed.id === ssrUserId || (ssrUserEmail && String(parsed.email || '').toLowerCase() === ssrUserEmail)));
+
+      if (parsed && parsed.name && sameUser) {
         const normalizedRoleId = parsed.roleId || (isAdminRoleCode(parsed.role) ? 'admin' : 'funcionario');
+        const resolvedId = parsed.id || ssrUserId || '';
+        const perUserAvatar = resolvedId ? localStorage.getItem(`sgd_avatar_${resolvedId}`) : null;
+        const resolvedAvatar = parsed.avatar_url || parsed.avatarUrl || perUserAvatar || null;
         activeUser = {
-          id: parsed.id || '',
+          id: resolvedId,
           name: parsed.name,
-          email: parsed.email || '',
+          email: parsed.email || ssrUserEmail || '',
           role: getRoleDisplayName(normalizedRoleId),
           roleId: normalizedRoleId,
           initials: parsed.initials || 'US',
           avatarColor: parsed.avatarColor || (isAdminRoleCode(normalizedRoleId) ? '#00594E' : '#B5A160'),
-          avatar_url: parsed.avatar_url || parsed.avatarUrl || (parsed.id ? localStorage.getItem(`sgd_avatar_${parsed.id}`) : null) || null,
-          avatarUrl: parsed.avatar_url || parsed.avatarUrl || (parsed.id ? localStorage.getItem(`sgd_avatar_${parsed.id}`) : null) || null,
+          avatar_url: resolvedAvatar,
+          avatarUrl: resolvedAvatar,
           password: ''
         };
+      } else if (!sameUser) {
+        localStorage.removeItem('sgd_current_user');
+        localStorage.removeItem(SESSION_STORAGE_KEY);
       }
     }
   } catch (err) {
@@ -282,12 +302,11 @@ export function initAppLayout() {
     const topbarAvatarImg = document.getElementById('topbar-avatar-img') as HTMLImageElement;
     const topbarUserName = document.getElementById('topbar-user-name');
 
-    const avatarUrl = u.avatar_url ||
+    const avatarUrl =
+      u.avatar_url ||
       (u as any).avatarUrl ||
-      localStorage.getItem('unitropico_user_avatar') ||
-      localStorage.getItem('sgd_user_avatar') ||
-      localStorage.getItem(`sgd_avatar_${u.id}`) ||
-      (u.email ? localStorage.getItem(`sgd_avatar_${u.email}`) : null);
+      (u.id ? localStorage.getItem(`sgd_avatar_${u.id}`) : null) ||
+      null;
 
     // Renderizado en el Sidebar
     if (avatarUrl) {
@@ -309,7 +328,14 @@ export function initAppLayout() {
         sidebarAvatarText.textContent = u.initials;
         sidebarAvatarText.style.display = 'inline';
       }
-      if (sidebarAvatarImg) sidebarAvatarImg.style.display = 'none';
+      if (sidebarAvatarImg) {
+        sidebarAvatarImg.removeAttribute('src');
+        sidebarAvatarImg.style.display = 'none';
+      }
+      document.querySelectorAll<HTMLImageElement>('img[data-user-avatar], .global-user-avatar-img').forEach((img) => {
+        img.removeAttribute('src');
+        img.style.display = 'none';
+      });
       if (avatarEl) {
         avatarEl.style.backgroundColor = u.avatarColor;
         if (!sidebarAvatarText) avatarEl.textContent = u.initials;
@@ -595,15 +621,46 @@ export function initAppLayout() {
           };
 
           const serverUser = rbacData.user as ClientRbacUserState;
+          const serverName = serverUser.fullName || activeUser.name;
+          const serverInitials =
+            serverName
+              .split(' ')
+              .filter(Boolean)
+              .map((n: string) => n[0])
+              .join('')
+              .substring(0, 2)
+              .toUpperCase() || activeUser.initials;
+          const serverAvatar = serverUser.avatarUrl ? String(serverUser.avatarUrl) : null;
+
+          if (!serverAvatar && serverUser.id) {
+            localStorage.removeItem(`sgd_avatar_${serverUser.id}`);
+          } else if (serverAvatar && serverUser.id) {
+            localStorage.setItem(`sgd_avatar_${serverUser.id}`, serverAvatar);
+          }
+
           activeUser = {
             ...activeUser,
             id: serverUser.id || activeUser.id,
-            name: serverUser.fullName || activeUser.name,
+            name: serverName,
             email: serverUser.email || activeUser.email,
+            initials: serverInitials,
+            avatar_url: serverAvatar,
+            avatarUrl: serverAvatar,
             role: serverUser.roleName || getRoleDisplayName(serverUser.roleId, window.sgdRbacState.roles),
             roleId: serverUser.roleId || activeUser.roleId,
             avatarColor: serverUser.isAdmin ? '#00594E' : '#B5A160',
           };
+          localStorage.setItem('sgd_current_user', JSON.stringify({
+            id: activeUser.id,
+            name: activeUser.name,
+            email: activeUser.email,
+            role: activeUser.role,
+            roleId: activeUser.roleId,
+            initials: activeUser.initials,
+            avatarColor: activeUser.avatarColor,
+            avatar_url: activeUser.avatar_url,
+            avatarUrl: activeUser.avatarUrl,
+          }));
           window.currentLoggedUser = activeUser;
           window.updateUserProfileUI();
 
@@ -632,23 +689,27 @@ export function initAppLayout() {
         .or(userFilter)
         .maybeSingle();
 
-      if (profile?.avatar_url && profile.avatar_url !== activeUser.avatar_url) {
-        activeUser.avatar_url = profile.avatar_url;
-        activeUser.avatarUrl = profile.avatar_url;
-        window.currentLoggedUser = activeUser;
+      if (profile) {
+        const dbAvatar = profile.avatar_url ? String(profile.avatar_url) : null;
+        if (dbAvatar !== activeUser.avatar_url) {
+          activeUser.avatar_url = dbAvatar;
+          activeUser.avatarUrl = dbAvatar;
+          window.currentLoggedUser = activeUser;
 
-        const raw = localStorage.getItem('sgd_current_user');
-        let obj = raw ? JSON.parse(raw) : {};
-        obj.avatar_url = profile.avatar_url;
-        obj.avatarUrl = profile.avatar_url;
-        localStorage.setItem('sgd_current_user', JSON.stringify(obj));
-        localStorage.setItem('sgd_user_avatar', profile.avatar_url);
-        localStorage.setItem(`sgd_avatar_${activeUser.id}`, profile.avatar_url);
-        if (activeUser.email) {
-          localStorage.setItem(`sgd_avatar_${activeUser.email}`, profile.avatar_url);
+          const raw = localStorage.getItem('sgd_current_user');
+          let obj = raw ? JSON.parse(raw) : {};
+          obj.avatar_url = dbAvatar;
+          obj.avatarUrl = dbAvatar;
+          localStorage.setItem('sgd_current_user', JSON.stringify(obj));
+
+          if (dbAvatar && activeUser.id) {
+            localStorage.setItem(`sgd_avatar_${activeUser.id}`, dbAvatar);
+          } else if (activeUser.id) {
+            localStorage.removeItem(`sgd_avatar_${activeUser.id}`);
+          }
+
+          window.updateUserProfileUI();
         }
-
-        window.updateUserProfileUI();
       }
     } catch (err) {
       console.warn('Sincronización de perfil y RBAC en background completada:', err);
@@ -658,23 +719,35 @@ export function initAppLayout() {
   // 5. Escuchar evento de actualización de usuario en tiempo real
   function handleProfileUpdatedGlobal(e: any) {
     const detail = e.detail || {};
-    const newAvatar = detail.avatarUrl || detail.avatar_url;
-    if (newAvatar) {
-      window.currentLoggedUser.avatar_url = newAvatar;
-      (window.currentLoggedUser as any).avatarUrl = newAvatar;
-      localStorage.setItem('unitropico_user_avatar', newAvatar);
-      localStorage.setItem('sgd_user_avatar', newAvatar);
-      document.querySelectorAll<HTMLImageElement>('img[data-user-avatar], .global-user-avatar-img, #sidebar-avatar-img').forEach((img) => {
-        img.src = newAvatar;
-        img.style.display = 'block';
-      });
-      document.querySelectorAll<HTMLElement>('#sidebar-avatar-text').forEach((txt) => {
-        txt.style.display = 'none';
-      });
+    if (detail.userId && window.currentLoggedUser.id && detail.userId !== window.currentLoggedUser.id) {
+      return;
+    }
+    const hasAvatarProp =
+      Object.prototype.hasOwnProperty.call(detail, 'avatarUrl') ||
+      Object.prototype.hasOwnProperty.call(detail, 'avatar_url');
+    const newAvatar = detail.avatarUrl !== undefined ? detail.avatarUrl : detail.avatar_url;
+
+    if (hasAvatarProp) {
+      window.currentLoggedUser.avatar_url = newAvatar || null;
+      (window.currentLoggedUser as any).avatarUrl = newAvatar || null;
+      if (window.currentLoggedUser.id) {
+        if (newAvatar) {
+          localStorage.setItem(`sgd_avatar_${window.currentLoggedUser.id}`, newAvatar);
+        } else {
+          localStorage.removeItem(`sgd_avatar_${window.currentLoggedUser.id}`);
+        }
+      }
     }
     if (detail.nombre) {
       window.currentLoggedUser.name = detail.nombre;
-      localStorage.setItem('unitropico_user_name', detail.nombre);
+      window.currentLoggedUser.initials =
+        String(detail.nombre)
+          .split(' ')
+          .filter(Boolean)
+          .map((n: string) => n[0])
+          .join('')
+          .substring(0, 2)
+          .toUpperCase() || window.currentLoggedUser.initials;
       document.querySelectorAll<HTMLElement>('[data-user-display-name], #user-display-name').forEach((el) => {
         el.textContent = detail.nombre;
       });
@@ -918,19 +991,20 @@ export function initAppLayout() {
   } catch (e) { }
 
   // 8. Cierre de sesión definitivo y purga integral de almacenamiento y cookies
-  document.getElementById('btn-logout')?.addEventListener('click', async () => {
-    try {
-      await supabase.auth.signOut();
-    } catch (e) {
-      console.warn('Aviso cerrando sesión en Supabase:', e);
-    }
-
+  function purgeClientSessionCache() {
     localStorage.removeItem(SESSION_STORAGE_KEY);
     localStorage.removeItem('sgd_current_user');
+    localStorage.removeItem('unitropico_user_avatar');
     localStorage.removeItem('sgd_user_avatar');
     localStorage.removeItem('unitropico_active_user_email');
     localStorage.removeItem('unitropico_user_name');
     localStorage.removeItem('unitropico_user_id');
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('sgd_avatar_')) {
+        localStorage.removeItem(k);
+      }
+    }
     sessionStorage.clear();
 
     const cookiesToPurge = [
@@ -944,6 +1018,21 @@ export function initAppLayout() {
     cookiesToPurge.forEach(name => {
       document.cookie = `${name}=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT;`;
     });
+  }
+
+  (window as any).purgeSgdClientSession = purgeClientSessionCache;
+
+  document.getElementById('btn-logout')?.addEventListener('click', async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+    } catch {}
+    try {
+      await supabase.auth.signOut();
+    } catch (e) {
+      console.warn('Aviso cerrando sesión en Supabase:', e);
+    }
+
+    purgeClientSessionCache();
 
     window.showToast('Sesión finalizada. Redirigiendo...', 'info');
     setTimeout(() => {

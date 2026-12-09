@@ -50,6 +50,7 @@ export const MODULOS_SISTEMA: ModuloSistemaDef[] = [
     icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6',
     acciones: [
       { id: 'ver', label: 'Ver Dashboard y Métricas', desc: 'Acceso y consulta a los indicadores y métricas de gestión.' },
+      { id: 'exportar', label: 'Exportar a Excel', desc: 'Descargar reportes ejecutivos del tablero en formato Excel.' },
     ],
   },
   {
@@ -59,13 +60,15 @@ export const MODULOS_SISTEMA: ModuloSistemaDef[] = [
     sidebarId: 'nav-archivos',
     groupKey: 'operativo',
     groupLabel: 'Gestión Operativa y Expedientes',
-    description: 'Carpetas de radicados, revisión de aportes, cierre interno, prórrogas y respaldo en Drive.',
+    description: 'Carpetas de radicados, revisión de aportes, cierre interno, prórrogas, correos y respaldo en Drive.',
     icon: 'M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4',
     acciones: [
       { id: 'ver', label: 'Ver Carpetas y Radicados', desc: 'Consultar carpetas y documentos de solicitudes.' },
-      { id: 'editar', label: 'Editar Radicados', desc: 'Modificar metadatos, dependencias y plazos de expedientes.' },
+      { id: 'crear', label: 'Crear Subcarpetas / Soportes', desc: 'Añadir subcarpetas y cargar archivos de respaldo al radicado.' },
+      { id: 'editar', label: 'Gestionar / Editar Radicados', desc: 'Modificar metadatos, prórrogas, respuestas finales y plazos.' },
       { id: 'aprobar_rechazar', label: 'Aprobar o Rechazar Aportes', desc: 'Validar o devolver documentos aportados por dependencias.' },
-      { id: 'respaldar_drive', label: 'Respaldar en Google Drive', desc: 'Generar copia de seguridad sincronizada en la nube de Google.' },
+      { id: 'enviar_correo', label: 'Enviar Correos / Recordatorios', desc: 'Despachar notificaciones o recordatorios por correo institucional.' },
+      { id: 'respaldar_drive', label: 'Sincronizar / Respaldar Drive', desc: 'Generar copia de seguridad sincronizada en Google Drive.' },
       { id: 'eliminar', label: 'Eliminar Archivos', desc: 'Eliminar anexos y piezas documentales de la carpeta.' },
     ],
   },
@@ -76,11 +79,14 @@ export const MODULOS_SISTEMA: ModuloSistemaDef[] = [
     sidebarId: 'nav-peticiones',
     groupKey: 'operativo',
     groupLabel: 'Gestión Operativa y Expedientes',
-    description: 'Tabla maestra de radicados, edición de información, prórrogas y reenvío a dependencias.',
+    description: 'Tabla maestra de radicados, edición de información, prórrogas, correos y reenvío a dependencias.',
     icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
     acciones: [
       { id: 'ver', label: 'Ver Peticiones', desc: 'Consultar la tabla maestra de solicitudes y expedientes.' },
-      { id: 'editar', label: 'Editar y Reasignar', desc: 'Actualizar solicitantes, clasificaciones y dependencias asignadas.' },
+      { id: 'crear', label: 'Radicar Solicitudes', desc: 'Registrar nuevas peticiones desde el módulo.' },
+      { id: 'editar', label: 'Gestionar y Reasignar', desc: 'Actualizar solicitantes, prórrogas y dependencias asignadas.' },
+      { id: 'enviar_correo', label: 'Enviar / Reenviar Correos', desc: 'Notificar o reenviar instrucciones a dependencias responsables.' },
+      { id: 'respaldar_drive', label: 'Sincronizar con Drive', desc: 'Respaldar expedientes seleccionados en Google Drive.' },
       { id: 'eliminar', label: 'Eliminar Radicados', desc: 'Dar de baja solicitudes radicadas en el sistema.' },
     ],
   },
@@ -91,11 +97,13 @@ export const MODULOS_SISTEMA: ModuloSistemaDef[] = [
     sidebarId: 'nav-subir-peticion',
     groupKey: 'operativo',
     groupLabel: 'Gestión Operativa y Expedientes',
-    description: 'Radicación de nuevas solicitudes, carga de anexos y asignación inicial de dependencias.',
+    description: 'Radicación de nuevas solicitudes, carga de anexos, envío de correos y asignación inicial de dependencias.',
     icon: 'M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12',
     acciones: [
       { id: 'ver', label: 'Acceder a Radicación', desc: 'Visualizar el formulario y panel de subida de peticiones.' },
       { id: 'crear', label: 'Radicar Nuevas Peticiones', desc: 'Crear radicados oficiales con asignación de carpetas y anexos.' },
+      { id: 'enviar_correo', label: 'Notificar por Correo', desc: 'Enviar el oficio y códigos temporales por correo SMTP a dependencias.' },
+      { id: 'respaldar_drive', label: 'Sincronizar en Drive', desc: 'Crear estructura inicial de carpetas en Google Drive.' },
     ],
   },
   {
@@ -105,11 +113,11 @@ export const MODULOS_SISTEMA: ModuloSistemaDef[] = [
     sidebarId: 'nav-calendario',
     groupKey: 'operativo',
     groupLabel: 'Gestión Operativa y Expedientes',
-    description: 'Cronograma de vencimientos, sesiones institucionales y agenda estratégica.',
+    description: 'Cronograma de vencimientos generales por radicado y sincronización con calendario.',
     icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z',
     acciones: [
-      { id: 'ver', label: 'Ver Agenda y Vencimientos', desc: 'Consultar el calendario de plazos y compromisos institucionales.' },
-      { id: 'editar', label: 'Gestionar Eventos y Plazos', desc: 'Crear, reprogramar o modificar citas y vencimientos.' },
+      { id: 'ver', label: 'Ver Agenda y Vencimientos', desc: 'Consultar el calendario de plazos generales por radicado.' },
+      { id: 'editar', label: 'Sincronizar Calendario', desc: 'Conectar o gestionar sincronización con Google Calendar.' },
     ],
   },
   {
@@ -119,12 +127,15 @@ export const MODULOS_SISTEMA: ModuloSistemaDef[] = [
     sidebarId: 'nav-dependencias',
     groupKey: 'operativo',
     groupLabel: 'Gestión Operativa y Expedientes',
-    description: 'Catálogo jerárquico de oficinas y asignación única de correos institucionales pendientes en Subir Petición.',
+    description: 'Catálogo jerárquico de oficinas y asignación de correos institucionales en radicación.',
     icon: 'M3 21h18M3 7v14M21 7v14M6 7V3h12v4M10 11v2M14 11v2M10 16v2M14 16v2',
     showInSidebar: false,
     acciones: [
-      { id: 'ver', label: 'Consultar Dependencias', desc: 'Leer el catálogo oficial de dependencias y macrounidades en radicación.' },
+      { id: 'ver', label: 'Consultar Dependencias', desc: 'Leer el catálogo oficial de dependencias y macrounidades.' },
+      { id: 'crear', label: 'Crear Dependencias', desc: 'Registrar nuevas unidades o despachos en el catálogo.' },
+      { id: 'editar', label: 'Editar Dependencias', desc: 'Actualizar datos y correos de dependencias registradas.' },
       { id: 'completar_correo', label: 'Completar Correos Pendientes', desc: 'Registrar correo oficial único para dependencias con correo pendiente.' },
+      { id: 'eliminar', label: 'Eliminar Dependencias', desc: 'Dar de baja registros obsoletos del catálogo.' },
     ],
   },
 
@@ -138,14 +149,15 @@ export const MODULOS_SISTEMA: ModuloSistemaDef[] = [
     sidebarId: 'nav-normas',
     groupKey: 'gobernanza',
     groupLabel: 'Gobernanza, Consejos y Jurídico',
-    description: 'Histórico por año (2021+), CSU, CA, Rectoría e importación Excel.',
+    description: 'Histórico por año (2021+), CSU, CA, Rectoría, carga de PDF e importación Excel.',
     icon: 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4',
     acciones: [
       { id: 'ver', label: 'Ver Normativa y Acuerdos', desc: 'Consultar acuerdos, resoluciones y actas de cuerpos colegiados.' },
-      { id: 'crear', label: 'Crear Normas', desc: 'Registrar nuevas disposiciones y subir documentos normativos.' },
+      { id: 'crear', label: 'Crear Actos / Normas', desc: 'Registrar nuevas disposiciones y subir documentos normativos.' },
       { id: 'editar', label: 'Editar Actas y Resoluciones', desc: 'Actualizar metadatos, fechas y descripciones normativas.' },
-      { id: 'eliminar', label: 'Eliminar Registros', desc: 'Eliminar normas o acuerdos institucionales.' },
+      { id: 'adjuntar_pdf', label: 'Adjuntar PDF Oficial', desc: 'Cargar o reemplazar el soporte PDF de un acto.' },
       { id: 'importar_excel', label: 'Importar desde Excel', desc: 'Carga masiva histórica de normatividad mediante plantillas Excel.' },
+      { id: 'eliminar', label: 'Eliminar Registros', desc: 'Eliminar normas o acuerdos institucionales.' },
     ],
   },
   {
@@ -196,6 +208,7 @@ export const MODULOS_SISTEMA: ModuloSistemaDef[] = [
       { id: 'ver', label: 'Ver Expedientes Disciplinarios', desc: 'Consultar procesos en etapa de juzgamiento.' },
       { id: 'crear', label: 'Crear Actuaciones', desc: 'Radicar nuevas piezas y expedientes disciplinarios.' },
       { id: 'editar', label: 'Editar Expedientes', desc: 'Actualizar estados procesales y autos de sustanciación.' },
+      { id: 'adjuntar_pdf', label: 'Adjuntar Soportes PDF', desc: 'Cargar o reemplazar piezas documentales del expediente.' },
       { id: 'eliminar', label: 'Eliminar Registros', desc: 'Eliminar actuaciones disciplinarias.' },
     ],
   },
@@ -210,12 +223,14 @@ export const MODULOS_SISTEMA: ModuloSistemaDef[] = [
     sidebarId: 'nav-programas',
     groupKey: 'academica',
     groupLabel: 'Gestión Académica e Institucional',
-    description: 'Historial, registros calificados, radicados SACES / MEN, acreditación CNA y múltiples soportes documentales.',
+    description: 'Historial, registros calificados, radicados SACES / MEN, acreditación CNA e importación Excel.',
     icon: 'M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222',
     acciones: [
       { id: 'ver', label: 'Ver Programas Académicos', desc: 'Consultar el estado de registros y documentación curricular.' },
       { id: 'crear', label: 'Registrar Programas', desc: 'Añadir nuevos programas académicos de pregrado y posgrado.' },
       { id: 'editar', label: 'Editar Registros SACES/CNA', desc: 'Actualizar fechas de vigencia, resoluciones MEN y acreditación.' },
+      { id: 'adjuntar_pdf', label: 'Adjuntar Soportes PDF', desc: 'Cargar o administrar resoluciones y documentos soporte.' },
+      { id: 'importar_excel', label: 'Importar desde Excel', desc: 'Carga masiva de programas académicos mediante plantilla Excel.' },
       { id: 'eliminar', label: 'Eliminar Programas', desc: 'Dar de baja registros de programas universitarios.' },
     ],
   },
@@ -232,6 +247,7 @@ export const MODULOS_SISTEMA: ModuloSistemaDef[] = [
       { id: 'ver', label: 'Ver Planeación y Gestión', desc: 'Consultar informes periódicos, tableros de avance y metas CSU.' },
       { id: 'crear', label: 'Crear Metas e Informes', desc: 'Publicar nuevos reportes de gestión estratégica.' },
       { id: 'editar', label: 'Editar Indicadores', desc: 'Modificar métricas de cumplimiento y evidencias.' },
+      { id: 'adjuntar_pdf', label: 'Adjuntar Soportes PDF', desc: 'Cargar informes y anexos oficiales en PDF.' },
       { id: 'eliminar', label: 'Eliminar Informes', desc: 'Eliminar reportes o documentos de planeación.' },
     ],
   },
@@ -242,12 +258,13 @@ export const MODULOS_SISTEMA: ModuloSistemaDef[] = [
     sidebarId: 'nav-relacionamiento',
     groupKey: 'academica',
     groupLabel: 'Gestión Académica e Institucional',
-    description: 'Convenios, alianzas y cooperación interinstitucional.',
+    description: 'Convenios, alianzas, cooperación interinstitucional e importación Excel.',
     icon: 'M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9',
     acciones: [
       { id: 'ver', label: 'Ver Convenios y Alianzas', desc: 'Consultar acuerdos interinstitucionales vigentes.' },
       { id: 'crear', label: 'Registrar Convenios', desc: 'Registrar nuevas alianzas y cargar minutas.' },
       { id: 'editar', label: 'Editar Acuerdos', desc: 'Actualizar vigencias, contrapartes y compromisos.' },
+      { id: 'importar_excel', label: 'Importar desde Excel', desc: 'Carga masiva de convenios institucionales desde Excel.' },
       { id: 'eliminar', label: 'Eliminar Convenios', desc: 'Eliminar registros de relacionamiento.' },
     ],
   },
@@ -385,6 +402,17 @@ export const DEFAULT_FUNCIONARIO_PERMISSIONS: string[] = [
 
 export const SYSTEM_ROLES: SystemRole[] = [
   {
+    id: 'root',
+    code: 'root',
+    name: 'Superusuario Root',
+    level: 0,
+    levelName: 'Control Total Root',
+    desc: 'Máxima autoridad técnica e institucional. Control absoluto de seguridad, creación y administración de otros Superusuarios Root y matriz RBAC.',
+    color: '#003830',
+    isProtected: true,
+    permissions: [...ALL_PERMISSION_IDS],
+  },
+  {
     id: 'admin',
     code: 'admin',
     name: 'Administrador',
@@ -408,21 +436,39 @@ export const SYSTEM_ROLES: SystemRole[] = [
   },
 ];
 
+export const BASE_SYSTEM_ROLE_IDS = new Set(['root', 'admin', 'funcionario']);
+
+export function isRootRoleCode(role?: string | null, roleTitleOrCargo?: string | null): boolean {
+  const clean = String(role || '').trim().toLowerCase();
+  if (
+    clean === 'root' ||
+    clean === 'root_admin' ||
+    clean === 'usr-root' ||
+    clean === 'superusuario_root' ||
+    clean === 'superusuario root' ||
+    clean === 'super_root' ||
+    clean === 'superadmin' ||
+    clean === 'superadministrador'
+  ) {
+    return true;
+  }
+  const extra = String(roleTitleOrCargo || '').trim().toLowerCase();
+  return Boolean(extra && extra.includes('superusuario root'));
+}
+
 export function isAdminRoleCode(role?: string | null): boolean {
   const clean = String(role || '').trim().toLowerCase();
   return (
+    isRootRoleCode(clean) ||
     clean === 'admin' ||
     clean === 'administrador' ||
-    clean === 'superadmin' ||
-    clean === 'superadministrador' ||
-    clean === 'administrador general' ||
-    clean === 'root' ||
-    clean === 'usr-root'
+    clean === 'administrador general'
   );
 }
 
 export function getRoleDisplayName(roleIdOrCode?: string | null, rolesCatalog: SystemRole[] = SYSTEM_ROLES): string {
   if (!roleIdOrCode) return 'Funcionario';
+  if (isRootRoleCode(roleIdOrCode)) return 'Superusuario Root';
   if (isAdminRoleCode(roleIdOrCode)) return 'Administrador';
   const clean = String(roleIdOrCode).trim();
   const found = rolesCatalog.find(
@@ -439,14 +485,79 @@ export function getRoleDisplayName(roleIdOrCode?: string | null, rolesCatalog: S
 export function getRoleById(roleIdOrCode: string, rolesCatalog: SystemRole[] = SYSTEM_ROLES): SystemRole {
   const clean = String(roleIdOrCode || '').trim();
   const normalized = clean.toLowerCase();
+  if (isRootRoleCode(clean)) {
+    return rolesCatalog.find((r) => r.id === 'root' || r.code === 'root') ?? SYSTEM_ROLES[0]!;
+  }
   if (isAdminRoleCode(clean)) {
-    return rolesCatalog.find((r) => r.id === 'admin' || r.code === 'admin') ?? SYSTEM_ROLES[0]!;
+    return rolesCatalog.find((r) => r.id === 'admin' || r.code === 'admin') ?? SYSTEM_ROLES[1]!;
   }
   const found = rolesCatalog.find(
     (r) => r.id === clean || r.code === clean || r.id.toLowerCase() === normalized || r.name.toLowerCase() === normalized
   );
   if (found) return found;
-  return rolesCatalog.find((r) => r.id === 'funcionario' || r.code === 'funcionario') ?? SYSTEM_ROLES[1]!;
+  return rolesCatalog.find((r) => r.id === 'funcionario' || r.code === 'funcionario') ?? SYSTEM_ROLES[2]!;
+}
+
+/** Conjunto canónico de permisos `modulo.accion` soportados para comparación exacta de overrides */
+export const CANONICAL_PERMISSION_IDS: string[] = MODULOS_SISTEMA.flatMap((mod) =>
+  mod.acciones.map((act) => `${mod.id}.${act.id}`)
+);
+const CANONICAL_PERMISSION_SET = new Set(CANONICAL_PERMISSION_IDS);
+
+export type UserDirectoryCategory = 'admin' | 'funcionario' | 'custom';
+
+/**
+ * Clasificador único para pestañas y contadores del Directorio de Usuarios:
+ * - 'admin': Superusuario Root o Administrador estándar.
+ * - 'custom': cualquier rol creado/personalizado (distinto de los roles base) O usuario Funcionario con overrides de permisos propios.
+ * - 'funcionario': Funcionario estándar sin overrides personalizados.
+ */
+export function classifyUserDirectoryCategory(params: {
+  isUserAdmin?: boolean;
+  isUserRoot?: boolean;
+  roleId?: string | null;
+  effectivePermissions?: string[] | null;
+  baseRolePermissions?: string[] | null;
+  hasExplicitOverrides?: boolean;
+}): { category: UserDirectoryCategory; hasCustomPermissionOverrides: boolean } {
+  if (params.isUserRoot || params.isUserAdmin || isAdminRoleCode(params.roleId)) {
+    return { category: 'admin', hasCustomPermissionOverrides: false };
+  }
+
+  const rid = String(params.roleId || 'funcionario').trim().toLowerCase();
+  const isCustomRole = Boolean(rid && !BASE_SYSTEM_ROLE_IDS.has(rid));
+  if (isCustomRole) {
+    return { category: 'custom', hasCustomPermissionOverrides: Boolean(params.hasExplicitOverrides) };
+  }
+
+  // Para el rol base 'funcionario', verificar si los permisos efectivos difieren de la plantilla del rol
+  let hasCustomDiff = false;
+  if (params.hasExplicitOverrides && Array.isArray(params.effectivePermissions)) {
+    const userCanonical = normalizePermissionsList(params.effectivePermissions).filter((p) =>
+      CANONICAL_PERMISSION_SET.has(p)
+    );
+    const baseCanonical = normalizePermissionsList(
+      params.baseRolePermissions || DEFAULT_FUNCIONARIO_PERMISSIONS
+    ).filter((p) => CANONICAL_PERMISSION_SET.has(p));
+
+    const userSet = new Set(userCanonical);
+    const baseSet = new Set(baseCanonical);
+    if (userSet.size !== baseSet.size) {
+      hasCustomDiff = true;
+    } else {
+      for (const perm of userSet) {
+        if (!baseSet.has(perm)) {
+          hasCustomDiff = true;
+          break;
+        }
+      }
+    }
+  }
+
+  return {
+    category: hasCustomDiff ? 'custom' : 'funcionario',
+    hasCustomPermissionOverrides: hasCustomDiff,
+  };
 }
 
 /**
@@ -487,14 +598,29 @@ export function normalizePermissionsList(rawPerms: any): string[] {
 
       resultSet.add(str);
 
-      // Si tiene punto, resolver módulo canónico y sincronizar .ver
+      // Si tiene punto, resolver módulo canónico y sincronizar .ver y aliases de acción
       if (str.includes('.')) {
-        const [modPart, actPart] = str.split('.');
-        if (modPart && actPart) {
+        const [modPart, rawActPart] = str.split('.');
+        if (modPart && rawActPart) {
           const canonical = getCanonicalModuleId(modPart);
-          resultSet.add(`${canonical}.${actPart}`);
+          const actNorm = rawActPart.trim().toLowerCase();
+          resultSet.add(`${canonical}.${actNorm}`);
           resultSet.add(`${canonical}.ver`);
-          if (actPart === 'gestionar') {
+
+          // Compatibilidad bidireccional entre aliases de acciones
+          if (actNorm === 'sincronizar_drive') resultSet.add(`${canonical}.respaldar_drive`);
+          if (actNorm === 'respaldar_drive') resultSet.add(`${canonical}.sincronizar_drive`);
+          if (actNorm === 'importar') resultSet.add(`${canonical}.importar_excel`);
+          if (actNorm === 'importar_excel') resultSet.add(`${canonical}.importar`);
+          if (canonical === 'asuntos_juridicos' && (actNorm === 'crear_carpetas' || actNorm === 'subir_documentos')) {
+            resultSet.add('asuntos_juridicos.crear');
+          }
+          if (canonical === 'asuntos_juridicos' && actNorm === 'crear') {
+            resultSet.add('asuntos_juridicos.crear_carpetas');
+            resultSet.add('asuntos_juridicos.subir_documentos');
+          }
+
+          if (actNorm === 'gestionar') {
             const modDef = MODULOS_SISTEMA.find((m) => m.id === canonical);
             if (modDef) {
               for (const a of modDef.acciones) {
@@ -613,6 +739,18 @@ export function tienePermiso(
  * CANDADOS ANTI-ESCALAMIENTO OBLIGATORIOS
  */
 
+/** Validar si el usuario puede crear o asignar cuentas Superusuario Root */
+export function canCreateRootAccount(actor: any): boolean {
+  if (!actor) return false;
+  return Boolean(
+    actor.isRoot ||
+      actor.id === 'usr-root' ||
+      isRootRoleCode(actor.role) ||
+      isRootRoleCode(actor.roleId) ||
+      isRootRoleCode(actor.cargo)
+  );
+}
+
 /** Validar si el usuario puede crear cuentas con rol Administrador */
 export function canCreateAdminAccount(actor: any): boolean {
   if (!actor) return false;
@@ -622,14 +760,24 @@ export function canCreateAdminAccount(actor: any): boolean {
 /** Validar si el actor tiene permitido editar o modificar a un usuario objetivo */
 export function canModifyUserTarget(actor: any, targetUser: any): boolean {
   if (!actor || !targetUser) return false;
-  const actorIsAdmin = actor.isAdmin || actor.id === 'usr-root' || isAdminRoleCode(actor.role) || isAdminRoleCode(actor.roleId);
-  const targetIsAdmin =
+  const actorIsRoot = canCreateRootAccount(actor);
+  const actorIsAdmin = actorIsRoot || actor.isAdmin || isAdminRoleCode(actor.role) || isAdminRoleCode(actor.roleId);
+  const targetIsRoot =
     targetUser.id === 'usr-root' ||
-    targetUser.isProtectedRoot ||
+    targetUser.isUserRoot ||
+    isRootRoleCode(targetUser.role) ||
+    isRootRoleCode(targetUser.roleId) ||
+    isRootRoleCode(targetUser.assignedRoleId, targetUser.cargo || targetUser.role_title);
+  const targetIsAdmin =
+    targetIsRoot ||
     targetUser.isAdmin ||
     isAdminRoleCode(targetUser.role) ||
     isAdminRoleCode(targetUser.roleId) ||
     isAdminRoleCode(targetUser.assignedRoleId);
+
+  if (targetIsRoot && !actorIsRoot) {
+    return false;
+  }
 
   // Un no-administrador NUNCA puede modificar a un Administrador ni a Root
   if (targetIsAdmin && !actorIsAdmin) {
@@ -642,15 +790,23 @@ export function canModifyUserTarget(actor: any, targetUser: any): boolean {
 /** Validar si el actor tiene permitido dar de baja o eliminar a un usuario objetivo */
 export function canDeleteUserTarget(actor: any, targetUser: any): boolean {
   if (!actor || !targetUser) return false;
-  // El usuario root principal nunca puede ser eliminado por nadie
-  if (targetUser.id === 'usr-root' || targetUser.isProtectedRoot) return false;
-
-  const actorIsAdmin = actor.isAdmin || actor.id === 'usr-root' || isAdminRoleCode(actor.role) || isAdminRoleCode(actor.roleId);
+  const actorIsRoot = canCreateRootAccount(actor);
+  const actorIsAdmin = actorIsRoot || actor.isAdmin || isAdminRoleCode(actor.role) || isAdminRoleCode(actor.roleId);
+  const targetIsRoot =
+    targetUser.id === 'usr-root' ||
+    targetUser.isUserRoot ||
+    isRootRoleCode(targetUser.role) ||
+    isRootRoleCode(targetUser.roleId) ||
+    isRootRoleCode(targetUser.assignedRoleId, targetUser.cargo || targetUser.role_title);
   const targetIsAdmin =
+    targetIsRoot ||
     targetUser.isAdmin ||
     isAdminRoleCode(targetUser.role) ||
     isAdminRoleCode(targetUser.roleId) ||
     isAdminRoleCode(targetUser.assignedRoleId);
+
+  // Solo un Superusuario Root puede eliminar a otro Superusuario Root (el backend valida que quede >= 1 activo)
+  if (targetIsRoot && !actorIsRoot) return false;
 
   // Las cuentas de administrador nunca pueden ser eliminadas por no-administradores
   if (targetIsAdmin && !actorIsAdmin) return false;

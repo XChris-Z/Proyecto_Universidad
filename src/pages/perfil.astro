@@ -1,11 +1,40 @@
 ---
 // src/pages/perfil.astro
+export const prerender = false;
+
 import AppLayout from '@layouts/AppLayout.astro';
-import { supabase } from '@lib/supabase';
+import { SESSION_COOKIE_KEY } from '@lib/constants';
+import { resolveUserRbacServer } from '@lib/rbac-server';
+
+const sessionUserId = Astro.cookies.get(SESSION_COOKIE_KEY)?.value || '';
+const currentRbac = await resolveUserRbacServer(sessionUserId);
+if (!currentRbac.authenticated) {
+  return Astro.redirect('/login');
+}
+
+const ssrDisplayName = currentRbac.fullName || 'Funcionario Institucional';
+const ssrInitials =
+  ssrDisplayName
+    .split(' ')
+    .filter(Boolean)
+    .map((n: string) => n[0])
+    .join('')
+    .substring(0, 2)
+    .toUpperCase() || 'UN';
+const ssrAvatarUrl = currentRbac.avatarUrl || '';
 ---
 
 <AppLayout title="Mi Perfil Institucional" activeNav="perfil">
-  <div class="module-board-card profile-board-card">
+  <div
+    id="profile-page-root"
+    class="module-board-card profile-board-card"
+    data-user-id={currentRbac.userId}
+    data-user-email={currentRbac.email}
+    data-user-name={ssrDisplayName}
+    data-user-role-name={currentRbac.roleName}
+    data-user-cargo={currentRbac.cargo}
+    data-is-admin={currentRbac.isAdmin ? 'true' : 'false'}
+  >
     
     <!-- Encabezado Compacto del Módulo -->
     <div class="profile-top-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 14px; border-bottom: 1.5px solid #E2E8F0; margin-bottom: 18px;">
@@ -34,8 +63,8 @@ import { supabase } from '@lib/supabase';
         <div style="display: flex; flex-direction: column; align-items: center; text-align: center; padding-bottom: 14px; border-bottom: 1px solid #E2E8F0;">
           <div class="avatar-upload-wrap" style="position: relative; margin-bottom: 10px;">
             <div class="avatar-preview-box" id="avatar-preview-box" style="width: 64px; height: 64px; border-radius: 50%; background: #E6EFEF; border: 2.5px solid #00594E; box-shadow: 0 2px 8px rgba(0,89,78,0.15); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 800; color: #00594E; overflow: hidden;">
-              <span id="profile-avatar-initials">CL</span>
-              <img id="profile-avatar-img" src="" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; display: none;" />
+              <span id="profile-avatar-initials" style={ssrAvatarUrl ? 'display: none;' : ''}>{ssrInitials}</span>
+              <img id="profile-avatar-img" src={ssrAvatarUrl} alt="Avatar" style={`width: 100%; height: 100%; object-fit: cover; ${ssrAvatarUrl ? 'display: block;' : 'display: none;'}`} />
             </div>
             <label for="avatar-file-input" class="btn-avatar-camera" id="btn-avatar-camera" title="Cambiar foto institucional" style="position: absolute; bottom: -2px; right: -2px; width: 24px; height: 24px; background: #B5A160; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 2px solid #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.2); color: #FFFFFF;">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
@@ -375,21 +404,13 @@ import { supabase } from '@lib/supabase';
   <script>
     import { supabase } from '@lib/supabase';
 
-    let currentUserId = 'usr-root';
-    let currentUserEmail = 'christianlemus.es@unitropico.edu.co';
+    const profileRoot = document.getElementById('profile-page-root');
+    const currentUserId = profileRoot?.dataset.userId || '';
+    const currentUserEmail = (profileRoot?.dataset.userEmail || '').trim().toLowerCase();
 
-    // 1. Cargar perfil desde Supabase y localStorage
+    // 1. Cargar perfil exclusivamente para el usuario autenticado en sesión
     async function loadUserProfile() {
-      const storedUser = localStorage.getItem('sgd_current_user');
-      let user = null;
-      if (storedUser) {
-        try { user = JSON.parse(storedUser); } catch(e) {}
-      }
-
-      if (user) {
-        currentUserId = user.id || 'usr-root';
-        currentUserEmail = user.email || 'christianlemus.es@unitropico.edu.co';
-      }
+      if (!currentUserId && !currentUserEmail) return;
 
       const nameEl = document.getElementById('profile-name-display');
       const cargoEl = document.getElementById('profile-cargo-display');
@@ -401,42 +422,46 @@ import { supabase } from '@lib/supabase';
       const avatarInitials = document.getElementById('profile-avatar-initials');
       const img = document.getElementById('profile-avatar-img') as HTMLImageElement;
 
-      // Consultar perfil real en Supabase
+      // Consultar perfil real en Supabase filtrando estrictamente por el usuario actual
       try {
+        const filters: string[] = [];
+        if (currentUserId) filters.push(`id.eq.${currentUserId}`);
+        if (currentUserEmail) filters.push(`email.eq.${currentUserEmail}`);
         const { data: profile, error } = await supabase
           .from('profiles')
           .select('*')
-          .or(`id.eq.${currentUserId},email.eq.${currentUserEmail}`)
+          .or(filters.join(','))
           .maybeSingle();
 
         if (profile && !error) {
+          const isAdmin = profileRoot?.dataset.isAdmin === 'true' || profile.role === 'admin';
+          const roleDisplay = profileRoot?.dataset.userRoleName || (isAdmin ? 'Administrador' : 'Funcionario');
           if (nameEl) nameEl.textContent = profile.full_name;
-          if (cargoEl) cargoEl.textContent = profile.cargo || profile.role;
+          if (cargoEl) cargoEl.textContent = profile.cargo || roleDisplay;
           if (inputName) inputName.value = profile.full_name;
           if (inputEmail) inputEmail.value = profile.email;
-          if (inputRole) inputRole.value = profile.role === 'admin' ? 'Administrador General' : 'Funcionario Institucional';
+          if (inputRole) inputRole.value = roleDisplay;
           if (inputCargo) inputCargo.value = profile.cargo || 'Despacho Institucional';
 
-          const isAdmin = profile.role === 'admin';
           if (badgeEl) {
-            badgeEl.textContent = isAdmin ? 'ADMINISTRADOR' : 'FUNCIONARIO';
+            badgeEl.textContent = roleDisplay.toUpperCase();
             badgeEl.className = isAdmin ? 'role-badge admin' : 'role-badge funcionario';
           }
+
+          const initials = profile.full_name.split(' ').filter(Boolean).map((n: string) => n[0]).join('').substring(0, 2).toUpperCase() || 'UN';
+          if (avatarInitials) avatarInitials.textContent = initials;
 
           if (profile.avatar_url && img && avatarInitials) {
             img.src = profile.avatar_url;
             img.style.display = 'block';
             avatarInitials.style.display = 'none';
-          } else if (avatarInitials) {
-            const initials = profile.full_name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'UN';
-            avatarInitials.textContent = initials;
+            if (currentUserId) localStorage.setItem(`sgd_avatar_${currentUserId}`, profile.avatar_url);
+          } else if (img && avatarInitials) {
+            img.removeAttribute('src');
+            img.style.display = 'none';
+            avatarInitials.style.display = 'flex';
+            if (currentUserId) localStorage.removeItem(`sgd_avatar_${currentUserId}`);
           }
-        } else if (user) {
-          // Fallback a storedUser
-          if (nameEl) nameEl.textContent = user.name || 'Usuario';
-          if (inputName) inputName.value = user.name || '';
-          if (inputEmail) inputEmail.value = user.email || '';
-          if (inputRole) inputRole.value = user.role || '';
         }
       } catch (err) {
         console.warn('Error consultando perfil en Supabase:', err);
@@ -461,7 +486,8 @@ import { supabase } from '@lib/supabase';
 
         try {
           const nowIso = new Date().toISOString();
-          const targetId = currentUserId || 'usr-root';
+          const targetId = currentUserId;
+          if (!targetId) throw new Error('Usuario no autenticado.');
 
           // Actualizar en tabla profiles
           const { error: pErr } = await supabase
@@ -482,18 +508,19 @@ import { supabase } from '@lib/supabase';
             el.textContent = newName;
           });
 
-          // Actualizar localStorage y despachar evento en vivo
-          localStorage.setItem('unitropico_user_name', newName);
+          // Actualizar localStorage aislado al usuario y despachar evento en vivo
           const storedUser = localStorage.getItem('sgd_current_user');
           if (storedUser) {
             try {
               const u = JSON.parse(storedUser);
-              u.name = newName;
-              localStorage.setItem('sgd_current_user', JSON.stringify(u));
+              if (!u.id || u.id === targetId) {
+                u.name = newName;
+                localStorage.setItem('sgd_current_user', JSON.stringify(u));
+              }
             } catch(e) {}
           }
           window.dispatchEvent(new CustomEvent('unitropico:profile-updated', {
-            detail: { nombre: newName }
+            detail: { userId: targetId, nombre: newName }
           }));
 
           if (nameStatus) {
@@ -577,8 +604,9 @@ import { supabase } from '@lib/supabase';
 
           const cacheBustedUrl = `${publicUrl}${publicUrl.includes('?') ? '&' : '?'}v=${Date.now()}`;
 
-          // Actualizar avatar_url en tabla profiles de Supabase
-          const targetId = currentUserId || 'usr-root';
+          // Actualizar avatar_url en tabla profiles de Supabase solo para el usuario actual
+          const targetId = currentUserId;
+          if (!targetId) throw new Error('Sesión de usuario inválida.');
           const updateFilter = currentUserEmail 
             ? `id.eq.${targetId},email.eq.${currentUserEmail}`
             : `id.eq.${targetId}`;
@@ -588,18 +616,17 @@ import { supabase } from '@lib/supabase';
             .update({ avatar_url: cacheBustedUrl, updated_at: new Date().toISOString() })
             .or(updateFilter);
 
-          // Guardar y actualizar vista globalmente al instante sin recarga
-          localStorage.setItem('unitropico_user_avatar', cacheBustedUrl);
-          localStorage.setItem('sgd_user_avatar', cacheBustedUrl);
+          // Guardar caché aislada exclusivamente por userId (sin claves globales compartidas)
+          localStorage.removeItem('unitropico_user_avatar');
+          localStorage.removeItem('sgd_user_avatar');
           localStorage.setItem(`sgd_avatar_${targetId}`, cacheBustedUrl);
-          if (currentUserEmail) {
-            localStorage.setItem(`sgd_avatar_${currentUserEmail}`, cacheBustedUrl);
-          }
           const rawUser = localStorage.getItem("sgd_current_user");
           let uObj: any = {};
           if (rawUser) {
             try { uObj = JSON.parse(rawUser); } catch(e) {}
           }
+          uObj.id = targetId;
+          if (currentUserEmail) uObj.email = currentUserEmail;
           uObj.avatar_url = cacheBustedUrl;
           uObj.avatarUrl = cacheBustedUrl;
           localStorage.setItem("sgd_current_user", JSON.stringify(uObj));
@@ -613,7 +640,7 @@ import { supabase } from '@lib/supabase';
             init.style.display = "none";
           });
 
-          if (window.currentLoggedUser) {
+          if (window.currentLoggedUser && window.currentLoggedUser.id === targetId) {
             window.currentLoggedUser.avatar_url = cacheBustedUrl;
             (window.currentLoggedUser as any).avatarUrl = cacheBustedUrl;
           }
@@ -623,11 +650,12 @@ import { supabase } from '@lib/supabase';
 
           window.dispatchEvent(new CustomEvent("unitropico:profile-updated", {
             detail: {
+              userId: targetId,
               avatarUrl: cacheBustedUrl,
               nombre: document.getElementById('profile-name-display')?.textContent || ''
             }
           }));
-          window.dispatchEvent(new CustomEvent("sgd-user-updated", { detail: { avatar_url: cacheBustedUrl } }));
+          window.dispatchEvent(new CustomEvent("sgd-user-updated", { detail: { userId: targetId, avatar_url: cacheBustedUrl } }));
 
           window.showToast('Foto de perfil actualizada correctamente.');
         } catch (err) {
@@ -742,11 +770,12 @@ import { supabase } from '@lib/supabase';
           const { data, error } = await supabase.auth.updateUser({ password: newPass });
 
           // Desmarcar contraseña provisional en tabla profiles
-          const targetId = currentUserId || 'usr-root';
-          await supabase
-            .from('profiles')
-            .update({ is_provisional_password: false, updated_at: new Date().toISOString() })
-            .eq('id', targetId);
+          if (currentUserId) {
+            await supabase
+              .from('profiles')
+              .update({ is_provisional_password: false, updated_at: new Date().toISOString() })
+              .eq('id', currentUserId);
+          }
 
           if (statusFeedback) {
             statusFeedback.style.display = 'block';

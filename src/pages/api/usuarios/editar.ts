@@ -10,9 +10,11 @@ import {
   filterNonEscalatedPermissions,
   getRoleDisplayName,
   isAdminRoleCode,
+  isRootRoleCode,
   normalizePermissionsList,
 } from '@lib/permisos';
 import {
+  countActiveRootUsersServer,
   ensureCatalogPermissionsInDb,
   loadRbacState,
   persistRbacSnapshot,
@@ -68,10 +70,22 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
       previousUserRow?.role_id ||
       previousProfile?.role ||
       'funcionario';
-    const targetIsAdmin =
+    const targetIsRoot =
       targetUserId === 'usr-root' ||
+      isRootRoleCode(prevCustomRole, previousUserRow?.role_title || previousProfile?.cargo) ||
+      isRootRoleCode(previousUserRow?.role_id, previousUserRow?.role_title);
+
+    const targetIsAdmin =
+      targetIsRoot ||
       isAdminRoleCode(previousProfile?.role) ||
       isAdminRoleCode(prevCustomRole);
+
+    if (targetIsRoot && !currentRbac.isRoot) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'Solo un Superusuario Root puede modificar los datos de otro Superusuario Root.' }),
+        { status: 403, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
 
     // Candado anti-escalamiento: un no-admin no puede modificar a un Administrador
     if (targetIsAdmin && !callerIsAdmin) {
@@ -81,8 +95,16 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
       );
     }
 
+    const isAssigningRoot = isRootRoleCode(selectedRoleId);
+    if (isAssigningRoot && !currentRbac.isRoot) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'Solo un Superusuario Root puede asignar el rol Superusuario Root.' }),
+        { status: 403, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
     // Candado anti-escalamiento: un no-admin no puede otorgar el rol Administrador
-    const isAssigningAdmin = isAdminRoleCode(selectedRoleId);
+    const isAssigningAdmin = isAssigningRoot || isAdminRoleCode(selectedRoleId);
     if (isAssigningAdmin && !callerIsAdmin) {
       return new Response(
         JSON.stringify({ success: false, error: 'Solo un Administrador puede asignar el rol Administrador.' }),
@@ -90,10 +112,30 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
       );
     }
 
-    // El usuario root principal siempre conserva rol Administrador y estado activo
-    const willBeAdmin = targetUserId === 'usr-root' || isAssigningAdmin;
+    // Candado: impedir degradar o suspender el último Superusuario Root activo
+    const willBeRoot = isAssigningRoot;
+    const willStayActive = newEstado !== 'inactivo';
+    if (targetIsRoot && (!willBeRoot || !willStayActive)) {
+      const { totalActiveRoots } = await countActiveRootUsersServer(state);
+      if (totalActiveRoots <= 1) {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error:
+              'No puedes degradar ni suspender el último Superusuario Root activo. Crea primero otro Superusuario Root.',
+          }),
+          { status: 400, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+    }
+
+    const willBeAdmin = willBeRoot || isAssigningAdmin;
     const roleObj = state.roles?.find((r: any) => r.id === selectedRoleId || r.code === selectedRoleId);
-    const finalRoleName = willBeAdmin ? 'Administrador' : (roleObj?.name || getRoleDisplayName(selectedRoleId, state.roles));
+    const finalRoleName = willBeRoot
+      ? 'Superusuario Root'
+      : willBeAdmin
+        ? 'Administrador'
+        : roleObj?.name || getRoleDisplayName(selectedRoleId, state.roles);
     const baseDbRole = willBeAdmin ? 'admin' : 'funcionario';
     const nowIso = new Date().toISOString();
 
@@ -160,8 +202,8 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
       );
     }
 
-    const nextIsActive = targetUserId === 'usr-root' ? true : newEstado !== 'inactivo';
-    const finalRoleId = willBeAdmin ? 'admin' : (roleObj?.id || selectedRoleId || 'funcionario');
+    const nextIsActive = newEstado !== 'inactivo';
+    const finalRoleId = willBeRoot ? 'root' : willBeAdmin ? 'admin' : (roleObj?.id || selectedRoleId || 'funcionario');
 
     // Sincronizar tabla users (is_active y rol institucional)
     try {

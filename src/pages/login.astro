@@ -1119,7 +1119,27 @@ import AuthLayout from "@layouts/AuthLayout.astro";
         avatarUrl: profile?.avatar_url || null,
       };
 
-      // 3. Persistir sesión en localStorage y cookies del middleware
+      // 3. Purgar cualquier caché local de usuario/avatar previo antes de persistir nueva sesión
+      localStorage.removeItem("unitropico_user_avatar");
+      localStorage.removeItem("sgd_user_avatar");
+      localStorage.removeItem("unitropico_user_name");
+      localStorage.removeItem("sgd_current_user");
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("sgd_avatar_")) {
+          localStorage.removeItem(k);
+        }
+      }
+
+      if (sessionUser.avatar_url) {
+        const sep = sessionUser.avatar_url.includes("?") ? "&" : "?";
+        const bustedAvatar = `${sessionUser.avatar_url}${sep}v=${Date.now()}`;
+        sessionUser.avatar_url = bustedAvatar;
+        sessionUser.avatarUrl = bustedAvatar;
+        localStorage.setItem(`sgd_avatar_${sessionUser.id}`, bustedAvatar);
+      }
+
       localStorage.setItem("sgd_current_user", JSON.stringify(sessionUser));
       const sessionPayload = {
         userId: sessionUser.id,
@@ -1142,7 +1162,6 @@ import AuthLayout from "@layouts/AuthLayout.astro";
       // Cookie de sesión que verifica el middleware (max-age 7 días si remember, o 1 día)
       const maxAge = remember ? 7 * 24 * 3600 : 24 * 3600;
       localStorage.setItem("unitropico_active_user_email", email);
-      localStorage.setItem("unitropico_user_name", fullName);
       localStorage.setItem("unitropico_user_id", sessionUser.id);
       document.cookie = `${SESSION_COOKIE_KEY}=${sessionUser.id}; path=/; max-age=${maxAge}; SameSite=Lax`;
       document.cookie = `sgd_session_email=${encodeURIComponent(email)}; path=/; max-age=${maxAge}; SameSite=Lax`;

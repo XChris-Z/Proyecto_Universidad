@@ -161,7 +161,7 @@ const visibleGroups = dynamicGroups
   </nav>
 
   <!-- Tarjeta de perfil institucional flotante redondeada al ras inferior del Sidebar -->
-  <div class="user-profile-section sidebar-user-card">
+  <div class="user-profile-section sidebar-user-card" data-user-id={rbac.userId} data-user-email={rbac.email}>
     <a href="/perfil" class="user-profile-header" data-tooltip="Mi Perfil Institucional" aria-label="Ver Mi Perfil institucional">
       <div class="user-avatar" id="avatar-initials">
         <span id="sidebar-avatar-text" style={ssrAvatarUrl ? 'display: none;' : ''}>{ssrInitials}</span>
@@ -212,21 +212,11 @@ const visibleGroups = dynamicGroups
         }
       } catch (e) {}
 
-      // Hidratar avatar y nombre al instante desde localStorage para cero parpadeo
+      // Fuente única de verdad SSR por usuario autenticado (nunca hidratar avatar desde claves globales compartidas)
       try {
-        var cachedAvatar = localStorage.getItem('unitropico_user_avatar') || localStorage.getItem('sgd_user_avatar');
-        var sidebarImg = document.getElementById('sidebar-avatar-img');
-        var sidebarTxt = document.getElementById('sidebar-avatar-text');
-        if (cachedAvatar && sidebarImg) {
-          sidebarImg.src = cachedAvatar;
-          sidebarImg.style.display = 'block';
-          if (sidebarTxt) sidebarTxt.style.display = 'none';
-        }
-        var cachedName = localStorage.getItem('unitropico_user_name');
-        var nameEl = document.getElementById('user-display-name');
-        if (cachedName && nameEl) {
-          nameEl.textContent = cachedName;
-        }
+        localStorage.removeItem('unitropico_user_avatar');
+        localStorage.removeItem('sgd_user_avatar');
+        localStorage.removeItem('unitropico_user_name');
       } catch (e) {}
 
       // Precarga hover ultrarrápida e indicador de navegación superior
@@ -251,18 +241,34 @@ const visibleGroups = dynamicGroups
         });
       });
 
-      // Escuchar eventos globales de actualización de perfil en vivo
+      // Escuchar eventos globales de actualización de perfil en vivo (solo si corresponde al usuario autenticado)
       function handleProfileUpdate(e) {
         var detail = (e && e.detail) || {};
-        var newUrl = detail.avatarUrl || detail.avatar_url;
-        if (newUrl) {
-          document.querySelectorAll('img[data-user-avatar], .global-user-avatar-img, #sidebar-avatar-img').forEach(function(img) {
-            img.src = newUrl;
-            img.style.display = 'block';
-          });
-          document.querySelectorAll('#sidebar-avatar-text').forEach(function(txt) {
-            txt.style.display = 'none';
-          });
+        var card = document.querySelector('.sidebar-user-card');
+        var currentUserId = card ? (card.getAttribute('data-user-id') || '') : '';
+        if (detail.userId && currentUserId && detail.userId !== currentUserId) {
+          return;
+        }
+        var hasAvatarProp = Object.prototype.hasOwnProperty.call(detail, 'avatarUrl') || Object.prototype.hasOwnProperty.call(detail, 'avatar_url');
+        var newUrl = detail.avatarUrl !== undefined ? detail.avatarUrl : detail.avatar_url;
+        if (hasAvatarProp) {
+          if (newUrl) {
+            document.querySelectorAll('img[data-user-avatar], .global-user-avatar-img, #sidebar-avatar-img').forEach(function(img) {
+              img.src = newUrl;
+              img.style.display = 'block';
+            });
+            document.querySelectorAll('#sidebar-avatar-text').forEach(function(txt) {
+              txt.style.display = 'none';
+            });
+          } else {
+            document.querySelectorAll('img[data-user-avatar], .global-user-avatar-img, #sidebar-avatar-img').forEach(function(img) {
+              img.removeAttribute('src');
+              img.style.display = 'none';
+            });
+            document.querySelectorAll('#sidebar-avatar-text').forEach(function(txt) {
+              txt.style.display = 'inline';
+            });
+          }
         }
         if (detail.nombre) {
           document.querySelectorAll('[data-user-display-name], #user-display-name').forEach(function(el) {

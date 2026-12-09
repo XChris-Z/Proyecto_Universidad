@@ -99,7 +99,17 @@ import AuthLayout from '@layouts/AuthLayout.astro';
       await supabase.auth.signOut();
       localStorage.removeItem(SESSION_STORAGE_KEY);
       localStorage.removeItem('sgd_current_user');
+      localStorage.removeItem('unitropico_user_avatar');
+      localStorage.removeItem('sgd_user_avatar');
+      localStorage.removeItem('unitropico_user_name');
+      localStorage.removeItem('unitropico_user_id');
       localStorage.removeItem('unitropico_active_user_email');
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('sgd_avatar_')) {
+          localStorage.removeItem(k);
+        }
+      }
       document.cookie = `${SESSION_COOKIE_KEY}=; path=/; max-age=0`;
       document.cookie = 'sgd_session_email=; path=/; max-age=0';
       document.cookie = 'unitropico_active_user_email=; path=/; max-age=0';
@@ -109,6 +119,21 @@ import AuthLayout from '@layouts/AuthLayout.astro';
       return;
     }
 
+    // Purgar cualquier caché de usuario previo antes de guardar la sesión actual
+    localStorage.removeItem('unitropico_user_avatar');
+    localStorage.removeItem('sgd_user_avatar');
+    localStorage.removeItem('unitropico_user_name');
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('sgd_avatar_')) {
+        localStorage.removeItem(k);
+      }
+    }
+
+    const avatarUrl = profile.avatar_url
+      ? `${profile.avatar_url}${String(profile.avatar_url).includes('?') ? '&' : '?'}v=${Date.now()}`
+      : null;
+
     // Usuario AUTORIZADO en la Whitelist:
     const currentUser = {
       id: profile.id,
@@ -117,12 +142,16 @@ import AuthLayout from '@layouts/AuthLayout.astro';
       role: profile.role === 'admin' ? 'Administrador' : 'Funcionario',
       roleId: profile.role,
       initials: profile.full_name.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase() || 'US',
-      avatarColor: profile.role === 'admin' ? '#00594E' : '#D4AF37'
+      avatarColor: profile.role === 'admin' ? '#00594E' : '#D4AF37',
+      avatar_url: avatarUrl,
+      avatarUrl,
     };
 
+    if (avatarUrl) {
+      localStorage.setItem(`sgd_avatar_${profile.id}`, avatarUrl);
+    }
     localStorage.setItem('sgd_current_user', JSON.stringify(currentUser));
     localStorage.setItem('unitropico_active_user_email', normalizedEmail);
-    localStorage.setItem('unitropico_user_name', profile.full_name);
     localStorage.setItem('unitropico_user_id', profile.id);
     localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
       userId: profile.id,

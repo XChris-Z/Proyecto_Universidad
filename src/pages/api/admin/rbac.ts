@@ -15,11 +15,13 @@ import {
   filterNonEscalatedPermissions,
   getRoleDisplayName,
   isAdminRoleCode,
+  isRootRoleCode,
   normalizePermissionsList,
   tienePermiso,
 } from '@lib/permisos';
 import { SESSION_COOKIE_KEY } from '@lib/constants';
 import {
+  deleteInstitutionalUserServer,
   ensureCatalogPermissionsInDb,
   loadRbacState,
   persistRbacSnapshot,
@@ -69,8 +71,10 @@ export const GET: APIRoute = async ({ url, cookies }) => {
         email: currentUserRbac.email,
         fullName: currentUserRbac.fullName,
         cargo: currentUserRbac.cargo,
+        avatarUrl: currentUserRbac.avatarUrl,
         roleId: currentUserRbac.roleId,
         roleName: currentUserRbac.roleName,
+        isRoot: currentUserRbac.isRoot,
         isAdmin: currentUserRbac.isAdmin,
         effectivePermissions: currentUserRbac.effectivePermissions,
       },
@@ -243,9 +247,18 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
 
       const roleObj =
         state.roles.find((r) => r.id === selectedRoleId || r.code === selectedRoleId) ||
-        SYSTEM_ROLES[1]!;
+        SYSTEM_ROLES[2]!;
 
-      const isAssigningAdmin = isAdminRoleCode(roleObj.id);
+      const isAssigningRoot = isRootRoleCode(roleObj.id) || isRootRoleCode(selectedRoleId);
+      const isAssigningAdmin = isAssigningRoot || isAdminRoleCode(roleObj.id);
+
+      if (isAssigningRoot && !currentRbac.isRoot) {
+        return jsonResponse(
+          { success: false, error: 'Solo un Superusuario Root puede asignar el rol Superusuario Root.' },
+          403
+        );
+      }
+
       // Candado anti-escalamiento: un no-admin no puede asignar rol Administrador
       if (isAssigningAdmin && !currentRbac.isAdmin) {
         return jsonResponse(
@@ -254,8 +267,23 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
         );
       }
 
-      const willBeAdmin = targetUserId === 'usr-root' || isAssigningAdmin;
+      const targetIsRoot =
+        targetUserId === 'usr-root' ||
+        isRootRoleCode(state.userCustomRoles[targetUserId], '') ||
+        (targetEmail ? isRootRoleCode(state.userCustomRoles[targetEmail], '') : false);
+
+      if (targetIsRoot && !currentRbac.isRoot) {
+        return jsonResponse(
+          { success: false, error: 'Solo un Superusuario Root puede modificar a otro Superusuario Root.' },
+          403
+        );
+      }
+
+      const willBeRoot = isAssigningRoot;
+      const willBeAdmin = willBeRoot || isAssigningAdmin;
       const baseDbRole = willBeAdmin ? 'admin' : 'funcionario';
+      const finalRoleId = willBeRoot ? 'root' : willBeAdmin ? 'admin' : roleObj.id;
+      const finalRoleTitle = willBeRoot ? 'Superusuario Root' : roleObj.name;
       const nowIso = new Date().toISOString();
 
       const { error: profErr } = await db
@@ -277,8 +305,8 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
           .from('users')
           .update({
             name,
-            role_id: roleObj.id,
-            role_title: roleObj.name,
+            role_id: finalRoleId,
+            role_title: finalRoleTitle,
             updated_at: nowIso,
           })
           .eq('id', targetUserId);
@@ -286,7 +314,6 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
         // Ignorar si la fila no existe en users o FK rechaza rol personalizado
       }
 
-      const finalRoleId = willBeAdmin ? 'admin' : roleObj.id;
       state.userCustomRoles[targetUserId] = finalRoleId;
       if (targetEmail) state.userCustomRoles[targetEmail] = finalRoleId;
 
@@ -363,9 +390,18 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
 
       const roleObj =
         state.roles.find((r) => r.id === selectedRoleId || r.code === selectedRoleId) ||
-        SYSTEM_ROLES[1]!;
+        SYSTEM_ROLES[2]!;
 
-      const isNewAdmin = isAdminRoleCode(roleObj.id);
+      const isNewRoot = isRootRoleCode(roleObj.id) || isRootRoleCode(selectedRoleId);
+      const isNewAdmin = isNewRoot || isAdminRoleCode(roleObj.id);
+
+      if (isNewRoot && !currentRbac.isRoot) {
+        return jsonResponse(
+          { success: false, error: 'Solo un Superusuario Root puede crear cuentas con rol Superusuario Root.' },
+          403
+        );
+      }
+
       // Candado anti-escalamiento: un no-admin no puede crear cuentas con rol Administrador
       if (isNewAdmin && !currentRbac.isAdmin) {
         return jsonResponse(
@@ -396,7 +432,8 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
         .maybeSingle();
 
       const newId = createdProf?.id || createData?.id || `usr-${Date.now().toString(36)}`;
-      const assignedRoleId = isNewAdmin ? 'admin' : roleObj.id;
+      const assignedRoleId = isNewRoot ? 'root' : isNewAdmin ? 'admin' : roleObj.id;
+      const assignedRoleTitle = isNewRoot ? 'Superusuario Root' : roleObj.name;
       const initialPerms = isNewAdmin
         ? [...ALL_PERMISSION_IDS]
         : normalizePermissionsList(
@@ -414,7 +451,7 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
       try {
         await db
           .from('users')
-          .update({ role_id: assignedRoleId, role_title: roleObj.name })
+          .update({ role_id: assignedRoleId, role_title: assignedRoleTitle })
           .eq('id', newId);
         if (!isNewAdmin && initialPerms.length > 0) {
           await db.from('user_permissions').insert(
@@ -440,7 +477,7 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
         actionType: 'SEGURIDAD',
         entity: 'Control de Usuarios y Roles',
         entityId: newId,
-        details: `Registro institucional de "${name}" (${email}) con rol "${roleObj.name}" y dependencia "${cargo || roleObj.name}".`,
+        details: `Registro institucional de "${name}" (${email}) con rol "${assignedRoleTitle}" y dependencia "${cargo || assignedRoleTitle}".`,
         after: { id: newId, email, roleId: assignedRoleId, cargo },
         severity: 'INFO',
       });
@@ -449,64 +486,26 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
         success: true,
         userId: newId,
         roleId: assignedRoleId,
-        roleName: roleObj.name,
+        roleName: assignedRoleTitle,
         message: `Usuario ${name} registrado satisfactoriamente.`,
       });
     }
 
-    // 4. Eliminar usuario mediante RPC admin_delete_user
+    // 4. Eliminar usuario (incluye validación segura de múltiples Superusuarios Root y auto-eliminación)
     if (action === 'delete_user') {
-      const targetUserId = String(body.userId || '').trim();
-      const targetEmail = String(body.userEmail || '').trim().toLowerCase();
-      const targetName = String(body.userName || targetEmail || targetUserId).trim();
-
-      if (!targetUserId || targetUserId === 'usr-root') {
-        return jsonResponse({ success: false, error: 'El usuario Administrador principal está protegido.' }, 400);
-      }
-
-      // Candado de autorización: Administrador o usuarios.eliminar
-      if (!currentRbac.isAdmin && !tienePermiso(currentRbac, 'usuarios', 'eliminar')) {
-        return jsonResponse({ success: false, error: 'No tienes permisos para eliminar usuarios.' }, 403);
-      }
-
-      // Candado anti-escalamiento: un no-admin no puede eliminar a un Administrador
-      const targetIsAdmin = await isTargetAdminUser(targetUserId, targetEmail);
-      if (targetIsAdmin && !currentRbac.isAdmin) {
-        return jsonResponse(
-          { success: false, error: 'No tienes permitido eliminar a un usuario Administrador.' },
-          403
-        );
-      }
-
-      const { error: delErr } = await db.rpc('admin_delete_user', {
-        p_user_id: targetUserId,
-      });
-
-      if (delErr) {
-        return jsonResponse({ success: false, error: delErr.message || 'No se pudo eliminar el usuario.' }, 500);
-      }
-
-      delete state.userCustomRoles[targetUserId];
-      if (targetEmail) delete state.userCustomRoles[targetEmail];
-      delete state.userPermissionsOverride[targetUserId];
-      if (targetEmail) delete state.userPermissionsOverride[targetEmail];
-
-      await persistRbacSnapshot(state, actor, clientIp);
-
-      await logSystemActivity({
+      const delRes = await deleteInstitutionalUserServer({
+        targetUserId: String(body.userId || '').trim(),
+        targetEmail: String(body.userEmail || '').trim().toLowerCase(),
+        targetName: String(body.userName || '').trim(),
+        currentRbac,
+        cookies,
         request,
         clientAddress,
-        cookies,
         actor,
-        action: `Eliminación de Funcionario (${targetName})`,
-        actionType: 'ELIMINACION',
-        entity: 'Control de Usuarios y Roles',
-        entityId: targetUserId,
-        details: `Se dio de baja y eliminó al funcionario "${targetName}" (${targetEmail}).`,
-        severity: 'CRITICAL',
+        clientIp,
+        logSystemActivityFn: logSystemActivity,
       });
-
-      return jsonResponse({ success: true, message: `Usuario ${targetName} eliminado correctamente.` });
+      return jsonResponse(delRes.body, delRes.status);
     }
 
     // 5. Crear o actualizar Rol (base o personalizado)
@@ -529,10 +528,10 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
         );
       }
 
-      const isAdminTarget = rawId === 'admin' || isAdminRoleCode(name);
+      const isAdminTarget = rawId === 'root' || rawId === 'admin' || isAdminRoleCode(name);
       if (isAdminTarget) {
         return jsonResponse(
-          { success: false, error: 'El rol base Administrador mantiene control total inmutable.' },
+          { success: false, error: 'Los roles base Superusuario Root y Administrador mantienen control total inmutable.' },
           400
         );
       }
@@ -647,9 +646,9 @@ export const POST: APIRoute = async ({ request, clientAddress, cookies }) => {
         );
       }
 
-      if (!roleId || roleId === 'admin' || roleId === 'funcionario') {
+      if (!roleId || roleId === 'root' || roleId === 'admin' || roleId === 'funcionario') {
         return jsonResponse(
-          { success: false, error: 'Los roles institucionales base (Administrador y Funcionario) están protegidos.' },
+          { success: false, error: 'Los roles institucionales base (Superusuario Root, Administrador y Funcionario) están protegidos.' },
           400
         );
       }
