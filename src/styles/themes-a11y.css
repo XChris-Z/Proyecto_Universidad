@@ -133,6 +133,9 @@ html[data-theme="dark"] {
   --badge-neutral-bg: rgba(148, 163, 184, 0.14);
   --badge-neutral-text: #CBD5E1;
   --badge-neutral-border: rgba(148, 163, 184, 0.28);
+  --badge-blue-bg: rgba(59, 130, 246, 0.18);
+  --badge-blue-text: #93C5FD;
+  --badge-blue-border: rgba(96, 165, 250, 0.35);
 
   --scrollbar-track: #0F172A;
   --scrollbar-thumb: #2A4365;
@@ -216,6 +219,9 @@ html[data-theme="high-contrast"] {
   --badge-neutral-bg: #141414;
   --badge-neutral-text: #FFFFFF;
   --badge-neutral-border: #FFFFFF;
+  --badge-blue-bg: #082449;
+  --badge-blue-text: #93C5FD;
+  --badge-blue-border: #60A5FA;
 
   --scrollbar-track: #000000;
   --scrollbar-thumb: #FACC15;
@@ -429,6 +435,11 @@ html[data-theme="high-contrast"] .date-badge-icon {
   color: var(--brand-primary-text) !important;
 }
 
+html[data-theme="dark"] header.topbar.topbar-promax .topbar-date-pill {
+  background: #182338 !important;
+  border-color: #24324B !important;
+}
+
 html[data-theme="dark"] .date-weekday,
 html[data-theme="high-contrast"] .date-weekday {
   color: var(--brand-primary-text) !important;
@@ -437,6 +448,75 @@ html[data-theme="high-contrast"] .date-weekday {
 html[data-theme="dark"] .date-main,
 html[data-theme="high-contrast"] .date-main {
   color: var(--text-primary) !important;
+}
+
+/* Notificaciones Toast globales en Oscuro / Alto Contraste */
+html[data-theme="dark"] .toast,
+html[data-theme="high-contrast"] .toast {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-color) !important;
+  color: var(--text-primary) !important;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45) !important;
+}
+
+html[data-theme="dark"] .toast-message,
+html[data-theme="high-contrast"] .toast-message {
+  color: var(--text-secondary) !important;
+}
+
+html[data-theme="dark"] .toast-success .toast-category,
+html[data-theme="dark"] .toast-info .toast-category {
+  color: #34D399 !important;
+}
+
+html[data-theme="dark"] .toast-warning .toast-category {
+  color: #FCD34D !important;
+}
+
+html[data-theme="dark"] .toast-error .toast-category {
+  color: #FCA5A5 !important;
+}
+
+/* Contadores numéricos y botones de pestañas en Oscuro */
+html[data-theme="dark"] .tab-btn:not(.active) .tab-count,
+html[data-theme="dark"] .module-tab-btn:not(.active) .tab-count,
+html[data-theme="dark"] .module-tab-button:not(.active) .tab-count,
+html[data-theme="dark"] .filter-tab:not(.active) .filter-count {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #F1F5F9 !important;
+}
+
+html[data-theme="dark"] .tab-btn.active .tab-count,
+html[data-theme="dark"] .module-tab-btn.active .tab-count,
+html[data-theme="dark"] .module-tab-button.active .tab-count,
+html[data-theme="dark"] .filter-tab.active .filter-count {
+  background: rgba(255, 255, 255, 0.22) !important;
+  color: #FFFFFF !important;
+}
+
+/* Botones de barra de expediente en Oscuro */
+html[data-theme="dark"] .exp-btn-open-drive,
+html[data-theme="dark"] .exp-btn-prorroga {
+  background: #182338 !important;
+  border: 1px solid #334155 !important;
+  color: #E2E8F0 !important;
+}
+
+html[data-theme="dark"] .exp-btn-open-drive:hover,
+html[data-theme="dark"] .exp-btn-prorroga:hover {
+  background: #1E2D46 !important;
+  border-color: #34D399 !important;
+  color: #34D399 !important;
+}
+
+html[data-theme="dark"] .btn-edit-pet {
+  background: rgba(212, 192, 122, 0.14) !important;
+  color: #FCD34D !important;
+  border-color: rgba(212, 192, 122, 0.35) !important;
+}
+
+html[data-theme="dark"] .btn-edit-pet:hover {
+  background: rgba(212, 192, 122, 0.24) !important;
 }
 
 /* ==========================================================================

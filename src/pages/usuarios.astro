@@ -295,9 +295,20 @@ const initialRbacBootstrap = JSON.stringify({
                 const initials = u.full_name ? u.full_name.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase() : 'US';
                 const cargo = u.cargo || (u.isUserRoot ? 'Superusuario Root / Sec. General' : u.isUserAdmin ? 'Dirección General / Administrador' : 'Despacho Institucional');
                 const avatarUrl = u.avatar_url;
-                const badgeBg = u.isUserRoot ? '#E6F0EE' : u.isUserAdmin ? '#F2F7F6' : '#F7F5EE';
-                const badgeColor = u.isUserRoot ? '#003830' : u.isUserAdmin ? '#00594E' : (u.roleObj?.color && u.roleObj.color !== '#2563EB' ? u.roleObj.color : '#786832');
-                const badgeBorder = u.isUserRoot ? '#00594E' : u.isUserAdmin ? '#B2CFCB' : '#DBD2B0';
+                const rawRoleHex = String(u.roleObj?.color || '').toUpperCase();
+                const roleTone = u.isUserRoot
+                  ? 'root'
+                  : u.isUserAdmin
+                    ? 'admin'
+                    : rawRoleHex === '#00594E' || rawRoleHex === '#003830'
+                      ? 'green'
+                      : rawRoleHex === '#B5A160' || rawRoleHex === '#786832'
+                        ? (u.assignedRoleId === 'funcionario' ? 'func' : 'amber')
+                        : rawRoleHex === '#1E293B' || rawRoleHex === '#334155'
+                          ? 'slate'
+                          : (rawRoleHex === '#7F1D1D' || u.assignedRoleId === 'funcionario')
+                            ? 'func'
+                            : 'amber';
                 const isTargetProtectedRoot = !currentRbac.isRoot && u.isUserRoot;
                 const isTargetProtectedAdmin = isTargetProtectedRoot || (!currentRbac.isAdmin && u.isUserAdmin);
                 const canDeleteThisRow = canDeleteUser && (!u.isUserRoot || currentRbac.isRoot);
@@ -321,7 +332,7 @@ const initialRbacBootstrap = JSON.stringify({
                     <!-- Columna 1: Funcionario -->
                     <td style="padding: 14px 18px; min-width: 0; max-width: 260px;">
                       <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
-                        <div class="user-avatar-circle" style="width: 38px; height: 38px; min-width: 38px; border-radius: 999px; background: #E6EFEF; color: var(--brand-primary-text); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.84rem; border: 1.5px solid var(--brand-primary-border); overflow: hidden; flex-shrink: 0;">
+                        <div class="user-avatar-circle" style="width: 38px; height: 38px; min-width: 38px; border-radius: 999px; background: var(--brand-primary-soft); color: var(--brand-primary-text); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.84rem; border: 1.5px solid var(--brand-primary-border); overflow: hidden; flex-shrink: 0;">
                           {avatarUrl ? (
                             <img src={avatarUrl} alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;" />
                           ) : (
@@ -338,7 +349,7 @@ const initialRbacBootstrap = JSON.stringify({
                     <!-- Columna 2: Correo Institucional -->
                     <td style="padding: 14px 16px; white-space: nowrap;">
                       <div class="user-email-chip" style="display: inline-flex; align-items: center; gap: 7px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.80rem; color: var(--text-primary); background: var(--bg-subtle); padding: 6px 12px; border-radius: 8px; border: 1.5px solid var(--border-color); width: max-content; box-sizing: border-box;" title={u.email}>
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#00594E" stroke-width="2.2" style="flex-shrink: 0;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--brand-primary-text)" stroke-width="2.2" style="flex-shrink: 0;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                         <span style="white-space: nowrap;">{u.email}</span>
                       </div>
                     </td>
@@ -351,7 +362,7 @@ const initialRbacBootstrap = JSON.stringify({
                     <!-- Columna 4: Rol Asignado -->
                     <td style="padding: 14px 16px; white-space: nowrap;">
                       <div style="display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px;">
-                        <span class="user-row-role-badge" style={`font-size: 0.72rem; padding: 4px 11px; font-weight: 800; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; background: ${badgeBg}; color: ${badgeColor}; border: 1px solid ${badgeBorder};`}>
+                        <span class="user-row-role-badge" data-role-tone={roleTone}>
                           <svg width="11" height="11" viewBox="0 0 24 24" fill={u.isUserAdmin ? 'currentColor' : 'none'} stroke={u.isUserAdmin ? 'none' : 'currentColor'} stroke-width="2.3">
                             {u.isUserAdmin ? (
                               <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/>
@@ -362,7 +373,7 @@ const initialRbacBootstrap = JSON.stringify({
                           <span>{u.roleLabel.toUpperCase()}</span>
                         </span>
                         {u.roleCategory === 'custom' && (
-                          <span class="user-row-custom-tag" style="font-size: 0.65rem; font-weight: 700; color: var(--brand-gold-text); background: #FDFBF2; border: 1px solid #E6D8A7; padding: 1px 7px; border-radius: 6px;">
+                          <span class="user-row-custom-tag" style="font-size: 0.65rem; font-weight: 700; color: var(--badge-amber-text); background: var(--badge-amber-bg); border: 1px solid var(--badge-amber-border); padding: 1px 7px; border-radius: 6px;">
                             {u.assignedRoleId !== 'funcionario' ? `Rol personalizado` : 'Permisos personalizados'}
                           </span>
                         )}
@@ -492,10 +503,10 @@ const initialRbacBootstrap = JSON.stringify({
             {GRUPOS_MODULOS.map((grp) => {
               const groupModules = MODULOS_SISTEMA.filter((m) => m.groupKey === grp.key);
               return (
-                <div class={`rbac-group-section ${grp.isSensitive ? 'rbac-group-sensitive' : ''}`} style={grp.isSensitive ? 'background: #FDFCF7; border: 1.5px solid #E6D8A7; border-left: 4px solid #B5A160; border-radius: 12px; padding: 14px 16px;' : 'background: var(--bg-subtle); border: 1.5px solid var(--border-color); border-radius: 12px; padding: 14px 16px;'}>
-                  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(0,0,0,0.06);">
+                <div class={`rbac-group-section ${grp.isSensitive ? 'rbac-group-sensitive' : ''}`} style={grp.isSensitive ? 'background: var(--badge-amber-bg); border: 1.5px solid var(--brand-gold-border); border-left: 4px solid var(--brand-gold); border-radius: 12px; padding: 14px 16px;' : 'background: var(--bg-subtle); border: 1.5px solid var(--border-color); border-radius: 12px; padding: 14px 16px;'}>
+                  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border-color);">
                     <div style="display: flex; align-items: center; gap: 8px;">
-                      <span style={`font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: ${grp.isSensitive ? '#786832' : '#00594E'};`}>
+                      <span style={`font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: ${grp.isSensitive ? 'var(--brand-gold-text)' : 'var(--brand-primary-text)'};`}>
                         {grp.label}
                       </span>
                       {grp.isSensitive && (
@@ -717,7 +728,7 @@ const initialRbacBootstrap = JSON.stringify({
 
             <!-- Checkbox condicional: Aplicar matriz de permisos si cambia de rol -->
             <div id="edit-user-role-change-box" style="display: none; background: var(--bg-hover); border: 1.5px solid var(--brand-primary-border); border-radius: 8px; padding: 10px 14px;">
-              <label style="display: flex; align-items: center; gap: 9px; cursor: pointer; font-size: 0.8rem; font-weight: 700; color: #00443B;">
+              <label style="display: flex; align-items: center; gap: 9px; cursor: pointer; font-size: 0.8rem; font-weight: 700; color: var(--brand-primary-text);">
                 <input type="checkbox" id="edit-user-apply-role-perms" name="applyRolePermissions" checked style="width: 16px; height: 16px; accent-color: #00594E; cursor: pointer;" />
                 <span>Aplicar la matriz de permisos base del nuevo rol</span>
               </label>
@@ -776,17 +787,17 @@ const initialRbacBootstrap = JSON.stringify({
           </div>
 
           <!-- Doble confirmación explícita para Superusuario Root / Auto-eliminación -->
-          <div id="delete-root-double-confirm-box" style="display: none; margin-top: 14px; padding: 14px; border-radius: 10px; background: #FFF1F2; border: 1.5px solid #FDA4AF;">
-            <div id="delete-root-self-warning" style="display: none; font-size: 0.80rem; font-weight: 700; color: #9F1239; margin-bottom: 10px; line-height: 1.45;">
+          <div id="delete-root-double-confirm-box" style="display: none; margin-top: 14px; padding: 14px; border-radius: 10px; background: var(--badge-red-bg); border: 1.5px solid var(--badge-red-border);">
+            <div id="delete-root-self-warning" style="display: none; font-size: 0.80rem; font-weight: 700; color: var(--badge-red-text); margin-bottom: 10px; line-height: 1.45;">
               Advertencia de auto-eliminación: estás eliminando tu propia cuenta de Superusuario Root. Al confirmar, tu sesión se cerrará automáticamente y serás redirigido a /login.
             </div>
-            <label style="display: flex; align-items: flex-start; gap: 8px; font-size: 0.79rem; font-weight: 700; color: #881337; cursor: pointer; margin-bottom: 10px;">
+            <label style="display: flex; align-items: flex-start; gap: 8px; font-size: 0.79rem; font-weight: 700; color: var(--badge-red-text); cursor: pointer; margin-bottom: 10px;">
               <input type="checkbox" id="delete-root-confirm-check" style="margin-top: 2px; accent-color: #DC2626;" />
               <span>Confirmo explícitamente eliminar esta cuenta de Superusuario Root (solo permitido si queda al menos 1 Root activo).</span>
             </label>
             <div>
-              <label for="delete-root-confirm-text" style="display: block; font-size: 0.72rem; font-weight: 800; color: #881337; text-transform: uppercase; margin-bottom: 5px;">Escribe ELIMINAR para habilitar la acción:</label>
-              <input type="text" id="delete-root-confirm-text" placeholder="ELIMINAR" autocomplete="off" class="form-input" style="border-color: #FDA4AF; font-weight: 700; text-transform: uppercase;" />
+              <label for="delete-root-confirm-text" style="display: block; font-size: 0.72rem; font-weight: 800; color: var(--badge-red-text); text-transform: uppercase; margin-bottom: 5px;">Escribe ELIMINAR para habilitar la acción:</label>
+              <input type="text" id="delete-root-confirm-text" placeholder="ELIMINAR" autocomplete="off" class="form-input" style="border-color: var(--badge-red-border); font-weight: 700; text-transform: uppercase;" />
             </div>
           </div>
 
@@ -893,7 +904,7 @@ const initialRbacBootstrap = JSON.stringify({
               </div>
               <div style="display: flex; align-items: center; gap: 8px;">
                 <span style="font-size: 0.70rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Vista Previa:</span>
-                <span id="role-live-preview-badge" class="role-live-preview-pill" style="background: var(--bg-subtle); border: 1px solid #00594E; color: var(--brand-primary-text);">
+                <span id="role-live-preview-badge" class="role-live-preview-pill" data-role-tone="green">
                   <span id="role-live-preview-dot" style="width: 8px; height: 8px; border-radius: 50%; background: #00594E; flex-shrink: 0;"></span>
                   <span id="role-live-preview-text">ROL PERSONALIZADO</span>
                 </span>
@@ -924,14 +935,14 @@ const initialRbacBootstrap = JSON.stringify({
             </div>
 
             <!-- Matriz de 4 Grupos de Módulos para Rol -->
-            <div class="roles-modules-matrix-wrap pro-scroll-container" style="flex: 1 1 auto; min-height: 220px; max-height: 340px; overflow-y: auto; border: 1.5px solid var(--border-color); border-radius: 12px; padding: 12px; background: #FAFAFA; display: flex; flex-direction: column; gap: 14px;">
+            <div class="roles-modules-matrix-wrap pro-scroll-container" style="flex: 1 1 auto; min-height: 220px; max-height: 340px; overflow-y: auto; border: 1.5px solid var(--border-color); border-radius: 12px; padding: 12px; background: var(--bg-subtle); display: flex; flex-direction: column; gap: 14px;">
               {GRUPOS_MODULOS.map((grp) => {
                 const groupModules = MODULOS_SISTEMA.filter((m) => m.groupKey === grp.key);
                 return (
-                  <div class={`rbac-group-section ${grp.isSensitive ? 'rbac-group-sensitive' : ''}`} style={grp.isSensitive ? 'background: #FDFCF7; border: 1.5px solid #E6D8A7; border-left: 4px solid #B5A160; border-radius: 10px; padding: 12px;' : 'background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px;'}>
-                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid rgba(0,0,0,0.06);">
+                  <div class={`rbac-group-section ${grp.isSensitive ? 'rbac-group-sensitive' : ''}`} style={grp.isSensitive ? 'background: var(--badge-amber-bg); border: 1.5px solid var(--brand-gold-border); border-left: 4px solid var(--brand-gold); border-radius: 10px; padding: 12px;' : 'background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px;'}>
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border-color);">
                       <div style="display: flex; align-items: center; gap: 8px;">
-                        <span style={`font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: ${grp.isSensitive ? '#786832' : '#00594E'};`}>
+                        <span style={`font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: ${grp.isSensitive ? 'var(--brand-gold-text)' : 'var(--brand-primary-text)'};`}>
                           {grp.label}
                         </span>
                         {grp.isSensitive && (
@@ -1038,8 +1049,99 @@ const initialRbacBootstrap = JSON.stringify({
       transition: all 0.15s ease;
     }
     .user-filter-btn:hover:not(.active) {
-      background: #E2E8F0;
+      background: var(--bg-hover);
       color: var(--text-primary);
+    }
+
+    /* Pills de rol adaptables a Claro / Oscuro / Alto Contraste */
+    .user-row-role-badge,
+    .role-live-preview-pill {
+      font-size: 0.72rem;
+      padding: 4px 11px;
+      font-weight: 800;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid transparent;
+    }
+    .user-row-role-badge[data-role-tone="root"],
+    .user-row-role-badge[data-role-tone="admin"],
+    .user-row-role-badge[data-role-tone="green"],
+    .role-live-preview-pill[data-role-tone="green"] {
+      background: #E6F0EE;
+      color: #003830;
+      border-color: #00594E;
+    }
+    .user-row-role-badge[data-role-tone="func"],
+    .user-row-role-badge[data-role-tone="amber"],
+    .role-live-preview-pill[data-role-tone="amber"] {
+      background: #F7F5EE;
+      color: #786832;
+      border-color: #DBD2B0;
+    }
+    .user-row-role-badge[data-role-tone="red"],
+    .role-live-preview-pill[data-role-tone="red"] {
+      background: #FEF2F2;
+      color: #7F1D1D;
+      border-color: #FECACA;
+    }
+    .user-row-role-badge[data-role-tone="slate"],
+    .role-live-preview-pill[data-role-tone="slate"] {
+      background: #F1F5F9;
+      color: #1E293B;
+      border-color: #CBD5E1;
+    }
+    html[data-theme="dark"] .user-row-role-badge[data-role-tone="root"],
+    html[data-theme="dark"] .user-row-role-badge[data-role-tone="admin"],
+    html[data-theme="dark"] .user-row-role-badge[data-role-tone="green"],
+    html[data-theme="dark"] .role-live-preview-pill[data-role-tone="green"] {
+      background: rgba(16, 185, 129, 0.16) !important;
+      color: #6EE7B7 !important;
+      border-color: rgba(52, 211, 153, 0.35) !important;
+    }
+    html[data-theme="dark"] .user-row-role-badge[data-role-tone="func"],
+    html[data-theme="dark"] .user-row-role-badge[data-role-tone="red"],
+    html[data-theme="dark"] .role-live-preview-pill[data-role-tone="red"] {
+      background: rgba(185, 28, 28, 0.22) !important;
+      color: #FCA5A5 !important;
+      border-color: rgba(248, 113, 113, 0.4) !important;
+    }
+    html[data-theme="dark"] .user-row-role-badge[data-role-tone="amber"],
+    html[data-theme="dark"] .role-live-preview-pill[data-role-tone="amber"] {
+      background: rgba(245, 158, 11, 0.16) !important;
+      color: #FCD34D !important;
+      border-color: rgba(251, 191, 36, 0.35) !important;
+    }
+    html[data-theme="dark"] .user-row-role-badge[data-role-tone="slate"],
+    html[data-theme="dark"] .role-live-preview-pill[data-role-tone="slate"] {
+      background: rgba(148, 163, 184, 0.16) !important;
+      color: #E2E8F0 !important;
+      border-color: rgba(148, 163, 184, 0.38) !important;
+    }
+    html[data-theme="dark"] #role-live-preview-badge[data-role-tone="green"] #role-live-preview-dot {
+      background: #34D399 !important;
+    }
+    html[data-theme="dark"] #role-live-preview-badge[data-role-tone="red"] #role-live-preview-dot {
+      background: #FCA5A5 !important;
+    }
+    html[data-theme="dark"] #role-live-preview-badge[data-role-tone="amber"] #role-live-preview-dot {
+      background: #FCD34D !important;
+    }
+    html[data-theme="dark"] #role-live-preview-badge[data-role-tone="slate"] #role-live-preview-dot {
+      background: #CBD5E1 !important;
+    }
+    html[data-theme="dark"] #modal-roles ::-webkit-scrollbar-track {
+      background: #111A2C !important;
+    }
+    html[data-theme="dark"] #modal-roles ::-webkit-scrollbar-thumb {
+      background: #334155 !important;
+      border-color: #111A2C !important;
+    }
+    html[data-theme="dark"] #modal-roles .roles-sidebar-col,
+    html[data-theme="dark"] #modal-roles .roles-modules-matrix-wrap,
+    html[data-theme="dark"] #modal-roles .roles-editor-col {
+      scrollbar-color: #334155 #111A2C;
     }
     .user-filter-btn.active {
       background: #00594E !important;
@@ -2529,14 +2631,26 @@ const initialRbacBootstrap = JSON.stringify({
       updateRoleBadgePreview();
     }
 
+    function getRoleToneKey(hex: string) {
+      const upper = (hex || '#00594E').toUpperCase();
+      if (upper === '#00594E' || upper === '#003830') return 'green';
+      if (upper === '#7F1D1D' || upper === '#DC2626' || upper === '#EF4444') return 'red';
+      if (upper === '#B5A160' || upper === '#786832') return 'amber';
+      if (upper === '#1E293B' || upper === '#334155' || upper === '#64748B') return 'slate';
+      return 'green';
+    }
+
     function updateRoleBadgePreview() {
       const hex = roleEditColor?.value || '#00594E';
+      const tone = getRoleToneKey(hex);
       const labelTxt = (roleEditName?.value || '').trim() || 'ROL PERSONALIZADO';
       if (roleLivePreviewText) roleLivePreviewText.textContent = labelTxt.toUpperCase();
       if (roleLivePreviewDot) roleLivePreviewDot.style.background = hex;
       if (roleLivePreviewBadge) {
-        roleLivePreviewBadge.style.color = hex;
-        roleLivePreviewBadge.style.borderColor = hex;
+        roleLivePreviewBadge.setAttribute('data-role-tone', tone);
+        roleLivePreviewBadge.style.color = '';
+        roleLivePreviewBadge.style.borderColor = '';
+        roleLivePreviewBadge.style.background = '';
       }
     }
 
@@ -2588,13 +2702,13 @@ const initialRbacBootstrap = JSON.stringify({
       if (roleEditName) {
         roleEditName.value = role ? role.name : '';
         roleEditName.readOnly = isBaseProtected;
-        roleEditName.style.background = isBaseProtected ? '#F8FAFC' : '#FFFFFF';
+        roleEditName.style.background = isBaseProtected ? 'var(--bg-subtle)' : 'var(--bg-surface)';
       }
       setSelectedRoleColor(role?.color || '#00594E', isAdminRole);
       if (roleEditDesc) {
         roleEditDesc.value = role?.desc || '';
         roleEditDesc.readOnly = isAdminRole;
-        roleEditDesc.style.background = isAdminRole ? '#F8FAFC' : '#FFFFFF';
+        roleEditDesc.style.background = isAdminRole ? 'var(--bg-subtle)' : 'var(--bg-surface)';
       }
       if (roleAdminLockBanner) {
         roleAdminLockBanner.style.display = isAdminRole ? 'block' : 'none';

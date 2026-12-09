@@ -62,7 +62,7 @@ const ssrAvatarUrl = currentRbac.avatarUrl || '';
         <!-- Tarjeta de Identidad y Avatar Compacto (64px) -->
         <div style="display: flex; flex-direction: column; align-items: center; text-align: center; padding-bottom: 14px; border-bottom: 1px solid var(--border-color);">
           <div class="avatar-upload-wrap" style="position: relative; margin-bottom: 10px;">
-            <div class="avatar-preview-box" id="avatar-preview-box" style="width: 64px; height: 64px; border-radius: 50%; background: #E6EFEF; border: 2.5px solid #00594E; box-shadow: 0 2px 8px rgba(0,89,78,0.15); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 800; color: var(--brand-primary-text); overflow: hidden;">
+            <div class="avatar-preview-box" id="avatar-preview-box" style="width: 64px; height: 64px; border-radius: 50%; background: var(--brand-primary-soft); border: 2.5px solid var(--brand-primary); box-shadow: 0 2px 8px rgba(0,89,78,0.15); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 800; color: var(--brand-primary-text); overflow: hidden;">
               <span id="profile-avatar-initials" style={ssrAvatarUrl ? 'display: none;' : ''}>{ssrInitials}</span>
               <img id="profile-avatar-img" src={ssrAvatarUrl} alt="Avatar" style={`width: 100%; height: 100%; object-fit: cover; ${ssrAvatarUrl ? 'display: block;' : 'display: none;'}`} />
             </div>
@@ -97,7 +97,7 @@ const ssrAvatarUrl = currentRbac.avatarUrl || '';
           <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
               <label style="font-size: 0.68rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Rol Asignado</label>
-              <span style="font-size: 0.62rem; font-weight: 750; color: var(--brand-primary-text); background: #E6EFEF; padding: 1px 6px; border-radius: 999px;">Protegido</span>
+              <span style="font-size: 0.62rem; font-weight: 750; color: var(--brand-primary-text); background: var(--brand-primary-soft); padding: 1px 6px; border-radius: 999px;">Protegido</span>
             </div>
             <input type="text" id="input-role-title" class="form-input-compact" value="Administrador General" readonly disabled />
           </div>
@@ -119,7 +119,7 @@ const ssrAvatarUrl = currentRbac.avatarUrl || '';
         <!-- Bloque 1: Edición de Nombre -->
         <div style="padding-bottom: 14px; border-bottom: 1px solid var(--border-color);">
           <div class="profile-section-head" style="margin-bottom: 10px;">
-            <div class="profile-section-icon" style="width: 28px; height: 28px; border-radius: 7px; background: #E6EFEF; color: var(--brand-primary-text); display: flex; align-items: center; justify-content: center;">
+            <div class="profile-section-icon" style="width: 28px; height: 28px; border-radius: 7px; background: var(--brand-primary-soft); color: var(--brand-primary-text); display: flex; align-items: center; justify-content: center;">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
             </div>
             <div class="profile-section-copy">

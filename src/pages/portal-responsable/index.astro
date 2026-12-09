@@ -330,7 +330,7 @@ import AccessibilityMenu from '@components/AccessibilityMenu.astro';
           <div class="portal-upload-grid">
             <!-- Columna Lateral: Selector de Subcarpetas y Requerimiento Específico -->
             <div class="portal-upload-sidebar">
-              <div id="portal-subcarpetas-selector-box" style="padding: 14px; background: #FAF9F5; border: 1px solid var(--dorado-borde, #dcd4b8); border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.02);">
+              <div id="portal-subcarpetas-selector-box" style="padding: 14px; background: var(--bg-subtle); border: 1px solid var(--brand-gold-border); border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.02);">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;">
                   <div style="font-size: 0.76rem; font-weight: 800; color: var(--brand-primary-text); text-transform: uppercase; display: flex; align-items: center; gap: 6px; letter-spacing: 0.3px;">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
@@ -389,9 +389,9 @@ import AccessibilityMenu from '@components/AccessibilityMenu.astro';
 
               <!-- Bandeja de Pre-Carga / Cola de Archivos Listos para Enviar -->
               <div id="portal-preupload-container" style="display: none; margin-top: 14px; background: var(--bg-surface); border: 1.5px solid var(--border-color); border-radius: 12px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; border-bottom: 1px solid #F1F5F9; padding-bottom: 8px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
                   <div style="display: flex; align-items: center; gap: 8px;">
-                    <span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; background: #E6EFEF; color: var(--brand-primary-text);">
+                    <span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; background: var(--brand-primary-soft); color: var(--brand-primary-text);">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                     </span>
                     <span style="font-weight: 800; font-size: 0.82rem; color: var(--brand-primary-text); text-transform: uppercase; letter-spacing: 0.03em;">
@@ -491,6 +491,24 @@ import AccessibilityMenu from '@components/AccessibilityMenu.astro';
     --uni-black: #111827;
     --uni-text-dark: #1E293B;
     --uni-text-muted: #52606D;
+    --uni-border: var(--border-color);
+  }
+
+  :global(html[data-theme="dark"]),
+  :global(html[data-theme="high-contrast"]) {
+    --uni-green-primary: var(--brand-primary-text);
+    --uni-green-90: var(--brand-primary-hover);
+    --uni-green-25: var(--brand-primary-border);
+    --uni-green-10: var(--brand-primary-soft);
+    --uni-green-05: var(--bg-subtle);
+    --uni-gold-primary: var(--brand-gold);
+    --uni-gold-50: var(--brand-gold-border);
+    --uni-gold-10: var(--badge-amber-bg);
+    --uni-gold-05: var(--bg-subtle);
+    --uni-white: var(--bg-surface);
+    --uni-black: var(--text-primary);
+    --uni-text-dark: var(--text-primary);
+    --uni-text-muted: var(--text-muted);
     --uni-border: var(--border-color);
   }
 
@@ -2401,9 +2419,9 @@ import AccessibilityMenu from '@components/AccessibilityMenu.astro';
     const isCurrentDelivered = currentSub.estado_entrega === 'Entregado' || (currentSub.anexos && currentSub.anexos.length > 0);
     if (activeSubStatus) {
       activeSubStatus.textContent = isCurrentDelivered ? 'Anexo cargado ✓' : 'Pendiente de carga';
-      activeSubStatus.style.background = isCurrentDelivered ? '#dcfce7' : '#fef3c7';
-      activeSubStatus.style.color = isCurrentDelivered ? '#166534' : '#92400e';
-      activeSubStatus.style.border = isCurrentDelivered ? '1px solid #bbf7d0' : '1px solid #fde68a';
+      activeSubStatus.style.background = isCurrentDelivered ? 'var(--badge-green-bg)' : 'var(--badge-amber-bg)';
+      activeSubStatus.style.color = isCurrentDelivered ? 'var(--badge-green-text)' : 'var(--badge-amber-text)';
+      activeSubStatus.style.border = isCurrentDelivered ? '1px solid var(--badge-green-border)' : '1px solid var(--badge-amber-border)';
     }
 
     // Efecto Crossfade suave para el requerimiento individual
@@ -2447,15 +2465,15 @@ import AccessibilityMenu from '@components/AccessibilityMenu.astro';
           tabindex="0"
           class="btn-subcarpeta-tab ${isActive ? 'active-subcarpeta-card' : ''}" 
           data-sub-idx="${idx}"
-          style="cursor: pointer; border-radius: 8px; padding: 9px 12px; transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); position: relative; overflow: hidden; border: 1.5px solid ${isActive ? '#00594E' : '#e2e8f0'}; background: ${isActive ? '#ffffff' : '#f8fafc'}; box-shadow: ${isActive ? '0 2px 8px rgba(0, 89, 78, 0.1)' : 'none'}; user-select: none;"
+          style="cursor: pointer; border-radius: 8px; padding: 9px 12px; transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); position: relative; overflow: hidden; border: 1.5px solid ${isActive ? 'var(--brand-primary)' : 'var(--border-color)'}; background: ${isActive ? 'var(--bg-surface)' : 'var(--bg-subtle)'}; box-shadow: ${isActive ? '0 2px 8px rgba(0, 89, 78, 0.1)' : 'none'}; user-select: none;"
         >
-          ${isActive ? '<div style="position: absolute; top: 0; left: 0; bottom: 0; width: 4px; background: #00594E;"></div>' : ''}
+          ${isActive ? '<div style="position: absolute; top: 0; left: 0; bottom: 0; width: 4px; background: var(--brand-primary);"></div>' : ''}
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; padding-left: ${isActive ? '5px' : '0'};">
-            <span style="font-size: 0.74rem; font-weight: 800; color: ${isActive ? '#00594E' : '#1e293b'}; display: flex; align-items: center; gap: 5px;">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="${isActive ? '#00594E' : '#64748b'}" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            <span style="font-size: 0.74rem; font-weight: 800; color: ${isActive ? 'var(--brand-primary-text)' : 'var(--text-primary)'}; display: flex; align-items: center; gap: 5px;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="${isActive ? 'var(--brand-primary-text)' : 'var(--text-muted)'}" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
               ${badgeLabel}
             </span>
-            <span style="font-size: 0.62rem; font-weight: 800; padding: 1px 6px; border-radius: 9999px; ${isDelivered ? 'background: #dcfce7; color: var(--badge-green-text); border: 1px solid var(--brand-primary-border);' : 'background: var(--badge-amber-bg); color: var(--brand-gold-text); border: 1px solid var(--brand-gold-border);'}">
+            <span style="font-size: 0.62rem; font-weight: 800; padding: 1px 6px; border-radius: 9999px; ${isDelivered ? 'background: var(--badge-green-bg); color: var(--badge-green-text); border: 1px solid var(--badge-green-border);' : 'background: var(--badge-amber-bg); color: var(--brand-gold-text); border: 1px solid var(--brand-gold-border);'}">
               ${isDelivered ? 'Cargado ✓' : 'Pendiente'}
             </span>
           </div>
@@ -2518,7 +2536,7 @@ import AccessibilityMenu from '@components/AccessibilityMenu.astro';
       return `
       <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; box-shadow: 0 1px 3px rgba(0,0,0,0.02); gap: 12px;">
         <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
-          <div style="width: 32px; height: 32px; border-radius: 8px; background: var(--uni-green-05); color: var(--brand-primary-text); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <div style="width: 32px; height: 32px; border-radius: 8px; background: var(--brand-primary-soft); color: var(--brand-primary-text); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
           </div>
           <div style="min-width: 0;">
@@ -2527,7 +2545,7 @@ import AccessibilityMenu from '@components/AccessibilityMenu.astro';
           </div>
         </div>
         <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
-          <span style="font-size: 0.72rem; font-weight: 750; color: ${isApproved ? '#166534' : '#00594E'}; background: ${isApproved ? '#dcfce7' : 'var(--uni-green-05)'}; padding: 3px 10px; border-radius: 6px; border: 1px solid ${isApproved ? '#bbf7d0' : 'var(--uni-green-25)'}; display: inline-flex; align-items: center; gap: 4px;">
+          <span style="font-size: 0.72rem; font-weight: 750; color: ${isApproved ? 'var(--badge-green-text)' : 'var(--brand-primary-text)'}; background: ${isApproved ? 'var(--badge-green-bg)' : 'var(--brand-primary-soft)'}; padding: 3px 10px; border-radius: 6px; border: 1px solid ${isApproved ? 'var(--badge-green-border)' : 'var(--brand-primary-border)'}; display: inline-flex; align-items: center; gap: 4px;">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
             <span>${isApproved ? 'Aporte Aprobado ✓' : 'Radicado en Repositorio'}</span>
           </span>
@@ -2632,7 +2650,7 @@ import AccessibilityMenu from '@components/AccessibilityMenu.astro';
       return `
         <div class="pre-envio-item">
           <div class="pre-envio-info">
-            <div style="width: 28px; height: 28px; border-radius: 6px; background: #E6EFEF; color: var(--brand-primary-text); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            <div style="width: 28px; height: 28px; border-radius: 6px; background: var(--brand-primary-soft); color: var(--brand-primary-text); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
               <svg class="icon-file" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
             </div>
             <div class="pre-envio-text">
@@ -2689,19 +2707,19 @@ import AccessibilityMenu from '@components/AccessibilityMenu.astro';
 
     dropZone.addEventListener('dragover', (e) => {
       e.preventDefault();
-      dropZone.style.background = '#dcfce7';
-      dropZone.style.borderColor = '#1A6A60';
+      dropZone.style.background = 'var(--brand-primary-soft)';
+      dropZone.style.borderColor = 'var(--brand-primary)';
     });
 
     dropZone.addEventListener('dragleave', () => {
-      dropZone.style.background = '#f0fdf4';
-      dropZone.style.borderColor = '#00594E';
+      dropZone.style.background = '';
+      dropZone.style.borderColor = '';
     });
 
     dropZone.addEventListener('drop', (e) => {
       e.preventDefault();
-      dropZone.style.background = '#f0fdf4';
-      dropZone.style.borderColor = '#00594E';
+      dropZone.style.background = '';
+      dropZone.style.borderColor = '';
       if (e.dataTransfer?.files) {
         handleFilesSelected(Array.from(e.dataTransfer.files));
       }

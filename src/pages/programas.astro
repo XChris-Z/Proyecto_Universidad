@@ -274,7 +274,7 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
           </div>
           <div>
             <span style="font-size: 0.70rem; color: var(--text-muted); text-transform: uppercase; font-weight: 750; display: block;">Estado de Vigencia:</span>
-            <span id="detail-estado-badge" style="display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; background: #DCFCE7; color: var(--brand-primary-text); border: 1px solid var(--brand-primary-border);">Activo</span>
+            <span id="detail-estado-badge" style="display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; background: var(--badge-green-bg); color: var(--badge-green-text); border: 1px solid var(--badge-green-border);">Activo</span>
           </div>
           <div>
             <span style="font-size: 0.70rem; color: var(--text-muted); text-transform: uppercase; font-weight: 750; display: block;">Resolución MEN / Radicado:</span>
@@ -592,9 +592,9 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
   }
 
   :global(.prog-ext-word) {
-    background: #EFF6FF;
-    color: #1D4ED8;
-    border: 1px solid #BFDBFE;
+    background: var(--badge-blue-bg);
+    color: var(--badge-blue-text);
+    border: 1px solid var(--badge-blue-border);
   }
 
   :global(.prog-ext-excel) {
@@ -644,7 +644,7 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
     align-items: center;
     padding: 1px 7px;
     border-radius: 999px;
-    background: #EAF4F2;
+    background: var(--brand-primary-soft);
     color: var(--brand-primary-text);
     font-weight: 700;
     font-size: 0.68rem;

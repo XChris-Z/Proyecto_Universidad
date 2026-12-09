@@ -63,11 +63,11 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
       </button>
       <button class="module-tab-btn" data-jstage="autos" style="padding: 10px 18px; border-radius: 10px; font-size: 0.82rem; font-weight: 750; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease;">
         <span>Autos Procesales</span>
-        <span class="tab-count" id="juzg-count-autos" style="background: #B2CFCB; color: var(--brand-primary-text); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;">{autosCount}</span>
+        <span class="tab-count" id="juzg-count-autos" style="background: var(--badge-green-bg); color: var(--badge-green-text); border: 1px solid var(--badge-green-border); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;">{autosCount}</span>
       </button>
       <button class="module-tab-btn" data-jstage="apelaciones" style="padding: 10px 18px; border-radius: 10px; font-size: 0.82rem; font-weight: 750; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease;">
         <span>Apelaciones en Segunda Instancia</span>
-        <span class="tab-count" id="juzg-count-apelaciones" style="background: #DBD2B0; color: var(--brand-gold-text); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;">{apelCount}</span>
+        <span class="tab-count" id="juzg-count-apelaciones" style="background: var(--badge-amber-bg); color: var(--brand-gold-text); border: 1px solid var(--brand-gold-border); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;">{apelCount}</span>
       </button>
     </div>
 
@@ -749,9 +749,9 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
   }
 
   .juzg-conducta-box {
-    background: #FBFDFC;
+    background: var(--bg-subtle);
     border: 1px solid var(--border-color);
-    border-left: 4px solid #B5A160;
+    border-left: 4px solid var(--brand-gold);
     border-radius: 10px;
     padding: 12px 15px;
     font-size: 0.85rem;

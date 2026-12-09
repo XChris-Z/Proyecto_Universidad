@@ -261,13 +261,13 @@ export async function initPlaneacion() {
                   <td style="padding: 12px 16px; color: var(--text-muted); white-space: nowrap;">${escapeHtml(formatCopDisplay(inf.gastos))}</td>
                   <td style="padding: 12px 16px;">
                     <div style="display: flex; align-items: center; gap: 8px;">
-                      <div class="dist-progress-bg" style="width: 80px; height: 6px; background: #E2E8F0; border-radius: 4px; overflow: hidden;">
+                      <div class="dist-progress-bg" style="width: 80px; height: 6px; background: var(--border-color); border-radius: 4px; overflow: hidden;">
                         <div class="dist-progress-fill" style="width: ${Number(inf.ejecucion_pct) || 0}%; background: #00594E; height: 100%;"></div>
                       </div>
                       <span style="font-size: 0.76rem; font-weight: 800; color: var(--brand-primary-text);">${Number(inf.ejecucion_pct) || 0}%</span>
                     </div>
                   </td>
-                  <td style="padding: 12px 16px;"><span class="badge" style="font-size: 0.72rem; font-weight: 800; background: #DCFCE7; color: var(--brand-primary-text); border: 1px solid var(--brand-primary-border); padding: 3px 8px; border-radius: 6px;">${escapeHtml(inf.estado || 'Aprobado CSU')}</span></td>
+                  <td style="padding: 12px 16px;"><span class="badge" style="font-size: 0.72rem; font-weight: 800; background: var(--badge-green-bg); color: var(--badge-green-text); border: 1px solid var(--badge-green-border); padding: 3px 8px; border-radius: 6px;">${escapeHtml(inf.estado || 'Aprobado CSU')}</span></td>
                   <td style="padding: 12px 16px; text-align: right; white-space: nowrap;">
                     <div class="plan-doc-actions">
                       ${renderAttachmentButtons(inf)}
@@ -320,7 +320,7 @@ export async function initPlaneacion() {
               <div>
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; gap: 8px;">
                   <span class="badge" style="background: var(--badge-amber-bg); color: var(--brand-gold-text); border: 1px solid var(--brand-gold-border); font-size: 0.74rem; font-weight: 800; padding: 2px 8px; border-radius: 6px;">${escapeHtml(inf.radicado_csu || 'GESTIÓN RECTORAL')}</span>
-                  <span class="badge" style="font-size: 0.72rem; font-weight: 800; background: #DCFCE7; color: var(--brand-primary-text); border: 1px solid var(--brand-primary-border); padding: 2px 8px; border-radius: 6px;">${escapeHtml(inf.estado || 'Aprobado')}</span>
+                  <span class="badge" style="font-size: 0.72rem; font-weight: 800; background: var(--badge-green-bg); color: var(--badge-green-text); border: 1px solid var(--badge-green-border); padding: 2px 8px; border-radius: 6px;">${escapeHtml(inf.estado || 'Aprobado')}</span>
                 </div>
                 <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--text-primary); margin: 4px 0 6px 0;">${escapeHtml(inf.periodo)}</h4>
                 <p style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 12px;">

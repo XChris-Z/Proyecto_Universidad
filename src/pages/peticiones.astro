@@ -172,36 +172,36 @@ const pctCrit = totalCount > 0 ? (criticalCount / totalCount) * 100 : 0;
 function getPetSlaTone(bucket: string, responded: boolean) {
   if (responded) {
     return {
-      bar: '#00594E',
-      text: '#00594E',
-      badgeBg: '#E6EFEF',
-      badgeBorder: '#B2CFCB',
+      bar: '#0D7A6B',
+      text: 'var(--badge-green-text)',
+      badgeBg: 'var(--badge-green-bg)',
+      badgeBorder: 'var(--brand-primary-border)',
       label: 'Respondida',
     };
   }
   if (bucket === 'critical') {
     return {
       bar: '#DC2626',
-      text: '#B91C1C',
-      badgeBg: '#FEF2F2',
-      badgeBorder: '#FECACA',
+      text: 'var(--badge-red-text)',
+      badgeBg: 'var(--badge-red-bg)',
+      badgeBorder: 'var(--badge-red-border)',
       label: 'Crítico / Vencido',
     };
   }
   if (bucket === 'warn') {
     return {
       bar: '#B5A160',
-      text: '#786832',
-      badgeBg: '#F7F5EE',
-      badgeBorder: '#DBD2B0',
+      text: 'var(--brand-gold-text)',
+      badgeBg: 'var(--badge-amber-bg)',
+      badgeBorder: 'var(--brand-gold-border)',
       label: 'Próximo a Vencer',
     };
   }
   return {
-    bar: '#00594E',
-    text: '#00594E',
-    badgeBg: '#F2F7F6',
-    badgeBorder: '#B2CFCB',
+    bar: '#0D7A6B',
+    text: 'var(--badge-green-text)',
+    badgeBg: 'var(--badge-green-bg)',
+    badgeBorder: 'var(--brand-primary-border)',
     label: 'Al Día',
   };
 }
@@ -228,13 +228,13 @@ function getPetSlaTone(bucket: string, responded: boolean) {
           <div id="chart-seg-crit" style={`width: ${pctCrit}%; background: #DC2626; transition: width 0.35s ease;`} title={`Vencidas: ${criticalCount}`}></div>
         </div>
         <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 7px; font-size: 0.73rem; color: var(--text-secondary); font-weight: 600;">
-          <span style="display: inline-flex; align-items: center; gap: 5px;"><span style="width: 7px; height: 7px; border-radius: 50%; background: #00594E;"></span><strong id="bento-num-resp" style="color: #00594E;">{respondidasCount}</strong> respondidas</span>
+          <span style="display: inline-flex; align-items: center; gap: 5px;"><span style="width: 7px; height: 7px; border-radius: 50%; background: var(--brand-primary-text);"></span><strong id="bento-num-resp" style="color: var(--brand-primary-text);">{respondidasCount}</strong> respondidas</span>
           <span style="color: #CBD5E1;">·</span>
           <span style="display: inline-flex; align-items: center; gap: 5px;"><span style="width: 7px; height: 7px; border-radius: 50%; background: #B5A160;"></span><strong id="bento-num-pend" style="color: var(--brand-gold-text);">{pendientesCount}</strong> en trámite</span>
           <span style="color: #CBD5E1;">·</span>
           <span style="display: inline-flex; align-items: center; gap: 5px;"><span style="width: 7px; height: 7px; border-radius: 50%; background: #D97706;"></span><strong id="bento-num-warn" style="color: var(--brand-gold-text);">{warnCount}</strong> por vencer</span>
           <span style="color: #CBD5E1;">·</span>
-          <span style="display: inline-flex; align-items: center; gap: 5px;"><span style="width: 7px; height: 7px; border-radius: 50%; background: #DC2626;"></span><strong id="bento-num-crit" style="color: #DC2626;">{criticalCount}</strong> vencidas</span>
+          <span style="display: inline-flex; align-items: center; gap: 5px;"><span style="width: 7px; height: 7px; border-radius: 50%; background: #DC2626;"></span><strong id="bento-num-crit" style="color: var(--badge-red-text);">{criticalCount}</strong> vencidas</span>
         </div>
       </div>
     </div>
@@ -474,17 +474,17 @@ function getPetSlaTone(bucket: string, responded: boolean) {
                         if (totalSubs > 1) {
                           if (deliveredCount >= totalSubs) {
                             statusText = 'Entregado';
-                            dotColor = '#00594E';
-                            badgeStyle = 'background: #E6F4EA; color: var(--brand-primary-text); border: 1px solid var(--brand-primary-border);';
+                            dotColor = 'var(--badge-green-text)';
+                            badgeStyle = 'background: var(--badge-green-bg); color: var(--badge-green-text); border: 1px solid var(--brand-primary-border);';
                           } else if (deliveredCount > 0) {
                             statusText = `Parcial (${deliveredCount}/${totalSubs})`;
                             dotColor = '#B5A160';
-                            badgeStyle = 'background: var(--badge-amber-bg); color: var(--brand-gold-text); border: 1px solid #B5A160;';
+                            badgeStyle = 'background: var(--badge-amber-bg); color: var(--brand-gold-text); border: 1px solid var(--brand-gold-border);';
                           }
                         } else if (isEntregado || deliveredCount > 0) {
                           statusText = 'Entregado';
-                          dotColor = '#00594E';
-                          badgeStyle = 'background: #E6F4EA; color: var(--brand-primary-text); border: 1px solid var(--brand-primary-border);';
+                          dotColor = 'var(--badge-green-text)';
+                          badgeStyle = 'background: var(--badge-green-bg); color: var(--badge-green-text); border: 1px solid var(--brand-primary-border);';
                         }
 
                         const isPendingInteractive = statusText !== 'Entregado';
@@ -508,7 +508,7 @@ function getPetSlaTone(bucket: string, responded: boolean) {
                               style={`display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 0.73rem; line-height: 1.25; max-width: 100%; cursor: pointer; font-family: inherit; transition: all 0.18s ease; ${badgeStyle}`}
                             >
                               <span style={`width: 7px; height: 7px; border-radius: 50%; background: ${dotColor}; flex-shrink: 0;`}></span>
-                              <span style="font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{ofiNombre}</span>
+                              <span style="font-weight: 700; color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{ofiNombre}</span>
                               <span style="font-size: 0.67rem; font-weight: 800; white-space: nowrap; opacity: 0.92;">· {statusText}</span>
                               <svg class="dep-mail-hover-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink: 0; opacity: 0.65; transition: opacity 0.18s ease, transform 0.18s ease;"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
                             </button>
@@ -521,7 +521,7 @@ function getPetSlaTone(bucket: string, responded: boolean) {
                             style={`display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 0.73rem; line-height: 1.25; max-width: 100%; ${cleanObs ? 'cursor: help;' : ''} ${badgeStyle}`}
                           >
                             <span style={`width: 7px; height: 7px; border-radius: 50%; background: ${dotColor}; flex-shrink: 0;`}></span>
-                            <span style="font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{ofiNombre}</span>
+                            <span style="font-weight: 700; color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{ofiNombre}</span>
                             <span style="font-size: 0.67rem; font-weight: 800; white-space: nowrap; opacity: 0.92;">· {statusText}</span>
                           </div>
                         );
@@ -1443,23 +1443,23 @@ function getPetSlaTone(bucket: string, responded: boolean) {
     }
     .pro-scroll-container {
       scrollbar-width: thin;
-      scrollbar-color: #00594E #F2F7F6;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
     }
     .pro-scroll-container::-webkit-scrollbar {
       width: 7px;
       height: 7px;
     }
     .pro-scroll-container::-webkit-scrollbar-track {
-      background: var(--bg-subtle);
+      background: var(--scrollbar-track);
       border-radius: 999px;
     }
     .pro-scroll-container::-webkit-scrollbar-thumb {
-      background: #00594E;
+      background: var(--scrollbar-thumb);
       border-radius: 999px;
-      border: 1px solid #F2F7F6;
+      border: 1px solid var(--scrollbar-track);
     }
     .pro-scroll-container::-webkit-scrollbar-thumb:hover {
-      background: #00443B;
+      background: var(--scrollbar-thumb-hover);
     }
     tr.peticion-row {
       transition: background-color 0.18s ease, box-shadow 0.18s ease;
@@ -1507,8 +1507,8 @@ function getPetSlaTone(bucket: string, responded: boolean) {
       line-height: 1.32;
       color: var(--brand-gold-text);
       background: var(--badge-amber-bg);
-      border: 1px solid #EAE3C8;
-      border-left: 2.5px solid #B5A160;
+      border: 1px solid var(--brand-gold-border);
+      border-left: 2.5px solid var(--brand-gold);
       border-radius: 5px;
       padding: 3px 7px;
       max-width: 240px;

@@ -165,9 +165,9 @@ const mobileDateStr = `${dayPadded} ${MONTHS_SHORT[monthIdx]}`;
     display: none;
     align-items: center;
     gap: 6px;
-    background: #F2F7F6;
-    color: #00594E;
-    border: 1px solid #B2CFCB;
+    background: var(--bg-subtle);
+    color: var(--brand-primary-text);
+    border: 1px solid var(--brand-primary-border);
     padding: 4px 10px;
     border-radius: 8px;
     font-size: 0.73rem;
@@ -189,20 +189,20 @@ const mobileDateStr = `${dayPadded} ${MONTHS_SHORT[monthIdx]}`;
     width: 6px;
     height: 6px;
     border-radius: 999px;
-    background: #B5A160;
+    background: var(--brand-gold);
     flex-shrink: 0;
   }
 
   .topbar-breadcrumb-root {
     font-size: 0.76rem;
     font-weight: 500;
-    color: #64748B;
+    color: var(--text-muted);
     white-space: nowrap;
     flex-shrink: 0;
   }
 
   .topbar-context-sep {
-    color: #CBD5E1;
+    color: var(--border-strong);
     font-size: 0.84rem;
     font-weight: 500;
     flex-shrink: 0;
@@ -211,7 +211,7 @@ const mobileDateStr = `${dayPadded} ${MONTHS_SHORT[monthIdx]}`;
   .topbar-breadcrumb-module {
     font-size: 0.9rem;
     font-weight: 700;
-    color: #0F172A;
+    color: var(--text-primary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -224,9 +224,9 @@ const mobileDateStr = `${dayPadded} ${MONTHS_SHORT[monthIdx]}`;
     gap: 6px;
     font-size: 0.72rem;
     font-weight: 600;
-    color: #047857;
-    background: #ECFDF5;
-    border: 1px solid #A7F3D0;
+    color: var(--badge-green-text);
+    background: var(--badge-green-bg);
+    border: 1px solid var(--badge-green-border);
     padding: 3px 9px;
     border-radius: 999px;
     white-space: nowrap;
@@ -238,7 +238,7 @@ const mobileDateStr = `${dayPadded} ${MONTHS_SHORT[monthIdx]}`;
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #047857;
+    background: var(--badge-green-text);
     flex-shrink: 0;
   }
 
@@ -256,9 +256,9 @@ const mobileDateStr = `${dayPadded} ${MONTHS_SHORT[monthIdx]}`;
     min-height: 36px;
     padding: 6px 13px;
     border-radius: 999px;
-    border: 1px solid #E2E8F0;
-    background: #FFFFFF;
-    color: #334155;
+    border: 1px solid var(--border-color);
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
     font-size: 0.78rem;
     font-weight: 600;
     text-decoration: none;
@@ -268,9 +268,9 @@ const mobileDateStr = `${dayPadded} ${MONTHS_SHORT[monthIdx]}`;
   }
 
   .topbar-quick-btn:hover {
-    background: #ECFDF5;
-    border-color: #A7F3D0;
-    color: #00594E;
+    background: var(--brand-primary-soft);
+    border-color: var(--brand-primary-border);
+    color: var(--brand-primary-text);
   }
 
   header.topbar.topbar-promax .topbar-date-pill {
@@ -279,8 +279,8 @@ const mobileDateStr = `${dayPadded} ${MONTHS_SHORT[monthIdx]}`;
     gap: 8px;
     min-height: 36px;
     padding: 4px 12px 4px 5px !important;
-    background: #FFFFFF !important;
-    border: 1px solid #E2E8F0 !important;
+    background: var(--bg-subtle) !important;
+    border: 1px solid var(--border-color) !important;
     border-radius: 999px !important;
     white-space: nowrap;
     flex-shrink: 0;
@@ -291,8 +291,8 @@ const mobileDateStr = `${dayPadded} ${MONTHS_SHORT[monthIdx]}`;
     width: 26px;
     height: 26px;
     border-radius: 999px;
-    background: #ECFDF5;
-    color: #00594E;
+    background: var(--brand-primary-soft);
+    color: var(--brand-primary-text);
     display: grid;
     place-items: center;
     flex-shrink: 0;
@@ -307,19 +307,19 @@ const mobileDateStr = `${dayPadded} ${MONTHS_SHORT[monthIdx]}`;
   }
 
   .date-weekday {
-    color: #00594E;
+    color: var(--brand-primary-text);
     font-weight: 700;
     font-size: 0.78rem;
   }
 
   .date-sep {
-    color: #CBD5E1;
+    color: var(--border-strong);
     font-weight: 700;
     font-size: 0.8rem;
   }
 
   .date-main {
-    color: #0F172A;
+    color: var(--text-primary);
     font-weight: 600;
     font-size: 0.8rem;
   }

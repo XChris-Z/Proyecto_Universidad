@@ -146,15 +146,15 @@ function formatConvenioCode(numero?: string | null): string {
       </button>
       <button class="module-tab-btn" data-ctab="gubernamental" style="padding: 10px 18px; border-radius: 10px; font-size: 0.82rem; font-weight: 750; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease;">
         <span>Entes Gubernamentales</span>
-        <span class="tab-count" id="conv-count-gob" style="background: #B2CFCB; color: var(--brand-primary-text); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;">{gobCount}</span>
+        <span class="tab-count" id="conv-count-gob" style="background: var(--badge-green-bg); color: var(--badge-green-text); border: 1px solid var(--badge-green-border); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;">{gobCount}</span>
       </button>
       <button class="module-tab-btn" data-ctab="internacional" style="padding: 10px 18px; border-radius: 10px; font-size: 0.82rem; font-weight: 750; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease;">
         <span>Cooperación Internacional</span>
-        <span class="tab-count" id="conv-count-int" style="background: #DBD2B0; color: var(--brand-gold-text); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;">{intCount}</span>
+        <span class="tab-count" id="conv-count-int" style="background: var(--badge-amber-bg); color: var(--brand-gold-text); border: 1px solid var(--brand-gold-border); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;">{intCount}</span>
       </button>
       <button class="module-tab-btn" data-ctab="nacional" style="padding: 10px 18px; border-radius: 10px; font-size: 0.82rem; font-weight: 750; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease;">
         <span>Cooperación Nacional</span>
-        <span class="tab-count" id="conv-count-nal" style="background: #E2E8F0; color: var(--text-secondary); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;">{nalCount}</span>
+        <span class="tab-count" id="conv-count-nal" style="background: var(--bg-subtle); color: var(--text-secondary); border: 1px solid var(--border-color); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;">{nalCount}</span>
       </button>
     </div>
 
@@ -427,9 +427,9 @@ function formatConvenioCode(numero?: string | null): string {
   }
 
   .relacionamiento-container :global(.convenio-type-badge.internacional) {
-    background: #EAF4F2;
-    color: #004239;
-    border-color: #9EC5BE;
+    background: var(--badge-green-bg);
+    color: var(--badge-green-text);
+    border-color: var(--badge-green-border);
   }
 
   .relacionamiento-container :global(.convenio-type-badge.nacional) {
@@ -535,9 +535,9 @@ function formatConvenioCode(numero?: string | null): string {
     align-items: center;
     font-size: 0.72rem;
     font-weight: 800;
-    background: #DCFCE7;
-    color: var(--brand-primary-text);
-    border: 1px solid var(--brand-primary-border);
+    background: var(--badge-green-bg);
+    color: var(--badge-green-text);
+    border: 1px solid var(--badge-green-border);
     padding: 4px 10px;
     border-radius: 999px;
     white-space: nowrap;

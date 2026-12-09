@@ -966,15 +966,23 @@ import AppLayout from '@layouts/AppLayout.astro';
     }
 
     .fecha-box-oficinas {
-      background: #F4F9F8;
+      background: var(--bg-surface);
       border: 1px solid var(--brand-primary-border);
-      border-left: 4px solid #00594E;
+      border-left: 4px solid var(--brand-primary);
+    }
+
+    .fecha-box-oficinas .fecha-field-label {
+      color: var(--brand-primary-text);
     }
 
     .fecha-box-general {
-      background: #FBF9F2;
+      background: var(--bg-surface);
       border: 1px solid var(--brand-gold-border);
-      border-left: 4px solid #B5A160;
+      border-left: 4px solid var(--brand-gold);
+    }
+
+    .fecha-box-general .fecha-field-label {
+      color: var(--brand-gold-text);
     }
 
     .fecha-card-label-row {
@@ -1003,8 +1011,8 @@ import AppLayout from '@layouts/AppLayout.astro';
       white-space: nowrap;
     }
     .fecha-badge-dias.verde {
-      background: #E6EFEF;
-      color: var(--brand-primary-text);
+      background: var(--badge-green-bg);
+      color: var(--badge-green-text);
       border-color: var(--brand-primary-border);
     }
     .fecha-badge-dias.dorado {
@@ -1173,8 +1181,8 @@ import AppLayout from '@layouts/AppLayout.astro';
     }
 
     .subir-dropzone {
-      border: 2px dashed var(--brand-primary-border);
-      background: linear-gradient(180deg, #F2F7F6 0%, #FBF9F5 100%);
+      border: 1.5px dashed var(--border-strong);
+      background: var(--bg-subtle);
       border-radius: 14px;
       padding: 28px 18px;
       text-align: center;
@@ -1188,8 +1196,8 @@ import AppLayout from '@layouts/AppLayout.astro';
     }
 
     .subir-dropzone:hover {
-      border-color: #00594E;
-      background: #EDF5F3;
+      border-color: var(--brand-primary);
+      background: var(--bg-hover);
     }
 
     .subir-dropzone-icon {
@@ -2518,12 +2526,14 @@ import AppLayout from '@layouts/AppLayout.astro';
       transition: all 0.14s ease;
     }
     :global(.dep-tree-item:hover:not(.is-disabled)) {
-      border-color: #00594E;
-      background: #F8FCFA;
+      border-color: var(--border-strong);
+      background: var(--bg-hover);
+      color: var(--text-primary);
     }
     :global(.dep-tree-item.is-selected) {
-      border-color: rgba(0, 89, 78, 0.35);
-      background: var(--badge-green-bg);
+      border-color: var(--brand-primary);
+      background: var(--brand-primary-soft);
+      color: var(--text-primary);
     }
     :global(.dep-tree-item.is-disabled) {
       background: var(--badge-amber-bg);
@@ -2576,7 +2586,7 @@ import AppLayout from '@layouts/AppLayout.astro';
     }
     :global(.dep-search-highlight) {
       background: #FEF08A;
-      color: var(--text-primary);
+      color: #0F172A;
       padding: 0 2px;
       border-radius: 3px;
     }
@@ -3011,18 +3021,18 @@ import AppLayout from '@layouts/AppLayout.astro';
 
       dropZone.addEventListener('dragover', (e) => {
         e.preventDefault();
-        dropZone.style.borderColor = '#00594E';
-        dropZone.style.background = '#E4F0EE';
+        dropZone.style.borderColor = 'var(--brand-primary)';
+        dropZone.style.background = 'var(--brand-primary-soft)';
       });
 
       dropZone.addEventListener('dragleave', () => {
-        dropZone.style.borderColor = '#B2CFCB';
+        dropZone.style.borderColor = '';
         dropZone.style.background = '';
       });
 
       dropZone.addEventListener('drop', (e) => {
         e.preventDefault();
-        dropZone.style.borderColor = '#B2CFCB';
+        dropZone.style.borderColor = '';
         dropZone.style.background = '';
         const files = e.dataTransfer?.files;
         if (files && files.length > 0) {

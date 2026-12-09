@@ -122,33 +122,33 @@
   height: 9px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--bg-subtle);
+  background: var(--scrollbar-track);
   border-radius: 999px;
   margin: 4px;
 }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #7BA8A2 0%, #00594E 100%);
+  background: var(--scrollbar-thumb);
   border-radius: 999px;
-  border: 2px solid #F2F7F6;
+  border: 2px solid var(--scrollbar-track);
   min-height: 36px;
   transition: all 0.2s ease;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #00594E;
+  background: var(--scrollbar-thumb-hover);
   border-width: 1px;
 }
 ::-webkit-scrollbar-thumb:active {
-  background: #003E36;
+  background: var(--brand-primary-hover);
 }
 ::-webkit-scrollbar-corner {
-  background: var(--bg-subtle);
+  background: var(--scrollbar-track);
 }
 
 /* 2. SOPORTE EXCLUSIVO PARA FIREFOX (Sin romper Google Chrome) */
 @supports (-moz-appearance: none) {
   * {
     scrollbar-width: thin;
-    scrollbar-color: #00594E #F2F7F6;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   }
 }
 
@@ -2160,9 +2160,9 @@ p, h1, h2, h3, h4, h5, h6, span, label, td, th {
 }
 
 .doc-icon-badge.docx {
-  background: #EFF6FF;
-  color: #2563EB;
-  border-color: #BFDBFE;
+  background: var(--badge-blue-bg);
+  color: var(--badge-blue-text);
+  border-color: var(--badge-blue-border);
 }
 
 .doc-icon-badge.xlsx {
@@ -3392,11 +3392,11 @@ p, h1, h2, h3, h4, h5, h6, span, label, td, th {
   padding: 11px 14px 14px 12px;
   min-width: min(300px, 100%);
   max-width: 100%;
-  background: rgba(255, 255, 255, 0.96);
+  background: var(--bg-surface);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   box-shadow: 0 14px 34px -8px rgba(0, 59, 52, 0.16), 0 2px 6px rgba(15, 23, 42, 0.06);
-  border: 1px solid rgba(0, 89, 78, 0.28);
+  border: 1px solid var(--border-color);
   color: var(--text-primary);
   display: flex;
   align-items: center;
@@ -5459,7 +5459,7 @@ p, h1, h2, h3, h4, h5, h6, span, label, td, th {
 .gcal-sidebar-panel {
   padding: 18px;
   border-right: 1px solid var(--border-color);
-  background: #fafafa;
+  background: var(--bg-subtle);
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -5683,8 +5683,8 @@ p, h1, h2, h3, h4, h5, h6, span, label, td, th {
 }
 
 .gcal-cell.other-month {
-  background: #fafafa;
-  color: #b0b4b9;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
 }
 
 .gcal-cell-header {
@@ -5704,7 +5704,7 @@ p, h1, h2, h3, h4, h5, h6, span, label, td, th {
 .gcal-day-num {
   font-size: 0.78rem;
   font-weight: 700;
-  color: #3c4043;
+  color: var(--text-secondary);
   width: 24px;
   height: 24px;
   display: flex;
@@ -5938,18 +5938,18 @@ p, h1, h2, h3, h4, h5, h6, span, label, td, th {
 }
 
 .gcal-week-card.sem-danger {
-  border-left-color: #dc2626;
-  background: #fffdfd;
+  border-left-color: var(--status-critical);
+  background: var(--bg-surface);
 }
 
 .gcal-week-card.sem-warning {
-  border-left-color: #f59e0b;
-  background: #fffefb;
+  border-left-color: var(--status-warn);
+  background: var(--bg-surface);
 }
 
 .gcal-week-card.sem-safe {
-  border-left-color: #10b981;
-  background: #fbfdfc;
+  border-left-color: var(--status-safe);
+  background: var(--bg-surface);
 }
 
 .gcal-week-card-type {
@@ -6610,9 +6610,9 @@ p, h1, h2, h3, h4, h5, h6, span, label, td, th {
 }
 
 .audit-badge-action.subida {
-  background: #dcfce7;
-  color: #15803d;
-  border: 1px solid var(--brand-primary-border);
+  background: var(--badge-green-bg);
+  color: var(--badge-green-text);
+  border: 1px solid var(--badge-green-border);
 }
 
 .audit-badge-action.eliminacion {
@@ -6656,9 +6656,9 @@ p, h1, h2, h3, h4, h5, h6, span, label, td, th {
 }
 
 .audit-hash-chip:hover {
-  background: #E2E8F0;
-  border-color: var(--primary);
-  color: var(--primary);
+  background: var(--bg-subtle);
+  border-color: var(--brand-primary);
+  color: var(--brand-primary-text);
 }
 
 .audit-hash-chip svg {
@@ -6707,8 +6707,8 @@ p, h1, h2, h3, h4, h5, h6, span, label, td, th {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #dcfce7;
-  color: #15803d;
+  background: var(--badge-green-bg);
+  color: var(--badge-green-text);
   flex-shrink: 0;
 }
 
@@ -7758,18 +7758,19 @@ mark.juridico-mark {
   border-color: var(--brand-primary-border) !important;
 }
 .exp-btn-sync-drive:hover {
-  background: #DCFCE7 !important;
-  border-color: #86EFAC !important;
+  background: var(--brand-primary-soft) !important;
+  border-color: var(--brand-primary) !important;
 }
 
 .exp-btn-open-drive {
-  background: #EFF6FF !important;
-  color: #1E40AF !important;
-  border-color: #BFDBFE !important;
+  background: var(--bg-subtle) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-strong) !important;
 }
 .exp-btn-open-drive:hover {
-  background: #DBEAFE !important;
-  border-color: #93C5FD !important;
+  background: var(--bg-hover) !important;
+  border-color: var(--brand-primary-border) !important;
+  color: var(--brand-primary-text) !important;
 }
 
 .exp-btn-expediente {
@@ -7871,7 +7872,7 @@ mark.juridico-mark {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: #E6EFEF;
+  background: var(--brand-primary-soft);
   color: var(--brand-primary-text);
   display: flex;
   align-items: center;
@@ -7929,7 +7930,7 @@ mark.juridico-mark {
 .gdrop-zone {
   border: 2px dashed var(--border-strong);
   border-radius: 14px;
-  background: #FAFBFB;
+  background: var(--bg-subtle);
   padding: 24px 18px;
   text-align: center;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -7955,7 +7956,7 @@ mark.juridico-mark {
   width: 52px;
   height: 52px;
   border-radius: 14px;
-  background: #E6EFEF;
+  background: var(--brand-primary-soft);
   color: var(--brand-primary-text);
   display: flex;
   align-items: center;
@@ -8150,18 +8151,18 @@ mark.juridico-mark {
 
 .gdrop-badge-ext.ext-img {
   background: var(--badge-amber-bg);
-  color: #D97706;
+  color: var(--badge-amber-text);
   border: 1px solid var(--brand-gold-border);
 }
 
 .gdrop-badge-ext.ext-zip {
-  background: #F3E8FF;
-  color: #9333EA;
-  border: 1px solid #E9D5FF;
+  background: var(--badge-blue-bg);
+  color: var(--badge-blue-text);
+  border: 1px solid var(--badge-blue-border);
 }
 
 .gdrop-badge-ext.ext-gen {
-  background: #E6EFEF;
+  background: var(--brand-primary-soft);
   color: var(--brand-primary-text);
   border: 1px solid var(--brand-primary-border);
 }

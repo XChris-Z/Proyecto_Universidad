@@ -347,8 +347,8 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
             </div>
 
             <!-- Período de Vigencia -->
-            <div style="margin-top: 14px; background: rgba(0, 89, 78, 0.04); border: 1px solid rgba(0, 89, 78, 0.12); border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; font-size: 0.75rem;">
-              <div style="display: flex; align-items: center; gap: 6px; color: #00443B;">
+            <div style="margin-top: 14px; background: var(--badge-green-bg); border: 1px solid var(--badge-green-border); border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; font-size: 0.75rem;">
+              <div style="display: flex; align-items: center; gap: 6px; color: var(--badge-green-text);">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                 <span><strong>Periodo:</strong> {m.fechaInicioFmt} &mdash; {m.fechaFinFmt}</span>
               </div>
@@ -486,7 +486,7 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
         </div>
 
         <!-- Alerta Informativa cuando fecha de fin ya expiró en modo Activo -->
-        <div id="notice-fecha-vencida" style="display: none; background: #EFF6FF; border: 1px solid #BFDBFE; border-left: 4px solid #3B82F6; border-radius: 8px; padding: 10px 14px; font-size: 0.75rem; color: #1E40AF; margin-bottom: 14px;">
+        <div id="notice-fecha-vencida" style="display: none; background: var(--badge-blue-bg); border: 1px solid var(--badge-blue-border); border-left: 4px solid var(--badge-blue-text); border-radius: 8px; padding: 10px 14px; font-size: 0.75rem; color: var(--badge-blue-text); margin-bottom: 14px;">
           <strong>Nota de clasificación:</strong> Por la fecha de finalización ingresada (anterior a hoy), este registro se guardará directamente en la pestaña <strong>Archivo</strong> como <strong>Periodo Vencido</strong>.
         </div>
 
@@ -773,9 +773,9 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
     }
 
     .participacion-principal {
-      background: #EFF6FF;
-      color: #1D4ED8;
-      border: 1px solid #BFDBFE;
+      background: var(--badge-blue-bg);
+      color: var(--badge-blue-text);
+      border: 1px solid var(--badge-blue-border);
     }
 
     .participacion-suplente {
