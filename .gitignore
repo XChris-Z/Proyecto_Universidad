@@ -1,15 +1,21 @@
-# Node.js
+# Dependencias
 node_modules/
+
+# Logs
+*.log
 npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 
 # Entorno y secretos — NUNCA subir a Git
 .env
-.env.local
-.env.*.local
-.env.example
-env.example
+.env.*
+!.env.example
+*credentials*.json
+*service-account*.json
 
-# Astro build output
+# Salida de compilación Astro / Vercel
 dist/
 .astro/
 .vercel/
@@ -29,11 +35,11 @@ Desktop.ini
 # TypeScript
 *.tsbuildinfo
 
-# Supabase CLI temp
+# Temporales locales y Supabase CLI
 supabase/.temp/
 scratch/
 
-# Documentos y configuraciones privadas en la raíz
+# Documentos y configuraciones privadas locales
 /Documentos/
 /documentos/
 GEMINI.md

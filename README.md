@@ -1,175 +1,129 @@
-# SGD Unitrópico 
-> **Versión 2.0 (Arquitectura Astro + TypeScript + Supabase + Vercel)**  
-> Plataforma de gestión documental, archivo oficial, seguimiento de peticiones (PQRS / Tutelas), sistematización de normativa colegiada, control disciplinario, planeación financiera CSU y trazabilidad inmutable de la Universidad Internacional del Trópico Americano.
+# Plataforma Institucional de Seguimiento de Peticiones — Unitrópico
+
+Proyecto desarrollado en el marco de la práctica profesional de Ingeniería de Sistemas, orientado a la **radicación, asignación por dependencias, control de plazos y trazabilidad de peticiones institucionales**, con respaldo de soportes y anexos en **Google Drive**.
+
+Además del flujo central de seguimiento de peticiones, el repositorio incluye módulos administrativos y de apoyo institucional complementarios bajo una arquitectura web multipágina renderizada en servidor (SSR).
 
 ---
 
-## 🏛️ Stack Tecnológico
+## Funcionalidades Principales
 
-| Capa | Tecnología | Propósito |
+### 1. Seguimiento de Peticiones (núcleo)
+- **Radicación y asignación multi-dependencia** (`/subir-peticion`, `/peticiones/subir`): creación de radicados, definición de fecha límite general y cálculo automático del margen interno para dependencias, con creación de subcarpetas en Supabase Storage y respaldo en **Google Drive**.
+- **Control de estados y vencimientos** (`/peticiones`, `/archivos` — *Carpetas de Radicados*): monitoreo de plazos, gestión de prórrogas, revisión/aprobación de anexos por subcarpeta, cierre oficial y despacho de respuesta al solicitante.
+- **Portal de Dependencias** (`/portal-responsable`, `/portal-carga`): acceso externo para oficinas responsables mediante correo institucional, código temporal de asignación y PIN de verificación para consultar instrucciones y cargar anexos.
+- **Notificaciones automáticas por correo SMTP**: envío de notificaciones de asignación, recordatorios a dependencias, solicitudes de corrección de anexos y cierre de respuesta mediante Nodemailer / Google SMTP.
+- **Agenda de vencimientos** (`/calendario`): vista mensual, semanal, diaria y lista con las fechas límite generales de cada radicado activo o vencido (con soporte opcional de sincronización con Google Calendar).
+
+### 2. Módulos Administrativos Complementarios
+- **Tablero resumen** (`/dashboard`): indicadores de cumplimiento de plazos, reparto prioritario y accesos rápidos.
+- **Cuerpos Colegiados** (`/cuerpos-colegiados`, `/normas`): registro y consulta de acuerdos y resoluciones, con carga de PDF e importación masiva desde Excel.
+- **Miembros de Consejo** (`/miembros-consejo`): control de integrantes, calidades de representación, vigencias y actas de designación o relevo.
+- **Asuntos Jurídicos** (`/asuntos-juridicos`, `/juridicos`): organización jerárquica de expedientes, carga de documentos y búsqueda sobre texto extraído.
+- **Fase de Juzgamiento** (`/juzgamiento`), **Planeación CSU** (`/planeacion`), **Convenios** (`/relacionamiento`) y **Programas Académicos** (`/programas`).
+
+### 3. Control de Acceso y Trazabilidad
+- **Roles y permisos (RBAC)** (`/usuarios`, `/admin/usuarios`): control granular por módulo y acción mediante matriz de permisos por usuario/rol.
+- **Catálogo de dependencias** (`/dependencias`): administración de unidades y correos institucionales habilitados para reparto.
+- **Registro de auditoría** (`/auditoria`): bitácora de eventos y operaciones del sistema con exportación a Excel.
+
+---
+
+## Stack Tecnológico
+
+| Capa | Tecnología | Uso en el proyecto |
 | :--- | :--- | :--- |
-| **Framework Web** | [Astro v5](https://astro.build/) | Arquitectura multipágina (MPA) con Server-Side Rendering (SSR) |
-| **Adaptador Hosting** | `@astrojs/vercel` | Despliegue optimizado en la infraestructura Serverless/Edge de Vercel |
-| **Lenguaje** | [TypeScript](https://www.typescriptlang.org/) (Estricto) | Tipado integral de entidades, APIs, componentes y manipulación DOM |
-| **BaaS & Base de Datos** | [Supabase](https://supabase.com/) (PostgreSQL 15+) | Almacenamiento relacional, Auth institucional, Storage y RPCs |
-| **Lógica de BD** | **PL/pgSQL** | Procedimientos almacenados, triggers de auditoría y políticas RLS |
-| **Estilos** | CSS Moderno Nativo | Hojas globales con variables institucionales y CSS con scope por componente |
+| **Framework Web** | Astro 5 (`output: 'server'`) | Enrutamiento SSR multipágina y endpoints API |
+| **Lenguaje** | TypeScript | Tipado estricto en servidor, cliente y esquemas |
+| **Base de Datos / Auth / Storage** | Supabase (PostgreSQL 15+) | Persistencia relacional, funciones PL/pgSQL, buckets y sesiones |
+| **Respaldo de Soportes** | Google Drive API v3 (`googleapis`) | Sincronización de carpetas y subcarpetas por radicado |
+| **Mensajería** | Nodemailer (Google SMTP) | Notificaciones de radicación, recordatorios y respuestas |
+| **Despliegue Actual** | Vercel (`@astrojs/vercel`) | Hosting serverless SSR y variables de entorno |
 
 ---
 
-## 📁 Estructura del Proyecto
+## Estructura del Repositorio
 
 ```text
-sgd-unitropico/
-├── .env.example                # Variables de entorno requeridas (Supabase URL, Anon Key, Service Role)
-├── .gitignore                  # Exclusiones estándar de node_modules, build y dist
-├── astro.config.mjs            # Configuración Astro con adaptador Vercel (SSR)
-├── package.json                # Dependencias y scripts de ejecución
-├── tsconfig.json               # Configuración estricta de TypeScript con path aliases
-│
+.
+├── .env.example                 # Plantilla documentada de variables de entorno
+├── .gitignore                   # Exclusiones de secretos, builds y archivos temporales
+├── astro.config.mjs             # Configuración Astro SSR con adaptador Vercel
+├── package.json                 # Dependencias y scripts (dev, build, typecheck)
+├── database/
+│   ├── schema.sql               # Esquema SQL consolidado (tablas, triggers, RLS, Storage)
+│   └── README.md                # Guía paso a paso para recrear la base de datos
 ├── supabase/
-│   └── migrations/             # Scripts SQL y funciones PL/pgSQL
-│       ├── 0001_initial_schema.sql      # Tablas, claves foráneas, índices y checks
-│       ├── 0002_plpgsql_functions.sql   # Funciones RPC, triggers y estadísticas en PL/pgSQL
-│       └── 0003_rls_policies.sql        # Políticas de seguridad a nivel de fila (RLS)
-│
-├── src/
-│   ├── layouts/                # Envoltorios de página
-│   │   ├── Layout.astro        # Base HTML5 con metadatos y fuentes Montserrat
-│   │   ├── AuthLayout.astro    # Shell con degradado institucional para Login
-│   │   └── AppLayout.astro     # Shell de la aplicación con Sidebar, Topbar y Modales globales
-│   │
-│   ├── components/layout/      # Componentes estructurales
-│   │   ├── Sidebar.astro       # Navegación lateral con badges y perfil
-│   │   └── Topbar.astro        # Barra superior con buscador, alertas del rector y selector de rol
-│   │
-│   ├── pages/                  # Rutas multipágina (SSR)
-│   │   ├── index.astro         # Redirección automática según sesión activa
-│   │   ├── login.astro         # Pantalla de autenticación con botones demo de 1 clic
-│   │   ├── dashboard.astro     # Panel de control ejecutivo y KPIs
-│   │   ├── archivos.astro      # Repositorio TRD, radicación y respuestas formales
-│   │   ├── peticiones.astro    # Derechos de petición, tutelas y términos constitucionales
-│   │   ├── normas.astro        # Acuerdos CSU, CA, resoluciones rectorales y actos electorales
-│   │   ├── juridicos.astro     # Asuntos jurídicos, matriz de brechas y litigios
-│   │   ├── juzgamiento.astro   # Procesos disciplinarios (Ley 1952 de 2019)
-│   │   ├── planeacion.astro    # Informes financieros CSU, reportes al MEN y metas PDI
-│   │   ├── calendario.astro    # Calendario institucional tipo Google Calendar y semáforo
-│   │   ├── programas.astro     # Programas académicos, SACES y acreditación CNA
-│   │   ├── relacionamiento.astro # Convenios con entes gubernamentales y cooperación
-│   │   ├── dependencias.astro  # Estructura orgánica, despachos y funcionarios
-│   │   ├── auditoria.astro     # Bitácora inmutable con verificación SHA-256
-│   │   └── 404.astro           # Vista institucional de página no encontrada
-│   │
-│   ├── scripts/                # Lógica de cliente desacoplada y tipada (1 script por página)
-│   │   ├── appLayout.ts        # Control global del shell, cajón móvil, alertas y conmutador de usuario
-│   │   ├── dashboard.ts
-│   │   ├── archivos.ts
-│   │   ├── peticiones.ts
-│   │   ├── normas.ts
-│   │   ├── juridicos.ts
-│   │   ├── juzgamiento.ts
-│   │   ├── planeacion.ts
-│   │   ├── calendario.ts
-│   │   ├── programas.ts
-│   │   ├── relacionamiento.ts
-│   │   ├── dependencias.ts
-│   │   └── auditoria.ts
-│   │
-│   ├── data/                   # Datos institucionales tipados y estructuras mock
-│   │   ├── audit.ts
-│   │   ├── calendar.ts
-│   │   ├── convenios.ts
-│   │   ├── dependencias.ts
-│   │   ├── documents.ts
-│   │   ├── juridicos.ts
-│   │   ├── juzgamiento.ts
-│   │   ├── normas.ts
-│   │   ├── planeacion.ts
-│   │   ├── programas.ts
-│   │   ├── roles.ts
-│   │   └── users.ts
-│   │
-│   ├── lib/                    # Utilidades de negocio, seguridad y clientes BaaS
-│   │   ├── audit.ts            # Encadenamiento criptográfico (hash chaining)
-│   │   ├── auth.ts             # Control de sesiones y autenticación institucional
-│   │   ├── constants.ts        # Códigos, nombres y rutas del sistema
-│   │   ├── permissions.ts      # Matriz de permisos RBAC por nivel jerárquico
-│   │   ├── supabase.ts         # Inicialización del cliente Supabase
-│   │   ├── types.ts            # Interfaces y modelos de dominio en TypeScript
-│   │   └── utils.ts            # Helpers de fechas, días hábiles y cálculos SLA
-│   │
-│   ├── middleware/             # Guardián de rutas server-side
-│   │   └── index.ts            # Validación de cookies `sgd_session` y redirección a `/login`
-│   │
-│   └── styles/
-│       └── global.css          # Variables CSS, colores corporativos (#00594E, #B5A160) y resets
+│   ├── migrations/              # Historial incremental de migraciones SQL
+│   └── seed.sql                 # Datos semilla iniciales de referencia
+└── src/
+    ├── pages/                   # Páginas SSR de la plataforma
+    ├── pages/api/               # Endpoints API (peticiones, portal, almacenamiento, módulos)
+    ├── lib/                     # Clientes Supabase, Google Drive, SMTP, RBAC, auditoría y utilidades
+    ├── scripts/                 # Lógica de cliente desacoplada por vista
+    ├── components/              # Componentes estructurales y modales reutilizables
+    ├── layouts/                 # Layouts base y shell autenticado
+    └── middleware/              # Verificación de sesión y control de acceso en rutas
 ```
 
 ---
 
-## 🚀 Puesta en Marcha en Local
+## Instalación y Puesta en Marcha
 
-### 1. Prerrequisitos
-- **Node.js**: v18.17.0 o superior (recomendado v20+).
-- **npm** o gestor compatible.
+### Requisitos previos
+- **Node.js** `>= 20.0.0` y **npm**
+- Proyecto en **Supabase** (PostgreSQL + Storage)
+- Credenciales de **Google SMTP** (opcional para envío de correos) y **Google Drive OAuth 2.0** (opcional para respaldo en Drive)
 
-### 2. Instalación de Dependencias
+### 1. Clonar e instalar dependencias
 ```bash
+git clone <url-del-repositorio>
+cd <nombre-del-repositorio>
 npm install
 ```
 
-### 3. Configuración de Variables de Entorno
-Copia el archivo base y ajusta las credenciales de tu proyecto en Supabase:
+### 2. Configurar variables de entorno
+Copia `.env.example` a `.env` y completa tus credenciales:
 ```bash
 cp .env.example .env
 ```
-Contenido de `.env`:
-```ini
-PUBLIC_SUPABASE_URL=https://tu-proyecto.supabase.co
-PUBLIC_SUPABASE_ANON_KEY=tu-anon-key-aqui
-SUPABASE_SERVICE_ROLE_KEY=tu-service-role-key-aqui
-```
+Consulta los comentarios incluidos en `.env.example` para cada bloque (`Supabase`, `Google SMTP` y `Google Drive API`).
 
-### 4. Servidor de Desarrollo
+### 3. Recrear la base de datos y buckets de Storage
+Sigue el instructivo en [`database/README.md`](database/README.md) ejecutando [`database/schema.sql`](database/schema.sql) en el **SQL Editor** de Supabase para crear todas las tablas, funciones, triggers, políticas RLS y los 7 buckets de Storage (`peticiones`, `miembros-consejo`, `juridico`, `juzgamiento`, `planeacion`, `programas`, `avatars`).
+
+### 4. Ejecutar en local o compilar
 ```bash
+# Servidor de desarrollo en http://localhost:4321
 npm run dev
+
+# Verificación de tipos TypeScript y compilación de producción
+npm run typecheck
+npm run build
 ```
-Abre en tu navegador: [http://localhost:4321](http://localhost:4321)
 
 ---
 
-## 🔒 Usuarios de Demostración (Acceso de 1 Clic)
+## Despliegue en Vercel
 
-En la pantalla `/login`, dispones de accesos directos para probar los diferentes roles y niveles jerárquicos:
+El proyecto está configurado para ejecutarse en **Vercel** mediante `@astrojs/vercel`:
 
-| Usuario | Cargo / Despacho | Nivel RBAC | Permisos Clave |
-| :--- | :--- | :--- | :--- |
-| **Dr. Cristian Lemus** | Superusuario Root / Sec. General | Nivel 1 (Total) | Acceso irrestricto, auditoría, configuración |
-| **Dr. Wilson Barreto** | Jefe de Oficina Jurídica | Nivel 2 (Directivo) | Matriz de brechas, litigios, conceptos, reparto |
-| **Dra. Natalia Ramírez** | Abogada Sustanciadora | Nivel 3 (Operativo) | Proyectar respuestas, consultar TRD asignada |
-| **Lic. Gloria Vargas** | Auxiliar de Archivo y Correspondencia | Nivel 4 (Ventanilla) | Radicación, digitalización, registro físico |
+1. Importa el repositorio en Vercel (detectará Astro automáticamente).
+2. Configura en **Settings -> Environment Variables** las variables definidas en `.env.example` (`PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, credenciales `GOOGLE_SMTP_*` y `GOOGLE_DRIVE_*`).
+3. Ejecuta el despliegue sobre la rama `main`.
 
 ---
 
-## ☁️ Despliegue en Vercel
+## Notas Técnicas para Migración Futura (VPS Institucional + Docker + MySQL)
 
-El proyecto está configurado con `@astrojs/vercel` en modo `server` (SSR):
+Esta sección documenta la hoja de ruta técnica prevista en caso de migrar la plataforma desde **Vercel + Supabase** hacia infraestructura propia (**VPS institucional con Docker y MySQL**):
 
-1. Conecta tu repositorio de GitHub a tu cuenta de **Vercel**.
-2. Vercel detectará automáticamente el framework **Astro**.
-3. En la sección **Environment Variables** de Vercel, agrega:
-   - `PUBLIC_SUPABASE_URL`
-   - `PUBLIC_SUPABASE_ANON_KEY`
-   - `SUPABASE_SERVICE_ROLE_KEY`
-4. Haz clic en **Deploy**.
-
----
-
-## 📜 Fundamentación Jurídica y Normativa Aplicada
-- **Constitución Política de Colombia (Art. 23):** Derecho fundamental de petición.
-- **Ley Estatutaria 1755 de 2015:** Términos de resolución de peticiones (10, 15 y 30 días hábiles).
-- **Ley 1437 de 2011 (CPACA):** Código de Procedimiento Administrativo y de lo Contencioso Administrativo.
-- **Ley 594 de 2000 (Ley General de Archivos):** Principios de integridad, autenticidad y Tablas de Retención Documental (TRD).
-- **Ley 1952 de 2019 / Ley 2094 de 2021:** Código General Disciplinario (fases de instrucción y juzgamiento).
-- **Ley 1712 de 2014:** Transparencia y del Derecho de Acceso a la Información Pública Nacional.
-
+1. **Contenerización y adaptador de ejecución:**
+   - Sustituir `@astrojs/vercel` en `astro.config.mjs` por `@astrojs/node` en modo `standalone`.
+   - Incorporar `Dockerfile` multi-stage (build de Astro + runtime Node.js ligero) y `docker-compose.yml` con los servicios de aplicación, base de datos y proxy inverso.
+2. **Adaptación de capa de datos (PostgreSQL/Supabase -> MySQL):**
+   - Reemplazar las llamadas a `@supabase/supabase-js` (`.from()`, `.rpc()`) por un conector o ORM compatible con **MySQL** (por ejemplo `mysql2`, Drizzle ORM o Prisma).
+   - Adaptar tipos y sintaxis específicos de PostgreSQL presentes en el esquema actual: columnas `UUID` (por `CHAR(36)`), `JSONB` (por `JSON`), `TEXT[]`, búsquedas `ILIKE` / `tsvector` (`FULLTEXT` en MySQL), triggers `PL/pgSQL` y reglas equivalentes a políticas RLS dentro de la capa de servidor.
+3. **Autenticación y almacenamiento de archivos:**
+   - Reemplazar Supabase Auth por autenticación propia basada en sesiones firmadas o JWT con cookies `HttpOnly` y hash seguro (`argon2`/`bcrypt`).
+   - Sustituir Supabase Storage por almacenamiento en volumen persistente Docker o directamente sobre **Google Drive API** manteniendo las rutas lógicas por radicado.

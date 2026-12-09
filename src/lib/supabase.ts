@@ -6,7 +6,7 @@ import type { Database } from './database.types';
 const rawUrl = (
   (typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env.PUBLIC_SUPABASE_URL : undefined) ||
   (typeof process !== 'undefined' ? process.env?.PUBLIC_SUPABASE_URL || process.env?.SUPABASE_URL : undefined) ||
-  'https://irjjpjtvhxoakiazfswn.supabase.co'
+  'https://tu-proyecto.supabase.co'
 ) as string;
 
 const supabaseUrl = rawUrl.replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
@@ -14,7 +14,7 @@ const supabaseUrl = rawUrl.replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
 const supabaseAnonKey = (
   (typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env.PUBLIC_SUPABASE_ANON_KEY : undefined) ||
   (typeof process !== 'undefined' ? process.env?.PUBLIC_SUPABASE_ANON_KEY || process.env?.SUPABASE_ANON_KEY : undefined) ||
-  'sb_publishable_VtX3eTstrrmNydF5Xdg24g_qFIOf-2V'
+  'tu-anon-key-de-supabase'
 ) as string;
 
 export const supabase = createClient<Database>(

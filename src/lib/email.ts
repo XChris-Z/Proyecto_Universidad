@@ -112,7 +112,7 @@ export async function getSmtpCredentials() {
         .maybeSingle() as any);
 
       if (profile && profile.phone && profile.phone.startsWith('smtp:')) {
-        rawUser = profile.email || 'christianlemus.es@unitropico.edu.co';
+        rawUser = profile.email || '';
         rawPass = profile.phone.replace(/^smtp:/, '').trim();
       }
     } catch (err: any) {
@@ -140,10 +140,7 @@ export async function getSmtpCredentials() {
   }
 
   if (!rawUser || !rawPass || String(rawPass).includes('pegar_aqui')) {
-    rawUser = 'christianlemus.es@unitropico.edu.co';
-    rawPass = 'niwhdmyiysfneazz';
-    host = 'smtp.gmail.com';
-    port = 465;
+    return null;
   }
 
   const cleanUser = String(rawUser).replace(/['"]+/g, '').trim();
