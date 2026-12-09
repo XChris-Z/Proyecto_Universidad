@@ -329,6 +329,168 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
   }
 };
 
+export const PATCH: APIRoute = async ({ request, cookies, clientAddress }) => {
+  try {
+    const auth = await requireAuth(cookies, 'editar');
+    if (!auth.ok) return auth.res;
+
+    const db = (supabaseAdmin || supabase) as any;
+    const actor = await resolveSessionActor(cookies, null);
+    const clientIp = extractClientIp(request, clientAddress);
+    const contentType = request.headers.get('content-type') || '';
+
+    let id = '';
+    let removeArchivo = false;
+    let fileEntry: File | null = null;
+
+    if (contentType.includes('multipart/form-data')) {
+      const formData = await request.formData();
+      id = String(formData.get('id') || '').trim();
+      const rm = String(formData.get('remove_archivo') || formData.get('remove_pdf') || '').toLowerCase();
+      removeArchivo = rm === 'true' || rm === '1';
+      const rawFile = formData.get('archivo');
+      if (rawFile instanceof File && rawFile.size > 0) {
+        fileEntry = rawFile;
+      }
+    } else {
+      const body = await request.json().catch(() => ({}));
+      id = String(body?.id || '').trim();
+      removeArchivo = body?.remove_archivo === true || body?.remove_pdf === true;
+    }
+
+    if (!id) {
+      return new Response(JSON.stringify({ error: 'El identificador del informe es obligatorio.' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    const { data: prev } = await db
+      .from('planeacion_informes')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle();
+
+    if (!prev) {
+      return new Response(JSON.stringify({ error: 'Informe CSU no encontrado.' }), {
+        status: 404,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (!removeArchivo && !fileEntry) {
+      return new Response(JSON.stringify({ error: 'Debe adjuntar un archivo o indicar eliminación del soporte.' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    const updateFields: Record<string, any> = {};
+
+    if (fileEntry) {
+      const ext = getExt(fileEntry.name);
+      if (!ALLOWED_EXTS.has(ext)) {
+        return new Response(
+          JSON.stringify({ error: 'Formato no permitido. Use PDF, XLSX, XLS, DOCX, DOC o PPTX.' }),
+          { status: 400, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (fileEntry.size > MAX_FILE_BYTES) {
+        return new Response(JSON.stringify({ error: 'El archivo excede el máximo de 25 MB.' }), {
+          status: 400,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+
+      const cleanName = fileEntry.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const storagePath = `${id}/${Date.now()}_${cleanName}`;
+      const rawBuffer = await fileEntry.arrayBuffer();
+      const storageBytes = Buffer.from(rawBuffer.slice(0));
+
+      const { error: uploadErr } = await db.storage
+        .from('planeacion')
+        .upload(storagePath, storageBytes, {
+          contentType: fileEntry.type || 'application/octet-stream',
+          upsert: true,
+        });
+
+      if (uploadErr) {
+        return new Response(
+          JSON.stringify({ error: `Error subiendo soporte a Storage: ${uploadErr.message}` }),
+          { status: 500, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+
+      if (prev.archivo_url) {
+        const oldTarget = parseStorageTarget(prev.archivo_url);
+        if (oldTarget) {
+          await db.storage.from(oldTarget.bucket).remove([oldTarget.path]).catch(() => {});
+        }
+      }
+
+      const { data: pubData } = db.storage.from('planeacion').getPublicUrl(storagePath);
+      updateFields.archivo_url = pubData?.publicUrl || null;
+      updateFields.archivo_nombre = fileEntry.name;
+      updateFields.archivo_tamano = fileEntry.size;
+    } else if (removeArchivo) {
+      if (prev.archivo_url) {
+        const oldTarget = parseStorageTarget(prev.archivo_url);
+        if (oldTarget) {
+          await db.storage.from(oldTarget.bucket).remove([oldTarget.path]).catch(() => {});
+        }
+      }
+      updateFields.archivo_url = null;
+      updateFields.archivo_nombre = null;
+      updateFields.archivo_tamano = null;
+    }
+
+    const { data: updated, error: updErr } = await db
+      .from('planeacion_informes')
+      .update(updateFields)
+      .eq('id', id)
+      .select('*')
+      .single();
+
+    if (updErr) {
+      return new Response(JSON.stringify({ error: updErr.message }), {
+        status: 500,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    await logSystemActivity({
+      actor,
+      ip: clientIp,
+      action: removeArchivo && !fileEntry
+        ? `Eliminación de Soporte PDF · Planeación CSU — ${prev.radicado_csu || prev.periodo || id}`
+        : `Adjunto de Soporte · Planeación CSU — ${prev.radicado_csu || prev.periodo || id}`,
+      actionType: removeArchivo && !fileEntry ? 'ELIMINACION' : 'SUBIDA_ARCHIVO',
+      entity: 'Planeación Estratégica',
+      entityId: id,
+      before: { archivo_nombre: prev.archivo_nombre || null },
+      after: { archivo_nombre: updated?.archivo_nombre || null },
+      details: removeArchivo && !fileEntry
+        ? `Se eliminó el documento soporte "${prev.archivo_nombre || 'adjunto'}" del informe "${prev.radicado_csu || prev.periodo || id}".`
+        : `Se adjuntó "${fileEntry?.name}" al informe "${prev.radicado_csu || prev.periodo || id}".`,
+      severity: removeArchivo && !fileEntry ? 'WARN' : 'INFO',
+      request,
+      clientAddress,
+      cookies,
+    }).catch(() => {});
+
+    return new Response(JSON.stringify({ success: true, informe: updated }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  } catch (err: any) {
+    console.error('[PLANEACION PATCH] Error:', err);
+    return new Response(JSON.stringify({ error: err?.message || 'Error actualizando soporte CSU.' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+};
+
 export const DELETE: APIRoute = async ({ request, cookies, clientAddress }) => {
   try {
     const auth = await requireAuth(cookies, 'eliminar');

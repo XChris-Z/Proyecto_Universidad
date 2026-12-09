@@ -12,6 +12,14 @@ const canCreatePrograma = Boolean(
   currentRbac?.authenticated &&
     (currentRbac.isAdmin || tienePermiso(currentRbac, 'programas_academicos', 'crear'))
 );
+const canEditPrograma = Boolean(
+  currentRbac?.authenticated &&
+    (currentRbac.isAdmin || tienePermiso(currentRbac, 'programas_academicos', 'editar'))
+);
+const canDeletePrograma = Boolean(
+  currentRbac?.authenticated &&
+    (currentRbac.isAdmin || tienePermiso(currentRbac, 'programas_academicos', 'eliminar'))
+);
 
 // Consultar programas académicos reales desde Supabase
 const { data: dbProgramas } = await (supabase
@@ -26,7 +34,13 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
 ---
 
 <AppLayout title="Gestión Académica y Acreditación" activeNav="programas">
-  <section class="module-board-card" style="max-width: 1280px; margin: 0 auto;">
+  <section
+    class="module-board-card programas-board"
+    data-can-create={canCreatePrograma ? 'true' : 'false'}
+    data-can-edit={canEditPrograma ? 'true' : 'false'}
+    data-can-delete={canDeletePrograma ? 'true' : 'false'}
+    style="max-width: 1280px; margin: 0 auto;"
+  >
     
     <!-- Cabecera Sobria y Ejecutiva (Bento Pro Max) -->
     <div class="module-board-header">
@@ -94,6 +108,7 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
 
     <!-- Contenedor con Scroll Propio para Tarjetas de Programas -->
     <div class="table-wrapper" style="padding: 16px;">
+      <input type="file" id="prog-quick-doc-input" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" style="display: none;" />
       <div id="programas-tab-content" class="pro-scroll-container records-card-body" style="max-height: 600px; overflow-y: auto; overflow-x: auto; padding: 4px;">
         <!-- Dinámico desde JS con datos de Supabase (Tarjetas individuales 100% conservadas) -->
       </div>
@@ -150,18 +165,19 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
     </div>
   </div>
 
-  <!-- Modal: Registrar Programa / Trámite MEN -->
+  <!-- Modal Unificado: Registrar / Editar Programa Académico -->
   <div class="modal-backdrop" id="new-programa-modal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 1000; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(2px);">
-    <div class="modal-card" style="background: var(--bg-surface); width: 100%; max-width: 620px; border-radius: 16px; box-shadow: 0 20px 45px rgba(0,0,0,0.2); overflow: hidden; border-top: 4px solid #00594E;">
-      <div class="modal-header" style="background: var(--bg-subtle); border-bottom: 1.5px solid var(--border-color); padding: 18px 24px; display: flex; justify-content: space-between; align-items: center;">
+    <div class="modal-card" style="background: var(--bg-surface); width: 100%; max-width: 640px; border-radius: 16px; box-shadow: 0 20px 45px rgba(0,0,0,0.2); overflow: hidden; border-top: 4px solid #00594E; max-height: 90dvh; display: flex; flex-direction: column;">
+      <div class="modal-header" style="background: var(--bg-subtle); border-bottom: 1.5px solid var(--border-color); padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
         <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--brand-primary-text); margin: 0; display: flex; align-items: center; gap: 8px;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"/></svg>
-          <span>Registrar Programa Académico / Trámite MEN</span>
+          <span id="prog-modal-title">Registrar Programa Académico / Trámite MEN</span>
         </h3>
         <button type="button" class="btn-close-modal" id="btn-close-new-prog-modal" style="background: transparent; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; line-height: 1;">&times;</button>
       </div>
 
-      <form id="form-new-programa" style="padding: 24px; display: flex; flex-direction: column; gap: 14px;">
+      <form id="form-new-programa" style="padding: 24px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; flex: 1 1 auto; min-height: 0;">
+        <input type="hidden" id="new-prog-edit-id" value="" />
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
             <label style="font-size: 0.74rem; font-weight: 750; color: var(--text-muted); text-transform: uppercase;">Módulo / Pestaña *</label>
@@ -209,8 +225,14 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
           </div>
         </div>
 
+        <!-- Documentos actuales en modo Edición -->
+        <div id="prog-edit-current-docs-wrap" style="display: none; flex-direction: column; gap: 8px;">
+          <label style="font-size: 0.74rem; font-weight: 750; color: var(--badge-green-text); text-transform: uppercase;">Documentos Adjuntos Actuales (Eliminar para reemplazar)</label>
+          <div id="prog-edit-current-docs" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        </div>
+
         <!-- Carga de Documentos de Soporte (Múltiples) -->
-        <div class="form-group">
+        <div class="form-group" id="new-prog-upload-wrap">
           <label style="font-size: 0.74rem; font-weight: 750; color: var(--text-muted); text-transform: uppercase; display: flex; justify-content: space-between; align-items: center;">
             <span>Documentos de Soporte / Actos Administrativos (PDF, DOC, DOCX, XLSX)</span>
             <span style="font-size: 0.70rem; color: var(--brand-primary-text); font-weight: 700;">Opcional · Múltiple</span>
@@ -346,10 +368,14 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
       </div>
 
       <div class="modal-footer" style="padding: 16px 24px; background: var(--bg-subtle); border-top: 1.5px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-        <button type="button" class="btn btn-danger btn-sm" id="btn-detail-delete-prog" style="display: inline-flex; align-items: center; gap: 6px; background: #DC2626; color: #ffffff; border: none; border-radius: 8px; padding: 8px 16px; font-weight: 700; cursor: pointer;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-          <span>Eliminar Programa</span>
-        </button>
+        {canDeletePrograma ? (
+          <button type="button" class="btn btn-danger btn-sm" id="btn-detail-delete-prog" style="display: inline-flex; align-items: center; gap: 6px; background: #DC2626; color: #ffffff; border: none; border-radius: 8px; padding: 8px 16px; font-weight: 700; cursor: pointer;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            <span>Eliminar Programa</span>
+          </button>
+        ) : (
+          <span></span>
+        )}
 
         <div style="display: flex; gap: 10px;">
           <button type="button" class="btn btn-secondary" id="btn-detail-close" style="border: 1.5px solid var(--border-color); color: var(--text-muted); background: var(--bg-surface); border-radius: 8px; padding: 8px 16px; font-weight: 700; cursor: pointer;">Cerrar</button>
@@ -445,8 +471,94 @@ const countAcred = programasList.filter((p: any) => p.categoria === 'acreditacio
 
   .prog-dropzone:hover,
   :global(.prog-dropzone.drag-over) {
+    border-color: var(--brand-primary);
+    background: var(--bg-hover);
+  }
+
+  :global(.prog-card-footer) {
+    border-top: 1px solid var(--border-color);
+    padding-top: 12px;
+    margin-top: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  :global(.prog-card-doc-group) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  :global(.prog-card-sin-pdf) {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: var(--bg-subtle);
+    border: 1px dashed var(--border-strong);
+    padding: 4px 8px;
+    border-radius: 7px;
+  }
+
+  :global(.prog-card-btn) {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+
+  :global(.prog-card-btn-ver) {
+    background: #00594E;
+    color: #FFFFFF;
+  }
+
+  :global(.prog-card-btn-ver:hover) {
+    background: #0D7A6B;
+  }
+
+  :global(.prog-card-btn-dl) {
+    background: var(--bg-surface);
+    color: var(--brand-primary-text);
+    border-color: var(--brand-primary-border);
+  }
+
+  :global(.prog-card-btn-dl:hover) {
+    background: var(--bg-subtle);
+  }
+
+  :global(.prog-card-btn-attach) {
+    background: var(--bg-surface);
+    color: var(--brand-primary-text);
+    border-color: var(--brand-primary-border);
+  }
+
+  :global(.prog-card-btn-attach:hover) {
+    background: #00594E;
+    color: #FFFFFF;
     border-color: #00594E;
-    background: #E8F3F1;
+  }
+
+  :global(.prog-card-btn-edit) {
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    border-color: var(--border-strong);
+  }
+
+  :global(.prog-card-btn-edit:hover) {
+    background: var(--bg-hover);
   }
 
   .prog-dropzone-info {

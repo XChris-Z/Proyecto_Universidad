@@ -297,6 +297,178 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
   }
 };
 
+export const PUT: APIRoute = async ({ request, cookies, clientAddress }) => {
+  try {
+    const auth = await requireAuth(cookies, 'editar');
+    if (!auth.ok) return auth.res;
+
+    const actor = await resolveSessionActor(cookies, null);
+    const clientIp = extractClientIp(request, clientAddress);
+    const db = (supabaseAdmin || supabase) as any;
+
+    const formData = await request.formData();
+    const id = String(formData.get('id') || '').trim();
+    const categoria = String(formData.get('categoria') || 'historial').trim();
+    const nivel = String(formData.get('nivel') || 'Pregrado Universitario').trim();
+    const nombre = String(formData.get('nombre') || '').trim();
+    const snies = String(formData.get('codigo_snies') || '').trim();
+    const facultad = String(formData.get('facultad') || '').trim();
+    const resolucion = String(formData.get('resolucion_men') || '').trim();
+    const fecha = String(formData.get('fecha_resolucion') || '').trim();
+    const tipoDocumento = String(formData.get('tipo_documento') || 'Resolución MEN').trim() || 'Resolución MEN';
+
+    if (!id || !nombre) {
+      return new Response(JSON.stringify({ error: 'ID y nombre del programa académico son obligatorios.' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    const { data: prevProg } = await db
+      .from('programas_academicos')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle();
+
+    if (!prevProg) {
+      return new Response(JSON.stringify({ error: 'Programa académico no encontrado.' }), {
+        status: 404,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    const rawEntries = [
+      ...formData.getAll('archivos'),
+      ...formData.getAll('archivo'),
+    ].filter((f): f is File => f instanceof File && f.size > 0);
+
+    for (const file of rawEntries) {
+      const ext = getExt(file.name);
+      if (!ALLOWED_EXTS.has(ext)) {
+        return new Response(
+          JSON.stringify({ error: `Formato no permitido en "${file.name}". Use PDF, DOC, DOCX, XLS, XLSX, PNG o JPG.` }),
+          { status: 400, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (file.size > MAX_FILE_BYTES) {
+        return new Response(
+          JSON.stringify({ error: `El archivo "${file.name}" supera el límite permitido de 25 MB.` }),
+          { status: 400, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+    }
+
+    const nowIso = new Date().toISOString();
+    const uploadedDocs: any[] = [];
+    for (let i = 0; i < rawEntries.length; i++) {
+      const file = rawEntries[i]!;
+      const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const storagePath = `${id}/${Date.now()}_${i}_${cleanName}`;
+      const rawBuffer = await file.arrayBuffer();
+      const storageBytes = Buffer.from(rawBuffer.slice(0));
+
+      const { error: uploadErr } = await db.storage
+        .from('programas')
+        .upload(storagePath, storageBytes, {
+          contentType: file.type || 'application/octet-stream',
+          upsert: true,
+        });
+
+      if (uploadErr) {
+        return new Response(
+          JSON.stringify({ error: `Error subiendo "${file.name}" a Storage: ${uploadErr.message}` }),
+          { status: 500, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+
+      const { data: pubData } = db.storage.from('programas').getPublicUrl(storagePath);
+      uploadedDocs.push({
+        programa_id: id,
+        titulo: file.name.replace(/\.[^/.]+$/, '') || file.name,
+        tipo_documento: tipoDocumento,
+        archivo_url: pubData?.publicUrl || '',
+        archivo_nombre: file.name,
+        tamano_bytes: file.size,
+        subido_por: actor.name,
+        created_at: nowIso,
+      });
+    }
+
+    if (uploadedDocs.length > 0) {
+      await db.from('programas_documentos').insert(uploadedDocs);
+    }
+
+    const { data: allDocs } = await db
+      .from('programas_documentos')
+      .select('*')
+      .eq('programa_id', id)
+      .order('created_at', { ascending: false });
+
+    const primaryDoc = Array.isArray(allDocs) && allDocs[0] ? allDocs[0] : null;
+    const updatePayload: Record<string, any> = {
+      categoria,
+      nivel,
+      nombre,
+      codigo_snies: snies || null,
+      facultad: facultad || null,
+      resolucion_men: resolucion || null,
+      fecha_resolucion: fecha || null,
+    };
+
+    if (primaryDoc) {
+      updatePayload.archivo_url = primaryDoc.archivo_url;
+      updatePayload.archivo_nombre = primaryDoc.archivo_nombre;
+      updatePayload.radicado_saces = `DOC:${JSON.stringify({ url: primaryDoc.archivo_url, nombre: primaryDoc.archivo_nombre })}`;
+    }
+
+    const { data: updatedProg, error: updErr } = await db
+      .from('programas_academicos')
+      .update(updatePayload)
+      .eq('id', id)
+      .select('*')
+      .single();
+
+    if (updErr) {
+      return new Response(JSON.stringify({ error: updErr.message }), {
+        status: 500,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    await logSystemActivity({
+      actor,
+      ip: clientIp,
+      action: `Actualización de Programa Académico — ${nombre}`,
+      actionType: 'MODIFICACION',
+      entity: 'Gestión Académica',
+      entityId: id,
+      before: { nombre: prevProg.nombre, categoria: prevProg.categoria, codigo_snies: prevProg.codigo_snies },
+      after: { nombre, categoria, codigo_snies: snies || null, nuevos_soportes: uploadedDocs.length },
+      details: `Se actualizó el programa académico "${nombre}" (${nivel}).`,
+      severity: 'INFO',
+      request,
+      clientAddress,
+      cookies,
+    }).catch(() => {});
+
+    return new Response(
+      JSON.stringify({
+        success: true,
+        programa: { ...updatedProg, documentos: Array.isArray(allDocs) ? allDocs : [] },
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } }
+    );
+  } catch (err: any) {
+    console.error('[PROGRAMAS PUT] Error:', err);
+    return new Response(JSON.stringify({ error: err?.message || 'Error actualizando programa.' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+};
+
+export const PATCH = PUT;
+
 export const DELETE: APIRoute = async ({ request, cookies, clientAddress }) => {
   try {
     const auth = await requireAuth(cookies, 'eliminar');

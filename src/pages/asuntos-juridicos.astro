@@ -3,6 +3,27 @@
 // Explorador Inteligente de Asuntos Jurídicos — Carpetas, Temas, Años y Búsqueda Universal Profunda
 import AppLayout from '@layouts/AppLayout.astro';
 import { supabase } from '@lib/supabase';
+import { SESSION_COOKIE_KEY } from '@lib/constants';
+import { resolveUserRbacServer } from '@lib/rbac-server';
+import { tienePermiso } from '@lib/permisos';
+
+const sessionUserId = Astro.cookies.get(SESSION_COOKIE_KEY)?.value;
+const currentRbac = sessionUserId ? await resolveUserRbacServer(sessionUserId) : null;
+const canCreateFolders = Boolean(
+  currentRbac?.authenticated && (currentRbac.isAdmin || tienePermiso(currentRbac, 'asuntos_juridicos', 'crear_carpetas'))
+);
+const canUploadDocs = Boolean(
+  currentRbac?.authenticated && (currentRbac.isAdmin || tienePermiso(currentRbac, 'asuntos_juridicos', 'subir_documentos'))
+);
+const canEditJuridico = Boolean(
+  currentRbac?.authenticated &&
+    (currentRbac.isAdmin ||
+      tienePermiso(currentRbac, 'asuntos_juridicos', 'editar') ||
+      tienePermiso(currentRbac, 'asuntos_juridicos', 'subir_documentos'))
+);
+const canDeleteJuridico = Boolean(
+  currentRbac?.authenticated && (currentRbac.isAdmin || tienePermiso(currentRbac, 'asuntos_juridicos', 'eliminar'))
+);
 
 // Consultar datos de carpetas y documentos en Supabase
 const { data: dbCarpetas } = await (supabase
@@ -44,7 +65,13 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
 ---
 
 <AppLayout title="Asuntos Jurídicos — Explorador Inteligente" activeNav="juridicos">
-  <section class="module-board-card juridicos-shell">
+  <section
+    class="module-board-card juridicos-shell"
+    data-can-create-folders={canCreateFolders ? 'true' : 'false'}
+    data-can-upload={canUploadDocs ? 'true' : 'false'}
+    data-can-edit={canEditJuridico ? 'true' : 'false'}
+    data-can-delete={canDeleteJuridico ? 'true' : 'false'}
+  >
     
     <!-- Cabecera Limpia -->
     <header class="juridicos-hero-header">
@@ -229,15 +256,19 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
               </div>
 
               <div class="location-actions-group">
-                <button type="button" id="btn-open-new-folder-modal" class="btn-juridico-secondary">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
-                  <span>Nueva Subcarpeta</span>
-                </button>
+                {canCreateFolders && (
+                  <button type="button" id="btn-open-new-folder-modal" class="btn-juridico-secondary">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+                    <span>Nueva Subcarpeta</span>
+                  </button>
+                )}
 
-                <button type="button" id="btn-open-upload-modal" class="btn-juridico-primary">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                  <span>Subir Archivo Aquí</span>
-                </button>
+                {canUploadDocs && (
+                  <button type="button" id="btn-open-upload-modal" class="btn-juridico-primary">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span>Subir Archivo Aquí</span>
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -257,6 +288,7 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
               <span class="section-heading-label" id="documents-section-heading">DOCUMENTOS</span>
               <span id="documents-count-pill" class="section-count-pill dorado">0 documentos</span>
             </div>
+            <input type="file" id="jur-quick-doc-input" accept=".pdf,.docx,.txt,.csv" style="display: none;" />
             <div id="documents-list-container" class="documents-list"></div>
           </div>
 
@@ -346,6 +378,7 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       </div>
       <div class="modal-body" style="padding: 22px; max-height: calc(85vh - 120px); overflow-y: auto;">
         <form id="form-upload-doc" novalidate>
+          <!-- contenido existente de subir archivo -->
           <!-- Alerta de error clara dentro del modal -->
           <div id="doc-upload-error-banner" role="alert" style="display: none; align-items: flex-start; gap: 10px; background: var(--badge-red-bg); border: 1.5px solid var(--badge-red-border); border-left: 4px solid #DC2626; border-radius: 10px; padding: 11px 14px; color: var(--badge-red-text); font-size: 0.80rem; font-weight: 600; margin-bottom: 14px; line-height: 1.4;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" style="flex-shrink: 0; margin-top: 1px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
@@ -399,6 +432,93 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
           <div style="display: flex; justify-content: flex-end; gap: 10px; padding-top: 14px; border-top: 1px solid var(--border-color);">
             <button type="button" class="btn btn-ghost" id="btn-cancel-upload-doc">Cancelar</button>
             <button type="submit" class="btn btn-primary" id="btn-submit-upload-doc" style="background: #00594E; border-color: #00594E; color: #FFFFFF; font-weight: 700;">Subir e Indexar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Editar Documento Jurídico y Gestionar Soporte PDF -->
+  <div class="modal-backdrop" id="modal-edit-juridico-doc" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 1020; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(2px);">
+    <div class="modal-card" style="background: var(--bg-surface); width: 100%; max-width: 620px; border-radius: 16px; box-shadow: 0 20px 45px rgba(0,0,0,0.2); overflow: hidden; border-top: 4px solid #00594E; max-height: 90dvh; display: flex; flex-direction: column;">
+      <div class="modal-header" style="background: var(--bg-subtle); border-bottom: 1.5px solid var(--border-color); padding: 16px 22px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
+        <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--brand-primary-text); margin: 0; display: flex; align-items: center; gap: 8px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          <span>Editar Registro Jurídico</span>
+        </h3>
+        <button type="button" class="btn-close-modal" id="btn-close-edit-jur-doc" style="background: none; border: none; cursor: pointer; color: var(--text-muted);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body" style="padding: 22px; overflow-y: auto; flex: 1 1 auto; min-height: 0;">
+        <form id="form-edit-juridico-doc" novalidate style="display: flex; flex-direction: column; gap: 12px;">
+          <input type="hidden" id="edit-jur-id" value="" />
+
+          <div class="form-group">
+            <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; margin-bottom: 4px; display: block;">Título del Documento *</label>
+            <input type="text" id="edit-jur-titulo" class="form-input" required style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid var(--border-color); font-size: 0.85rem;" />
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div>
+              <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; margin-bottom: 4px; display: block;">Año *</label>
+              <select id="edit-jur-anio" class="form-input" required style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid var(--border-color); font-size: 0.85rem;">
+                {yearsList.map((y) => (
+                  <option value={y}>{y}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; margin-bottom: 4px; display: block;">Tema Jurídico</label>
+              <input type="text" id="edit-jur-tema" class="form-input" placeholder="Ej: Contratación, Tutelas..." style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid var(--border-color); font-size: 0.85rem;" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; margin-bottom: 4px; display: block;">Palabras Clave / Radicado</label>
+            <input type="text" id="edit-jur-palabras" class="form-input" style="width: 100%; height: 38px; border-radius: 8px; border: 1.5px solid var(--border-color); font-size: 0.85rem;" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; margin-bottom: 4px; display: block;">Descripción o Resumen</label>
+            <textarea id="edit-jur-desc" class="form-input" rows="2" style="width: 100%; border-radius: 8px; border: 1.5px solid var(--border-color); font-size: 0.82rem; padding: 6px;"></textarea>
+          </div>
+
+          <!-- Soporte actual o carga de reemplazo -->
+          <div id="edit-jur-current-doc-card" style="display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; border: 1px solid var(--badge-green-border); border-radius: 10px; padding: 12px 14px; background: var(--badge-green-bg);">
+            <div style="min-width: 0; flex: 1;">
+              <div style="font-size: 0.69rem; font-weight: 700; text-transform: uppercase; color: var(--badge-green-text);">Archivo soporte adjunto</div>
+              <div id="edit-jur-current-doc-name" style="font-size: 0.82rem; font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Documento.pdf</div>
+            </div>
+            <div style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <a id="edit-jur-current-doc-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-doc-download">Ver PDF &nearr;</a>
+              <button type="button" id="btn-edit-jur-delete-pdf" class="jur-btn-del-pdf">
+                Eliminar PDF
+              </button>
+            </div>
+          </div>
+
+          <div id="edit-jur-upload-dropzone-wrap" style="border: 1.5px dashed var(--brand-primary-border); border-radius: 10px; padding: 14px; text-align: center; background: var(--bg-subtle);">
+            <input type="file" id="edit-jur-file-input" accept=".pdf,.docx,.txt,.csv" style="display: none;" />
+            <button type="button" id="btn-edit-jur-browse-file" class="btn btn-secondary btn-sm" style="background: var(--bg-surface); border: 1.5px solid var(--brand-primary); color: var(--brand-primary-text); font-weight: 700; padding: 6px 14px; border-radius: 8px; cursor: pointer;">
+              Adjuntar Documento (PDF, DOCX, TXT)
+            </button>
+            <div id="edit-jur-file-label" style="font-size: 0.76rem; color: var(--text-muted); margin-top: 6px;">Ningún archivo nuevo seleccionado</div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 14px; border-top: 1px solid var(--border-color); margin-top: 4px;">
+            {canDeleteJuridico ? (
+              <button type="button" id="btn-edit-jur-delete-record" class="jur-btn-del-pdf">
+                Eliminar registro
+              </button>
+            ) : (
+              <span></span>
+            )}
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-ghost" id="btn-cancel-edit-jur-doc">Cancelar</button>
+              <button type="submit" class="btn btn-primary" id="btn-submit-edit-jur-doc" style="background: #00594E; border-color: #00594E; color: #FFFFFF; font-weight: 700;">Guardar Cambios</button>
+            </div>
           </div>
         </form>
       </div>
@@ -1218,7 +1338,88 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
     }
 
     :global(.btn-doc-view:hover) {
-      background: #DCEEE9;
+      background: var(--bg-subtle);
+    }
+
+    :global(.doc-sin-pdf-badge) {
+      display: inline-flex;
+      align-items: center;
+      height: 30px;
+      padding: 0 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border-radius: 7px;
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    :global(.btn-doc-attach) {
+      all: unset;
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 11px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border-radius: 7px;
+      background: var(--bg-surface);
+      border: 1px solid var(--brand-primary-border);
+      color: var(--brand-primary-text);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    :global(.btn-doc-attach:hover) {
+      background: #00594E;
+      color: #FFFFFF;
+      border-color: #00594E;
+    }
+
+    :global(.btn-doc-edit) {
+      all: unset;
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 11px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border-radius: 7px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    :global(.btn-doc-edit:hover) {
+      background: var(--bg-hover);
+    }
+
+    :global(.jur-btn-del-pdf) {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--badge-red-bg);
+      border: 1px solid var(--badge-red-border);
+      color: var(--badge-red-text);
+      cursor: pointer;
+    }
+
+    :global(.jur-btn-del-pdf:hover) {
+      background: #DC2626;
+      color: #FFFFFF;
+      border-color: #DC2626;
     }
 
     :global(.btn-doc-download) {
@@ -1629,13 +1830,15 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       }
 
       #modal-new-folder .modal-header,
-      #modal-upload-doc .modal-header {
+      #modal-upload-doc .modal-header,
+      #modal-edit-juridico-doc .modal-header {
         flex-shrink: 0;
         padding: 14px 16px !important;
       }
 
       #modal-new-folder .modal-body,
-      #modal-upload-doc .modal-body {
+      #modal-upload-doc .modal-body,
+      #modal-edit-juridico-doc .modal-body {
         flex: 1 1 auto;
         min-height: 0;
         max-height: none !important;
@@ -1644,7 +1847,8 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       }
 
       #form-new-folder > div[style*="grid-template-columns"],
-      #form-upload-doc > div[style*="grid-template-columns"] {
+      #form-upload-doc > div[style*="grid-template-columns"],
+      #form-edit-juridico-doc > div[style*="grid-template-columns"] {
         grid-template-columns: 1fr !important;
       }
 
@@ -1681,7 +1885,9 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       }
 
       :global(.btn-doc-view),
-      :global(.btn-doc-download) {
+      :global(.btn-doc-download),
+      :global(.btn-doc-attach),
+      :global(.btn-doc-edit) {
         flex: 1 1 auto;
         justify-content: center;
       }
@@ -1750,6 +1956,10 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
     const TRASH_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>`;
     const VIEW_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
     const DOWNLOAD_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
+    const juridicoShell = document.querySelector<HTMLElement>('.juridicos-shell');
+    const canEditJuridico = juridicoShell?.getAttribute('data-can-edit') === 'true';
+    const jurQuickDocInput = document.getElementById('jur-quick-doc-input') as HTMLInputElement | null;
+    let quickJurTargetId = '';
     const CHEVRON_DOWN_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>`;
     const CHEVRON_RIGHT_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>`;
 
@@ -2218,14 +2428,32 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
                 </div>
 
                 <div class="doc-actions-inline">
-                  <a href="${escapeHtml(d.archivo_url)}" target="_blank" rel="noopener noreferrer" class="btn-doc-view">
-                    ${VIEW_SVG}
-                    <span>Ver</span>
-                  </a>
-                  <a href="${escapeHtml(d.archivo_url)}" download="${escapeHtml(d.archivo_nombre || 'documento')}" class="btn-doc-download">
-                    ${DOWNLOAD_SVG}
-                    <span>Descargar</span>
-                  </a>
+                  ${
+                    d.archivo_url
+                      ? `
+                        <a href="${escapeHtml(d.archivo_url)}" target="_blank" rel="noopener noreferrer" class="btn-doc-view">
+                          ${VIEW_SVG}
+                          <span>Ver</span>
+                        </a>
+                        <a href="${escapeHtml(d.archivo_url)}" download="${escapeHtml(d.archivo_nombre || 'documento')}" class="btn-doc-download">
+                          ${DOWNLOAD_SVG}
+                          <span>Descargar</span>
+                        </a>
+                      `
+                      : `
+                        <span class="doc-sin-pdf-badge">Sin PDF</span>
+                        ${
+                          canEditJuridico
+                            ? `<button type="button" class="btn-doc-attach btn-doc-quick-attach" data-id="${escapeHtml(d.id)}">Adjuntar PDF</button>`
+                            : ''
+                        }
+                      `
+                  }
+                  ${
+                    canEditJuridico
+                      ? `<button type="button" class="btn-doc-edit btn-edit-doc" data-id="${escapeHtml(d.id)}">Editar</button>`
+                      : ''
+                  }
                 </div>
               </div>
 
@@ -2247,6 +2475,7 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
       if (resultsContainer) {
         resultsContainer.innerHTML = html;
         attachJumpEvents();
+        attachDocumentRowActionListeners(resultsContainer);
       }
     }
 
@@ -2264,7 +2493,8 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
     }
 
     function renderDocumentRowHtml(d: any): string {
-      const ext = (d.archivo_nombre || '').split('.').pop()?.toUpperCase() || 'DOC';
+      const hasFile = Boolean(d.archivo_url && String(d.archivo_url).trim());
+      const ext = hasFile ? ((d.archivo_nombre || '').split('.').pop()?.toUpperCase() || 'PDF') : 'REG';
       const sizeKb = d.archivo_tamano ? (d.archivo_tamano / 1024).toFixed(1) : '0';
       const hasText = Boolean(d.contenido_extraido && d.contenido_extraido.length > 0);
 
@@ -2277,62 +2507,117 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
               <div class="doc-meta-line">
                 <span class="doc-chip-year">Año ${escapeHtml(d.anio)}</span>
                 ${d.tema ? `<span class="doc-chip-tema">${escapeHtml(d.tema)}</span>` : ''}
-                <span>${sizeKb} KB</span>
-                ${hasText ? `<span class="doc-chip-indexed">&check; Texto indexado</span>` : `<span style="color: var(--text-muted); font-style: italic;">Sin texto extraíble</span>`}
+                ${hasFile ? `<span>${sizeKb} KB</span>` : ''}
+                ${
+                  hasFile
+                    ? hasText
+                      ? `<span class="doc-chip-indexed">&check; Texto indexado</span>`
+                      : `<span style="color: var(--text-muted); font-style: italic;">Sin texto extraíble</span>`
+                    : `<span style="color: var(--text-muted); font-style: italic;">Sin archivo soporte</span>`
+                }
               </div>
             </div>
           </div>
 
           <div class="doc-actions-inline">
-            <a href="${escapeHtml(d.archivo_url)}" target="_blank" rel="noopener noreferrer" class="btn-doc-view">
-              ${VIEW_SVG}
-              <span>Ver</span>
-            </a>
-            <a href="${escapeHtml(d.archivo_url)}" download="${escapeHtml(d.archivo_nombre || 'documento')}" class="btn-doc-download">
-              ${DOWNLOAD_SVG}
-              <span>Descargar</span>
-            </a>
-            <button type="button" class="btn-delete-doc" data-id="${escapeHtml(d.id)}" data-name="${escapeHtml(d.titulo)}" title="Eliminar documento" aria-label="Eliminar documento">
-              ${TRASH_SVG}
-            </button>
+            ${
+              hasFile
+                ? `
+                  <a href="${escapeHtml(d.archivo_url)}" target="_blank" rel="noopener noreferrer" class="btn-doc-view">
+                    ${VIEW_SVG}
+                    <span>Ver</span>
+                  </a>
+                  <a href="${escapeHtml(d.archivo_url)}" download="${escapeHtml(d.archivo_nombre || 'documento')}" class="btn-doc-download">
+                    ${DOWNLOAD_SVG}
+                    <span>Descargar</span>
+                  </a>
+                `
+                : `
+                  <span class="doc-sin-pdf-badge">Sin PDF</span>
+                  ${
+                    canEditJuridico
+                      ? `<button type="button" class="btn-doc-attach btn-doc-quick-attach" data-id="${escapeHtml(d.id)}">Adjuntar PDF</button>`
+                      : ''
+                  }
+                `
+            }
+            ${
+              canEditJuridico
+                ? `<button type="button" class="btn-doc-edit btn-edit-doc" data-id="${escapeHtml(d.id)}" title="Editar registro o administrar PDF">Editar</button>`
+                : ''
+            }
           </div>
         </div>
       `;
     }
 
-    function attachDocumentDeleteListeners() {
-      documentsList?.querySelectorAll<HTMLElement>('.btn-delete-doc').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const id = btn.getAttribute('data-id');
-          const name = btn.getAttribute('data-name') || 'este documento';
-          if (!id) return;
+    function attachDocumentRowActionListeners(scopeRoot: HTMLElement | null) {
+      scopeRoot?.querySelectorAll<HTMLButtonElement>('.btn-edit-doc').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id') || '';
+          const doc = documentos.find((d: any) => String(d.id) === id);
+          if (doc) openEditJurDocModal(doc);
+        });
+      });
 
-          const confirmed = typeof (window as any).showConfirm === 'function'
-            ? await (window as any).showConfirm(`¿Eliminar el documento "${name}"?`, 'Confirmar Eliminación')
-            : confirm(`¿Eliminar el documento "${name}"?`);
-          if (!confirmed) return;
-
-          try {
-            const res = await fetch('/api/juridico/eliminar', {
-              method: 'POST',
-              credentials: 'same-origin',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ tipo: 'documento', id }),
-            });
-            const data = await res.json();
-            if (data.success) {
-              documentos = documentos.filter((doc: any) => doc.id !== id);
-              (window as any).showToast?.(`Documento "${name}" eliminado.`, 'success');
-              renderTree();
-              renderExplorer();
-            } else {
-              (window as any).showToast?.('Error al eliminar: ' + (data.error || 'Error'), 'error');
-            }
-          } catch {
-            (window as any).showToast?.('Error de conexión al eliminar el documento.', 'error');
+      scopeRoot?.querySelectorAll<HTMLButtonElement>('.btn-doc-quick-attach').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          quickJurTargetId = btn.getAttribute('data-id') || '';
+          if (jurQuickDocInput && quickJurTargetId) {
+            jurQuickDocInput.value = '';
+            jurQuickDocInput.click();
           }
         });
       });
+    }
+
+    jurQuickDocInput?.addEventListener('change', async () => {
+      const file = jurQuickDocInput.files?.[0];
+      const targetId = quickJurTargetId;
+      jurQuickDocInput.value = '';
+      quickJurTargetId = '';
+      if (!targetId || !file) return;
+
+      const btn = document.querySelector<HTMLButtonElement>(`.btn-doc-quick-attach[data-id="${CSS.escape(targetId)}"]`);
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Subiendo...';
+      }
+
+      try {
+        const fd = new FormData();
+        fd.append('id', targetId);
+        fd.append('file', file);
+
+        const res = await fetch('/api/juridico/documentos/editar', {
+          method: 'POST',
+          credentials: 'same-origin',
+          body: fd,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data?.success || !data.documento) {
+          throw new Error(data?.error || 'No se pudo adjuntar el documento.');
+        }
+
+        const idx = documentos.findIndex((d: any) => String(d.id) === targetId);
+        if (idx >= 0) documentos[idx] = data.documento;
+        (window as any).showToast?.(`Documento "${file.name}" adjuntado exitosamente.`, 'success');
+        if (isSearchActive) {
+          await triggerDeepSearch();
+        } else {
+          renderExplorer();
+        }
+      } catch (err: any) {
+        (window as any).showToast?.(err?.message || 'Error al adjuntar documento.', 'error');
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Adjuntar PDF';
+        }
+      }
+    });
+
+    function attachDocumentDeleteListeners() {
+      attachDocumentRowActionListeners(documentsList);
     }
 
     // Renderizar Explorador Normal en Panel Derecho
@@ -2938,6 +3223,210 @@ const yearsList = ['2026', '2025', '2024', '2023', '2022', '2021'];
         if (submitDocBtn) {
           submitDocBtn.disabled = false;
           submitDocBtn.textContent = 'Subir e Indexar';
+        }
+      }
+    });
+
+    // =========================================================================
+    // MODAL 3: EDITAR DOCUMENTO JURÍDICO (EXCLUSIVO PARA EDITAR / ELIMINAR PDF)
+    // =========================================================================
+    const editJurModal = document.getElementById('modal-edit-juridico-doc') as HTMLElement | null;
+    const closeEditJurBtn = document.getElementById('btn-close-edit-jur-doc');
+    const cancelEditJurBtn = document.getElementById('btn-cancel-edit-jur-doc');
+    const editJurForm = document.getElementById('form-edit-juridico-doc') as HTMLFormElement | null;
+    const editJurIdInput = document.getElementById('edit-jur-id') as HTMLInputElement | null;
+    const editJurTituloInput = document.getElementById('edit-jur-titulo') as HTMLInputElement | null;
+    const editJurAnioInput = document.getElementById('edit-jur-anio') as HTMLSelectElement | null;
+    const editJurTemaInput = document.getElementById('edit-jur-tema') as HTMLInputElement | null;
+    const editJurPalabrasInput = document.getElementById('edit-jur-palabras') as HTMLInputElement | null;
+    const editJurDescInput = document.getElementById('edit-jur-desc') as HTMLTextAreaElement | null;
+    const editJurCurrentDocCard = document.getElementById('edit-jur-current-doc-card');
+    const editJurCurrentDocName = document.getElementById('edit-jur-current-doc-name');
+    const editJurCurrentDocLink = document.getElementById('edit-jur-current-doc-link') as HTMLAnchorElement | null;
+    const editJurDeletePdfBtn = document.getElementById('btn-edit-jur-delete-pdf') as HTMLButtonElement | null;
+    const editJurUploadWrap = document.getElementById('edit-jur-upload-dropzone-wrap');
+    const editJurFileInput = document.getElementById('edit-jur-file-input') as HTMLInputElement | null;
+    const editJurBrowseBtn = document.getElementById('btn-edit-jur-browse-file');
+    const editJurFileLabel = document.getElementById('edit-jur-file-label');
+    const editJurSubmitBtn = document.getElementById('btn-submit-edit-jur-doc') as HTMLButtonElement | null;
+    const editJurDeleteRecordBtn = document.getElementById('btn-edit-jur-delete-record') as HTMLButtonElement | null;
+    let selectedEditJurFile: File | null = null;
+
+    function syncEditJurDocCard(doc: any | null) {
+      const hasFile = Boolean(doc && doc.archivo_url && String(doc.archivo_url).trim());
+      if (editJurCurrentDocCard) editJurCurrentDocCard.style.display = hasFile ? 'flex' : 'none';
+      if (editJurUploadWrap) editJurUploadWrap.style.display = hasFile ? 'none' : 'block';
+      if (hasFile && doc) {
+        if (editJurCurrentDocName) editJurCurrentDocName.textContent = doc.archivo_nombre || doc.titulo || 'Documento.pdf';
+        if (editJurCurrentDocLink) editJurCurrentDocLink.href = doc.archivo_url;
+      }
+    }
+
+    function openEditJurDocModal(doc: any) {
+      if (!editJurModal) return;
+      selectedEditJurFile = null;
+      if (editJurFileInput) editJurFileInput.value = '';
+      if (editJurFileLabel) editJurFileLabel.textContent = 'Ningún archivo nuevo seleccionado';
+      if (editJurIdInput) editJurIdInput.value = String(doc.id || '');
+      if (editJurTituloInput) editJurTituloInput.value = doc.titulo || '';
+      if (editJurAnioInput && doc.anio) editJurAnioInput.value = String(doc.anio);
+      if (editJurTemaInput) editJurTemaInput.value = doc.tema || '';
+      if (editJurPalabrasInput) editJurPalabrasInput.value = doc.palabras_clave || '';
+      if (editJurDescInput) editJurDescInput.value = doc.descripcion || '';
+      syncEditJurDocCard(doc);
+      editJurModal.style.display = 'flex';
+    }
+
+    function closeEditJurModal() {
+      if (editJurModal) editJurModal.style.display = 'none';
+      selectedEditJurFile = null;
+      if (editJurFileInput) editJurFileInput.value = '';
+    }
+
+    closeEditJurBtn?.addEventListener('click', closeEditJurModal);
+    cancelEditJurBtn?.addEventListener('click', closeEditJurModal);
+    editJurModal?.addEventListener('click', (e) => {
+      if (e.target === editJurModal) closeEditJurModal();
+    });
+
+    editJurBrowseBtn?.addEventListener('click', () => editJurFileInput?.click());
+    editJurFileInput?.addEventListener('change', () => {
+      const f = editJurFileInput.files?.[0] || null;
+      selectedEditJurFile = f;
+      if (editJurFileLabel) {
+        editJurFileLabel.textContent = f ? `Seleccionado: ${f.name}` : 'Ningún archivo nuevo seleccionado';
+      }
+    });
+
+    editJurDeletePdfBtn?.addEventListener('click', async () => {
+      const docId = editJurIdInput?.value.trim() || '';
+      if (!docId) return;
+      const ok = typeof (window as any).showConfirm === 'function'
+        ? await (window as any).showConfirm('¿Eliminar el archivo PDF actual? Podrá adjuntar otro archivo inmediatamente o guardar el registro sin PDF.', 'Eliminar PDF')
+        : window.confirm('¿Eliminar el archivo PDF actual? Podrá adjuntar otro archivo inmediatamente o guardar el registro sin PDF.');
+      if (!ok) return;
+
+      editJurDeletePdfBtn.disabled = true;
+      editJurDeletePdfBtn.textContent = 'Eliminando...';
+
+      try {
+        const res = await fetch('/api/juridico/documentos/editar', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: docId, remove_pdf: true }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data?.success || !data.documento) {
+          throw new Error(data?.error || 'No se pudo eliminar el PDF.');
+        }
+
+        const idx = documentos.findIndex((d: any) => String(d.id) === docId);
+        if (idx >= 0) documentos[idx] = data.documento;
+        syncEditJurDocCard(data.documento);
+        if (isSearchActive) {
+          await triggerDeepSearch();
+        } else {
+          renderExplorer();
+        }
+        (window as any).showToast?.('PDF eliminado. Ahora puede adjuntar un archivo nuevo si lo desea.', 'success');
+      } catch (err: any) {
+        (window as any).showToast?.(err?.message || 'Error eliminando PDF.', 'error');
+      } finally {
+        editJurDeletePdfBtn.disabled = false;
+        editJurDeletePdfBtn.textContent = 'Eliminar PDF';
+      }
+    });
+
+    editJurDeleteRecordBtn?.addEventListener('click', async () => {
+      const docId = editJurIdInput?.value.trim() || '';
+      const titulo = editJurTituloInput?.value.trim() || 'este registro';
+      if (!docId) return;
+      const confirmed = typeof (window as any).showConfirm === 'function'
+        ? await (window as any).showConfirm(`¿Eliminar permanentemente "${titulo}"?`, 'Confirmar Eliminación')
+        : window.confirm(`¿Eliminar permanentemente "${titulo}"?`);
+      if (!confirmed) return;
+
+      editJurDeleteRecordBtn.disabled = true;
+      try {
+        const res = await fetch('/api/juridico/eliminar', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tipo: 'documento', id: docId }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data?.success) {
+          throw new Error(data?.error || 'Error eliminando registro.');
+        }
+        documentos = documentos.filter((d: any) => String(d.id) !== docId);
+        closeEditJurModal();
+        renderTree();
+        if (isSearchActive) {
+          await triggerDeepSearch();
+        } else {
+          renderExplorer();
+        }
+        (window as any).showToast?.(`Registro "${titulo}" eliminado.`, 'success');
+      } catch (err: any) {
+        (window as any).showToast?.(err?.message || 'Error al eliminar registro.', 'error');
+      } finally {
+        editJurDeleteRecordBtn.disabled = false;
+      }
+    });
+
+    editJurForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const docId = editJurIdInput?.value.trim() || '';
+      const titulo = editJurTituloInput?.value.trim() || '';
+      if (!docId || !titulo) {
+        (window as any).showToast?.('El título del documento es obligatorio.', 'warning');
+        return;
+      }
+
+      if (editJurSubmitBtn) {
+        editJurSubmitBtn.disabled = true;
+        editJurSubmitBtn.textContent = 'Guardando...';
+      }
+
+      try {
+        const fd = new FormData();
+        fd.append('id', docId);
+        fd.append('titulo', titulo);
+        fd.append('anio', editJurAnioInput?.value || String(new Date().getFullYear()));
+        fd.append('tema', editJurTemaInput?.value.trim() || '');
+        fd.append('palabras_clave', editJurPalabrasInput?.value.trim() || '');
+        fd.append('descripcion', editJurDescInput?.value.trim() || '');
+        if (selectedEditJurFile) {
+          fd.append('file', selectedEditJurFile);
+        }
+
+        const res = await fetch('/api/juridico/documentos/editar', {
+          method: 'POST',
+          credentials: 'same-origin',
+          body: fd,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data?.success || !data.documento) {
+          throw new Error(data?.error || 'No se pudo actualizar el documento.');
+        }
+
+        const idx = documentos.findIndex((d: any) => String(d.id) === docId);
+        if (idx >= 0) documentos[idx] = data.documento;
+        closeEditJurModal();
+        renderTree();
+        if (isSearchActive) {
+          await triggerDeepSearch();
+        } else {
+          renderExplorer();
+        }
+        (window as any).showToast?.(`Registro "${titulo}" actualizado exitosamente.`, 'success');
+      } catch (err: any) {
+        (window as any).showToast?.(err?.message || 'Error actualizando documento.', 'error');
+      } finally {
+        if (editJurSubmitBtn) {
+          editJurSubmitBtn.disabled = false;
+          editJurSubmitBtn.textContent = 'Guardar Cambios';
         }
       }
     });

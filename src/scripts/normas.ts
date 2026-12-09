@@ -509,8 +509,34 @@ export function initNormas() {
   const fileInput = document.getElementById('new-norma-archivo') as HTMLInputElement | null;
   const browseFileBtn = document.getElementById('btn-browse-norma-archivo');
   const fileLabel = document.getElementById('norma-archivo-label');
+  const currentDocCard = document.getElementById('norma-current-doc-card') as HTMLElement | null;
+  const currentDocNameEl = document.getElementById('norma-current-doc-name');
   const currentDocLink = document.getElementById('norma-current-doc-link') as HTMLAnchorElement | null;
+  const deletePdfBtn = document.getElementById('btn-norma-delete-pdf') as HTMLButtonElement | null;
+  const uploadDropzoneWrap = document.getElementById('norma-upload-dropzone-wrap') as HTMLElement | null;
   const quickPdfInput = document.getElementById('norma-quick-pdf-input') as HTMLInputElement | null;
+  const canAttachNormaPdf = detailModal?.getAttribute('data-can-attach') === 'true';
+
+  function syncModalDocState(norma?: any | null) {
+    const hasDoc = Boolean(norma?.archivo_url);
+    if (currentDocCard) {
+      currentDocCard.style.display = hasDoc ? 'flex' : 'none';
+    }
+    if (currentDocNameEl) {
+      currentDocNameEl.textContent = String(norma?.archivo_nombre || 'Documento_Soporte.pdf');
+    }
+    if (currentDocLink) {
+      currentDocLink.href = hasDoc ? String(norma.archivo_url) : '#';
+    }
+    if (uploadDropzoneWrap) {
+      uploadDropzoneWrap.style.display = hasDoc ? 'none' : 'block';
+    }
+    if (fileLabel && !fileInput?.files?.length) {
+      fileLabel.textContent = 'Ningún documento adjunto (opcional)';
+      fileLabel.style.color = '';
+      fileLabel.style.fontWeight = 'normal';
+    }
+  }
 
   function syncSelectUi(sel: HTMLSelectElement | null) {
     if (sel && typeof (window as any).refrescarSelectPersonalizado === 'function') {
@@ -584,15 +610,7 @@ export function initNormas() {
     if (vigenciaFormSelect) vigenciaFormSelect.value = 'Vigente';
     if (fechaFinInput) fechaFinInput.value = '';
     if (observacionesInput) observacionesInput.value = '';
-    if (currentDocLink) {
-      currentDocLink.style.display = 'none';
-      currentDocLink.href = '#';
-    }
-    if (fileLabel) {
-      fileLabel.textContent = 'Ningún documento adjunto (opcional)';
-      fileLabel.style.color = '#64748B';
-      fileLabel.style.fontWeight = 'normal';
-    }
+    syncModalDocState(null);
     syncSelectUi(organoSelect);
     syncSelectUi(yearSelect);
     syncSelectUi(vigenciaFormSelect);
@@ -626,27 +644,7 @@ export function initNormas() {
         '';
     }
 
-    if (currentDocLink) {
-      if (norma.archivo_url) {
-        currentDocLink.href = norma.archivo_url;
-        currentDocLink.style.display = 'inline-flex';
-      } else {
-        currentDocLink.style.display = 'none';
-        currentDocLink.href = '#';
-      }
-    }
-
-    if (fileLabel) {
-      if (norma.archivo_nombre || norma.archivo_url) {
-        fileLabel.textContent = `Documento actual: ${norma.archivo_nombre || 'Adjunto registrado'} (seleccione otro para reemplazar)`;
-        fileLabel.style.color = '#00594E';
-        fileLabel.style.fontWeight = '600';
-      } else {
-        fileLabel.textContent = 'Ningún documento adjunto (opcional)';
-        fileLabel.style.color = '#64748B';
-        fileLabel.style.fontWeight = 'normal';
-      }
-    }
+    syncModalDocState(norma);
 
     syncSelectUi(organoSelect);
     syncSelectUi(yearSelect);
@@ -790,6 +788,146 @@ export function initNormas() {
   let pendingQuickAttachNormaId: string | null = null;
   let pendingQuickAttachTrigger: HTMLButtonElement | null = null;
 
+  function syncActionSlotsForNorma(normaId: string, normaData: any) {
+    if (activeDetailNormaId === normaId && detailModal?.classList.contains('open')) {
+      renderDetailDocSection(normaData);
+    }
+
+    const hasDoc = Boolean(normaData?.archivo_url);
+    const safeUrl = String(normaData?.archivo_url || '')
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;');
+    const safeName = String(normaData?.archivo_nombre || 'Soporte.pdf')
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;');
+    const safeLabel = String(`${normaData?.tipo || ''} ${normaData?.numero || ''}`.trim() || 'este acto')
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;');
+
+    document
+      .querySelectorAll<HTMLElement>(`[data-norma-actions="${CSS.escape(normaId)}"]`)
+      .forEach((slot) => {
+        const kind = slot.getAttribute('data-actions-kind');
+        if (kind === 'card') {
+          if (hasDoc) {
+            slot.innerHTML = `
+              <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn-norma-download btn-norma-view-pdf" title="Ver documento: ${safeName}">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>Ver PDF</span>
+              </a>
+              <a href="${safeUrl}" download="${safeName}" class="btn-norma-icon-btn" title="Descargar soporte" aria-label="Descargar soporte">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              </a>
+            `;
+          } else {
+            slot.innerHTML = `
+              <span class="norma-sin-pdf-badge" title="Pendiente de soporte documental">Sin PDF</span>
+              ${
+                canAttachNormaPdf
+                  ? `
+                <button
+                  type="button"
+                  class="btn-norma-download btn-norma-attach-pdf"
+                  data-id="${normaId.replace(/"/g, '&quot;')}"
+                  data-label="${safeLabel}"
+                  title="Adjuntar documento soporte (PDF / DOCX)"
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span>Adjuntar PDF</span>
+                </button>
+              `
+                  : ''
+              }
+            `;
+          }
+        } else {
+          const editBtn = slot.querySelector('.btn-norma-edit');
+          const delBtn = slot.querySelector('.btn-norma-delete');
+          if (hasDoc) {
+            slot.innerHTML = `
+              <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn-norma-download" title="Ver documento: ${safeName}" style="text-decoration: none;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>Ver</span>
+              </a>
+              <a href="${safeUrl}" download="${safeName}" class="btn-norma-download" title="Descargar documento" style="text-decoration: none;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Descargar</span>
+              </a>
+            `;
+          } else {
+            slot.innerHTML = `
+              <span class="norma-sin-pdf-badge" title="Pendiente de soporte documental">Sin PDF</span>
+              ${
+                canAttachNormaPdf
+                  ? `
+                <button
+                  type="button"
+                  class="btn-norma-download btn-norma-attach-pdf"
+                  data-id="${normaId.replace(/"/g, '&quot;')}"
+                  data-label="${safeLabel}"
+                  title="Adjuntar documento soporte (PDF / DOCX)"
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span>Adjuntar PDF</span>
+                </button>
+              `
+                  : ''
+              }
+            `;
+          }
+          if (editBtn) slot.appendChild(editBtn);
+          if (delBtn) slot.appendChild(delBtn);
+        }
+      });
+  }
+
+  deletePdfBtn?.addEventListener('click', async () => {
+    const id = (editIdInput?.value || '').trim();
+    if (!id) return;
+    const current = normasById.get(id);
+    const docName = current?.archivo_nombre || 'el documento adjunto';
+
+    const ok = typeof (window as any).showConfirm === 'function'
+      ? await (window as any).showConfirm(`¿Eliminar el documento "${docName}" de este acto?`, 'Eliminar PDF')
+      : window.confirm(`¿Eliminar el documento "${docName}" de este acto?`);
+    if (!ok) return;
+
+    const origHtml = deletePdfBtn.innerHTML;
+    deletePdfBtn.disabled = true;
+    deletePdfBtn.textContent = 'Eliminando...';
+
+    try {
+      const res = await fetch('/api/normas/adjuntar-pdf', {
+        method: 'DELETE',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.error || 'Error eliminando el soporte PDF.');
+      }
+
+      const updatedNorma = {
+        ...(current || {}),
+        ...(data.norma || {}),
+        archivo_url: null,
+        archivo_nombre: null,
+      };
+      normasById.set(id, updatedNorma);
+      if (fileInput) fileInput.value = '';
+      syncModalDocState(updatedNorma);
+      syncActionSlotsForNorma(id, updatedNorma);
+
+      (window as any).showToast?.('Documento PDF eliminado. Ya puede subir uno nuevo o cerrar.', 'success');
+    } catch (err: any) {
+      (window as any).showToast?.(err?.message || 'No se pudo eliminar el documento PDF.', 'error');
+    } finally {
+      deletePdfBtn.disabled = false;
+      deletePdfBtn.innerHTML = origHtml;
+    }
+  });
+
   async function uploadQuickPdfForNorma(normaId: string, file: File, triggerBtn?: HTMLButtonElement | null) {
     const origHtml = triggerBtn?.innerHTML || '';
     if (triggerBtn) {
@@ -820,49 +958,7 @@ export function initNormas() {
         archivo_nombre: data.archivo_nombre,
       };
       normasById.set(normaId, updatedNorma);
-
-      if (activeDetailNormaId === normaId && detailModal?.classList.contains('open')) {
-        renderDetailDocSection(updatedNorma);
-      }
-
-      const safeUrl = String(data.archivo_url || '')
-        .replace(/&/g, '&amp;')
-        .replace(/"/g, '&quot;');
-      const safeName = String(data.archivo_nombre || 'Soporte.pdf')
-        .replace(/&/g, '&amp;')
-        .replace(/"/g, '&quot;');
-
-      document
-        .querySelectorAll<HTMLElement>(`[data-norma-actions="${CSS.escape(normaId)}"]`)
-        .forEach((slot) => {
-          const kind = slot.getAttribute('data-actions-kind');
-          if (kind === 'card') {
-            slot.innerHTML = `
-              <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn-norma-download btn-norma-view-pdf" title="Ver documento: ${safeName}">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                <span>Ver PDF</span>
-              </a>
-              <a href="${safeUrl}" download="${safeName}" class="btn-norma-icon-btn" title="Descargar soporte" aria-label="Descargar soporte">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              </a>
-            `;
-          } else {
-            const editBtn = slot.querySelector('.btn-norma-edit');
-            const delBtn = slot.querySelector('.btn-norma-delete');
-            slot.innerHTML = `
-              <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn-norma-download" title="Ver documento: ${safeName}" style="text-decoration: none;">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                <span>Ver</span>
-              </a>
-              <a href="${safeUrl}" download="${safeName}" class="btn-norma-download" title="Descargar documento" style="text-decoration: none;">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                <span>Descargar</span>
-              </a>
-            `;
-            if (editBtn) slot.appendChild(editBtn);
-            if (delBtn) slot.appendChild(delBtn);
-          }
-        });
+      syncActionSlotsForNorma(normaId, updatedNorma);
 
       (window as any).showToast?.(`Soporte "${data.archivo_nombre}" adjuntado exitosamente.`, 'success');
     } catch (err: any) {

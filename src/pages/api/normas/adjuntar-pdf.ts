@@ -16,6 +16,16 @@ function getExt(filename: string): string {
   return idx >= 0 ? filename.slice(idx + 1).toLowerCase() : '';
 }
 
+function parseStorageTarget(archivoUrl?: string | null): { bucket: string; path: string } | null {
+  if (!archivoUrl) return null;
+  const match = String(archivoUrl).match(/\/storage\/v1\/object\/public\/([^/]+)\/(.+)$/);
+  if (!match || !match[1] || !match[2]) return null;
+  return {
+    bucket: decodeURIComponent(match[1]),
+    path: decodeURIComponent((match[2].split('?')[0] || '')),
+  };
+}
+
 export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
   try {
     const guard = await requireApiPermission(
@@ -165,6 +175,107 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
       JSON.stringify({
         success: false,
         error: err?.message || 'Error interno adjuntando documento soporte.',
+      }),
+      { status: 500, headers: { 'Content-Type': 'application/json' } }
+    );
+  }
+};
+
+export const DELETE: APIRoute = async ({ request, cookies, clientAddress }) => {
+  try {
+    const guard = await requireApiPermission(
+      cookies,
+      { module: 'cuerpos_colegiados', action: 'editar' },
+      'No cuenta con permisos para eliminar soportes documentales en Cuerpos Colegiados.'
+    );
+    if (!guard.ok) return guard.response;
+
+    const body = await request.json().catch(() => ({}));
+    const id = String(body?.id || '').trim();
+    if (!id) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'Identificador de acto obligatorio.' }),
+        { status: 400, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const db = (supabaseAdmin || supabase) as any;
+    const { data: existing, error: fetchErr } = await db
+      .from('colegiados_normas')
+      .select('id, tipo, numero, organo, archivo_url, archivo_nombre')
+      .eq('id', id)
+      .maybeSingle();
+
+    if (fetchErr || !existing) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'No se encontró el acto normativo especificado.' }),
+        { status: 404, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (existing.archivo_url) {
+      const target = parseStorageTarget(existing.archivo_url);
+      if (target) {
+        await db.storage.from(target.bucket).remove([target.path]).catch(() => {});
+      }
+    }
+
+    const { data: updated, error: updateErr } = await db
+      .from('colegiados_normas')
+      .update({
+        archivo_url: null,
+        archivo_nombre: null,
+      })
+      .eq('id', id)
+      .select('*')
+      .single();
+
+    if (updateErr) {
+      return new Response(
+        JSON.stringify({ success: false, error: updateErr.message }),
+        { status: 500, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const actor = await resolveSessionActor(cookies, null);
+    const clientIp = extractClientIp(request, clientAddress);
+
+    await logSystemActivity({
+      actor,
+      ip: clientIp,
+      action: 'Eliminación de Soporte PDF · Cuerpos Colegiados',
+      actionType: 'ELIMINACION',
+      entity: 'Cuerpos Colegiados',
+      entityId: `${existing.tipo || ''} ${existing.numero || id}`.trim(),
+      before: {
+        archivo_url: existing.archivo_url || null,
+        archivo_nombre: existing.archivo_nombre || null,
+      },
+      after: {
+        id,
+        archivo_url: null,
+        archivo_nombre: null,
+      },
+      details: `Se eliminó el documento soporte "${existing.archivo_nombre || 'PDF'}" del acto ${existing.tipo || ''} ${existing.numero || ''} (${existing.organo || 'Cuerpos Colegiados'}).`,
+      severity: 'WARN',
+      request,
+      clientAddress,
+      cookies,
+    }).catch(() => {});
+
+    return new Response(
+      JSON.stringify({
+        success: true,
+        norma: updated,
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } }
+    );
+  } catch (err: any) {
+    console.error('[NORMAS ELIMINAR-PDF ERROR]', err);
+    return new Response(
+      JSON.stringify({
+        success: false,
+        error: err?.message || 'Error interno eliminando documento soporte.',
       }),
       { status: 500, headers: { 'Content-Type': 'application/json' } }
     );

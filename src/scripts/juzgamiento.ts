@@ -75,9 +75,13 @@ function computeTermDisplay(c: any): { text: string; isUrgent: boolean } {
 }
 
 export async function initJuzgamiento() {
+  const boardEl = document.querySelector<HTMLElement>('.juzgamiento-board');
+  const canEdit = boardEl?.getAttribute('data-can-edit') === 'true';
   const tbody = document.getElementById('juzgamiento-table-body');
   const stageTabs = document.querySelectorAll('#juzgamiento-module-tabs .module-tab-btn');
   const searchInput = document.getElementById('juzgamiento-search-input') as HTMLInputElement | null;
+  const quickDocInput = document.getElementById('juzg-quick-doc-input') as HTMLInputElement | null;
+  let quickAttachTargetId = '';
 
   searchInput?.addEventListener('input', () => {
     juzgSearchQuery = (searchInput.value || '').toLowerCase().trim();
@@ -194,10 +198,26 @@ export async function initJuzgamiento() {
           <span class="juzg-term-badge ${term.isUrgent ? 'juzg-badge-urgent' : 'juzg-badge-ok'}">${escapeHtml(term.text)}</span>
         </td>
         <td>
-          <button type="button" class="btn-view-expediente" data-id="${escapeHtml(c.id)}">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            <span>Ver Expediente</span>
-          </button>
+          <div class="juzg-row-actions">
+            ${
+              c.archivo_url
+                ? `<a href="${escapeHtml(c.archivo_url)}" target="_blank" rel="noopener noreferrer" class="juzg-row-btn juzg-row-btn-ver">Ver PDF</a>`
+                : `<span class="juzg-sin-pdf-pill">Sin PDF</span>${
+                    canEdit
+                      ? `<button type="button" class="juzg-row-btn juzg-row-btn-attach btn-juzg-quick-attach" data-id="${escapeHtml(c.id)}">Adjuntar PDF</button>`
+                      : ''
+                  }`
+            }
+            <button type="button" class="btn-view-expediente" data-id="${escapeHtml(c.id)}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>Ver</span>
+            </button>
+            ${
+              canEdit
+                ? `<button type="button" class="juzg-row-btn juzg-row-btn-edit btn-edit-expediente" data-id="${escapeHtml(c.id)}">Editar</button>`
+                : ''
+            }
+          </div>
         </td>
       `;
       tbody.appendChild(tr);
@@ -212,7 +232,65 @@ export async function initJuzgamiento() {
         }
       });
     });
+
+    tbody.querySelectorAll<HTMLButtonElement>('.btn-edit-expediente').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id') || '';
+        const proc = procesosList.find((p) => p.id === id);
+        if (proc) {
+          openEditModal(proc);
+        }
+      });
+    });
+
+    tbody.querySelectorAll<HTMLButtonElement>('.btn-juzg-quick-attach').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        quickAttachTargetId = btn.getAttribute('data-id') || '';
+        if (quickDocInput && quickAttachTargetId) {
+          quickDocInput.value = '';
+          quickDocInput.click();
+        }
+      });
+    });
   }
+
+  quickDocInput?.addEventListener('change', async () => {
+    const file = quickDocInput.files?.[0];
+    const targetId = quickAttachTargetId;
+    quickDocInput.value = '';
+    quickAttachTargetId = '';
+    if (!targetId || !validateFile(file)) return;
+
+    const btn = tbody?.querySelector<HTMLButtonElement>(`.btn-juzg-quick-attach[data-id="${CSS.escape(targetId)}"]`);
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Subiendo...';
+    }
+
+    try {
+      const fd = new FormData();
+      fd.append('id', targetId);
+      fd.append('archivo', file);
+
+      const res = await fetch('/api/juzgamiento', {
+        method: 'PATCH',
+        body: fd,
+      });
+      const payload = await res.json();
+      if (!res.ok || !payload?.success) {
+        throw new Error(payload?.error || 'Error subiendo soporte del expediente.');
+      }
+
+      showNotify(`Documento "${file.name}" adjuntado exitosamente.`, 'success');
+      await loadProcesos();
+    } catch (err: any) {
+      showNotify(err?.message || 'Error al adjuntar documento.', 'error');
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Adjuntar PDF';
+      }
+    }
+  });
 
   stageTabs.forEach((tab) => {
     tab.addEventListener('click', () => {
@@ -272,14 +350,7 @@ export async function initJuzgamiento() {
             </a>
           </div>
         </div>
-        <button type="button" class="juzg-doc-replace-link" id="btn-detail-replace-doc">
-          Reemplazar documento
-        </button>
       `;
-
-      document.getElementById('btn-detail-replace-doc')?.addEventListener('click', () => {
-        detailDocInput?.click();
-      });
     } else {
       slot.innerHTML = `
         <div class="juzg-doc-empty-box">
@@ -287,10 +358,14 @@ export async function initJuzgamiento() {
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
             <span>Sin documento soporte adjunto</span>
           </div>
-          <button type="button" class="juzg-doc-attach-btn" id="btn-detail-attach-doc">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <span>Adjuntar Documento (Opcional)</span>
-          </button>
+          ${
+            canEdit
+              ? `<button type="button" class="juzg-doc-attach-btn" id="btn-detail-attach-doc">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span>Adjuntar PDF</span>
+                </button>`
+              : ''
+          }
         </div>
       `;
 
@@ -422,7 +497,7 @@ export async function initJuzgamiento() {
   });
 
   // ------------------------------------------------------------------
-  // Modal: Radicar Auto / Pieza Procesal (con soporte opcional)
+  // Modal: Radicar / Editar Auto o Pieza Procesal
   // ------------------------------------------------------------------
   const modal = document.getElementById('new-juzgamiento-modal');
   const openBtn = document.getElementById('btn-open-juzgamiento-modal');
@@ -430,6 +505,13 @@ export async function initJuzgamiento() {
   const cancelBtn = document.getElementById('btn-cancel-new-juzg');
   const form = document.getElementById('form-new-juzgamiento') as HTMLFormElement | null;
   const submitBtn = document.getElementById('btn-submit-juzg') as HTMLButtonElement | null;
+  const editIdInput = document.getElementById('juzg-edit-id') as HTMLInputElement | null;
+  const modalTitleEl = document.getElementById('juzg-modal-title');
+  const currentDocCard = document.getElementById('juzg-current-doc-card');
+  const currentDocNameEl = document.getElementById('juzg-current-doc-name');
+  const currentDocLinkEl = document.getElementById('juzg-current-doc-link') as HTMLAnchorElement | null;
+  const deletePdfBtn = document.getElementById('btn-juzg-delete-pdf') as HTMLButtonElement | null;
+  const uploadDropzoneWrap = document.getElementById('juzg-upload-dropzone-wrap');
 
   const newFileInput = document.getElementById('new-juzg-archivo') as HTMLInputElement | null;
   const newBrowseBtn = document.getElementById('btn-juzg-browse-file');
@@ -438,6 +520,113 @@ export async function initJuzgamiento() {
   const newFileName = document.getElementById('juzg-file-name');
   const newFileSize = document.getElementById('juzg-file-size');
   const newClearBtn = document.getElementById('btn-juzg-clear-file');
+
+  function syncModalDocState(proc: any | null) {
+    const hasDoc = Boolean(proc && proc.archivo_url);
+    if (currentDocCard) {
+      currentDocCard.style.display = hasDoc ? 'flex' : 'none';
+    }
+    if (uploadDropzoneWrap) {
+      uploadDropzoneWrap.style.display = hasDoc ? 'none' : 'block';
+    }
+    if (hasDoc && proc) {
+      if (currentDocNameEl) {
+        currentDocNameEl.textContent = proc.archivo_nombre || `Soporte_${proc.radicado || proc.id}.pdf`;
+      }
+      if (currentDocLinkEl) {
+        currentDocLinkEl.href = proc.archivo_url;
+      }
+    }
+  }
+
+  function openCreateModal() {
+    form?.reset();
+    if (editIdInput) editIdInput.value = '';
+    if (modalTitleEl) modalTitleEl.textContent = 'Radicar Auto / Pieza Procesal Disciplinaria';
+    if (submitBtn) submitBtn.textContent = 'Incorporar Expediente';
+    selectedNewFile = null;
+    if (newFileInput) newFileInput.value = '';
+    syncNewFilePreview();
+    syncModalDocState(null);
+    if (modal) {
+      modal.classList.add('open');
+      modal.style.display = 'flex';
+    }
+  }
+
+  function openEditModal(proc: any) {
+    form?.reset();
+    if (editIdInput) editIdInput.value = String(proc.id || '');
+    if (modalTitleEl) modalTitleEl.textContent = `Editar Expediente · ${proc.radicado || ''}`;
+    if (submitBtn) submitBtn.textContent = 'Guardar Cambios';
+
+    const radEl = document.getElementById('new-juzg-radicado') as HTMLInputElement | null;
+    const impEl = document.getElementById('new-juzg-implicado') as HTMLInputElement | null;
+    const cargoEl = document.getElementById('new-juzg-cargo') as HTMLInputElement | null;
+    const tipoEl = document.getElementById('new-juzg-tipo') as HTMLSelectElement | null;
+    const etapaEl = document.getElementById('new-juzg-etapa') as HTMLSelectElement | null;
+    const fechaEl = document.getElementById('new-juzg-fecha') as HTMLInputElement | null;
+    const condEl = document.getElementById('new-juzg-conducta') as HTMLTextAreaElement | null;
+
+    if (radEl) radEl.value = proc.radicado || '';
+    if (impEl) impEl.value = proc.implicado || '';
+    if (cargoEl) cargoEl.value = proc.cargo || '';
+    if (tipoEl && proc.tipo_acto) tipoEl.value = proc.tipo_acto;
+    if (etapaEl && proc.etapa_procesal) etapaEl.value = proc.etapa_procesal;
+    if (fechaEl) fechaEl.value = proc.fecha_notificacion || '';
+    if (condEl) condEl.value = proc.conducta || '';
+
+    selectedNewFile = null;
+    if (newFileInput) newFileInput.value = '';
+    syncNewFilePreview();
+    syncModalDocState(proc);
+
+    if (modal) {
+      modal.classList.add('open');
+      modal.style.display = 'flex';
+    }
+  }
+
+  deletePdfBtn?.addEventListener('click', async () => {
+    const editId = (editIdInput?.value || '').trim();
+    if (!editId) return;
+    const ok = window.confirm(
+      '¿Está seguro de eliminar el documento soporte actual? Podrá adjuntar un nuevo archivo de inmediato o guardar sin documento.'
+    );
+    if (!ok) return;
+
+    deletePdfBtn.disabled = true;
+    const origText = deletePdfBtn.textContent;
+    deletePdfBtn.textContent = 'Eliminando...';
+
+    try {
+      const res = await fetch('/api/juzgamiento', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: editId, remove_pdf: true }),
+      });
+      const payload = await res.json();
+      if (!res.ok || !payload?.success) {
+        throw new Error(payload?.error || 'No se pudo eliminar el documento soporte.');
+      }
+
+      const localProc = procesosList.find((p) => String(p.id) === editId);
+      if (localProc) {
+        localProc.archivo_url = null;
+        localProc.archivo_nombre = null;
+        localProc.archivo_tamano = null;
+      }
+
+      syncModalDocState(null);
+      await loadProcesos();
+      showNotify('Documento soporte eliminado. Ahora puede subir un archivo nuevo si lo desea.', 'success');
+    } catch (err: any) {
+      showNotify(err?.message || 'Error eliminando documento soporte.', 'error');
+    } finally {
+      deletePdfBtn.disabled = false;
+      if (origText) deletePdfBtn.textContent = origText;
+    }
+  });
 
   function syncNewFilePreview() {
     if (!newPreview || !newFileName || !newFileSize) return;
@@ -487,20 +676,18 @@ export async function initJuzgamiento() {
     syncNewFilePreview();
   });
 
-  openBtn?.addEventListener('click', () => {
-    if (modal) {
-      modal.classList.add('open');
-      modal.style.display = 'flex';
-    }
-  });
+  openBtn?.addEventListener('click', openCreateModal);
 
   const closeModal = () => {
     if (modal) {
       modal.classList.remove('open');
       modal.style.display = 'none';
     }
+    if (editIdInput) editIdInput.value = '';
     selectedNewFile = null;
+    if (newFileInput) newFileInput.value = '';
     syncNewFilePreview();
+    syncModalDocState(null);
   };
 
   closeBtn?.addEventListener('click', closeModal);
@@ -508,6 +695,7 @@ export async function initJuzgamiento() {
 
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const editId = (editIdInput?.value || '').trim();
     const radicado = (document.getElementById('new-juzg-radicado') as HTMLInputElement).value.trim();
     const implicado = (document.getElementById('new-juzg-implicado') as HTMLInputElement).value.trim();
     const cargo = (document.getElementById('new-juzg-cargo') as HTMLInputElement).value.trim();
@@ -523,6 +711,7 @@ export async function initJuzgamiento() {
 
     try {
       const fd = new FormData();
+      if (editId) fd.append('id', editId);
       fd.append('radicado', radicado);
       fd.append('implicado', implicado);
       fd.append('cargo', cargo);
@@ -541,20 +730,25 @@ export async function initJuzgamiento() {
       });
       const payload = await res.json();
       if (!res.ok || !payload?.success) {
-        throw new Error(payload?.error || 'Error al incorporar el expediente.');
+        throw new Error(payload?.error || 'Error al guardar el expediente.');
       }
 
-      showNotify(`Expediente procesal "${radicado}" incorporado exitosamente.`, 'success');
+      showNotify(
+        editId
+          ? `Expediente procesal "${radicado}" actualizado exitosamente.`
+          : `Expediente procesal "${radicado}" incorporado exitosamente.`,
+        'success'
+      );
       form.reset();
       closeModal();
       await loadProcesos();
     } catch (err: any) {
       console.error('Error guardando proceso disciplinario:', err);
-      showNotify(err?.message || 'Error al incorporar expediente.', 'error');
+      showNotify(err?.message || 'Error al guardar expediente.', 'error');
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Incorporar Expediente';
+        submitBtn.textContent = editIdInput?.value ? 'Guardar Cambios' : 'Incorporar Expediente';
       }
     }
   });

@@ -247,6 +247,7 @@ export const DELETE: APIRoute = async ({ request, url, cookies, clientAddress })
 
     const body = await request.json().catch(() => ({}));
     const docId = String(body?.id || url.searchParams.get('id') || '').trim();
+    const bodyProgId = String(body?.programa_id || url.searchParams.get('programa_id') || '').trim();
     if (!docId) {
       return new Response(JSON.stringify({ error: 'El identificador del documento es obligatorio.' }), {
         status: 400,
@@ -257,6 +258,54 @@ export const DELETE: APIRoute = async ({ request, url, cookies, clientAddress })
     const actor = await resolveSessionActor(cookies, null);
     const clientIp = extractClientIp(request, clientAddress);
     const db = (supabaseAdmin || supabase) as any;
+
+    if (docId.startsWith('legacy-')) {
+      const legacyProgId = bodyProgId || docId.replace(/^legacy-/, '');
+      const { data: legacyProg } = await db
+        .from('programas_academicos')
+        .select('*')
+        .eq('id', legacyProgId)
+        .maybeSingle();
+
+      if (!legacyProg) {
+        return new Response(JSON.stringify({ error: 'Programa académico no encontrado.' }), {
+          status: 404,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+
+      if (legacyProg.archivo_url) {
+        const target = parseStorageTarget(legacyProg.archivo_url);
+        if (target) {
+          await db.storage.from(target.bucket).remove([target.path]).catch(() => {});
+        }
+      }
+
+      await db
+        .from('programas_academicos')
+        .update({ archivo_url: null, archivo_nombre: null, radicado_saces: null })
+        .eq('id', legacyProgId);
+
+      await logSystemActivity({
+        actor,
+        ip: clientIp,
+        action: `Eliminación de Soporte PDF — ${legacyProg.nombre || legacyProgId}`,
+        actionType: 'ELIMINACION',
+        entity: 'Gestión Académica',
+        entityId: legacyProgId,
+        before: { archivo_nombre: legacyProg.archivo_nombre || 'legacy' },
+        details: `Se eliminó el documento soporte legado de ${legacyProg.nombre || legacyProgId}.`,
+        severity: 'CRITICAL',
+        request,
+        clientAddress,
+        cookies,
+      }).catch(() => {});
+
+      return new Response(JSON.stringify({ success: true, deletedId: docId }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
 
     const { data: docRow, error: fetchErr } = await db
       .from('programas_documentos')

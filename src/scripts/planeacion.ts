@@ -5,6 +5,7 @@ let currentPlanTab = 'financieros';
 let informesList: any[] = [];
 let planSearchQuery = '';
 let selectedFile: File | null = null;
+let existingArchivoUrl: string | null = null;
 let existingArchivoNombre: string | null = null;
 let existingArchivoTamano: number | null = null;
 let removeExistingArchivo = false;
@@ -107,9 +108,14 @@ function buildPeriodoLabel(fechaInicio: string, fechaFin: string): string {
 }
 
 export async function initPlaneacion() {
+  const boardEl = document.querySelector<HTMLElement>('.planeacion-board');
+  const canEdit = boardEl?.getAttribute('data-can-edit') === 'true';
+  const canDelete = boardEl?.getAttribute('data-can-delete') === 'true';
   const container = document.getElementById('planeacion-tab-content');
   const tabs = document.querySelectorAll('#planeacion-module-tabs .module-tab-btn');
   const searchInput = document.getElementById('planeacion-search-input') as HTMLInputElement | null;
+  const quickDocInput = document.getElementById('plan-quick-doc-input') as HTMLInputElement | null;
+  let quickAttachTargetId = '';
 
   searchInput?.addEventListener('input', () => {
     planSearchQuery = (searchInput.value || '').toLowerCase().trim();
@@ -174,7 +180,19 @@ export async function initPlaneacion() {
   }
 
   function renderAttachmentButtons(inf: any): string {
-    if (!inf.archivo_url) return '';
+    if (!inf.archivo_url) {
+      return `
+        <span class="plan-sin-pdf-badge">Sin PDF</span>
+        ${
+          canEdit
+            ? `<button type="button" class="plan-action-btn plan-action-attach btn-plan-quick-attach" data-id="${escapeHtml(inf.id)}" title="Adjuntar documento soporte">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Adjuntar PDF</span>
+              </button>`
+            : ''
+        }
+      `;
+    }
     const fileName = inf.archivo_nombre || `Soporte_${inf.radicado_csu || inf.id}`;
     return `
       <a
@@ -271,13 +289,21 @@ export async function initPlaneacion() {
                   <td style="padding: 12px 16px; text-align: right; white-space: nowrap;">
                     <div class="plan-doc-actions">
                       ${renderAttachmentButtons(inf)}
-                      <button type="button" class="plan-action-btn plan-action-edit btn-edit-informe" data-id="${escapeHtml(inf.id)}" title="Editar informe / adjuntar archivo">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                        <span>Editar</span>
-                      </button>
-                      <button type="button" class="plan-action-btn plan-action-del btn-del-informe" data-id="${escapeHtml(inf.id)}" data-nombre="${escapeHtml(inf.radicado_csu || inf.periodo)}" title="Eliminar informe">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                      </button>
+                      ${
+                        canEdit
+                          ? `<button type="button" class="plan-action-btn plan-action-edit btn-edit-informe" data-id="${escapeHtml(inf.id)}" title="Editar informe">
+                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                              <span>Editar</span>
+                            </button>`
+                          : ''
+                      }
+                      ${
+                        canDelete
+                          ? `<button type="button" class="plan-action-btn plan-action-del btn-del-informe" data-id="${escapeHtml(inf.id)}" data-nombre="${escapeHtml(inf.radicado_csu || inf.periodo)}" title="Eliminar informe">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                            </button>`
+                          : ''
+                      }
                     </div>
                   </td>
                 </tr>
@@ -343,13 +369,21 @@ export async function initPlaneacion() {
                 <span>Radicado: <strong>${inf.created_at ? new Date(inf.created_at).toLocaleDateString('es-CO') : ''}</strong></span>
                 <div class="plan-doc-actions">
                   ${renderAttachmentButtons(inf)}
-                  <button type="button" class="plan-action-btn plan-action-edit btn-edit-informe" data-id="${escapeHtml(inf.id)}" title="Editar informe / adjuntar archivo">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                    <span>Editar</span>
-                  </button>
-                  <button type="button" class="plan-action-btn plan-action-del btn-del-informe" data-id="${escapeHtml(inf.id)}" data-nombre="${escapeHtml(inf.radicado_csu || inf.periodo)}" title="Eliminar informe">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                  </button>
+                  ${
+                    canEdit
+                      ? `<button type="button" class="plan-action-btn plan-action-edit btn-edit-informe" data-id="${escapeHtml(inf.id)}" title="Editar informe">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                          <span>Editar</span>
+                        </button>`
+                      : ''
+                  }
+                  ${
+                    canDelete
+                      ? `<button type="button" class="plan-action-btn plan-action-del btn-del-informe" data-id="${escapeHtml(inf.id)}" data-nombre="${escapeHtml(inf.radicado_csu || inf.periodo)}" title="Eliminar informe">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        </button>`
+                      : ''
+                  }
                 </div>
               </div>
             </div>
@@ -375,7 +409,65 @@ export async function initPlaneacion() {
         if (inf) openEditModal(inf);
       });
     });
+
+    container.querySelectorAll<HTMLButtonElement>('.btn-plan-quick-attach').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        quickAttachTargetId = btn.getAttribute('data-id') || '';
+        if (quickDocInput && quickAttachTargetId) {
+          quickDocInput.value = '';
+          quickDocInput.click();
+        }
+      });
+    });
   }
+
+  quickDocInput?.addEventListener('change', async () => {
+    const file = quickDocInput.files?.[0];
+    const targetId = quickAttachTargetId;
+    quickDocInput.value = '';
+    quickAttachTargetId = '';
+    if (!targetId || !file) return;
+
+    const ext = getFileExt(file.name);
+    if (!ALLOWED_EXTS.has(ext)) {
+      showNotify('Formato no permitido. Usa PDF, XLSX, XLS, DOCX, DOC o PPTX.', 'warning');
+      return;
+    }
+    if (file.size > MAX_FILE_BYTES) {
+      showNotify('El archivo supera el máximo permitido de 25 MB.', 'warning');
+      return;
+    }
+
+    const btn = container?.querySelector<HTMLButtonElement>(`.btn-plan-quick-attach[data-id="${CSS.escape(targetId)}"]`);
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Subiendo...';
+    }
+
+    try {
+      const fd = new FormData();
+      fd.append('id', targetId);
+      fd.append('archivo', file);
+
+      const res = await fetch('/api/planeacion', {
+        method: 'PATCH',
+        body: fd,
+      });
+      const payload = await res.json();
+      if (!res.ok || !payload?.success) {
+        throw new Error(payload?.error || 'Error adjuntando documento al informe.');
+      }
+
+      showNotify(`Documento "${file.name}" adjuntado exitosamente.`, 'success');
+      await loadInformes();
+    } catch (err: any) {
+      showNotify(err?.message || 'Error al adjuntar documento.', 'error');
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Adjuntar PDF';
+      }
+    }
+  });
 
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
@@ -408,6 +500,12 @@ export async function initPlaneacion() {
   const ejecucionBadge = document.getElementById('new-plan-ejecucion-badge');
   const ejecucionBar = document.getElementById('new-plan-ejecucion-bar') as HTMLElement | null;
 
+  const currentDocCardEl = document.getElementById('plan-current-doc-card');
+  const currentDocNameEl = document.getElementById('plan-current-doc-name');
+  const currentDocLinkEl = document.getElementById('plan-current-doc-link') as HTMLAnchorElement | null;
+  const deletePdfBtn = document.getElementById('btn-plan-delete-pdf') as HTMLButtonElement | null;
+  const uploadBoxWrapEl = document.getElementById('plan-upload-box-wrap');
+
   const archivoInput = document.getElementById('new-plan-archivo') as HTMLInputElement | null;
   const browseFileBtn = document.getElementById('btn-plan-browse-file');
   const dropzoneEl = document.getElementById('plan-file-dropzone');
@@ -417,21 +515,71 @@ export async function initPlaneacion() {
   const clearFileBtn = document.getElementById('btn-plan-clear-file');
 
   function syncFilePreview() {
+    const hasCurrentDoc = Boolean(existingArchivoUrl && !removeExistingArchivo);
+    if (currentDocCardEl) {
+      currentDocCardEl.style.display = hasCurrentDoc ? 'flex' : 'none';
+    }
+    if (uploadBoxWrapEl) {
+      uploadBoxWrapEl.style.display = hasCurrentDoc ? 'none' : 'flex';
+    }
+    if (hasCurrentDoc) {
+      if (currentDocNameEl) {
+        currentDocNameEl.textContent = `${existingArchivoNombre || 'Soporte_Oficial'}${existingArchivoTamano ? ` (${formatBytes(existingArchivoTamano)})` : ''}`;
+      }
+      if (currentDocLinkEl && existingArchivoUrl) {
+        currentDocLinkEl.href = existingArchivoUrl;
+      }
+    }
+
     if (!filePreviewEl || !fileNameEl || !fileSizeEl) return;
     if (selectedFile) {
       filePreviewEl.style.display = 'flex';
       fileNameEl.textContent = selectedFile.name;
       fileSizeEl.textContent = formatBytes(selectedFile.size);
-    } else if (existingArchivoNombre && !removeExistingArchivo) {
-      filePreviewEl.style.display = 'flex';
-      fileNameEl.textContent = `${existingArchivoNombre} (actual)`;
-      fileSizeEl.textContent = existingArchivoTamano ? formatBytes(existingArchivoTamano) : 'Guardado';
     } else {
       filePreviewEl.style.display = 'none';
       fileNameEl.textContent = '';
       fileSizeEl.textContent = '';
     }
   }
+
+  deletePdfBtn?.addEventListener('click', async () => {
+    const editId = editIdInput?.value.trim() || '';
+    if (!editId) return;
+    const ok = window.confirm(
+      '¿Está seguro de eliminar el documento soporte actual? Podrá adjuntar un archivo nuevo de inmediato o guardar sin soporte.'
+    );
+    if (!ok) return;
+
+    deletePdfBtn.disabled = true;
+    const origText = deletePdfBtn.textContent;
+    deletePdfBtn.textContent = 'Eliminando...';
+
+    try {
+      const res = await fetch('/api/planeacion', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: editId, remove_archivo: true }),
+      });
+      const payload = await res.json();
+      if (!res.ok || !payload?.success) {
+        throw new Error(payload?.error || 'No se pudo eliminar el soporte.');
+      }
+
+      existingArchivoUrl = null;
+      existingArchivoNombre = null;
+      existingArchivoTamano = null;
+      removeExistingArchivo = false;
+      syncFilePreview();
+      await loadInformes();
+      showNotify('Documento soporte eliminado. Ahora puede subir un archivo nuevo si lo desea.', 'success');
+    } catch (err: any) {
+      showNotify(err?.message || 'Error eliminando documento soporte.', 'error');
+    } finally {
+      deletePdfBtn.disabled = false;
+      if (origText) deletePdfBtn.textContent = origText;
+    }
+  });
 
   function handleChosenFile(file?: File | null) {
     if (!file) return;
@@ -559,6 +707,7 @@ export async function initPlaneacion() {
     if (modalTitleEl) modalTitleEl.textContent = 'Radicar Informe ante el Consejo Superior (CSU)';
     if (submitBtn) submitBtn.textContent = 'Radicar Informe';
     selectedFile = null;
+    existingArchivoUrl = null;
     existingArchivoNombre = null;
     existingArchivoTamano = null;
     removeExistingArchivo = false;
@@ -595,6 +744,7 @@ export async function initPlaneacion() {
       ejecucionInput.value = String(inf.ejecucion_pct ?? 0);
     }
 
+    existingArchivoUrl = inf.archivo_url || null;
     existingArchivoNombre = inf.archivo_nombre || (inf.archivo_url ? 'Soporte_Oficial' : null);
     existingArchivoTamano = inf.archivo_tamano ?? null;
 

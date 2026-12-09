@@ -111,11 +111,11 @@ function renderStagedQueue(
   if (labelEl) {
     if (files.length === 0) {
       labelEl.textContent = 'Ningún archivo seleccionado';
-      labelEl.style.color = '#64748B';
+      labelEl.style.color = 'var(--text-muted)';
       labelEl.style.fontWeight = '600';
     } else {
       labelEl.textContent = `${files.length} archivo${files.length === 1 ? '' : 's'} listo${files.length === 1 ? '' : 's'} para subir`;
-      labelEl.style.color = '#00594E';
+      labelEl.style.color = 'var(--brand-primary-text)';
       labelEl.style.fontWeight = '750';
     }
   }
@@ -154,8 +154,13 @@ let selectedDetailFiles: File[] = [];
 let selectedNewProgFiles: File[] = [];
 
 export async function initProgramas() {
+  const boardEl = document.querySelector<HTMLElement>('.programas-board');
+  const canEdit = boardEl?.getAttribute('data-can-edit') === 'true';
   const container = document.getElementById('programas-tab-content');
   if (!container) return;
+
+  const quickDocInput = document.getElementById('prog-quick-doc-input') as HTMLInputElement | null;
+  let quickAttachTargetId = '';
 
   const searchInput = document.getElementById('programas-search-input') as HTMLInputElement | null;
   searchInput?.addEventListener('input', () => {
@@ -261,7 +266,7 @@ export async function initProgramas() {
                     ${
                       docCount > 0
                         ? `
-                      <span title="${docCount} documento${docCount === 1 ? '' : 's'} de soporte" style="font-size: 0.65rem; font-weight: 800; color: #1e40af; background: #dbeafe; padding: 2px 7px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px;">
+                      <span title="${docCount} documento${docCount === 1 ? '' : 's'} de soporte" style="font-size: 0.65rem; font-weight: 800; color: var(--badge-blue-text); background: var(--badge-blue-bg); border: 1px solid var(--badge-blue-border); padding: 2px 7px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px;">
                         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                         ${docCount} ${docCount === 1 ? 'soporte' : 'soportes'}
                       </span>
@@ -291,12 +296,35 @@ export async function initProgramas() {
                 </div>
               </div>
 
-              <div style="border-top: 1px solid var(--border-subtle); padding-top: 10px; margin-top: 14px; font-size: 0.72rem; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center;">
-                <span style="display: inline-flex; align-items: center; gap: 4px; color: var(--verde-principal); font-weight: 700;">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                  Ver expediente (${docCount})
-                </span>
-                <span>${p.created_at ? new Date(p.created_at).toLocaleDateString('es-CO') : ''}</span>
+              <div class="prog-card-footer">
+                <div class="prog-card-doc-group">
+                  ${
+                    docCount > 0 && docs[0]?.archivo_url
+                      ? `
+                        <a href="${escapeHtml(docs[0].archivo_url)}" target="_blank" rel="noopener noreferrer" class="prog-card-btn prog-card-btn-ver btn-prog-card-action">
+                          <span>Ver PDF${docCount > 1 ? ` (${docCount})` : ''}</span>
+                        </a>
+                        <a href="${escapeHtml(docs[0].archivo_url)}" download="${escapeHtml(docs[0].archivo_nombre || 'Soporte.pdf')}" target="_blank" rel="noopener noreferrer" class="prog-card-btn prog-card-btn-dl btn-prog-card-action">
+                          <span>Descargar</span>
+                        </a>
+                      `
+                      : `
+                        <span class="prog-card-sin-pdf">Sin PDF</span>
+                        ${
+                          canEdit
+                            ? `<button type="button" class="prog-card-btn prog-card-btn-attach btn-prog-quick-attach btn-prog-card-action" data-id="${escapeHtml(p.id)}">Adjuntar PDF</button>`
+                            : ''
+                        }
+                      `
+                  }
+                </div>
+                <div class="prog-card-doc-group">
+                  ${
+                    canEdit
+                      ? `<button type="button" class="prog-card-btn prog-card-btn-edit btn-prog-edit-card btn-prog-card-action" data-id="${escapeHtml(p.id)}">Editar</button>`
+                      : ''
+                  }
+                </div>
               </div>
             </div>
           `;
@@ -304,6 +332,32 @@ export async function initProgramas() {
           .join('')}
       </div>
     `;
+
+    container.querySelectorAll('.btn-prog-card-action').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+      });
+    });
+
+    container.querySelectorAll<HTMLButtonElement>('.btn-prog-edit-card').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const progId = btn.getAttribute('data-id') || '';
+        const prog = programasList.find((p) => p.id === progId);
+        if (prog) openEditModal(prog);
+      });
+    });
+
+    container.querySelectorAll<HTMLButtonElement>('.btn-prog-quick-attach').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        quickAttachTargetId = btn.getAttribute('data-id') || '';
+        if (quickDocInput && quickAttachTargetId) {
+          quickDocInput.value = '';
+          quickDocInput.click();
+        }
+      });
+    });
 
     container.querySelectorAll('.program-card').forEach((card) => {
       card.addEventListener('click', () => {
@@ -313,6 +367,50 @@ export async function initProgramas() {
       });
     });
   }
+
+  quickDocInput?.addEventListener('change', async () => {
+    const files = quickDocInput.files;
+    const targetId = quickAttachTargetId;
+    quickDocInput.value = '';
+    quickAttachTargetId = '';
+    if (!targetId || !files || files.length === 0) return;
+
+    const validFiles = appendValidatedFiles([], files);
+    if (validFiles.length === 0) return;
+
+    const btn = container?.querySelector<HTMLButtonElement>(`.btn-prog-quick-attach[data-id="${CSS.escape(targetId)}"]`);
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Subiendo...';
+    }
+
+    try {
+      const fd = new FormData();
+      fd.append('programa_id', targetId);
+      fd.append('tipo_documento', 'Resolución MEN');
+      for (const f of validFiles) {
+        fd.append('archivos', f);
+      }
+
+      const res = await fetch('/api/programas/documentos', {
+        method: 'POST',
+        body: fd,
+      });
+      const payload = await res.json();
+      if (!res.ok || !payload?.success) {
+        throw new Error(payload?.error || 'Error subiendo documento del programa.');
+      }
+
+      showNotify(`Documento(s) adjuntado(s) exitosamente.`, 'success');
+      await loadProgramas();
+    } catch (err: any) {
+      showNotify(err?.message || 'Error al adjuntar documento.', 'error');
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Adjuntar PDF';
+      }
+    }
+  });
 
   document.querySelectorAll('#programas-module-tabs .module-tab-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -372,9 +470,13 @@ export async function initProgramas() {
   function renderDetailDocuments(prog: any) {
     const docContainer = document.getElementById('detail-document-container');
     const docsCountEl = document.getElementById('detail-docs-count');
+    const detailUploadBox = document.querySelector<HTMLElement>('#detail-programa-modal .prog-upload-box');
     const docs = getProgramDocuments(prog);
 
     if (docsCountEl) docsCountEl.textContent = String(docs.length);
+    if (detailUploadBox) {
+      detailUploadBox.style.display = docs.length === 0 && canEdit ? 'flex' : 'none';
+    }
     if (!docContainer) return;
 
     if (docs.length === 0) {
@@ -392,7 +494,6 @@ export async function initProgramas() {
         const badge = getExtBadgeInfo(doc.archivo_nombre);
         const dateStr = doc.created_at ? new Date(doc.created_at).toLocaleDateString('es-CO') : 'Histórico';
         const sizeStr = formatBytes(doc.tamano_bytes);
-        const canDelete = Boolean(doc.id);
 
         return `
           <div class="prog-doc-row">
@@ -429,61 +530,11 @@ export async function initProgramas() {
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 <span>Descargar</span>
               </a>
-              ${
-                canDelete
-                  ? `
-                <button
-                  type="button"
-                  class="prog-doc-btn prog-doc-btn-del"
-                  data-doc-id="${escapeHtml(doc.id)}"
-                  data-doc-name="${escapeHtml(doc.archivo_nombre)}"
-                  title="Eliminar soporte individual"
-                >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                </button>
-              `
-                  : ''
-              }
             </div>
           </div>
         `;
       })
       .join('');
-
-    docContainer.querySelectorAll('.prog-doc-btn-del').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const docId = btn.getAttribute('data-doc-id');
-        const docName = btn.getAttribute('data-doc-name') || 'este documento';
-        if (!docId || !selectedProgram) return;
-
-        const ok = window.confirm(
-          `¿Deseas eliminar el documento "${docName}" del expediente de ${selectedProgram.nombre}?`
-        );
-        if (!ok) return;
-
-        (btn as HTMLButtonElement).disabled = true;
-        try {
-          const res = await fetch('/api/programas/documentos', {
-            method: 'DELETE',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: docId }),
-          });
-          const payload = await res.json();
-          if (!res.ok || !payload?.success) {
-            throw new Error(payload?.error || 'No se pudo eliminar el soporte.');
-          }
-          showNotify(`Documento "${docName}" eliminado correctamente.`, 'success');
-          const progId = selectedProgram.id;
-          await loadProgramas();
-          const refreshed = programasList.find((p) => p.id === progId);
-          if (refreshed) openDetailModal(refreshed);
-        } catch (err: any) {
-          console.error('Error eliminando documento:', err);
-          showNotify(err?.message || 'Error al eliminar el soporte.', 'error');
-          (btn as HTMLButtonElement).disabled = false;
-        }
-      });
-    });
   }
 
   function closeDetail() {
@@ -612,18 +663,101 @@ export async function initProgramas() {
     }
   });
 
-  // Modal para Nuevo Programa Académico (soporta múltiples soportes al crear)
+  // Modal para Nuevo / Editar Programa Académico
   const modal = document.getElementById('new-programa-modal');
   const openBtn = document.getElementById('btn-open-programa-modal');
   const closeBtn = document.getElementById('btn-close-new-prog-modal');
   const cancelBtn = document.getElementById('btn-cancel-new-prog');
   const form = document.getElementById('form-new-programa') as HTMLFormElement | null;
   const submitBtn = document.getElementById('btn-submit-prog') as HTMLButtonElement | null;
+  const editIdInput = document.getElementById('new-prog-edit-id') as HTMLInputElement | null;
+  const progModalTitle = document.getElementById('prog-modal-title');
+  const editCurrentDocsWrap = document.getElementById('prog-edit-current-docs-wrap');
+  const editCurrentDocsEl = document.getElementById('prog-edit-current-docs');
   const newProgFileInput = document.getElementById('new-prog-archivo') as HTMLInputElement | null;
   const newProgBrowseBtn = document.getElementById('btn-new-prog-files');
   const newProgQueueEl = document.getElementById('new-prog-queue');
   const newProgFileLabel = document.getElementById('new-prog-archivo-label');
   const newProgTipoDoc = document.getElementById('new-prog-tipo-doc') as HTMLSelectElement | null;
+
+  function renderEditModalCurrentDocs(prog: any | null) {
+    if (!editCurrentDocsWrap || !editCurrentDocsEl) return;
+    const docs = prog ? getProgramDocuments(prog) : [];
+    if (!prog || docs.length === 0) {
+      editCurrentDocsWrap.style.display = 'none';
+      editCurrentDocsEl.innerHTML = '';
+      return;
+    }
+
+    editCurrentDocsWrap.style.display = 'flex';
+    editCurrentDocsEl.innerHTML = docs
+      .map(
+        (doc) => `
+        <div class="prog-doc-row">
+          <div class="prog-doc-main">
+            <div class="prog-doc-meta">
+              <div class="prog-doc-name" title="${escapeHtml(doc.archivo_nombre)}">${escapeHtml(doc.archivo_nombre)}</div>
+              <div class="prog-doc-sub">
+                <span class="prog-doc-type-chip">${escapeHtml(doc.tipo_documento || 'Soporte')}</span>
+              </div>
+            </div>
+          </div>
+          <div class="prog-doc-actions">
+            <a href="${escapeHtml(doc.archivo_url)}" target="_blank" rel="noopener noreferrer" class="prog-doc-btn prog-doc-btn-dl">Ver PDF &nearr;</a>
+            <button
+              type="button"
+              class="prog-doc-btn prog-doc-btn-del btn-prog-edit-del-doc"
+              data-doc-id="${escapeHtml(doc.id || `legacy-${prog.id}`)}"
+              data-prog-id="${escapeHtml(prog.id)}"
+              data-doc-name="${escapeHtml(doc.archivo_nombre)}"
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              <span>Eliminar PDF</span>
+            </button>
+          </div>
+        </div>
+      `
+      )
+      .join('');
+
+    editCurrentDocsEl.querySelectorAll<HTMLButtonElement>('.btn-prog-edit-del-doc').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const docId = btn.getAttribute('data-doc-id') || '';
+        const progId = btn.getAttribute('data-prog-id') || '';
+        const docName = btn.getAttribute('data-doc-name') || 'este documento';
+        if (!docId || !progId) return;
+
+        const ok = window.confirm(
+          `¿Está seguro de eliminar el archivo "${docName}"? Podrá adjuntar uno nuevo de inmediato o guardar sin PDF.`
+        );
+        if (!ok) return;
+
+        btn.disabled = true;
+        btn.textContent = 'Eliminando...';
+
+        try {
+          const res = await fetch('/api/programas/documentos', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: docId, programa_id: progId }),
+          });
+          const payload = await res.json();
+          if (!res.ok || !payload?.success) {
+            throw new Error(payload?.error || 'No se pudo eliminar el PDF.');
+          }
+
+          await loadProgramas();
+          const refreshed = programasList.find((p) => String(p.id) === progId);
+          renderEditModalCurrentDocs(refreshed || null);
+          showNotify(`Archivo "${docName}" eliminado. Ahora puede subir otro soporte si lo desea.`, 'success');
+        } catch (err: any) {
+          showNotify(err?.message || 'Error al eliminar PDF.', 'error');
+          btn.disabled = false;
+          btn.textContent = 'Eliminar PDF';
+        }
+      });
+    });
+  }
 
   function syncNewProgQueueUI() {
     renderStagedQueue(newProgQueueEl, newProgFileLabel, selectedNewProgFiles, (idx) => {
@@ -642,20 +776,63 @@ export async function initProgramas() {
     }
   });
 
-  openBtn?.addEventListener('click', () => {
+  function openCreateModal() {
+    form?.reset();
+    if (editIdInput) editIdInput.value = '';
+    if (progModalTitle) progModalTitle.textContent = 'Registrar Programa Académico / Trámite MEN';
+    if (submitBtn) submitBtn.textContent = 'Guardar Programa';
+    selectedNewProgFiles = [];
+    syncNewProgQueueUI();
+    renderEditModalCurrentDocs(null);
     if (modal) {
       modal.classList.add('open');
       modal.style.display = 'flex';
     }
-  });
+  }
+
+  function openEditModal(prog: any) {
+    form?.reset();
+    if (editIdInput) editIdInput.value = String(prog.id || '');
+    if (progModalTitle) progModalTitle.textContent = `Editar Programa · ${prog.nombre || ''}`;
+    if (submitBtn) submitBtn.textContent = 'Guardar Cambios';
+
+    const catEl = document.getElementById('new-prog-categoria') as HTMLSelectElement | null;
+    const nivEl = document.getElementById('new-prog-nivel') as HTMLSelectElement | null;
+    const nomEl = document.getElementById('new-prog-nombre') as HTMLInputElement | null;
+    const sniesEl = document.getElementById('new-prog-snies') as HTMLInputElement | null;
+    const facEl = document.getElementById('new-prog-facultad') as HTMLInputElement | null;
+    const resEl = document.getElementById('new-prog-resolucion') as HTMLInputElement | null;
+    const fechaEl = document.getElementById('new-prog-fecha') as HTMLInputElement | null;
+
+    if (catEl && prog.categoria) catEl.value = prog.categoria;
+    if (nivEl && prog.nivel) nivEl.value = prog.nivel;
+    if (nomEl) nomEl.value = prog.nombre || '';
+    if (sniesEl) sniesEl.value = prog.codigo_snies || '';
+    if (facEl) facEl.value = prog.facultad || '';
+    if (resEl) resEl.value = prog.resolucion_men || '';
+    if (fechaEl) fechaEl.value = prog.fecha_resolucion || '';
+
+    selectedNewProgFiles = [];
+    syncNewProgQueueUI();
+    renderEditModalCurrentDocs(prog);
+
+    if (modal) {
+      modal.classList.add('open');
+      modal.style.display = 'flex';
+    }
+  }
+
+  openBtn?.addEventListener('click', openCreateModal);
 
   const closeModal = () => {
     if (modal) {
       modal.classList.remove('open');
       modal.style.display = 'none';
     }
+    if (editIdInput) editIdInput.value = '';
     selectedNewProgFiles = [];
     syncNewProgQueueUI();
+    renderEditModalCurrentDocs(null);
   };
 
   closeBtn?.addEventListener('click', closeModal);
@@ -663,6 +840,7 @@ export async function initProgramas() {
 
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const editId = (editIdInput?.value || '').trim();
     const categoria = (document.getElementById('new-prog-categoria') as HTMLSelectElement).value;
     const nivel = (document.getElementById('new-prog-nivel') as HTMLSelectElement).value;
     const nombre = (document.getElementById('new-prog-nombre') as HTMLInputElement).value.trim();
@@ -683,6 +861,7 @@ export async function initProgramas() {
 
     try {
       const fd = new FormData();
+      if (editId) fd.append('id', editId);
       fd.append('categoria', categoria);
       fd.append('nivel', nivel);
       fd.append('nombre', nombre);
@@ -696,7 +875,7 @@ export async function initProgramas() {
       }
 
       const res = await fetch('/api/programas', {
-        method: 'POST',
+        method: editId ? 'PUT' : 'POST',
         body: fd,
       });
       const payload = await res.json();
@@ -704,7 +883,10 @@ export async function initProgramas() {
         throw new Error(payload?.error || 'No se pudo guardar el programa académico.');
       }
 
-      showNotify(`Programa "${nombre}" registrado exitosamente.`, 'success');
+      showNotify(
+        editId ? `Programa "${nombre}" actualizado exitosamente.` : `Programa "${nombre}" registrado exitosamente.`,
+        'success'
+      );
       form.reset();
       closeModal();
       await loadProgramas();
@@ -714,7 +896,7 @@ export async function initProgramas() {
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Guardar Programa';
+        submitBtn.textContent = editIdInput?.value ? 'Guardar Cambios' : 'Guardar Programa';
       }
     }
   });

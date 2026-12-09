@@ -131,11 +131,9 @@ export const GET: APIRoute = async ({ cookies }) => {
 
 export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
   try {
-    const auth = await requireAuth(cookies, 'crear');
-    if (!auth.ok) return auth.res;
-
     const contentType = request.headers.get('content-type') || '';
 
+    let id = '';
     let radicado = '';
     let implicado = '';
     let cargo = '';
@@ -144,10 +142,12 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
     let fechaNotificacion = '';
     let conducta = '';
     let segundaInstancia = 'Consejo Superior / Rectoría';
+    let removeArchivo = false;
     let fileEntry: File | null = null;
 
     if (contentType.includes('multipart/form-data')) {
       const formData = await request.formData();
+      id = String(formData.get('id') || '').trim();
       radicado = String(formData.get('radicado') || '').trim();
       implicado = String(formData.get('implicado') || '').trim();
       cargo = String(formData.get('cargo') || '').trim();
@@ -158,6 +158,9 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
       segundaInstancia =
         String(formData.get('segunda_instancia') || 'Consejo Superior / Rectoría').trim() ||
         'Consejo Superior / Rectoría';
+      removeArchivo =
+        String(formData.get('remove_archivo') || '') === 'true' ||
+        String(formData.get('remove_pdf') || '') === 'true';
 
       const rawFile = formData.get('archivo');
       if (rawFile instanceof File && rawFile.size > 0) {
@@ -165,6 +168,7 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
       }
     } else {
       const body = await request.json().catch(() => ({}));
+      id = String(body?.id || '').trim();
       radicado = String(body?.radicado || '').trim();
       implicado = String(body?.implicado || '').trim();
       cargo = String(body?.cargo || '').trim();
@@ -175,7 +179,11 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
       segundaInstancia =
         String(body?.segunda_instancia || 'Consejo Superior / Rectoría').trim() ||
         'Consejo Superior / Rectoría';
+      removeArchivo = Boolean(body?.remove_archivo || body?.remove_pdf);
     }
+
+    const auth = await requireAuth(cookies, id ? 'editar' : 'crear');
+    if (!auth.ok) return auth.res;
 
     if (!radicado || !implicado || !tipoActo) {
       return jsonResponse(
@@ -192,15 +200,35 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
     const db = (supabaseAdmin || supabase) as any;
     const actor = await resolveSessionActor(cookies, null);
     const clientIp = extractClientIp(request, clientAddress);
-    const newId = `juzg-${Date.now().toString(36)}`;
+    const targetId = id || `juzg-${Date.now().toString(36)}`;
 
-    let fileMeta: { archivo_url: string; archivo_nombre: string; archivo_tamano: number } | null = null;
-    if (fileEntry) {
-      fileMeta = await uploadJuzgamientoFile(db, newId, fileEntry);
+    let beforeState: any = null;
+    if (id) {
+      const { data: prev } = await db
+        .from('juzgamiento_procesos')
+        .select('*')
+        .eq('id', id)
+        .maybeSingle();
+      if (!prev) {
+        return jsonResponse({ error: 'Expediente disciplinario no encontrado.' }, 404);
+      }
+      beforeState = prev;
     }
 
-    const payload = {
-      id: newId,
+    let fileMeta: { archivo_url: string | null; archivo_nombre: string | null; archivo_tamano: number | null } | null = null;
+    if (fileEntry) {
+      fileMeta = await uploadJuzgamientoFile(db, targetId, fileEntry, beforeState?.archivo_url);
+    } else if (removeArchivo) {
+      if (beforeState?.archivo_url) {
+        const oldTarget = parseStorageTarget(beforeState.archivo_url);
+        if (oldTarget) {
+          await db.storage.from(oldTarget.bucket).remove([oldTarget.path]).catch(() => {});
+        }
+      }
+      fileMeta = { archivo_url: null, archivo_nombre: null, archivo_tamano: null };
+    }
+
+    const payload: Record<string, any> = {
       radicado,
       implicado,
       cargo: cargo || null,
@@ -209,46 +237,69 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
       etapa_procesal: etapaProcesal,
       fecha_notificacion: fechaNotificacion || null,
       segunda_instancia: segundaInstancia,
-      dias_restantes: 15,
-      estado: 'En Términos',
-      archivo_url: fileMeta?.archivo_url || null,
-      archivo_nombre: fileMeta?.archivo_nombre || null,
-      archivo_tamano: fileMeta?.archivo_tamano ?? null,
-      created_at: new Date().toISOString(),
     };
 
-    const { data, error } = await db
-      .from('juzgamiento_procesos')
-      .insert([payload])
-      .select('*')
-      .single();
+    if (fileMeta !== null) {
+      payload.archivo_url = fileMeta.archivo_url;
+      payload.archivo_nombre = fileMeta.archivo_nombre;
+      payload.archivo_tamano = fileMeta.archivo_tamano;
+    } else if (!id) {
+      payload.archivo_url = null;
+      payload.archivo_nombre = null;
+      payload.archivo_tamano = null;
+    }
 
-    if (error) {
-      return jsonResponse({ error: error.message }, 500);
+    let savedProceso: any = null;
+    if (id) {
+      const { data, error } = await db
+        .from('juzgamiento_procesos')
+        .update(payload)
+        .eq('id', id)
+        .select('*')
+        .single();
+      if (error) return jsonResponse({ error: error.message }, 500);
+      savedProceso = data;
+    } else {
+      payload.id = targetId;
+      payload.dias_restantes = 15;
+      payload.estado = 'En Términos';
+      payload.created_at = new Date().toISOString();
+      const { data, error } = await db
+        .from('juzgamiento_procesos')
+        .insert([payload])
+        .select('*')
+        .single();
+      if (error) return jsonResponse({ error: error.message }, 500);
+      savedProceso = data;
     }
 
     await logSystemActivity({
       actor,
       ip: clientIp,
-      action: 'Radicación de Auto Disciplinario',
-      actionType: fileMeta ? 'SUBIDA_ARCHIVO' : 'GESTION',
+      action: id ? 'Actualización de Expediente Disciplinario' : 'Radicación de Auto Disciplinario',
+      actionType: id ? 'MODIFICACION' : fileMeta ? 'SUBIDA_ARCHIVO' : 'GESTION',
       entity: 'Control Disciplinario',
       entityId: radicado,
+      before: beforeState
+        ? { radicado: beforeState.radicado, etapa_procesal: beforeState.etapa_procesal, archivo_nombre: beforeState.archivo_nombre || null }
+        : null,
       after: {
-        id: newId,
+        id: targetId,
         radicado,
         implicado,
         tipo_acto: tipoActo,
-        archivo_nombre: fileMeta?.archivo_nombre || null,
+        archivo_nombre: savedProceso?.archivo_nombre || null,
       },
-      details: `Se radicó el expediente procesal "${radicado}" (${tipoActo}) respecto a ${implicado}${fileMeta ? ` con soporte "${fileMeta.archivo_nombre}"` : ''}.`,
-      severity: 'WARN',
+      details: id
+        ? `Se actualizó el expediente "${radicado}" (${implicado}).`
+        : `Se radicó el expediente procesal "${radicado}" (${tipoActo}) respecto a ${implicado}${fileMeta?.archivo_nombre ? ` con soporte "${fileMeta.archivo_nombre}"` : ''}.`,
+      severity: id ? 'INFO' : 'WARN',
       request,
       clientAddress,
       cookies,
     }).catch(() => {});
 
-    return jsonResponse({ success: true, proceso: data });
+    return jsonResponse({ success: true, proceso: savedProceso });
   } catch (err: any) {
     console.error('[JUZGAMIENTO POST] Error:', err);
     return jsonResponse({ error: err?.message || 'Error al incorporar expediente.' }, 500);
@@ -267,7 +318,9 @@ async function handleAttachmentUpdate(request: Request, cookies: any, clientAddr
   if (contentType.includes('multipart/form-data')) {
     const formData = await request.formData();
     id = String(formData.get('id') || '').trim();
-    removeArchivo = String(formData.get('remove_archivo') || '') === 'true';
+    removeArchivo =
+      String(formData.get('remove_archivo') || '') === 'true' ||
+      String(formData.get('remove_pdf') || '') === 'true';
     const rawFile = formData.get('archivo');
     if (rawFile instanceof File && rawFile.size > 0) {
       fileEntry = rawFile;
@@ -275,7 +328,7 @@ async function handleAttachmentUpdate(request: Request, cookies: any, clientAddr
   } else {
     const body = await request.json().catch(() => ({}));
     id = String(body?.id || '').trim();
-    removeArchivo = Boolean(body?.remove_archivo);
+    removeArchivo = Boolean(body?.remove_archivo || body?.remove_pdf);
   }
 
   if (!id) {

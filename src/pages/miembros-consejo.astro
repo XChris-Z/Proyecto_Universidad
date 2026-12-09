@@ -4,6 +4,21 @@
 // Reorganización UI/UX Pro Max: Vistas "Activos" vs "Archivo", Registro Histórico (2021+) y Trazabilidad Oficial
 import AppLayout from '@layouts/AppLayout.astro';
 import { supabase } from '@lib/supabase';
+import { SESSION_COOKIE_KEY } from '@lib/constants';
+import { resolveUserRbacServer } from '@lib/rbac-server';
+import { tienePermiso } from '@lib/permisos';
+
+const sessionUserId = Astro.cookies.get(SESSION_COOKIE_KEY)?.value;
+const currentRbac = sessionUserId ? await resolveUserRbacServer(sessionUserId) : null;
+const canCreateMember = Boolean(
+  currentRbac?.authenticated && (currentRbac.isAdmin || tienePermiso(currentRbac, 'miembros_consejo', 'crear'))
+);
+const canEditMember = Boolean(
+  currentRbac?.authenticated && (currentRbac.isAdmin || tienePermiso(currentRbac, 'miembros_consejo', 'editar'))
+);
+const canDeleteMember = Boolean(
+  currentRbac?.authenticated && (currentRbac.isAdmin || tienePermiso(currentRbac, 'miembros_consejo', 'eliminar'))
+);
 
 // Consultar miembros reales registrados en Supabase
 const { data: dbMiembros, error: miembrosErr } = await (supabase
@@ -179,20 +194,22 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
           <span id="btn-export-miembros-text">Exportar Excel (.xlsx)</span>
         </button>
 
-        <button
-          class="btn btn-primary"
-          id="btn-open-member-modal"
-          type="button"
-          style="background: #00594E; border: 1.5px solid #00594E; color: #ffffff; font-weight: 800; font-size: 0.84rem; border-radius: 10px; padding: 10px 18px; min-height: 41px; box-shadow: 0 2px 8px rgba(0, 89, 78, 0.25); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.18s ease;"
-        >
-          <svg id="btn-open-member-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
-            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-            <circle cx="8.5" cy="7" r="4"></circle>
-            <line x1="20" y1="8" x2="20" y2="14"></line>
-            <line x1="23" y1="11" x2="17" y2="11"></line>
-          </svg>
-          <span id="btn-open-member-text">Registrar Miembro</span>
-        </button>
+        {canCreateMember && (
+          <button
+            class="btn btn-primary"
+            id="btn-open-member-modal"
+            type="button"
+            style="background: #00594E; border: 1.5px solid #00594E; color: #ffffff; font-weight: 800; font-size: 0.84rem; border-radius: 10px; padding: 10px 18px; min-height: 41px; box-shadow: 0 2px 8px rgba(0, 89, 78, 0.25); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.18s ease;"
+          >
+            <svg id="btn-open-member-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="8.5" cy="7" r="4"></circle>
+              <line x1="20" y1="8" x2="20" y2="14"></line>
+              <line x1="23" y1="11" x2="17" y2="11"></line>
+            </svg>
+            <span id="btn-open-member-text">Registrar Miembro</span>
+          </button>
+        )}
       </div>
     </header>
 
@@ -234,7 +251,7 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
           <span class="kpi-mini-label" style="font-size: 0.72rem; font-weight: 700; color: #EF4444; text-transform: uppercase;">Próximos a Vencer <span style="white-space: nowrap;">(&le; 30d)</span></span>
           <div style="font-size: 1.45rem; font-weight: 800; color: var(--badge-red-text);" id="kpi-proximos-vencer">{proximosVencer}</div>
         </div>
-        <div style="width: 38px; height: 38px; border-radius: 10px; background: #FFF5F5; color: #EF4444; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+        <div style="width: 38px; height: 38px; border-radius: 10px; background: var(--badge-red-bg); color: var(--badge-red-text); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
         </div>
       </div>
@@ -363,19 +380,33 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
 
             <!-- Soportes / Actas de Designación y Cambio -->
             <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 6px;">
-              {m.acta_inicio_url && (
-                <div style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 6px; padding: 5px 10px; font-size: 0.72rem;">
-                  <span style="color: var(--brand-primary-text); font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                    Acta de Designación / Inicio
-                  </span>
-                  <a href={m.acta_inicio_url} target="_blank" rel="noopener noreferrer" style="color: var(--brand-primary-text); font-weight: 800; text-decoration: none;">Ver Documento &nearr;</a>
-                </div>
-              )}
+              <div class="member-acta-inicio-slot" data-member-id={m.id}>
+                {m.acta_inicio_url ? (
+                  <div class="member-acta-row">
+                    <span class="member-acta-label-ok">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                      Acta de Designación
+                    </span>
+                    <div class="member-acta-actions">
+                      <a href={m.acta_inicio_url} target="_blank" rel="noopener noreferrer" class="member-doc-link-ver">Ver PDF</a>
+                      <a href={m.acta_inicio_url} download={m.acta_inicio_nombre || 'Acta_Designacion.pdf'} target="_blank" rel="noopener noreferrer" class="member-doc-link-dl">Descargar</a>
+                    </div>
+                  </div>
+                ) : (
+                  <div class="member-acta-empty-row">
+                    <span class="member-sin-pdf-badge">Sin Acta / PDF</span>
+                    {canEditMember && (
+                      <button type="button" class="btn-member-quick-attach" data-id={m.id}>
+                        Adjuntar PDF
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
 
               {m.acta_cambio_url && (
                 <div style="display: flex; flex-direction: column; gap: 4px; background: var(--badge-amber-bg); border: 1px solid var(--brand-gold-border); border-radius: 6px; padding: 6px 10px; font-size: 0.72rem;">
-                  <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
                     <span style="color: var(--brand-gold-text); font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
                       Soporte de Reemplazo / Retiro
@@ -383,7 +414,7 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
                     <a href={m.acta_cambio_url} target="_blank" rel="noopener noreferrer" style="color: var(--brand-gold-text); font-weight: 800; text-decoration: none;">Ver Soporte &nearr;</a>
                   </div>
                   {m.razon_cambio && (
-                    <div style="font-size: 0.70rem; color: #78350F; font-style: italic;">
+                    <div style="font-size: 0.70rem; color: var(--brand-gold-text); font-style: italic;">
                       Motivo: {m.razon_cambio}
                     </div>
                   )}
@@ -391,32 +422,35 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
               )}
 
               {!m.acta_cambio_url && m.razon_cambio && (
-                <div style="font-size: 0.70rem; color: #78350F; background: var(--badge-amber-bg); border: 1px solid var(--brand-gold-border); border-radius: 6px; padding: 5px 8px; font-style: italic;">
+                <div style="font-size: 0.70rem; color: var(--brand-gold-text); background: var(--badge-amber-bg); border: 1px solid var(--brand-gold-border); border-radius: 6px; padding: 5px 8px; font-style: italic;">
                   Motivo de cierre: {m.razon_cambio}
                 </div>
               )}
             </div>
 
             <!-- Acciones de la Tarjeta Contextuales -->
-            <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(0, 0, 0, 0.08); display: flex; align-items: center; justify-content: flex-end; gap: 8px;">
-              <button
-                type="button"
-                class="btn-edit-member"
-                data-member={JSON.stringify(m)}
-                style="all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 4px 10px; font-size: 0.74rem; font-weight: 600; border-radius: 6px; background: var(--bg-surface); border: 1px solid var(--border-color); color: var(--text-secondary); cursor: pointer; transition: all 0.16s ease;"
-              >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                <span>Editar</span>
-              </button>
+            <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-color); display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap;">
+              {canEditMember && (
+                <button
+                  type="button"
+                  class="btn-edit-member"
+                  data-id={m.id}
+                  data-member={JSON.stringify(m)}
+                  style="all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 4px 10px; font-size: 0.74rem; font-weight: 600; border-radius: 6px; background: var(--bg-surface); border: 1px solid var(--border-color); color: var(--text-secondary); cursor: pointer; transition: all 0.16s ease;"
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  <span>Editar</span>
+                </button>
+              )}
 
-              {m.statusInfo.viewGroup === 'activos' ? (
+              {canEditMember && (m.statusInfo.viewGroup === 'activos' ? (
                 <button
                   type="button"
                   class="btn-change-member"
                   data-id={m.id}
                   data-name={m.nombre_completo}
                   title="Archivar o registrar cambio antes de vencimiento"
-                  style="all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 4px 10px; font-size: 0.74rem; font-weight: 600; border-radius: 6px; background: var(--badge-amber-bg); border: 1px solid #B5A160; color: var(--brand-gold-text); cursor: pointer; transition: all 0.16s ease;"
+                  style="all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 4px 10px; font-size: 0.74rem; font-weight: 600; border-radius: 6px; background: var(--badge-amber-bg); border: 1px solid var(--brand-gold-border); color: var(--brand-gold-text); cursor: pointer; transition: all 0.16s ease;"
                 >
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
                   <span>Archivar / Registrar Cambio</span>
@@ -427,23 +461,25 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
                   class="btn-reactivar-member"
                   data-member={JSON.stringify(m)}
                   title="Reactivar integrante para un nuevo periodo estatutario"
-                  style="all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 4px 10px; font-size: 0.74rem; font-weight: 700; border-radius: 6px; background: var(--badge-green-bg); border: 1px solid #86EFAC; color: var(--badge-green-text); cursor: pointer; transition: all 0.16s ease;"
+                  style="all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 4px 10px; font-size: 0.74rem; font-weight: 700; border-radius: 6px; background: var(--badge-green-bg); border: 1px solid var(--badge-green-border); color: var(--badge-green-text); cursor: pointer; transition: all 0.16s ease;"
                 >
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
                   <span>Reactivar / Nuevo Periodo</span>
                 </button>
-              )}
+              ))}
 
-              <button
-                type="button"
-                class="btn-delete-member"
-                data-id={m.id}
-                data-name={m.nombre_completo}
-                title="Eliminar registro de miembro"
-                style="all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 6px; background: var(--bg-surface); border: 1px solid var(--badge-red-border); color: var(--badge-red-text); cursor: pointer; transition: all 0.16s ease;"
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-              </button>
+              {canDeleteMember && (
+                <button
+                  type="button"
+                  class="btn-delete-member"
+                  data-id={m.id}
+                  data-name={m.nombre_completo}
+                  title="Eliminar registro de miembro"
+                  style="all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 6px; background: var(--bg-surface); border: 1px solid var(--badge-red-border); color: var(--badge-red-text); cursor: pointer; transition: all 0.16s ease;"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+              )}
             </div>
           </article>
         ))
@@ -455,6 +491,7 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
       )}
     </div>
 
+    <input type="file" id="member-quick-acta-input" accept=".pdf,.docx" style="display: none;" />
     <!-- Mensaje de sin resultados por filtro -->
     <div id="members-filter-empty" style="display: none; padding: 40px 20px; text-align: center; background: var(--bg-subtle); border: 1px dashed var(--border-strong); border-radius: 14px; margin-top: 18px;">
       <div style="font-weight: 700; font-size: 1.02rem; color: var(--text-primary);">Sin coincidencias para los filtros seleccionados</div>
@@ -551,7 +588,14 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
 
             <div>
               <label class="form-label" style="font-size: 0.74rem; font-weight: 700; color: var(--brand-gold-text); text-transform: uppercase; margin-bottom: 4px; display: block;">Acta de Cierre / Cambio (Opcional)</label>
-              <div style="background: var(--bg-surface); border: 1.5px dashed #B5A160; border-radius: 8px; padding: 10px; text-align: center;">
+              <div id="member-acta-hist-current-card" style="display: none; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: var(--badge-amber-bg); border: 1px solid var(--brand-gold-border); border-radius: 8px; padding: 9px 12px; margin-bottom: 6px;">
+                <span id="member-acta-hist-current-name" style="font-size: 0.75rem; font-weight: 700; color: var(--brand-gold-text); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Acta_Cierre.pdf</span>
+                <div style="display: inline-flex; align-items: center; gap: 6px;">
+                  <a id="member-acta-hist-current-link" href="#" target="_blank" rel="noopener noreferrer" class="member-doc-link-dl">Ver PDF &nearr;</a>
+                  <button type="button" id="btn-member-delete-acta-hist" class="member-doc-delete-btn">Eliminar PDF</button>
+                </div>
+              </div>
+              <div id="member-acta-hist-upload-wrap" style="background: var(--bg-surface); border: 1.5px dashed var(--brand-gold-border); border-radius: 8px; padding: 10px; text-align: center;">
                 <input type="file" id="member-form-acta-hist" accept=".pdf,.docx" style="display: none;" />
                 <button type="button" id="btn-browse-acta-hist" class="btn btn-secondary btn-sm" style="font-size: 0.74rem; padding: 4px 12px; border-radius: 6px; cursor: pointer;">Seleccionar Acta de Cierre</button>
                 <div id="member-acta-hist-label" style="font-size: 0.70rem; color: var(--text-muted); margin-top: 4px;">Ningún documento adjunto</div>
@@ -570,9 +614,18 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
 
             <div style="background: var(--bg-subtle); border: 1.5px dashed var(--border-strong); border-radius: 8px; padding: 12px; text-align: center;">
               <label style="font-size: 0.72rem; font-weight: 700; color: var(--text-secondary); display: block; margin-bottom: 6px;">Acta de Designación / Posesión</label>
-              <input type="file" id="member-form-acta" accept=".pdf,.docx" style="display: none;" />
-              <button type="button" id="btn-browse-acta" class="btn btn-secondary btn-sm" style="font-size: 0.72rem; padding: 4px 10px; border-radius: 6px; cursor: pointer;">Seleccionar Acta</button>
-              <div id="member-acta-label" style="font-size: 0.68rem; color: var(--text-muted); margin-top: 4px;">Ningún documento</div>
+              <div id="member-acta-current-card" style="display: none; flex-direction: column; gap: 8px; background: var(--badge-green-bg); border: 1px solid var(--badge-green-border); border-radius: 8px; padding: 8px 10px; text-align: left;">
+                <div id="member-acta-current-name" style="font-size: 0.74rem; font-weight: 700; color: var(--badge-green-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Acta.pdf</div>
+                <div style="display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                  <a id="member-acta-current-link" href="#" target="_blank" rel="noopener noreferrer" class="member-doc-link-dl">Ver PDF &nearr;</a>
+                  <button type="button" id="btn-member-delete-acta" class="member-doc-delete-btn">Eliminar PDF</button>
+                </div>
+              </div>
+              <div id="member-acta-upload-wrap">
+                <input type="file" id="member-form-acta" accept=".pdf,.docx" style="display: none;" />
+                <button type="button" id="btn-browse-acta" class="btn btn-secondary btn-sm" style="font-size: 0.72rem; padding: 4px 10px; border-radius: 6px; cursor: pointer;">Seleccionar Acta</button>
+                <div id="member-acta-label" style="font-size: 0.68rem; color: var(--text-muted); margin-top: 4px;">Ningún documento</div>
+              </div>
             </div>
           </div>
 
@@ -608,7 +661,7 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
 
           <div class="form-group" style="margin-bottom: 16px;">
             <label class="form-label" style="font-size: 0.76rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; margin-bottom: 5px; display: block;">Acta Soporte de Cambio / Nombramiento (PDF o DOCX)</label>
-            <div style="border: 1.5px dashed #B5A160; border-radius: 8px; padding: 14px; text-align: center; background: #FDFCF9;">
+            <div style="border: 1.5px dashed var(--brand-gold-border); border-radius: 8px; padding: 14px; text-align: center; background: var(--bg-subtle);">
               <input type="file" id="change-form-acta" accept=".pdf,.docx" style="display: none;" />
               <button type="button" id="btn-browse-change-acta" class="btn btn-secondary btn-sm" style="font-size: 0.76rem; padding: 5px 12px; cursor: pointer;">Seleccionar Documento Soporte</button>
               <div id="change-acta-label" style="font-size: 0.72rem; color: var(--text-muted); margin-top: 6px;">Ningún archivo seleccionado</div>
@@ -820,10 +873,112 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
     }
 
     .btn-export-miembros-excel:hover:not(:disabled) {
-      background: #E2F1ED;
-      border-color: rgba(0, 89, 78, 0.48);
+      background: var(--bg-hover);
+      border-color: var(--brand-primary-border);
       transform: translateY(-1px);
       box-shadow: 0 4px 12px rgba(0, 89, 78, 0.12);
+    }
+
+    :global(.member-acta-row),
+    :global(.member-acta-empty-row) {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 0.72rem;
+    }
+
+    :global(.member-acta-label-ok) {
+      color: var(--brand-primary-text);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    :global(.member-acta-actions) {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    :global(.member-doc-link-ver) {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: #00594E;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.71rem;
+      text-decoration: none;
+    }
+
+    :global(.member-doc-link-ver:hover) {
+      background: #0D7A6B;
+    }
+
+    :global(.member-doc-link-dl) {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--brand-primary-border);
+      color: var(--brand-primary-text);
+      font-weight: 700;
+      font-size: 0.71rem;
+      text-decoration: none;
+    }
+
+    :global(.member-sin-pdf-badge) {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.71rem;
+    }
+
+    :global(.btn-member-quick-attach) {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--brand-primary-border);
+      color: var(--brand-primary-text);
+      font-weight: 700;
+      font-size: 0.71rem;
+      cursor: pointer;
+    }
+
+    :global(.btn-member-quick-attach:hover) {
+      background: #00594E;
+      color: #FFFFFF;
+      border-color: #00594E;
+    }
+
+    :global(.member-doc-delete-btn) {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--badge-red-bg);
+      border: 1px solid var(--badge-red-border);
+      color: var(--badge-red-text);
+      font-weight: 700;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    :global(.member-doc-delete-btn:hover) {
+      background: #DC2626;
+      color: #FFFFFF;
+      border-color: #DC2626;
     }
 
     .btn-export-miembros-excel:disabled {
@@ -1336,6 +1491,242 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
     const browseActaHistBtn = document.getElementById('btn-browse-acta-hist');
     const actaHistLabel = document.getElementById('member-acta-hist-label');
 
+    const actaCurrentCard = document.getElementById('member-acta-current-card');
+    const actaCurrentName = document.getElementById('member-acta-current-name');
+    const actaCurrentLink = document.getElementById('member-acta-current-link') as HTMLAnchorElement | null;
+    const btnDeleteActa = document.getElementById('btn-member-delete-acta') as HTMLButtonElement | null;
+    const actaUploadWrap = document.getElementById('member-acta-upload-wrap');
+
+    const actaHistCurrentCard = document.getElementById('member-acta-hist-current-card');
+    const actaHistCurrentName = document.getElementById('member-acta-hist-current-name');
+    const actaHistCurrentLink = document.getElementById('member-acta-hist-current-link') as HTMLAnchorElement | null;
+    const btnDeleteActaHist = document.getElementById('btn-member-delete-acta-hist') as HTMLButtonElement | null;
+    const actaHistUploadWrap = document.getElementById('member-acta-hist-upload-wrap');
+
+    let editingMemberObj: any = null;
+
+    function escapeHtmlMember(raw: unknown): string {
+      return String(raw ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function syncMemberModalDocCards(m: any | null) {
+      const hasActaInicio = Boolean(m?.acta_inicio_url);
+      if (actaCurrentCard) actaCurrentCard.style.display = hasActaInicio ? 'flex' : 'none';
+      if (actaUploadWrap) actaUploadWrap.style.display = hasActaInicio ? 'none' : 'block';
+      if (hasActaInicio && m) {
+        if (actaCurrentName) actaCurrentName.textContent = m.acta_inicio_nombre || 'Acta de Designación';
+        if (actaCurrentLink) actaCurrentLink.href = m.acta_inicio_url;
+      }
+
+      const hasActaCambio = Boolean(m?.acta_cambio_url);
+      if (actaHistCurrentCard) actaHistCurrentCard.style.display = hasActaCambio ? 'flex' : 'none';
+      if (actaHistUploadWrap) actaHistUploadWrap.style.display = hasActaCambio ? 'none' : 'block';
+      if (hasActaCambio && m) {
+        if (actaHistCurrentName) actaHistCurrentName.textContent = m.acta_cambio_nombre || 'Acta de Cierre / Cambio';
+        if (actaHistCurrentLink) actaHistCurrentLink.href = m.acta_cambio_url;
+      }
+    }
+
+    function syncCardActaInicioSlot(memberId: string, url: string | null, nombre: string | null) {
+      const slot = document.querySelector<HTMLElement>(`.member-acta-inicio-slot[data-member-id="${CSS.escape(memberId)}"]`);
+      if (slot) {
+        if (url) {
+          slot.innerHTML = `
+            <div class="member-acta-row">
+              <span class="member-acta-label-ok">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Acta de Designación
+              </span>
+              <div class="member-acta-actions">
+                <a href="${escapeHtmlMember(url)}" target="_blank" rel="noopener noreferrer" class="member-doc-link-ver">Ver PDF</a>
+                <a href="${escapeHtmlMember(url)}" download="${escapeHtmlMember(nombre || 'Acta_Designacion.pdf')}" target="_blank" rel="noopener noreferrer" class="member-doc-link-dl">Descargar</a>
+              </div>
+            </div>
+          `;
+        } else {
+          const canEditCard = Boolean(document.querySelector(`.btn-edit-member[data-id="${CSS.escape(memberId)}"]`));
+          slot.innerHTML = `
+            <div class="member-acta-empty-row">
+              <span class="member-sin-pdf-badge">Sin Acta / PDF</span>
+              ${
+                canEditCard
+                  ? `<button type="button" class="btn-member-quick-attach" data-id="${escapeHtmlMember(memberId)}">Adjuntar PDF</button>`
+                  : ''
+              }
+            </div>
+          `;
+          slot.querySelector<HTMLButtonElement>('.btn-member-quick-attach')?.addEventListener('click', () => {
+            quickMemberTargetId = memberId;
+            if (memberQuickInput) {
+              memberQuickInput.value = '';
+              memberQuickInput.click();
+            }
+          });
+        }
+      }
+
+      const editBtn = document.querySelector<HTMLButtonElement>(`.btn-edit-member[data-id="${CSS.escape(memberId)}"]`);
+      if (editBtn) {
+        try {
+          const raw = JSON.parse(editBtn.getAttribute('data-member') || '{}');
+          raw.acta_inicio_url = url;
+          raw.acta_inicio_nombre = nombre;
+          editBtn.setAttribute('data-member', JSON.stringify(raw));
+        } catch {}
+      }
+    }
+
+    const memberQuickInput = document.getElementById('member-quick-acta-input') as HTMLInputElement | null;
+    let quickMemberTargetId = '';
+
+    document.querySelectorAll<HTMLButtonElement>('.btn-member-quick-attach').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        quickMemberTargetId = btn.getAttribute('data-id') || '';
+        if (memberQuickInput && quickMemberTargetId) {
+          memberQuickInput.value = '';
+          memberQuickInput.click();
+        }
+      });
+    });
+
+    memberQuickInput?.addEventListener('change', async () => {
+      const file = memberQuickInput.files?.[0];
+      const targetId = quickMemberTargetId;
+      memberQuickInput.value = '';
+      quickMemberTargetId = '';
+      if (!targetId || !file) return;
+
+      const btn = document.querySelector<HTMLButtonElement>(`.btn-member-quick-attach[data-id="${CSS.escape(targetId)}"]`);
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Subiendo...';
+      }
+
+      try {
+        const clean = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const path = `miembros/actas/${Date.now()}_${clean}`;
+        const { error: upErr } = await supabase.storage
+          .from('peticiones')
+          .upload(path, file, { contentType: file.type || 'application/pdf', upsert: true });
+        if (upErr) throw upErr;
+
+        const { data: pub } = supabase.storage.from('peticiones').getPublicUrl(path);
+        const actaUrl = pub?.publicUrl || '';
+        if (!actaUrl) throw new Error('No se pudo obtener URL pública del acta.');
+
+        const res = await fetch('/api/miembros-consejo/guardar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: targetId,
+            quick_attach: true,
+            acta_inicio_url: actaUrl,
+            acta_inicio_nombre: file.name,
+          }),
+        });
+        const resJson = await res.json().catch(() => ({}));
+        if (!res.ok || !resJson?.success) {
+          throw new Error(resJson?.error || 'Error guardando acta adjunta.');
+        }
+
+        syncCardActaInicioSlot(targetId, actaUrl, file.name);
+        (window as any).showToast?.(`Acta "${file.name}" adjuntada exitosamente.`, 'success');
+      } catch (err: any) {
+        (window as any).showToast?.(err?.message || 'Error adjuntando acta.', 'error');
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Adjuntar PDF';
+        }
+      }
+    });
+
+    btnDeleteActa?.addEventListener('click', async () => {
+      const memberId = idInput?.value.trim() || '';
+      if (!memberId) return;
+      if (!window.confirm('¿Está seguro de eliminar el Acta de Designación actual? Podrá subir una nueva de inmediato o dejar el registro sin PDF.')) {
+        return;
+      }
+
+      btnDeleteActa.disabled = true;
+      btnDeleteActa.textContent = 'Eliminando...';
+
+      try {
+        const res = await fetch('/api/miembros-consejo/guardar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: memberId, remove_acta_inicio: true }),
+        });
+        const resJson = await res.json().catch(() => ({}));
+        if (!res.ok || !resJson?.success) {
+          throw new Error(resJson?.error || 'No se pudo eliminar el acta.');
+        }
+
+        if (editingMemberObj) {
+          editingMemberObj.acta_inicio_url = null;
+          editingMemberObj.acta_inicio_nombre = null;
+        }
+        if (actaLabel) actaLabel.textContent = 'Ningún documento';
+        syncMemberModalDocCards(editingMemberObj);
+        syncCardActaInicioSlot(memberId, null, null);
+        (window as any).showToast?.('Acta de designación eliminada. Puede adjuntar un nuevo documento ahora.', 'success');
+      } catch (err: any) {
+        (window as any).showToast?.(err?.message || 'Error eliminando acta.', 'error');
+      } finally {
+        btnDeleteActa.disabled = false;
+        btnDeleteActa.textContent = 'Eliminar PDF';
+      }
+    });
+
+    btnDeleteActaHist?.addEventListener('click', async () => {
+      const memberId = idInput?.value.trim() || '';
+      if (!memberId) return;
+      if (!window.confirm('¿Está seguro de eliminar el Acta de Cierre / Cambio actual?')) {
+        return;
+      }
+
+      btnDeleteActaHist.disabled = true;
+      btnDeleteActaHist.textContent = 'Eliminando...';
+
+      try {
+        const res = await fetch('/api/miembros-consejo/guardar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: memberId, remove_acta_cambio: true }),
+        });
+        const resJson = await res.json().catch(() => ({}));
+        if (!res.ok || !resJson?.success) {
+          throw new Error(resJson?.error || 'No se pudo eliminar el acta de cierre.');
+        }
+
+        if (editingMemberObj) {
+          editingMemberObj.acta_cambio_url = null;
+          editingMemberObj.acta_cambio_nombre = null;
+        }
+        const editBtn = document.querySelector<HTMLButtonElement>(`.btn-edit-member[data-id="${CSS.escape(memberId)}"]`);
+        if (editBtn) {
+          try {
+            const raw = JSON.parse(editBtn.getAttribute('data-member') || '{}');
+            raw.acta_cambio_url = null;
+            raw.acta_cambio_nombre = null;
+            editBtn.setAttribute('data-member', JSON.stringify(raw));
+          } catch {}
+        }
+        if (actaHistLabel) actaHistLabel.textContent = 'Ningún documento adjunto';
+        syncMemberModalDocCards(editingMemberObj);
+        (window as any).showToast?.('Acta de cierre eliminada. Puede cargar una nueva si lo desea.', 'success');
+      } catch (err: any) {
+        (window as any).showToast?.(err?.message || 'Error eliminando acta de cierre.', 'error');
+      } finally {
+        btnDeleteActaHist.disabled = false;
+        btnDeleteActaHist.textContent = 'Eliminar PDF';
+      }
+    });
+
     function setModalMode(mode: 'activo' | 'archivado') {
       if (estadoInput) estadoInput.value = mode;
 
@@ -1479,6 +1870,8 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
       if (!memberModal) return;
       if (memberForm) memberForm.reset();
       if (idInput) idInput.value = '';
+      editingMemberObj = null;
+      syncMemberModalDocCards(null);
       participacionManuallyEdited = false;
 
       if (colSelect) {
@@ -1525,6 +1918,8 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
         if (!raw || !memberModal) return;
         try {
           const m = JSON.parse(raw);
+          editingMemberObj = m;
+          syncMemberModalDocCards(m);
           if (idInput) idInput.value = m.id || '';
           const targetCol = m.cuerpo_colegiado || 'Consejo Superior Universitario (CSU)';
           if (colSelect) colSelect.value = targetCol;
@@ -1565,6 +1960,8 @@ const archivadosReemplazados = miembrosView.filter((m) => m.statusInfo.type === 
         if (!raw || !memberModal) return;
         try {
           const m = JSON.parse(raw);
+          editingMemberObj = null;
+          syncMemberModalDocCards(null);
           if (memberForm) memberForm.reset();
           if (idInput) idInput.value = ''; // Crear nuevo periodo como registro limpio
           const targetCol = m.cuerpo_colegiado || 'Consejo Superior Universitario (CSU)';

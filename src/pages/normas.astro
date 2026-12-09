@@ -960,21 +960,50 @@ const normasJson = JSON.stringify(normasView);
 
           <div class="form-group">
             <label class="form-label">Documento Soporte Oficial (PDF o DOCX)</label>
-            <div style="border: 1.5px dashed var(--brand-primary-border); border-radius: 10px; padding: 14px; background: var(--bg-subtle); text-align: center;">
-              <input type="file" id="new-norma-archivo" accept=".pdf,.docx" style="display: none;" />
-              <div style="display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;">
-                <button type="button" id="btn-browse-norma-archivo" class="btn btn-secondary btn-sm" style="background: var(--bg-surface); border: 1.5px solid #00594E; color: var(--brand-primary-text); font-weight: 700; padding: 6px 14px; border-radius: 8px; cursor: pointer;">
-                  Seleccionar Documento (PDF / DOCX)
-                </button>
+            <input type="file" id="new-norma-archivo" accept=".pdf,.docx" style="display: none;" />
+
+            <!-- Tarjeta del documento actual (solo en Edición cuando ya tiene archivo) -->
+            <div
+              id="norma-current-doc-card"
+              style="display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; border: 1px solid var(--badge-green-border); border-radius: 10px; padding: 12px 14px; background: var(--badge-green-bg); margin-bottom: 8px;"
+            >
+              <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
+                <div style="width: 34px; height: 34px; border-radius: 8px; background: var(--bg-surface); border: 1px solid var(--badge-green-border); color: var(--brand-primary-text); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                </div>
+                <div style="min-width: 0;">
+                  <div style="font-size: 0.70rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--badge-green-text);">Documento actual adjunto</div>
+                  <div id="norma-current-doc-name" style="font-size: 0.82rem; font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Documento.pdf</div>
+                </div>
+              </div>
+              <div style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                 <a
                   id="norma-current-doc-link"
                   href="#"
                   target="_blank"
                   rel="noopener noreferrer"
-                  style="display: none; align-items: center; gap: 5px; background: var(--badge-green-bg); border: 1px solid var(--brand-primary-border); color: var(--brand-primary-text); font-weight: 700; font-size: 0.76rem; padding: 6px 12px; border-radius: 8px; text-decoration: none;"
+                  class="btn btn-secondary btn-sm"
+                  style="display: inline-flex; align-items: center; gap: 5px; background: var(--bg-surface); border: 1px solid var(--border-strong); color: var(--text-primary); font-weight: 700; font-size: 0.76rem; padding: 6px 11px; border-radius: 8px; text-decoration: none;"
                 >
-                  Ver documento actual &nearr;
+                  Ver PDF &nearr;
                 </a>
+                <button
+                  type="button"
+                  id="btn-norma-delete-pdf"
+                  style="display: inline-flex; align-items: center; gap: 5px; background: var(--badge-red-bg); border: 1px solid var(--badge-red-border); color: var(--badge-red-text); font-weight: 700; font-size: 0.76rem; padding: 6px 11px; border-radius: 8px; cursor: pointer;"
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  <span>Eliminar PDF</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Cargador de archivo (visible al crear, sin PDF, o tras eliminar el PDF actual) -->
+            <div id="norma-upload-dropzone-wrap" style="border: 1.5px dashed var(--brand-primary-border); border-radius: 10px; padding: 14px; background: var(--bg-subtle); text-align: center;">
+              <div style="display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;">
+                <button type="button" id="btn-browse-norma-archivo" class="btn btn-secondary btn-sm" style="background: var(--bg-surface); border: 1.5px solid var(--brand-primary); color: var(--brand-primary-text); font-weight: 700; padding: 6px 14px; border-radius: 8px; cursor: pointer;">
+                  Seleccionar Documento (PDF / DOCX)
+                </button>
               </div>
               <div id="norma-archivo-label" style="font-size: 0.74rem; color: var(--text-muted); margin-top: 6px;">
                 Ningún documento adjunto (opcional)

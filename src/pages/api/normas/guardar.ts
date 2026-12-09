@@ -28,6 +28,16 @@ function normalizeVigenciaInput(raw: string | null | undefined): string {
   return 'Vigente';
 }
 
+function parseStorageTarget(archivoUrl?: string | null): { bucket: string; path: string } | null {
+  if (!archivoUrl) return null;
+  const match = String(archivoUrl).match(/\/storage\/v1\/object\/public\/([^/]+)\/(.+)$/);
+  if (!match || !match[1] || !match[2]) return null;
+  return {
+    bucket: decodeURIComponent(match[1]),
+    path: decodeURIComponent((match[2].split('?')[0] || '')),
+  };
+}
+
 export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
   try {
     const sessionUserId = cookies.get(SESSION_COOKIE_KEY)?.value;
@@ -58,6 +68,7 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
     let observaciones = '';
     let vigenciaRaw = 'Vigente';
     let yearRaw = '';
+    let removePdf = false;
     let fileEntry: File | null = null;
 
     if (contentType.includes('multipart/form-data')) {
@@ -73,6 +84,9 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
       observaciones = String(formData.get('observaciones') || '').trim();
       vigenciaRaw = String(formData.get('vigencia') || 'Vigente').trim();
       yearRaw = String(formData.get('year') || '').trim();
+      removePdf =
+        String(formData.get('remove_pdf') || '') === 'true' ||
+        String(formData.get('remove_archivo') || '') === 'true';
       const rawFile = formData.get('archivo');
       if (rawFile instanceof File && rawFile.size > 0) {
         fileEntry = rawFile;
@@ -90,6 +104,7 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
       observaciones = String(body?.observaciones || '').trim();
       vigenciaRaw = String(body?.vigencia || 'Vigente').trim();
       yearRaw = String(body?.year || body?.anio || '').trim();
+      removePdf = Boolean(body?.remove_pdf || body?.remove_archivo);
     }
 
     const requiredAction = id ? 'editar' : 'crear';
@@ -184,6 +199,17 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
         .eq('id', id)
         .maybeSingle();
       beforeState = prevData || null;
+
+      if (removePdf && uploadedUrl === undefined) {
+        if (beforeState?.archivo_url) {
+          const oldTarget = parseStorageTarget(beforeState.archivo_url);
+          if (oldTarget) {
+            await db.storage.from(oldTarget.bucket).remove([oldTarget.path]).catch(() => {});
+          }
+        }
+        payload.archivo_url = null;
+        payload.archivo_nombre = null;
+      }
 
       const { data, error } = await db
         .from('colegiados_normas')

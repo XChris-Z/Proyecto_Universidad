@@ -8,6 +8,8 @@ import { tienePermiso } from '@lib/permisos';
 
 const sessionUserId = Astro.cookies.get(SESSION_COOKIE_KEY)?.value;
 const rbac = await resolveUserRbacServer(sessionUserId);
+const canCreateProceso = rbac.authenticated && (rbac.isAdmin || tienePermiso(rbac, 'fase_juzgamiento', 'crear'));
+const canEditProceso = rbac.authenticated && (rbac.isAdmin || tienePermiso(rbac, 'fase_juzgamiento', 'editar'));
 const canDeleteProceso = rbac.authenticated && (rbac.isAdmin || tienePermiso(rbac, 'fase_juzgamiento', 'eliminar'));
 
 // Consultar procesos disciplinarios registrados en Supabase
@@ -24,7 +26,13 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
 ---
 
 <AppLayout title="Fase de Juzgamiento Disciplinario" activeNav="juzgamiento">
-  <section class="module-board-card juzgamiento-board" data-can-delete={canDeleteProceso ? 'true' : 'false'} style="max-width: 1280px; margin: 0 auto;">
+  <section
+    class="module-board-card juzgamiento-board"
+    data-can-create={canCreateProceso ? 'true' : 'false'}
+    data-can-edit={canEditProceso ? 'true' : 'false'}
+    data-can-delete={canDeleteProceso ? 'true' : 'false'}
+    style="max-width: 1280px; margin: 0 auto;"
+  >
     
     <!-- Cabecera Sobria y Ejecutiva (Bento Pro Max) -->
     <div class="module-board-header">
@@ -48,10 +56,12 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
       </div>
 
       <div style="display: flex; align-items: center; gap: 10px;">
-        <button class="btn btn-primary" id="btn-open-juzgamiento-modal" style="background: #00594E; border: 1.5px solid #00594E; color: #ffffff; font-weight: 800; font-size: 0.84rem; border-radius: 10px; padding: 10px 20px; box-shadow: 0 2px 8px rgba(0, 89, 78, 0.25); cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M12 5v14M5 12h14"/></svg>
-          <span>Radicar Auto / Apelación</span>
-        </button>
+        {canCreateProceso && (
+          <button class="btn btn-primary" id="btn-open-juzgamiento-modal" style="background: #00594E; border: 1.5px solid #00594E; color: #ffffff; font-weight: 800; font-size: 0.84rem; border-radius: 10px; padding: 10px 20px; box-shadow: 0 2px 8px rgba(0, 89, 78, 0.25); cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Radicar Auto / Apelación</span>
+          </button>
+        )}
       </div>
     </div>
 
@@ -87,35 +97,37 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
         <table class="doc-table juzg-table">
           <thead>
             <tr>
-              <th style="width: 18%;">Expediente / Implicado</th>
-              <th style="width: 15%;">Tipo de Acto / Auto</th>
-              <th style="width: 18%;">Conducta / Causal Investigada</th>
-              <th style="width: 15%;">Etapa / Instancia</th>
+              <th style="width: 17%;">Expediente / Implicado</th>
+              <th style="width: 13%;">Tipo de Acto / Auto</th>
+              <th style="width: 16%;">Conducta / Causal Investigada</th>
+              <th style="width: 14%;">Etapa / Instancia</th>
               <th style="width: 9%;">Fecha Notif.</th>
               <th style="width: 11%;">Estado de Término</th>
-              <th style="width: 14%; text-align: right;">Acciones</th>
+              <th style="width: 20%; text-align: right;">Documento y Acciones</th>
             </tr>
           </thead>
           <tbody id="juzgamiento-table-body">
             <!-- Renderizado dinámico desde JS con datos reales de Supabase -->
           </tbody>
         </table>
+        <input type="file" id="juzg-quick-doc-input" accept=".pdf,.docx,.doc,.png,.jpg,.jpeg" style="display: none;" />
       </div>
     </div>
   </section>
 
-  <!-- Modal: Radicar Auto / Apelación Oficial -->
+  <!-- Modal Unificado: Radicar / Editar Auto o Pieza Procesal -->
   <div class="modal-backdrop" id="new-juzgamiento-modal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 1000; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(2px);">
-    <div class="modal-card" style="background: var(--bg-surface); width: 100%; max-width: 640px; border-radius: 16px; box-shadow: 0 20px 45px rgba(0,0,0,0.2); overflow: hidden; border-top: 4px solid #00594E;">
-      <div class="modal-header" style="background: var(--bg-subtle); border-bottom: 1.5px solid var(--border-color); padding: 18px 24px; display: flex; justify-content: space-between; align-items: center;">
+    <div class="modal-card" style="background: var(--bg-surface); width: 100%; max-width: 640px; border-radius: 16px; box-shadow: 0 20px 45px rgba(0,0,0,0.2); overflow: hidden; border-top: 4px solid #00594E; max-height: 90dvh; display: flex; flex-direction: column;">
+      <div class="modal-header" style="background: var(--bg-subtle); border-bottom: 1.5px solid var(--border-color); padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
         <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--brand-primary-text); margin: 0; display: flex; align-items: center; gap: 8px;">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M14 13l-7.5 7.5a2.12 2.12 0 0 1-3-3L11 10"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/></svg>
-          <span>Radicar Auto / Pieza Procesal Disciplinaria</span>
+          <span id="juzg-modal-title">Radicar Auto / Pieza Procesal Disciplinaria</span>
         </h3>
         <button type="button" class="btn-close-modal" id="btn-close-new-juzg-modal" style="background: transparent; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; line-height: 1;">&times;</button>
       </div>
 
-      <form id="form-new-juzgamiento" style="padding: 24px; display: flex; flex-direction: column; gap: 14px;">
+      <form id="form-new-juzgamiento" style="padding: 24px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; flex: 1 1 auto; min-height: 0;">
+        <input type="hidden" id="juzg-edit-id" value="" />
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
             <label style="font-size: 0.74rem; font-weight: 750; color: var(--text-muted); text-transform: uppercase;">Radicado del Expediente *</label>
@@ -176,27 +188,62 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
             <span class="juzg-optional-tag">No bloquea radicación</span>
           </div>
 
-          <div id="juzg-file-dropzone" class="juzg-upload-dropbox">
-            <input type="file" id="new-juzg-archivo" accept=".pdf,.docx,.doc,.png,.jpg,.jpeg" style="display: none;" />
-            <div class="juzg-upload-info">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#00594E" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-              <div>
-                <div class="juzg-upload-title">Puedes adjuntar el auto o soporte en PDF, Word o imagen</div>
-                <div class="juzg-upload-sub">Si lo prefieres, puedes radicar ahora y adjuntar el documento después desde el expediente.</div>
+          <input type="file" id="new-juzg-archivo" accept=".pdf,.docx,.doc,.png,.jpg,.jpeg" style="display: none;" />
+
+          <!-- Tarjeta de documento actual en modo Edición -->
+          <div id="juzg-current-doc-card" style="display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; border: 1px solid var(--badge-green-border); border-radius: 10px; padding: 12px 14px; background: var(--badge-green-bg);">
+            <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
+              <div style="width: 34px; height: 34px; border-radius: 8px; background: var(--bg-surface); border: 1px solid var(--badge-green-border); color: var(--brand-primary-text); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </div>
+              <div style="min-width: 0;">
+                <div style="font-size: 0.69rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--badge-green-text);">Documento actual adjunto</div>
+                <div id="juzg-current-doc-name" style="font-size: 0.82rem; font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Documento.pdf</div>
               </div>
             </div>
-            <button type="button" id="btn-juzg-browse-file" class="juzg-browse-btn">
-              Seleccionar Documento (PDF, DOCX)
-            </button>
+            <div style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <a
+                id="juzg-current-doc-link"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="juzg-doc-btn juzg-doc-btn-dl"
+              >
+                Ver PDF &nearr;
+              </a>
+              <button
+                type="button"
+                id="btn-juzg-delete-pdf"
+                style="display: inline-flex; align-items: center; gap: 5px; background: var(--badge-red-bg); border: 1px solid var(--badge-red-border); color: var(--badge-red-text); font-weight: 700; font-size: 0.75rem; padding: 6px 11px; border-radius: 8px; cursor: pointer;"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                <span>Eliminar PDF</span>
+              </button>
+            </div>
           </div>
 
-          <div id="juzg-file-preview" class="juzg-file-preview" style="display: none;">
-            <div class="juzg-file-preview-meta">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#00594E" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-              <span id="juzg-file-name" class="juzg-file-name"></span>
-              <span id="juzg-file-size" class="juzg-file-size"></span>
+          <div id="juzg-upload-dropzone-wrap">
+            <div id="juzg-file-dropzone" class="juzg-upload-dropbox">
+              <div class="juzg-upload-info">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--brand-primary-text)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <div>
+                  <div class="juzg-upload-title">Puedes adjuntar el auto o soporte en PDF, Word o imagen</div>
+                  <div class="juzg-upload-sub">Si lo prefieres, puedes radicar ahora y adjuntar el documento después desde el expediente.</div>
+                </div>
+              </div>
+              <button type="button" id="btn-juzg-browse-file" class="juzg-browse-btn">
+                Seleccionar Documento (PDF, DOCX)
+              </button>
             </div>
-            <button type="button" id="btn-juzg-clear-file" class="juzg-file-clear" title="Quitar archivo">&times;</button>
+
+            <div id="juzg-file-preview" class="juzg-file-preview" style="display: none;">
+              <div class="juzg-file-preview-meta">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--brand-primary-text)" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span id="juzg-file-name" class="juzg-file-name"></span>
+                <span id="juzg-file-size" class="juzg-file-size"></span>
+              </div>
+              <button type="button" id="btn-juzg-clear-file" class="juzg-file-clear" title="Quitar archivo">&times;</button>
+            </div>
           </div>
         </div>
 
@@ -958,7 +1005,74 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
     background: var(--bg-hover);
   }
 
-  @media (max-width: 1024px) {
+  .juzgamiento-board :global(.juzg-row-actions) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
+  .juzgamiento-board :global(.juzg-sin-pdf-pill) {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 0.70rem;
+    font-weight: 700;
+    background: var(--badge-amber-bg);
+    color: var(--brand-gold-text);
+    border: 1px solid var(--brand-gold-border);
+    white-space: nowrap;
+  }
+
+  .juzgamiento-board :global(.juzg-row-btn) {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 9px;
+    border-radius: 7px;
+    font-size: 0.73rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid var(--border-color);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    transition: all 0.15s ease;
+  }
+
+  .juzgamiento-board :global(.juzg-row-btn.is-attach) {
+    background: var(--bg-hover);
+    border-color: var(--brand-primary-border);
+    color: var(--brand-primary-text);
+  }
+
+  .juzgamiento-board :global(.juzg-row-btn.is-attach:hover) {
+    background: var(--brand-primary);
+    border-color: var(--brand-primary);
+    color: #FFFFFF;
+  }
+
+  .juzgamiento-board :global(.juzg-row-btn.is-view-pdf) {
+    background: var(--brand-primary);
+    border-color: var(--brand-primary);
+    color: #FFFFFF;
+  }
+
+  .juzgamiento-board :global(.juzg-row-btn.is-edit:hover) {
+    background: var(--badge-amber-bg);
+    border-color: var(--brand-gold-border);
+    color: var(--brand-gold-text);
+  }
+
+  .juzgamiento-board :global(.juzg-row-btn:hover) {
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+  }
+
+  @media (max-width: 1199px) {
     .juzgamiento-board .juzg-table-scroll {
       width: 100%;
       overflow-x: auto;
@@ -967,8 +1081,11 @@ const apelCount = procesosList.filter((p: any) => p.tipo_acto && (p.tipo_acto.to
     }
 
     .juzgamiento-board .juzg-table {
-      min-width: 880px !important;
+      min-width: 980px !important;
     }
+  }
+
+  @media (max-width: 1024px) {
 
     #juzgamiento-module-tabs {
       display: flex !important;
